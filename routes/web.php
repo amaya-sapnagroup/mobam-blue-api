@@ -1,0 +1,124 @@
+<?php
+
+/** @var \Laravel\Lumen\Routing\Router $router */
+
+/*
+|--------------------------------------------------------------------------
+| Application Routes
+|--------------------------------------------------------------------------
+|
+| Here is where you can register all of the routes for an application.
+| It is a breeze. Simply tell Lumen the URIs it should respond to
+| and give it the Closure to call when that URI is requested.
+|
+*/
+
+$router->get('/', function () use ($router) {
+	
+	return "404";
+    // // return $router->app->version();
+	// $dd = print_R(app('router')->getRoutes());
+
+	// return print_R($dd);
+});
+
+$router->get('/flush', function() {
+    Cache::flush();
+});
+
+$router->group(['middleware' => 'cors'], function () use ($router) {
+	
+
+	$router->get('/v1/key', function() {
+		return \Illuminate\Support\Str::random(32);
+	});
+});
+
+
+$router->group(['middleware' => ['cors', 'json.response', 'access']], function () use ($router) {
+	
+	$router->post('/v1/user/login', '\Laravel\Passport\Http\Controllers\AccessTokenController@issueToken');
+	
+	$router->post('/v1/user/password/request', 'PasswordResetController@create');
+	$router->get('/v1/user/password/find/{token}', 'PasswordResetController@find');
+    $router->post('/v1/user/password/reset', 'PasswordResetController@reset');
+	$router->post('/v1/user/refresh', '\Laravel\Passport\Http\Controllers\AccessTokenController@issueToken');
+	
+	//$router->options('/v1/variable/data/save','VariablesController@save');
+	//$router->post('/v1/variable/data/save','VariablesController@save');
+	//$router->post('/v1/stammdaten/data/save','StammdatenController@save');
+});
+
+
+
+
+$router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']], function () use ($router) {
+	
+	$router->options('/v1/user/logout', 'UsersController@logout');
+	$router->get('/v1/user/logout', 'UsersController@logout');
+	$router->options('/v1/user/profile', 'UsersController@profile');
+	$router->get('/v1/user/profile', 'UsersController@profile');
+	
+	$router->options('/v1/user/data/list', 'UsersController@list');
+	$router->post('/v1/user/data/list','UsersController@list');
+	
+	$router->options('/v1/user/data/view/{GID}', 'UsersController@view');
+	$router->get('/v1/user/data/view/{GID}','UsersController@view');
+	
+	$router->options('/v1/user/data/save','UsersController@save');
+	$router->post('/v1/user/data/save','UsersController@save');
+	
+	$router->options('/v1/user/data/delete/{GID}','UsersController@delete');
+	$router->get('/v1/user/data/delete/{GID}','UsersController@delete');
+
+	$router->options('/v1/stammdaten/data/save','StammdatenController@save');
+	$router->post('/v1/stammdaten/data/save','StammdatenController@save');
+	
+	$router->options('/v1/stammdaten/data/list', 'StammdatenController@list');
+	$router->post('/v1/stammdaten/data/list','StammdatenController@list');
+	
+	$router->options('/v1/stammdaten/data/view/{GID}', 'StammdatenController@view');
+	$router->get('/v1/stammdaten/data/view/{GID}','StammdatenController@view');
+	
+	$router->options('/v1/stammdaten/data/delete/{GID}','StammdatenController@delete');
+	$router->get('/v1/stammdaten/data/delete/{GID}','StammdatenController@delete');
+
+	$router->options('/v1/variable/data/list', 'VariablesController@list');
+	$router->post('/v1/variable/data/list','VariablesController@list');
+
+	$router->options('/v1/variable/data/save','VariablesController@save');
+	$router->post('/v1/variable/data/save','VariablesController@save');
+
+	$router->options('/v1/variable/data/view/{GID}', 'VariablesController@view');
+	$router->get('/v1/variable/data/view/{GID}','VariablesController@view');
+	
+	$router->options('/v1/variable/data/delete/{GID}','VariablesController@delete');
+	$router->get('/v1/variable/data/delete/{GID}','VariablesController@delete');
+
+	$router->options('/v1/jugendamt/data/list', 'JugendamtController@list');
+	$router->post('/v1/jugendamt/data/list','JugendamtController@list');
+
+	$router->options('/v1/jugendamt/data/save','JugendamtController@save');
+	$router->post('/v1/jugendamt/data/save','JugendamtController@save');
+
+	$router->options('/v1/jugendamt/data/view/{GID}', 'JugendamtController@view');
+	$router->get('/v1/jugendamt/data/view/{GID}','JugendamtController@view');
+	
+	$router->options('/v1/jugendamt/data/delete/{GID}','JugendamtController@delete');
+	$router->get('/v1/jugendamt/data/delete/{GID}','JugendamtController@delete');
+	
+	$router->options('/v1/jugendamt/data/jugDropDownList','JugendamtController@jugDropDownList');
+	$router->post('/v1/jugendamt/data/jugDropDownList','JugendamtController@jugDropDownList');
+
+	$router->options('/v1/contactPartner/data/list', 'ContactPartnerController@list');
+	$router->post('/v1/contactPartner/data/list','ContactPartnerController@list');
+
+	$router->options('/v1/contactPartner/data/save','ContactPartnerController@save');
+	$router->post('/v1/contactPartner/data/save','ContactPartnerController@save');
+
+	$router->options('/v1/contactPartner/data/view/{GID}', 'ContactPartnerController@view');
+	$router->get('/v1/contactPartner/data/view/{GID}','ContactPartnerController@view');
+	
+	$router->options('/v1/contactPartner/data/delete/{GID}','ContactPartnerController@delete');
+	$router->get('/v1/contactPartner/data/delete/{GID}','ContactPartnerController@delete');
+});

@@ -1,0 +1,193 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use App\Models\ContactPartner;
+use Validator;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
+
+class ContactPartnerController extends Controller
+{
+    	
+	private $dbField_array		=	array('jugendamt_id'=>'jugendamt_id', 'category'=>'category', 'surname'=>'surname', 'first_name'=>'first_name','direct_number'=>'direct_number','mobile'=>'mobile','email'=>'email','fax'=>'fax','active'=>'active');
+	private $GridField_array	=	array('GID'=>'id', 'surname'=>'surname', 'first_name'=>'first_name', 'email'=>'email');
+	private $GridTitle_array	=	array('surname'=>'Name', 'first_name'=>'Vorname', 'email'=>'E-Mail');
+	public function getDBFields($input)
+	{
+		foreach($input as $key=>$value)
+		{
+			$key1				=	(array_key_exists($key, $this->dbField_array)  && $this->dbField_array[$key])?$this->dbField_array[$key]:$key;
+			$field_array[$key1]	=	$value;
+		}
+		
+		return $field_array;
+	}
+	public function list(Request $request)
+	{
+		$Query				=	ContactPartner::query()->where('active',1);//->where('deleted_at', NULL);
+		
+		$request['surname']	=	trim($request['surname']);
+		if($request['surname'])
+		{
+			$Query->where('surname', 'LIKE', "{$request['surname']}%");
+		}
+		
+		$request['first_name']	=	trim($request['first_name']);
+		if($request['first_name'])
+		{
+			$Query->where('first_name', 'LIKE', "%{$request['first_name']}%");
+		}
+		
+		$total_data				=	$Query->get(DB::raw('count(id) as count_records'));
+		
+		// $reorder_by			=	$request['OrderBy'];
+		$request['Order']		=	(isset($request['Order']) && $request['Order']=='DESC')?'DESC':'ASC';
+		
+		
+		$request['OrderBy']		=	array_key_exists($request['OrderBy'], $this->dbField_array) ? $this->dbField_array[$request['OrderBy']] : 'id';
+		if(isset($request['OrderBy']))
+		{
+			$Query->orderBy($request['OrderBy'], $request['Order']);
+		}
+		else
+		{
+			$Query->orderBy('surname', 'asc');
+		}
+		
+		$page					=	(is_numeric($request['Page']))? $request['Page'] : 1;
+		$page_limit				=	(is_numeric($request['Page_Limit']))? $request['Page_Limit'] : 10;
+		$Query->offset(($page-1) * $page_limit)->limit($page_limit);
+		
+		// Get the results and return them.
+		$data_array									=	$Query->get();
+		
+		$grid_data									=	array();
+		$grid										=	array();
+		$row_count									=	0;
+		
+		foreach($data_array as $k1=>$data)
+		{
+			foreach($this->GridField_array as $grd_field=>$db_field)
+			{
+				$grid_data[$row_count][$grd_field]	=	$data[$db_field];
+			}		
+			$row_count++;
+		}
+		
+		$grid['title']			=	$this->GridTitle_array;
+		$grid['data']			=	$grid_data;
+		$grid['total_records']	=	$total_data[0]['count_records'];
+		
+		return $grid;
+		
+	}
+	public function view($GID)
+    {
+		$validfields_array		=	[
+										'GID' => 'required|numeric',
+									];
+		
+		$input['GID']			=	$GID;
+	
+		$validator 				= 	Validator::make($input, $validfields_array);
+        if($validator->fails())
+		{
+            return response(['message' => 'Validation errors', 'errors' =>  $validator->errors(), 'status' => false], 422);
+        }
+
+		//ContactPartner::find()$input['GID']
+		$data 	= ContactPartner::query()->join('jugendamt', 
+		'ansprechpartner.jugendamt_id', '=', 'jugendamt.id')->where("ansprechpartner.id",$input['GID'])->get();
+		$view_data				=	NULL;
+		if($data)
+		{
+			foreach($data as $k1=>$data1)
+  			{
+				foreach($this->dbField_array as $grd_field=>$db_field)
+				{
+					$view_data[$grd_field]	=	$data1[$db_field];
+				}
+				$view_data['jug_name']	=	$data1['name'];
+            }
+			
+			return $view_data;
+		}
+		else
+		{
+			  return response()->json(['message' => 'Invalid request'], 404);
+		}
+	}
+
+	public function delete($GID)
+    {
+		$input['GID'] 					= 	$GID;
+		try 
+		{
+			
+			if($input['GID'])
+			{
+				$data 				= 	ContactPartner::find($input['GID']);
+				$data->active	=	2;
+				$data->save();
+				
+				$msg	=	'DELETED';
+			}
+			return response()->json(['GID' => $data->id, 'message' => $msg], 201);
+			
+        } 
+		catch (\Exception $e) 
+		{
+		  return response()->json(print_r($e, 1));
+        }
+	}
+	
+    public function save(Request $request)
+    {
+		$input 					= 	$request->all();
+		$validfields_array		=	[
+									    'surname' => 'required|string|max:255'
+									];
+		
+		$validator 				= 	Validator::make($input, $validfields_array);
+        if($validator->fails())
+		{
+            return response(['message' => 'Please enter required fields', 'errors' =>  $validator->errors(), 'status' => false], 422);
+        }
+
+		
+		$field_array			=	$this->getDBFields($input);
+		
+		try 
+		{
+			
+			if(array_key_exists('GID', $input) && $input['GID'])
+			{
+				$workOffice 				= 	ContactPartner::find($input['GID']);
+
+				foreach($input as $key=>$val)
+				{
+					if(array_key_exists($key, $this->dbField_array) && isset($this->dbField_array[$key]))
+					{
+						$workOffice->{$this->dbField_array[$key]} 	=	$val;
+					}
+				}
+				$workOffice->save();
+				$msg	=	'UPDATED';
+			}
+			else
+			{
+				$workOffice = ContactPartner::create($field_array);
+				$msg	=	'CREATED';
+			}
+			return response()->json(['GID' => $workOffice->id, 'message' => $msg], 201);
+			
+        } 
+		catch (\Exception $e) 
+		{
+			return response()->json(print_r($e, 1));
+        }
+    } 
+}

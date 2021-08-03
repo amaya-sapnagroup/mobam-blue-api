@@ -1,0 +1,48 @@
+<?php
+
+namespace App\Http\Controllers;
+use Illuminate\Http\Request;
+use App\Auth\LoginProxy;
+use Validator;
+class LoginController extends Controller
+{
+	private $loginProxy;
+
+	public function __construct(LoginProxy $loginProxy)
+	{
+		$this->loginProxy = $loginProxy;
+	}
+
+	public function login(Request $request)
+	{
+		// echo "eee"; exit;
+		// $validator 			=	Validator::make($request->all(), [
+									// 'username' => 'required|string|email',
+									// 'password' => 'required|string',
+									// 'api_key' => 'required|string',
+								// ]);
+
+	
+        // if($validator->fails())
+		// {			
+			// // echo "<pre>"; print_r($validator->errors());
+            // return response(['message' => 'Validation errors', 'errors' =>  $validator->errors(), 'status' => false], 422);
+        // }
+		
+		$input 				=	$request->all();
+		return response()->json($input);
+		return response()->json($this->loginProxy->attemptLogin($input['username'], $input['password'], $input['api_key']));
+	}
+
+	public function refresh(Request $request)
+	{
+		return $this->response($this->loginProxy->attemptRefresh());
+	}
+
+	public function logout()
+	{
+		$this->loginProxy->logout();
+
+		return $this->response(null, 204);
+	}
+}

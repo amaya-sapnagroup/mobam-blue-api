@@ -1,0 +1,237 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use App\Models\Stammdaten;
+use Validator;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
+
+class StammdatenController extends Controller
+{
+	
+	private $dbField_array		=	array('case_name'=>'case_name', 'address'=>'address', 'plz'=>'plz', 'postcode'=>'postcode','km_entry'=>'km_entry','rech_status'=>'rech_status','variable_id'=>'variable_id','status'=>1,'km_entry_non'=>'km_entry_non','km_entry'=>'km_entry','stand_der'=>'stand_der','apply_alternate_rates'=>'apply_alternate_rates','sachkosten'=>'sachkosten','letzter'=>'letzter','nachster'=>'nachster','start_date'=>'start_date','approval_until_date'=>'approval_until_date','invoice_show_start_date'=>'invoice_show_start_date','stopped_date'=>'stopped_date','status'=>'status','km_charge'=>'km_charge','start_date'=>'start_date');
+	private $GridField_array	=	array('GID'=>'id', 'cName'=>'case_name', 'cAddress'=>'address', 'cPlz'=>'plz',  'cPostcode'=>'postcode', 'Status'=>'status');
+	private $GridTitle_array	=	array('cName'=>'Case name', 'cAddress'=>'Address', 'cPlz'=>'Plz',  'cPostcode'=>'Postcode', 'Status'=>'Status');
+	
+	public function getDBFields($input)
+	{
+		foreach($input as $key=>$value)
+		{
+			$key1				=	(array_key_exists($key, $this->dbField_array)  && $this->dbField_array[$key])?$this->dbField_array[$key]:$key;
+			$field_array[$key1]	=	$value;
+		}
+		
+		return $field_array;
+	}
+	
+	public function list(Request $request)
+	{
+		
+		$Query				=	Stammdaten::query()->where('status',1);//->where('deleted_at', NULL);
+		
+		$request['cName']	=	trim($request['cName']);
+		if($request['cName'])
+		{
+			$Query->where('case_name', 'LIKE', "{$request['cName']}%");
+		}
+		
+		$request['cAddress']	=	trim($request['cAddress']);
+		if($request['cAddress'])
+		{
+			$Query->where('address', 'LIKE', "%{$request['cAddress']}%");
+		}
+		
+		$request['cPlz']	=	trim($request['cPlz']);
+		if($request['cPlz'])
+		{
+			$Query->where('plz', 'LIKE', "%{$request['cPlz']}%");
+		}
+		
+		$request['cPostcode']	=	trim($request['cPostcode']);
+		if($request['cPostcode'])
+		{
+			$Query->where('postcode', 'LIKE', "%{$request['cPostcode']}%");
+		}
+		
+		$total_data				=	$Query->get(DB::raw('count(id) as count_records'));
+		
+		// $reorder_by			=	$request['OrderBy'];
+		$request['Order']		=	(isset($request['Order']) && $request['Order']=='DESC')?'DESC':'ASC';
+		
+		
+		$request['OrderBy']		=	array_key_exists($request['OrderBy'], $this->dbField_array) ? $this->dbField_array[$request['OrderBy']] : 'id';
+		if(isset($request['OrderBy']))
+		{
+			$Query->orderBy($request['OrderBy'], $request['Order']);
+		}
+		else
+		{
+			$Query->orderBy('case_name', 'asc');
+			//$Query->orderBy('first_name', 'asc');
+		}
+		
+		$page					=	(is_numeric($request['Page']))? $request['Page'] : 1;
+		$page_limit				=	(is_numeric($request['Page_Limit']))? $request['Page_Limit'] : 10;
+		$Query->offset(($page-1) * $page_limit)->limit($page_limit);
+		
+		// Get the results and return them.
+		$data_array									=	$Query->get();
+		
+		$grid_data									=	array();
+		$grid										=	array();
+		$row_count									=	0;
+		
+		foreach($data_array as $k1=>$data)
+		{
+			foreach($this->GridField_array as $grd_field=>$db_field)
+			{
+				
+				$grid_data[$row_count][$grd_field]	=	$data[$db_field];
+			}		
+			$row_count++;
+		}
+		
+		$grid['title']			=	$this->GridTitle_array;
+		$grid['data']			=	$grid_data;
+		$grid['total_records']	=	$total_data[0]['count_records'];
+		
+		return $grid;
+		
+	}
+	public function view($GID)
+    {
+		$validfields_array		=	[
+										'GID' => 'required|numeric',
+									];
+		
+		$input['GID']			=	$GID;
+	
+		$validator 				= 	Validator::make($input, $validfields_array);
+        if($validator->fails())
+		{
+            return response(['message' => 'Validation errors', 'errors' =>  $validator->errors(), 'status' => false], 422);
+        }
+
+
+		$cases 					= 	Stammdaten::find($input['GID']);
+		$view_data				=	NULL;
+		if($cases)
+		{
+			foreach($this->dbField_array as $grd_field=>$db_field)
+			{
+				$view_data[$grd_field]	=	$cases[$db_field];
+			}
+			
+			return $view_data;
+		}
+		else
+		{
+			  return response()->json(['message' => 'Invalid request'], 404);
+		}
+	}
+
+	public function delete($GID)
+    {
+		$input['GID'] 					= 	$GID;
+		try 
+		{
+			
+			if($input['GID'])
+			{
+				$cases 				= 	Stammdaten::find($input['GID']);
+				$cases->status	=	2;
+				$cases->save();
+				
+				// return response()->json(['GID' => $user->id, 'message' => 'UPDATED'], 201);
+				
+				$msg	=	'DELETED';
+			}
+			return response()->json(['GID' => $cases->id, 'message' => $msg], 201);
+			
+        } 
+		catch (\Exception $e) 
+		{
+		  return response()->json(print_r($e, 1));
+        }
+	}
+
+    public function save(Request $request)
+    {
+		// echo $user = $request->user()->modules;  exit;
+		
+		$input 					= 	$request->all();
+		/*$date = Carbon::parse($request->input('start_date'));
+		$input['start_date'] = $date->isoFormat('Y-m-d');
+		$date = Carbon::parse($request->input('approval_until_date'));
+		$input['approval_until_date'] = $date->isoFormat('Y-m-d');
+		$date = Carbon::parse($request->input('stopped_date'));
+		$input['stopped_date'] = $date->isoFormat('Y-m-d');*/
+		
+		$validfields_array		=	[
+									    'case_name' => 'required|string|max:255'
+									];
+		
+		$validator 				= 	Validator::make($input, $validfields_array);
+        if($validator->fails())
+		{
+            return response(['message' => 'Please enter required fields', 'errors' =>  $validator->errors(), 'status' => false], 422);
+        }
+
+		
+		$field_array			=	$this->getDBFields($input);
+		
+		try 
+		{
+			
+			if(array_key_exists('GID', $input) && $input['GID'])
+			{
+				$cases 				= 	Stammdaten::find($input['GID']);
+
+				foreach($input as $key=>$val)
+				{
+					if(array_key_exists($key, $this->dbField_array) && isset($this->dbField_array[$key]))
+					{
+						$cases->{$this->dbField_array[$key]} 	=	$val;
+					}
+				}
+				$cases->save();
+				
+				// return response()->json(['GID' => $user->id, 'message' => 'UPDATED'], 201);
+				
+				$msg	=	'UPDATED';
+			}
+			else
+			{
+				$cases = Stammdaten::create($field_array);
+
+				$Query = Stammdaten::query();
+				$case_ref_id = $Query->max('case_ref_id');
+				
+				$upd_cases = Stammdaten::find($cases->id);
+				$upd_cases->case_ref_id	= $case_ref_id + 1;
+				$upd_cases->save();
+
+				$msg	=	'CREATED';
+			}
+			return response()->json(['GID' => $cases->id, 'message' => $msg], 201);
+			
+        } 
+		catch (\Exception $e) 
+		{
+			/* if(strpos($e->errorInfo[2], 'Duplicate entry') !== false)
+			{
+				return response()->json(['message' => 'Something went wrong! E-mail already exists!!'], 409);
+			}
+			else
+			{ */
+				//return response()->json(['message' => 'Something went wrong! Please try again later.'], 409);
+			//}
+		 return response()->json(print_r($e, 1));
+            // return response()->json(['message' => 'Something went wrong! Ensure this E-mail is unique'], 409);
+        }
+    }
+}
