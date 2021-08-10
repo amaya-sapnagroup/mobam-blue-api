@@ -150,6 +150,22 @@ class VariablesController extends Controller
 		  return response()->json(print_r($e, 1));
         }
 	}
+	public function varDropDownList(Request $request)
+	{
+		$Query				=	Variable::where('active', 1);
+		$Query->orderBy('name', 'asc');
+		// Get the results and return them.
+		$data_array		=	$Query->get();
+		
+		$dropdown_data	=	array();
+		foreach($data_array as $k1=>$data)
+		{
+			$dropdown_data[$data['id']]	=	$data['name'];	
+		}
+		
+		return $dropdown_data;
+		
+	}
     public function save(Request $request)
     {
 		// echo $user = $request->user()->modules;  exit;

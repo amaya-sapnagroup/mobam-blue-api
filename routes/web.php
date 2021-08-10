@@ -121,4 +121,7 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	
 	$router->options('/v1/contactPartner/data/delete/{GID}','ContactPartnerController@delete');
 	$router->get('/v1/contactPartner/data/delete/{GID}','ContactPartnerController@delete');
+	
+	$router->options('/v1/variable/data/varDropDownList','VariablesController@varDropDownList');
+	$router->post('/v1/variable/data/varDropDownList','VariablesController@varDropDownList');
 });
