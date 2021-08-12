@@ -31,7 +31,10 @@ class StammdatenController extends Controller
 	public function list(Request $request)
 	{
 		
-		$Query				=	Stammdaten::query()->where('status',1);//->where('deleted_at', NULL);
+
+
+
+		$Query				=	Stammdaten::query()->whereIn('status',array(1, 0));//->where('deleted_at', NULL);
 		
 		$request['cName']	=	trim($request['cName']);
 		if($request['cName'])
