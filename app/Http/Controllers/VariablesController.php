@@ -13,7 +13,7 @@ class VariablesController extends Controller
 {
 	
 	private $dbField_array		=	array('name'=>'name', 'active'=>'active', 'booking_acc_er'=>'booking_acc_er', 'booking_acc_ar'=>'booking_acc_ar','mod_check'=>'mod_check');
-	private $GridField_array	=	array('GID'=>'id', 'cName'=>'name', 'cBookingAccER'=>'booking_acc_er', 'cBookingAccAR'=>'booking_acc_ar','Active '=>'active');
+	private $GridField_array	=	array('GID'=>'id', 'cName'=>'name', 'cBookingAccER'=>'booking_acc_er', 'cBookingAccAR'=>'booking_acc_ar','Active'=>'active');
 	private $GridTitle_array	=	array('cName'=>'Name', 'cBookingAccER'=>'Booking Acc ER', 'cBookingAccAR'=>'Booking Acc AR','Active'=>'Active');
 
 	public function getDBFields($input)
@@ -29,7 +29,7 @@ class VariablesController extends Controller
 	public function list(Request $request)
 	{
 		
-		$Query				=	Variable::query()->where('active',1);//->where('deleted_at', NULL);
+		$Query				=	Variable::query()->whereIn('active',array(1, 0));//->where('deleted_at', NULL);
 		
 		$request['cName']	=	trim($request['cName']);
 		if($request['cName'])
