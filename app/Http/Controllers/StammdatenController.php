@@ -123,7 +123,7 @@ class StammdatenController extends Controller
 
 		//$cases 					= 	Stammdaten::find($input['GID']);
 		$data 	= Stammdaten::query()->leftJoin('mab_monthly_data', 
-		'stammdaten.id', '=', 'mab_monthly_data.case_id')->join('variables','variables.id', '=', 'mab_monthly_data.mab')
+		'stammdaten.id', '=', 'mab_monthly_data.case_id')->leftJoin('variables','variables.id', '=', 'mab_monthly_data.mab')
 		->where("stammdaten.id",$input['GID'])->get();
 		$view_data				=	NULL;
 		if($data)
