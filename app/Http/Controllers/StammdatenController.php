@@ -14,7 +14,7 @@ use Carbon\Carbon;
 class StammdatenController extends Controller
 {
 	
-	private $dbField_array		=	array('case_name'=>'case_name', 'address'=>'address', 'plz'=>'plz', 'postcode'=>'postcode','km_entry'=>'km_entry','rech_status'=>'rech_status','variable_id'=>'variable_id','status'=>1,'km_entry_non'=>'km_entry_non','km_entry'=>'km_entry','stand_der'=>'stand_der','apply_alternate_rates'=>'apply_alternate_rates','sachkosten'=>'sachkosten','letzter'=>'letzter','nachster'=>'nachster','start_date'=>'start_date','approval_until_date'=>'approval_until_date','invoice_show_start_date'=>'invoice_show_start_date','stopped_date'=>'stopped_date','status'=>'status','km_charge'=>'km_charge','start_date'=>'start_date');
+	private $dbField_array		=	array('case_name'=>'case_name', 'address'=>'address', 'plz'=>'plz', 'postcode'=>'postcode','km_entry'=>'km_entry','rech_status'=>'rech_status','variable_id'=>'variable_id','status'=>1,'km_entry_non'=>'km_entry_non','km_entry'=>'km_entry','stand_der'=>'stand_der','apply_alternate_rates'=>'apply_alternate_rates','sachkosten'=>'sachkosten','letzter'=>'letzter','nachster'=>'nachster','start_date'=>'start_date','approval_until_date'=>'approval_until_date','invoice_show_start_date'=>'invoice_show_start_date','stopped_date'=>'stopped_date','status'=>'status','km_charge'=>'km_charge','start_date'=>'start_date','show_in_km_entry'=>'show_in_km_entry','km_hide'=>'km_hide','ignore_kunde'=>'ignore_kunde');
 	private $GridField_array	=	array('GID'=>'id', 'cName'=>'case_name', 'cAddress'=>'address', 'cPlz'=>'plz',  'cPostcode'=>'postcode', 'Status'=>'status');
 	private $GridTitle_array	=	array('cName'=>'Case name', 'cAddress'=>'Address', 'cPlz'=>'Plz',  'cPostcode'=>'Postcode', 'Status'=>'Status');
 	
@@ -134,8 +134,10 @@ class StammdatenController extends Controller
 				{
 					$view_data[$grd_field]	=	$data1[$db_field];
 				}
-				$view_data['mab_details'][]	=	array('case_mahan_id'=>$data1['mab'],
-				'case_mahan'=>$data1['name'],'date_till_mab'=>$data1['date_from']);
+				if(!empty($data1['mab'])){
+					$view_data['mab_details'][]	=	array('case_mahan_id'=>$data1['mab'],
+					'case_mahan'=>$data1['name'],'date_till_mab'=>$data1['date_from']);
+				}
             }
 			
 			return $view_data;
@@ -218,12 +220,14 @@ class StammdatenController extends Controller
 				    $mabDel = MabMonthlyData::where('case_id', $cases->id);
                     $mabDel->delete();
 					foreach($mab_details as $mKey=>$mVal){
-						$MabData_array = array();
-						$MabData_array['case_id']=$cases->id;
-						$MabData_array['date_from']=$mVal['date_till_mab_p'];
-						$MabData_array['mab']=$mVal['case_mahan'];
-						$MabData_array['admin_id']=1;
-						$mab = MabMonthlyData::create($MabData_array);
+						if(!empty($mVal['date_till_mab_p'])){
+							$MabData_array = array();
+							$MabData_array['case_id']=$cases->id;
+							$MabData_array['date_from']=$mVal['date_till_mab_p'];
+							$MabData_array['mab']=$mVal['case_mahan'];
+							$MabData_array['admin_id']=1;
+							$mab = MabMonthlyData::create($MabData_array);
+						}
 					}
 			    }
 				// return response()->json(['GID' => $user->id, 'message' => 'UPDATED'], 201);
@@ -245,12 +249,14 @@ class StammdatenController extends Controller
 				if (is_array($mab_details) || is_object($mab_details))
 				{
 					foreach($mab_details as $mKey=>$mVal){
-						$MabData_array = array();
-						$MabData_array['case_id']=$cases->id;
-						$MabData_array['date_from']=$mVal['date_till_mab_p'];
-						$MabData_array['mab']=$mVal['case_mahan'];
-						$MabData_array['admin_id']=1;
-						$mab = MabMonthlyData::create($MabData_array);
+						if(!empty($mVal['date_till_mab_p'])){
+							$MabData_array = array();
+							$MabData_array['case_id']=$cases->id;
+							$MabData_array['date_from']=$mVal['date_till_mab_p'];
+							$MabData_array['mab']=$mVal['case_mahan'];
+							$MabData_array['admin_id']=1;
+							$mab = MabMonthlyData::create($MabData_array);
+						}
 					}
 			    }
 				$msg	=	'CREATED';
