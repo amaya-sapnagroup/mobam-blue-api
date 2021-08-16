@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use App\Models\Stammdaten;
+use App\Models\MabMonthlyData;
 use Validator;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
@@ -13,7 +14,7 @@ use Carbon\Carbon;
 class StammdatenController extends Controller
 {
 	
-	private $dbField_array		=	array('case_name'=>'case_name', 'address'=>'address', 'plz'=>'plz', 'postcode'=>'postcode','km_entry'=>'km_entry','rech_status'=>'rech_status','variable_id'=>'variable_id','status'=>1,'km_entry_non'=>'km_entry_non','km_entry'=>'km_entry','stand_der'=>'stand_der','apply_alternate_rates'=>'apply_alternate_rates','sachkosten'=>'sachkosten','letzter'=>'letzter','nachster'=>'nachster','start_date'=>'start_date','approval_until_date'=>'approval_until_date','invoice_show_start_date'=>'invoice_show_start_date','stopped_date'=>'stopped_date','status'=>'status','km_charge'=>'km_charge','start_date'=>'start_date');
+	private $dbField_array		=	array('case_name'=>'case_name', 'address'=>'address', 'plz'=>'plz', 'postcode'=>'postcode','km_entry'=>'km_entry','rech_status'=>'rech_status','variable_id'=>'variable_id','status'=>1,'km_entry_non'=>'km_entry_non','km_entry'=>'km_entry','stand_der'=>'stand_der','apply_alternate_rates'=>'apply_alternate_rates','sachkosten'=>'sachkosten','letzter'=>'letzter','nachster'=>'nachster','start_date'=>'start_date','approval_until_date'=>'approval_until_date','invoice_show_start_date'=>'invoice_show_start_date','stopped_date'=>'stopped_date','status'=>'status','km_charge'=>'km_charge','start_date'=>'start_date','show_in_km_entry'=>'show_in_km_entry','km_hide'=>'km_hide','ignore_kunde'=>'ignore_kunde');
 	private $GridField_array	=	array('GID'=>'id', 'cName'=>'case_name', 'cAddress'=>'address', 'cPlz'=>'plz',  'cPostcode'=>'postcode', 'Status'=>'status');
 	private $GridTitle_array	=	array('cName'=>'Case name', 'cAddress'=>'Address', 'cPlz'=>'Plz',  'cPostcode'=>'Postcode', 'Status'=>'Status');
 	
@@ -31,7 +32,10 @@ class StammdatenController extends Controller
 	public function list(Request $request)
 	{
 		
-		$Query				=	Stammdaten::query()->where('status',1);//->where('deleted_at', NULL);
+
+
+
+		$Query				=	Stammdaten::query()->whereIn('status',array(1, 0));//->where('deleted_at', NULL);
 		
 		$request['cName']	=	trim($request['cName']);
 		if($request['cName'])
@@ -117,14 +121,24 @@ class StammdatenController extends Controller
         }
 
 
-		$cases 					= 	Stammdaten::find($input['GID']);
+		//$cases 					= 	Stammdaten::find($input['GID']);
+		$data 	= Stammdaten::query()->leftJoin('mab_monthly_data', 
+		'stammdaten.id', '=', 'mab_monthly_data.case_id')->leftJoin('variables','variables.id', '=', 'mab_monthly_data.mab')
+		->where("stammdaten.id",$input['GID'])->get();
 		$view_data				=	NULL;
-		if($cases)
+		if($data)
 		{
-			foreach($this->dbField_array as $grd_field=>$db_field)
-			{
-				$view_data[$grd_field]	=	$cases[$db_field];
-			}
+			foreach($data as $k1=>$data1)
+  			{
+				foreach($this->dbField_array as $grd_field=>$db_field)
+				{
+					$view_data[$grd_field]	=	$data1[$db_field];
+				}
+				if(!empty($data1['mab'])){
+					$view_data['mab_details'][]	=	array('case_mahan_id'=>$data1['mab'],
+					'case_mahan'=>$data1['name'],'date_till_mab'=>$data1['date_from']);
+				}
+            }
 			
 			return $view_data;
 		}
@@ -199,7 +213,23 @@ class StammdatenController extends Controller
 					}
 				}
 				$cases->save();
-				
+				$mab_details = $input['mab_details'];
+				$mab_details = json_decode($mab_details, true);
+				if (is_array($mab_details) || is_object($mab_details))
+				{
+				    $mabDel = MabMonthlyData::where('case_id', $cases->id);
+                    $mabDel->delete();
+					foreach($mab_details as $mKey=>$mVal){
+						if(!empty($mVal['date_till_mab_p'])){
+							$MabData_array = array();
+							$MabData_array['case_id']=$cases->id;
+							$MabData_array['date_from']=$mVal['date_till_mab_p'];
+							$MabData_array['mab']=$mVal['case_mahan'];
+							$MabData_array['admin_id']=1;
+							$mab = MabMonthlyData::create($MabData_array);
+						}
+					}
+			    }
 				// return response()->json(['GID' => $user->id, 'message' => 'UPDATED'], 201);
 				
 				$msg	=	'UPDATED';
@@ -214,7 +244,21 @@ class StammdatenController extends Controller
 				$upd_cases = Stammdaten::find($cases->id);
 				$upd_cases->case_ref_id	= $case_ref_id + 1;
 				$upd_cases->save();
-
+                $mab_details = $input['mab_details'];
+				$mab_details = json_decode($mab_details, true);
+				if (is_array($mab_details) || is_object($mab_details))
+				{
+					foreach($mab_details as $mKey=>$mVal){
+						if(!empty($mVal['date_till_mab_p'])){
+							$MabData_array = array();
+							$MabData_array['case_id']=$cases->id;
+							$MabData_array['date_from']=$mVal['date_till_mab_p'];
+							$MabData_array['mab']=$mVal['case_mahan'];
+							$MabData_array['admin_id']=1;
+							$mab = MabMonthlyData::create($MabData_array);
+						}
+					}
+			    }
 				$msg	=	'CREATED';
 			}
 			return response()->json(['GID' => $cases->id, 'message' => $msg], 201);

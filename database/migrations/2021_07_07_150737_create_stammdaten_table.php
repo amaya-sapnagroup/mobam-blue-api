@@ -21,7 +21,7 @@ class CreateStammdatenTable extends Migration
             $table->string('plz');
             $table->string('postcode');
             $table->string('km_entry');
-            $table->enum('show_in_km_entry',array(1, 0));
+            $table->tinyInteger('show_in_km_entry');
             $table->string('rech_status');
             $table->unsignedBigInteger('variable_id')->index();
             $table->unsignedBigInteger('km');
