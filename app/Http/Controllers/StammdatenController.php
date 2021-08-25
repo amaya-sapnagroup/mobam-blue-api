@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use App\Models\Stammdaten;
 use App\Models\MabMonthlyData;
+use App\Models\CaseMonthlyData;
 use Validator;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
@@ -123,8 +124,8 @@ class StammdatenController extends Controller
 
 		//$cases 					= 	Stammdaten::find($input['GID']);
 		$data 	= Stammdaten::query()->leftJoin('mab_monthly_data', 
-		'stammdaten.id', '=', 'mab_monthly_data.case_id')->leftJoin('variables','variables.id', '=', 'mab_monthly_data.mab')
-		->where("stammdaten.id",$input['GID'])->get();
+		'stammdaten.id', '=', 'mab_monthly_data.case_id')->leftJoin('variables','variables.id', '=', 'mab_monthly_data.mab')->leftJoin('case_monthly_data','stammdaten.id', '=', 'case_monthly_data.case_id')
+		->where("stammdaten.id",$input['GID'])->selectRaw('stammdaten.*,mab_monthly_data.*,case_monthly_data.*,variables.*,mab_monthly_data.id as mab_mon_id,mab_monthly_data.date_from as date_till_mab,case_monthly_data.id as case_mon_id')->get();
 		$view_data				=	NULL;
 		if($data)
 		{
@@ -135,8 +136,12 @@ class StammdatenController extends Controller
 					$view_data[$grd_field]	=	$data1[$db_field];
 				}
 				if(!empty($data1['mab'])){
-					$view_data['mab_details'][]	=	array('case_mahan_id'=>$data1['mab'],
-					'case_mahan'=>$data1['name'],'date_till_mab'=>$data1['date_from']);
+					$view_data['mab_details'][$data1['mab_mon_id']]	=	array('case_mahan_id'=>$data1['mab'],
+					'case_mahan'=>$data1['name'],'date_till_mab'=>$data1['date_till_mab']);
+				}
+				if(!empty($data1['case_studen'])){
+					$view_data['case_details'][$data1['case_mon_id']]	=	array('case_studen'=>$data1['case_studen'],
+					'case_studen_label'=>$data1['case_studen'],'date_till'=>$data1['date_till'],'date_from'=>$data1['date_from'],'month_hours_user'=>$data1['month_hours_user']);
 				}
             }
 			
@@ -230,6 +235,25 @@ class StammdatenController extends Controller
 						}
 					}
 			    }
+
+				$case_details = $input['case_details'];
+				$case_details = json_decode($case_details, true);
+				if (is_array($case_details) || is_object($case_details))
+				{
+				    $caseDel = CaseMonthlyData::where('case_id', $cases->id);
+                    $caseDel->delete();
+					foreach($case_details as $mKey=>$mVal){
+						$CaseData_array = array();
+						$CaseData_array['case_id']=$cases->id;
+						$CaseData_array['month_hours_user']=$mVal['month_hours_user'];
+						$CaseData_array['date_from']=$mVal['date_from_p'];
+						$CaseData_array['date_till']=$mVal['date_till_p'];
+						$CaseData_array['case_studen']=$mVal['case_studen_label'];
+						$CaseData_array['for_task']=12;
+						$CaseData_array['admin_id']=1;
+						$casMon = CaseMonthlyData::create($CaseData_array);
+					}
+			    }
 				// return response()->json(['GID' => $user->id, 'message' => 'UPDATED'], 201);
 				
 				$msg	=	'UPDATED';
@@ -259,6 +283,26 @@ class StammdatenController extends Controller
 						}
 					}
 			    }
+
+				$case_details = $input['case_details'];
+				$case_details = json_decode($case_details, true);
+				if (is_array($case_details) || is_object($case_details))
+				{
+					foreach($case_details as $mKey=>$mVal){
+						if(!empty($mVal['date_from_p']) && !empty($mVal['date_till_p'])){
+							$CaseData_array = array();
+							$CaseData_array['case_id']=$cases->id;
+							$CaseData_array['month_hours_user']=$mVal['month_hours_user'];
+							$CaseData_array['date_from']=$mVal['date_from_p'];
+							$CaseData_array['date_till']=$mVal['date_till_p'];
+							$CaseData_array['case_studen']=$mVal['case_studen_label'];
+							$CaseData_array['for_task']=12;
+							$CaseData_array['admin_id']=1;
+							$casMon = CaseMonthlyData::create($CaseData_array);
+						}
+					}
+			    }
+
 				$msg	=	'CREATED';
 			}
 			return response()->json(['GID' => $cases->id, 'message' => $msg], 201);

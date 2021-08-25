@@ -13,8 +13,8 @@ class JugendamtController extends Controller
 {
 	
 	private $dbField_array		=	array('name'=>'name', 'address'=>'address', 'postcode'=>'postcode', 'town'=>'town','tel_office'=>'tel_office','fax'=>'fax','comments'=>'comments','satz'=>'satz','km_judge'=>'km_judge','customer_account'=>'customer_account','name1'=>'name1','mod_check'=>'mod_check','km_selecttick'=>'km_selecttick','active'=>'active');
-	private $GridField_array	=	array('GID'=>'id', 'name'=>'name', 'address'=>'address', 'postcode'=>'postcode');
-	private $GridTitle_array	=	array('name'=>'Jugendamt', 'address'=>'Adresse', 'postcode'=>'Postleitzahl');
+	private $GridField_array	=	array('GID'=>'id', 'name'=>'name', 'address'=>'address', 'postcode'=>'postcode','Active'=>'active');
+	private $GridTitle_array	=	array('name'=>'Jugendamt', 'address'=>'Adresse', 'postcode'=>'Postleitzahl','Active'=>'Active');
 	public function getDBFields($input)
 	{
 		foreach($input as $key=>$value)
@@ -27,7 +27,7 @@ class JugendamtController extends Controller
 	}
 	public function list(Request $request)
 	{
-		$Query				=	Jugendamt::query()->where('active',1);//->where('deleted_at', NULL);
+		$Query				=	Jugendamt::query()->whereIn('active',array(1, 0));//->where('deleted_at', NULL);
 		
 		$request['name']	=	trim($request['name']);
 		if($request['name'])

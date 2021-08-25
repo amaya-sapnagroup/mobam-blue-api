@@ -13,8 +13,8 @@ class ContactPartnerController extends Controller
 {
     	
 	private $dbField_array		=	array('jugendamt_id'=>'jugendamt_id', 'category'=>'category', 'surname'=>'surname', 'first_name'=>'first_name','direct_number'=>'direct_number','mobile'=>'mobile','email'=>'email','fax'=>'fax','active'=>'active');
-	private $GridField_array	=	array('GID'=>'id', 'surname'=>'surname', 'first_name'=>'first_name', 'email'=>'email');
-	private $GridTitle_array	=	array('surname'=>'Name', 'first_name'=>'Vorname', 'email'=>'E-Mail');
+	private $GridField_array	=	array('GID'=>'id', 'surname'=>'surname', 'first_name'=>'first_name', 'email'=>'email','Active'=>'active');
+	private $GridTitle_array	=	array('surname'=>'Name', 'first_name'=>'Vorname', 'email'=>'E-Mail','Active'=>'Active');
 	public function getDBFields($input)
 	{
 		foreach($input as $key=>$value)
@@ -27,7 +27,7 @@ class ContactPartnerController extends Controller
 	}
 	public function list(Request $request)
 	{
-		$Query				=	ContactPartner::query()->where('active',1);//->where('deleted_at', NULL);
+		$Query				=	ContactPartner::query()->whereIn('active',array(1, 0));//->where('deleted_at', NULL);
 		
 		$request['surname']	=	trim($request['surname']);
 		if($request['surname'])
@@ -100,7 +100,7 @@ class ContactPartnerController extends Controller
 
 		//ContactPartner::find()$input['GID']
 		$data 	= ContactPartner::query()->join('jugendamt', 
-		'ansprechpartner.jugendamt_id', '=', 'jugendamt.id')->where("ansprechpartner.id",$input['GID'])->get();
+		'ansprechpartner.jugendamt_id', '=', 'jugendamt.id')->where("ansprechpartner.id",$input['GID'])->selectRaw('ansprechpartner.*,jugendamt.id,jugendamt.name')->get();
 		$view_data				=	NULL;
 		if($data)
 		{
