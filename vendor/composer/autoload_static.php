@@ -649,6 +649,7 @@ class ComposerStaticInitaafd3ddb87bf220a68a0cd3360258227
         'App\\Jobs\\ExampleJob' => __DIR__ . '/../..' . '/app/Jobs/ExampleJob.php',
         'App\\Jobs\\Job' => __DIR__ . '/../..' . '/app/Jobs/Job.php',
         'App\\Listeners\\ExampleListener' => __DIR__ . '/../..' . '/app/Listeners/ExampleListener.php',
+        'App\\Models\\CaseMonthlyData' => __DIR__ . '/../..' . '/app/Models/CaseMonthlyData.php',
         'App\\Models\\ContactPartner' => __DIR__ . '/../..' . '/app/Models/ContactPartner.php',
         'App\\Models\\Jugendamt' => __DIR__ . '/../..' . '/app/Models/Jugendamt.php',
         'App\\Models\\MabMonthlyData' => __DIR__ . '/../..' . '/app/Models/MabMonthlyData.php',

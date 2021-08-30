@@ -26,6 +26,7 @@ return array(
     'App\\Jobs\\ExampleJob' => $baseDir . '/app/Jobs/ExampleJob.php',
     'App\\Jobs\\Job' => $baseDir . '/app/Jobs/Job.php',
     'App\\Listeners\\ExampleListener' => $baseDir . '/app/Listeners/ExampleListener.php',
+    'App\\Models\\CaseMonthlyData' => $baseDir . '/app/Models/CaseMonthlyData.php',
     'App\\Models\\ContactPartner' => $baseDir . '/app/Models/ContactPartner.php',
     'App\\Models\\Jugendamt' => $baseDir . '/app/Models/Jugendamt.php',
     'App\\Models\\MabMonthlyData' => $baseDir . '/app/Models/MabMonthlyData.php',
