@@ -124,4 +124,7 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	
 	$router->options('/v1/variable/data/varDropDownList','VariablesController@varDropDownList');
 	$router->post('/v1/variable/data/varDropDownList','VariablesController@varDropDownList');
+
+	$router->options('/v1/contactPartner/data/cpDropDownList/{GID}','ContactPartnerController@cpDropDownList');
+	$router->post('/v1/contactPartner/data/cpDropDownList/{GID}','ContactPartnerController@cpDropDownList');
 });

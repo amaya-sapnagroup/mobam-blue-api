@@ -121,6 +121,26 @@ class ContactPartnerController extends Controller
 		}
 	}
 
+	public function cpDropDownList($GID)
+	{
+		$Query	= ContactPartner::where([
+			['active', '=', 1],
+			['jugendamt_id', '=', $GID]
+		]);
+		$Query->orderBy('first_name', 'asc');
+		// Get the results and return them.
+		$data_array		=	$Query->get();
+		
+		$dropdown_data	=	array();
+		foreach($data_array as $k1=>$data)
+		{
+			$dropdown_data[$data['id']]	=	$data['first_name'];	
+		}
+		
+		return $dropdown_data;
+		
+	}
+	
 	public function delete($GID)
     {
 		$input['GID'] 					= 	$GID;

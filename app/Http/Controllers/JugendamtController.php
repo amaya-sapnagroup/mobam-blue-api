@@ -140,7 +140,7 @@ class JugendamtController extends Controller
 	}
 	public function jugDropDownList(Request $request)
 	{
-		$Query				=	Jugendamt::where('mod_check', 1);
+		$Query				=	Jugendamt::where('active', 1);
 		$Query->orderBy('name', 'asc');
 		// Get the results and return them.
 		$data_array		=	$Query->get();
