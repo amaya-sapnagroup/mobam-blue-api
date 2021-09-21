@@ -378,4 +378,21 @@ class UsersController extends Controller
             );
 		}
 	}
+
+	public function userDropDownList(Request $request)
+	{
+		$Query				=	User::where('status', 1);
+		$Query->orderBy('first_name', 'asc');
+		// Get the results and return them.
+		$data_array		=	$Query->get();
+		
+		$dropdown_data	=	array();
+		foreach($data_array as $k1=>$data)
+		{
+			$dropdown_data[$data['id']]	=	$data['first_name']." ".$data['last_name'];	
+		}
+		
+		return $dropdown_data;
+		
+	}
 }

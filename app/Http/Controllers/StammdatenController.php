@@ -17,7 +17,7 @@ use Carbon\Carbon;
 class StammdatenController extends Controller
 {
 	
-	private $dbField_array		=	array('case_name'=>'case_name', 'address'=>'address', 'plz'=>'plz', 'postcode'=>'postcode','km_entry'=>'km_entry','rech_status'=>'rech_status','variable_id'=>'variable_id','status'=>1,'km_entry_non'=>'km_entry_non','km_entry'=>'km_entry','stand_der'=>'stand_der','apply_alternate_rates'=>'apply_alternate_rates','sachkosten'=>'sachkosten','letzter'=>'letzter','nachster'=>'nachster','start_date'=>'start_date','approval_until_date'=>'approval_until_date','invoice_show_start_date'=>'invoice_show_start_date','stopped_date'=>'stopped_date','status'=>'status','km_charge'=>'km_charge','start_date'=>'start_date','show_in_km_entry'=>'show_in_km_entry','km_hide'=>'km_hide','ignore_kunde'=>'ignore_kunde','eingestellt_status'=>'eingestellt_status');
+	private $dbField_array		=	array('case_name'=>'case_name', 'address'=>'address', 'plz'=>'plz', 'postcode'=>'postcode','km_entry'=>'km_entry','rech_status'=>'rech_status','variable_id'=>'variable_id','status'=>1,'km_entry_non'=>'km_entry_non','km_entry'=>'km_entry','stand_der'=>'stand_der','apply_alternate_rates'=>'apply_alternate_rates','sachkosten'=>'sachkosten','letzter'=>'letzter','nachster'=>'nachster','start_date'=>'start_date','approval_until_date'=>'approval_until_date','invoice_show_start_date'=>'invoice_show_start_date','stopped_date'=>'stopped_date','status'=>'status','km_charge'=>'km_charge','start_date'=>'start_date','show_in_km_entry'=>'show_in_km_entry','km_hide'=>'km_hide','ignore_kunde'=>'ignore_kunde','eingestellt_status'=>'eingestellt_status','social_worker_id'=>'social_worker_id','admin_id'=>'admin_id');
 	private $GridField_array	=	array('GID'=>'id', 'cName'=>'case_name', 'cAddress'=>'address', 'cPlz'=>'plz',  'cPostcode'=>'postcode', 'Status'=>'status');
 	private $GridTitle_array	=	array('cName'=>'Case name', 'cAddress'=>'Address', 'cPlz'=>'Plz',  'cPostcode'=>'Postcode', 'Status'=>'Status');
 	
@@ -126,8 +126,8 @@ class StammdatenController extends Controller
 
 		//$cases 					= 	Stammdaten::find($input['GID']);
 		$data 	= Stammdaten::query()->leftJoin('mab_monthly_data', 
-		'stammdaten.id', '=', 'mab_monthly_data.case_id')->leftJoin('variables','variables.id', '=', 'mab_monthly_data.mab')->leftJoin('case_monthly_data','stammdaten.id', '=', 'case_monthly_data.case_id')->leftJoin('judge_monthly_data','stammdaten.id', '=', 'judge_monthly_data.case_id')->leftJoin('jugendamt','jugendamt.id', '=', 'judge_monthly_data.judge')->leftJoin('ansprechpartner','ansprechpartner.id', '=', 'judge_monthly_data.judgeAsd')->leftJoin('hour_rate_monthly_data','stammdaten.id', '=', 'hour_rate_monthly_data.case_id')
-		->where("stammdaten.id",$input['GID'])->selectRaw('stammdaten.*,mab_monthly_data.*,case_monthly_data.*,variables.*,judge_monthly_data.*,hour_rate_monthly_data.*,mab_monthly_data.id as mab_mon_id,mab_monthly_data.date_from as date_till_mab,case_monthly_data.id as case_mon_id,case_monthly_data.date_from as case_date_from,case_monthly_data.date_till as case_date_till,judge_monthly_data.id as judge_mon_id,judge_monthly_data.date_from as date_till_judge,jugendamt.name as case_judge_label,ansprechpartner.first_name as case_asd_label,hour_rate_monthly_data.id as hour_mon_id,hour_rate_monthly_data.date_from as date_till_user')->get();
+		'stammdaten.id', '=', 'mab_monthly_data.case_id')->leftJoin('variables','variables.id', '=', 'mab_monthly_data.mab')->leftJoin('case_monthly_data','stammdaten.id', '=', 'case_monthly_data.case_id')->leftJoin('judge_monthly_data','stammdaten.id', '=', 'judge_monthly_data.case_id')->leftJoin('jugendamt','jugendamt.id', '=', 'judge_monthly_data.judge')->leftJoin('ansprechpartner','ansprechpartner.id', '=', 'judge_monthly_data.judgeAsd')->leftJoin('users as u1','u1.id', '=', 'stammdaten.social_worker_id')->leftJoin('users as u2','u2.id', '=', 'stammdaten.admin_id')
+		->where("stammdaten.id",$input['GID'])->selectRaw('stammdaten.*,mab_monthly_data.*,case_monthly_data.*,variables.*,judge_monthly_data.*,mab_monthly_data.id as mab_mon_id,mab_monthly_data.date_from as date_till_mab,case_monthly_data.id as case_mon_id,case_monthly_data.date_from as case_date_from,case_monthly_data.date_till as case_date_till,judge_monthly_data.id as judge_mon_id,judge_monthly_data.date_from as date_till_judge,jugendamt.name as case_judge_label,ansprechpartner.first_name as case_asd_label,u1.first_name as fname_det,u1.last_name as lname_det,u2.id as auser_id,u2.first_name as faname_det,u2.last_name as laname_det')->get();
 		$view_data				=	NULL;
 		if($data)
 		{
@@ -137,6 +137,9 @@ class StammdatenController extends Controller
 				{
 					$view_data[$grd_field]	=	$data1[$db_field];
 				}
+				$view_data['social_worker_id_label']	=	$data1['fname_det']." ".$data1['lname_det'];
+				$view_data['admin_id']	=	$data1['auser_id'];
+				$view_data['admin_id_label']	=	$data1['faname_det']." ".$data1['laname_det'];
 				if(!empty($data1['mab'])){
 					$view_data['mab_details'][$data1['mab_mon_id']]	=	array('case_mahan_id'=>$data1['mab'],
 					'case_mahan'=>$data1['name'],'date_till_mab'=>$data1['date_till_mab']);
@@ -149,10 +152,10 @@ class StammdatenController extends Controller
 					$view_data['judge_details'][$data1['judge_mon_id']]	=	array('date_till_judge'=>$data1['date_till_judge'],
 					'case_judge'=>$data1['judge'],'case_judge_label'=>$data1['case_judge_label'],'case_asd'=>$data1['judgeAsd'],'case_asd_label'=>$data1['case_asd_label']);
 				}
-				if(!empty($data1['user_name'])){
+				/*if(!empty($data1['user_name'])){
 					$view_data['hour_details'][$data1['hour_mon_id']]	=	array('date_till_user'=>$data1['date_till_user'],
 					'user_name'=>$data1['user_name'],'hourly_rate'=>$data1['hourly_rate']);
-				}
+				}*/
             }
 			
 			return $view_data;
@@ -285,7 +288,7 @@ class StammdatenController extends Controller
 						}
 					}
 			    }
-				$hour_details = $input['hour_details'];
+				/*$hour_details = $input['hour_details'];
 				$hour_details = json_decode($hour_details, true);
 				if (is_array($hour_details) || is_object($hour_details))
 				{
@@ -302,7 +305,7 @@ class StammdatenController extends Controller
 							$hourMon = HourRateMonthlyData::create($hourData_array);
 						}
 					}
-			    }
+			    }*/
 				// return response()->json(['GID' => $user->id, 'message' => 'UPDATED'], 201);
 				
 				$msg	=	'UPDATED';
@@ -369,7 +372,7 @@ class StammdatenController extends Controller
 					}
 			    }
 				
-				$hour_details = $input['hour_details'];
+				/*$hour_details = $input['hour_details'];
 				$hour_details = json_decode($hour_details, true);
 				if (is_array($hour_details) || is_object($hour_details))
 				{
@@ -384,7 +387,7 @@ class StammdatenController extends Controller
 							$hourMon = HourRateMonthlyData::create($hourData_array);
 						}
 					}
-			    }
+			    }*/
 
 				$msg	=	'CREATED';
 			}
