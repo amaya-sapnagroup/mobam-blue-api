@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use App\Models\Jugendamt;
+use App\Models\Rate;
+use App\Models\Tatig;
 use Validator;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
@@ -100,14 +102,27 @@ class JugendamtController extends Controller
 
 
 		$data 					= 	Jugendamt::find($input['GID']);
+		$data 	= Jugendamt::query()->leftJoin('rates', 
+		'jugendamt.id', '=', 'rates.main_id')->leftJoin('tatig', 
+		'jugendamt.id', '=', 'tatig.judgement_id')
+		->where("jugendamt.id",$input['GID'])->selectRaw('jugendamt.*,rates.*,rates.id as rates_id,rates.km_judge as km_judge_rates,tatig.id as tatig_id,tatig.name as tatig_name')->get();
 		$view_data				=	NULL;
 		if($data)
 		{
-			foreach($this->dbField_array as $grd_field=>$db_field)
-			{
-				$view_data[$grd_field]	=	$data[$db_field];
+			foreach($data as $k1=>$data1)
+  			{
+				foreach($this->dbField_array as $grd_field=>$db_field)
+				{
+					$view_data[$grd_field]	=	$data1[$db_field];
+				}
+				if(!empty($data1['rate_val'])){
+					$view_data['rate_details'][$data1['rates_id']]	=	array('valid_from'=>$data1['valid_from'],
+					'rate_val'=>$data1['rate_val'],'km_judge'=>$data1['km_judge']);
+				}
+				if(!empty($data1['tatig_name'])){
+					$view_data['tatig_details'][$data1['tatig_id']]	=	array('tatig_name'=>$data1['tatig_name']);
+				}
 			}
-			
 			return $view_data;
 		}
 		else
@@ -186,11 +201,79 @@ class JugendamtController extends Controller
 					}
 				}
 				$workOffice->save();
+				$rate_details = $input['rate_details'];
+				$rate_details = json_decode($rate_details, true);
+				if (is_array($rate_details) || is_object($rate_details))
+				{
+				    $rateDel = Rate::where('main_id', $workOffice->id);
+                    $rateDel->delete();
+					foreach($rate_details as $mKey=>$mVal){
+						if(!empty($mVal['valid_from_p'])){
+							$rateData_array = array();
+							$rateData_array['main_id']=$workOffice->id;
+							$rateData_array['valid_from']=$mVal['valid_from_p'];
+							$rateData_array['rate_val']=$mVal['rate_val'];
+							$rateData_array['km_judge']=$mVal['km_judge'];
+							$rateData_array['rate_for']=3;
+							$rateData_array['modified_by']=1;
+							$rateData_array['created_by']=1;
+							$rate_id = Rate::create($rateData_array);
+						}
+					}
+			    }
+				$tatig_details = $input['tatig_details'];
+				$tatig_details = json_decode($tatig_details, true);
+				if (is_array($tatig_details) || is_object($tatig_details))
+				{
+				    $tatigDel = Tatig::where('judgement_id', $workOffice->id);
+                    $tatigDel->delete();
+					foreach($tatig_details as $mKey=>$mVal){
+						if(!empty($mVal['tatig_name'])){
+							$tatigData_array = array();
+							$tatigData_array['name']=$mVal['tatig_name'];
+							$tatigData_array['judgement_id']=$workOffice->id;
+							$tatigData_array['judgement_name']=$workOffice->name;
+							$tatig_id = Tatig::create($tatigData_array);
+						}
+					}
+			    }
 				$msg	=	'UPDATED';
 			}
 			else
 			{
 				$workOffice = Jugendamt::create($field_array);
+				$rate_details = $input['rate_details'];
+				$rate_details = json_decode($rate_details, true);
+				if (is_array($rate_details) || is_object($rate_details))
+				{
+					foreach($rate_details as $mKey=>$mVal){
+						if(!empty($mVal['valid_from_p'])){
+							$rateData_array = array();
+							$rateData_array['main_id']=$workOffice->id;
+							$rateData_array['valid_from']=$mVal['valid_from_p'];
+							$rateData_array['rate_val']=$mVal['rate_val'];
+							$rateData_array['km_judge']=$mVal['km_judge'];
+							$rateData_array['rate_for']=3;
+							$rateData_array['modified_by']=1;
+							$rateData_array['created_by']=1;
+							$rate_id = Rate::create($rateData_array);
+						}
+					}
+			    }
+				$tatig_details = $input['tatig_details'];
+				$tatig_details = json_decode($tatig_details, true);
+				if (is_array($tatig_details) || is_object($tatig_details))
+				{
+					foreach($tatig_details as $mKey=>$mVal){
+						if(!empty($mVal['tatig_name'])){
+							$tatigData_array = array();
+							$tatigData_array['name']=$mVal['tatig_name'];
+							$tatigData_array['judgement_id']=$workOffice->id;
+							$tatigData_array['judgement_name']=$workOffice->name;
+							$tatig_id = Tatig::create($tatigData_array);
+						}
+					}
+			    }
 				$msg	=	'CREATED';
 			}
 			return response()->json(['GID' => $workOffice->id, 'message' => $msg], 201);

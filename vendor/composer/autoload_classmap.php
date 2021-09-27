@@ -28,6 +28,8 @@ return array(
     'App\\Listeners\\ExampleListener' => $baseDir . '/app/Listeners/ExampleListener.php',
     'App\\Models\\CaseMonthlyData' => $baseDir . '/app/Models/CaseMonthlyData.php',
     'App\\Models\\ContactPartner' => $baseDir . '/app/Models/ContactPartner.php',
+    'App\\Models\\HourRateMonthlyData' => $baseDir . '/app/Models/HourRateMonthlyData.php',
+    'App\\Models\\JudgeMonthlyData' => $baseDir . '/app/Models/JudgeMonthlyData.php',
     'App\\Models\\Jugendamt' => $baseDir . '/app/Models/Jugendamt.php',
     'App\\Models\\MabMonthlyData' => $baseDir . '/app/Models/MabMonthlyData.php',
     'App\\Models\\Module' => $baseDir . '/app/Models/Module.php',

@@ -651,6 +651,8 @@ class ComposerStaticInitaafd3ddb87bf220a68a0cd3360258227
         'App\\Listeners\\ExampleListener' => __DIR__ . '/../..' . '/app/Listeners/ExampleListener.php',
         'App\\Models\\CaseMonthlyData' => __DIR__ . '/../..' . '/app/Models/CaseMonthlyData.php',
         'App\\Models\\ContactPartner' => __DIR__ . '/../..' . '/app/Models/ContactPartner.php',
+        'App\\Models\\HourRateMonthlyData' => __DIR__ . '/../..' . '/app/Models/HourRateMonthlyData.php',
+        'App\\Models\\JudgeMonthlyData' => __DIR__ . '/../..' . '/app/Models/JudgeMonthlyData.php',
         'App\\Models\\Jugendamt' => __DIR__ . '/../..' . '/app/Models/Jugendamt.php',
         'App\\Models\\MabMonthlyData' => __DIR__ . '/../..' . '/app/Models/MabMonthlyData.php',
         'App\\Models\\Module' => __DIR__ . '/../..' . '/app/Models/Module.php',

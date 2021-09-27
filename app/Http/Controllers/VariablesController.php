@@ -172,9 +172,7 @@ class VariablesController extends Controller
 		
 		$input 					= 	$request->all();
 		$validfields_array		=	[
-										'name' => 'required|string|max:255',
-										'booking_acc_er' => 'required|string|max:255',
-										'booking_acc_er' => 'required|string|max:255',
+										'name' => 'required|string|max:255'
 									];
 		
 		$validator 				= 	Validator::make($input, $validfields_array);

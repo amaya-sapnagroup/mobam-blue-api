@@ -18,8 +18,8 @@ class StammdatenController extends Controller
 {
 	
 	private $dbField_array		=	array('case_name'=>'case_name', 'address'=>'address', 'plz'=>'plz', 'postcode'=>'postcode','km_entry'=>'km_entry','rech_status'=>'rech_status','variable_id'=>'variable_id','status'=>1,'km_entry_non'=>'km_entry_non','km_entry'=>'km_entry','stand_der'=>'stand_der','apply_alternate_rates'=>'apply_alternate_rates','sachkosten'=>'sachkosten','letzter'=>'letzter','nachster'=>'nachster','start_date'=>'start_date','approval_until_date'=>'approval_until_date','invoice_show_start_date'=>'invoice_show_start_date','stopped_date'=>'stopped_date','status'=>'status','km_charge'=>'km_charge','start_date'=>'start_date','show_in_km_entry'=>'show_in_km_entry','km_hide'=>'km_hide','ignore_kunde'=>'ignore_kunde','eingestellt_status'=>'eingestellt_status','social_worker_id'=>'social_worker_id','admin_id'=>'admin_id');
-	private $GridField_array	=	array('GID'=>'id', 'cName'=>'case_name', 'cAddress'=>'address', 'cPlz'=>'plz',  'cPostcode'=>'postcode', 'Status'=>'status');
-	private $GridTitle_array	=	array('cName'=>'Case name', 'cAddress'=>'Address', 'cPlz'=>'Plz',  'cPostcode'=>'Postcode', 'Status'=>'Status');
+	private $GridField_array	=	array('GID'=>'id', 'cName'=>'case_name', 'cAddress'=>'address', 'cPlz'=>'plz',  'cPostcode'=>'postcode','cSocialWorker'=>'social_worker_name','cAmt'=>'amt','cStartDate'=>'start_end_date','cAsd'=>'asd','Status'=>'status');
+	private $GridTitle_array	=	array('cName'=>'Case name', 'cAddress'=>'Address', 'cPlz'=>'Plz',  'cPostcode'=>'Postcode','cSocialWorker'=>'Betreuer','cAmt'=>'Amt','cStartDate'=>'Beginn','cAsd'=>'ASD','Status'=>'Status');
 	
 	public function getDBFields($input)
 	{
@@ -38,7 +38,7 @@ class StammdatenController extends Controller
 
 
 
-		$Query				=	Stammdaten::query()->whereIn('status',array(1, 0));//->where('deleted_at', NULL);
+		$Query				=	Stammdaten::query()->leftJoin('users','users.id', '=', 'stammdaten.social_worker_id')->leftJoin('judge_monthly_data','stammdaten.id', '=', 'judge_monthly_data.case_id')->leftJoin('jugendamt','jugendamt.id', '=', 'judge_monthly_data.judge')->leftJoin('ansprechpartner','ansprechpartner.id', '=', 'judge_monthly_data.judgeAsd')->whereIn('stammdaten.status',array(1, 0));//->where('deleted_at', NULL);
 		
 		$request['cName']	=	trim($request['cName']);
 		if($request['cName'])
@@ -64,13 +64,13 @@ class StammdatenController extends Controller
 			$Query->where('postcode', 'LIKE', "%{$request['cPostcode']}%");
 		}
 		
-		$total_data				=	$Query->get(DB::raw('count(id) as count_records'));
-		
+		$total_data				=	$Query->get(DB::raw('count(stammdaten.id) as count_records'));
+		$Query->groupBy('stammdaten.id');
 		// $reorder_by			=	$request['OrderBy'];
 		$request['Order']		=	(isset($request['Order']) && $request['Order']=='DESC')?'DESC':'ASC';
 		
 		
-		$request['OrderBy']		=	array_key_exists($request['OrderBy'], $this->dbField_array) ? $this->dbField_array[$request['OrderBy']] : 'id';
+		$request['OrderBy']		=	array_key_exists($request['OrderBy'], $this->dbField_array) ? $this->dbField_array[$request['OrderBy']] : 'stammdaten.id';
 		if(isset($request['OrderBy']))
 		{
 			$Query->orderBy($request['OrderBy'], $request['Order']);
@@ -86,6 +86,7 @@ class StammdatenController extends Controller
 		$Query->offset(($page-1) * $page_limit)->limit($page_limit);
 		
 		// Get the results and return them.
+		$Query->selectRaw('stammdaten.*,TRIM(CONCAT(DATE_FORMAT(stammdaten.start_date, "%d.%m.%Y"),\'\n\',DATE_FORMAT(stammdaten.approval_until_date,"%d.%m.%Y"))) as start_end_date,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as social_worker_name,GROUP_CONCAT(jugendamt.name SEPARATOR "\n") as amt,GROUP_CONCAT(ansprechpartner.first_name SEPARATOR "\n") as asd');
 		$data_array									=	$Query->get();
 		
 		$grid_data									=	array();
@@ -196,6 +197,8 @@ class StammdatenController extends Controller
 		// echo $user = $request->user()->modules;  exit;
 		
 		$input 					= 	$request->all();
+		$input['start_date'] = ($input['start_date'] != '') ? $input['start_date']:null;
+		$input['approval_until_date'] = ($input['approval_until_date'] != '') ? $input['start_date']:null;
 		/*$date = Carbon::parse($request->input('start_date'));
 		$input['start_date'] = $date->isoFormat('Y-m-d');
 		$date = Carbon::parse($request->input('approval_until_date'));
