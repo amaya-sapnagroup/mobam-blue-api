@@ -199,6 +199,14 @@ class StammdatenController extends Controller
 		$input 					= 	$request->all();
 		$input['start_date'] = ($input['start_date'] != '') ? $input['start_date']:null;
 		$input['approval_until_date'] = ($input['approval_until_date'] != '') ? $input['approval_until_date']:null;
+		
+		if($input['start_date'] == 'Invalid date'){
+			$input['start_date'] = null;
+		}
+		
+		if($input['approval_until_date'] == 'Invalid date'){
+			$input['approval_until_date'] = null;
+		}
 		/*$date = Carbon::parse($request->input('start_date'));
 		$input['start_date'] = $date->isoFormat('Y-m-d');
 		$date = Carbon::parse($request->input('approval_until_date'));
