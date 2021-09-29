@@ -86,7 +86,7 @@ class StammdatenController extends Controller
 		$Query->offset(($page-1) * $page_limit)->limit($page_limit);
 		
 		// Get the results and return them.
-		$Query->selectRaw('stammdaten.*,TRIM(CONCAT(DATE_FORMAT(stammdaten.start_date, "%d.%m.%Y"),\',\',DATE_FORMAT(stammdaten.approval_until_date,"%d.%m.%Y"))) as start_end_date,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as social_worker_name,GROUP_CONCAT(jugendamt.name) as amt,GROUP_CONCAT(ansprechpartner.first_name) as asd');
+		$Query->selectRaw('stammdaten.*,TRIM(CONCAT(DATE_FORMAT(stammdaten.start_date, "%d.%m.%Y"),\'SEPARATOR <br/>\',DATE_FORMAT(stammdaten.approval_until_date,"%d.%m.%Y"))) as start_end_date,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as social_worker_name,GROUP_CONCAT(jugendamt.name SEPARATOR "<br/>") as amt,GROUP_CONCAT(ansprechpartner.first_name SEPARATOR "<br/>") as asd');
 		$data_array									=	$Query->get();
 		
 		$grid_data									=	array();
