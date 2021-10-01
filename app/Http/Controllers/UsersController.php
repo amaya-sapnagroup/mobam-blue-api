@@ -15,10 +15,10 @@ use Illuminate\Support\Facades\DB;
 class UsersController extends Controller
 {
 	
-	private $User_DbField_array		=	array('FName'=>'first_name', 'SName'=>'last_name', 'Email'=>'email', 'Password'=>'password', 'UType'=>'user_type', 'GID'=>'id');
-	// private $User_GridField_array	=	array('GID'=>'id', 'FName'=>'first_name', 'SName'=>'last_name', 'Email'=>'email',  'UType'=>'user_type', 'CreatedDate'=>'created_at', 'UpdatedDate'=>'updated_at');
-	private $User_GridField_array	=	array('GID'=>'id', 'FName'=>'first_name', 'SName'=>'last_name', 'Email'=>'email',  'UType'=>'user_type', 'Status'=>'status');
-	private $User_GridTitle_array	=	array('FName'=>'First name', 'SName'=>'Last name', 'Email'=>'E-mail',  'UType'=>'User type', 'Status'=>'Status');
+	private $User_DbField_array		=	array('first_name'=>'first_name', 'last_name'=>'last_name', 'address'=>'address','postcode'=>'postcode','password'=>'password','repassword'=>'repassword','username'=>'username','tel_private'=>'tel_private','town'=>'town','tel_office'=>'tel_office','mobile'=>'mobile','fax'=>'fax','sallery'=>'sallery','satz_team'=>'satz_team','user_unter_date_show'=>'user_unter_date_show','status'=>'status','gender'=>'gender','week_days'=>'week_days','admin_type'=>'admin_type','unterstunden_check'=>'unterstunden_check');
+	
+	private $User_GridField_array	=	array('GID'=>'id', 'FName'=>'first_name', 'SName'=>'last_name',  'AName'=>'address','Status'=>'status');
+	private $User_GridTitle_array	=	array('FName'=>'First name', 'SName'=>'Last name','AName'=>'Adresse','Status'=>'Status');
 
 	public function getDBFields($input)
 	{
@@ -36,11 +36,7 @@ class UsersController extends Controller
 		
 		$Query				=	User::query();//->where('deleted_at', NULL);
 		
-		$request['Email']	=	trim($request['Email']);
-		if($request['Email'])
-		{
-			$Query->where('email', 'LIKE', "{$request['Email']}%");
-		}
+		
 		
 		$request['FName']	=	trim($request['FName']);
 		if($request['FName'])
@@ -112,44 +108,19 @@ class UsersController extends Controller
 		
 	}
 
-    public function save(Request $request)
-    {
-		// echo $user = $request->user()->modules;  exit;
-		
+    public function save(Request $request){
 		$input 					= 	$request->all();
 		$validfields_array		=	[
-										'FName' => 'required|string|max:255',
-										'SName' => 'required|string|max:255',
-										'Email' => 'required|string|email|max:255',
+										'first_name' => 'required|string|max:255',
+										//'Email' => 'required|string|email|max:255',										
 									];
 		
-			// echo "<pre>"; print_r($input);
-		/*if(!isset($input['GID']) || !$input['GID'] || ($input['GID'] && isset($input['Password']) && $input['Password']!='') )
-		{
-			$validfields_array['Password'] = 'required|string|min:6|confirmed';
-		}*/
-		
-
 		$validator 				= 	Validator::make($input, $validfields_array);
-        if($validator->fails())
+		if($validator->fails())
 		{
-            return response(['message' => 'Please enter required fields', 'errors' =>  $validator->errors(), 'status' => false], 422);
-        }
-
-        
-		
-		
-		/*if((array_key_exists('Password', $validfields_array) && $validfields_array['Password']) || (!isset($input['GID']) && !$input['GID']))
-		{
-			$input['Password'] 	= 	Hash::make($input['Password']);
-		}*/
-		
-		
-		
+			return response(['message' => 'Please enter required fields', 'errors' =>  $validator->errors(), 'status' => false], 422);
+		}
 		$field_array			=	$this->getDBFields($input);
-		
-		// echo "<pre>"; print_r($field_array);
-		
 		try 
 		{
 			
@@ -164,54 +135,27 @@ class UsersController extends Controller
 						$user->{$this->User_DbField_array[$key]} 	=	$val;
 					}
 				}
+				
 				$user->save();
-				
-				// return response()->json(['GID' => $user->id, 'message' => 'UPDATED'], 201);
-				
 				$msg	=	'UPDATED';
 			}
 			else
 			{
-				$field_array['password'] 	= 	Hash::make(Str::random(10));
-				$user 						= 	User::create($field_array);
-				$this->set_pwd_request($user->email);
+				$user 					= 	User::create($field_array);				
 				$msg	=	'CREATED';
-			}
-			
-			// Modules
-			if($user->user_type==1)#only for admin user
-			{
-				$Modules_array								=	array();
-				if(array_key_exists('Modules', $input) && array_key_exists('view', $input['Modules']))
-				{
-					foreach($input['Modules']['view'] as $module_id=>$view_perm)
-					{
-						$input['Modules']['edit'][$module_id]		=	($input['Modules']['edit'][$module_id] == 1)? 'Y' : 'N';
-						$input['Modules']['delete'][$module_id]		=	($input['Modules']['delete'][$module_id] == 1)? 'Y' : 'N';
-						
-						$Modules_array[$module_id]					=	array('view_perm'=>'Y', 'save_perm'=>$input['Modules']['edit'][$module_id], 'delete_perm'=>$input['Modules']['delete'][$module_id]);
-					}
-				}	
-				$user->modules()->sync($Modules_array);
 			}
 			return response()->json(['GID' => $user->id, 'message' => $msg], 201);
 			
         } 
 		catch (\Exception $e) 
 		{
-			if(strpos($e->errorInfo[2], 'Duplicate entry') !== false)
-			{
-				return response()->json(['message' => 'Something went wrong! E-mail already exists!!'], 409);
-			}
-			else
-			{
-				return response()->json(['message' => 'Something went wrong! Please try again later.'], 409);
-			}
-			// return response()->json(print_r($e, 1));
-            // return response()->json(['message' => 'Something went wrong! Ensure this E-mail is unique'], 409);
+			return response()->json(print_r($e, 1));
+			//print($e);
+			//return response()->json(['message' => 'Something went wrong! Please try again later.'], 409);			
         }
-    }  
-	
+	}
+
+
 	public function delete(Request $request)
     {
 		
