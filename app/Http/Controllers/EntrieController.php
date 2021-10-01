@@ -1,0 +1,238 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use App\Models\Entrie;
+use App\Models\Tatig;
+use Validator;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
+
+class EntrieController extends Controller
+{
+	
+	private $dbField_array		=	array('total_hours'=>'total_hours', 'name'=>'name', 'drive'=>'drive', 'km'=>'km','km_non'=>'km_non', 'hours_non'=>'hours_non', 'description'=>'description', 'date'=>'date', 'entry_type'=>'entry_type', 'hrs_from'=>'hrs_from', 'mins_from'=>'mins_from', 'hrs_to'=>'hrs_to', 'mins_to'=>'mins_to','case_id'=>'case_id','month_year'=>'month_year');
+
+	
+	private $GridField_array	=	array('GID'=>'id', 'cTotalhours'=>'total_hours','cDate'=>'date','cDrive'=>'drive','cHoursNon'=>'hours_non','cKm'=>'km','ckmNon'=>'km_non','cEntryType'=>'entry_type');
+	
+	private $GridTitle_array	=	array('cTotalhours'=>'Hrs','cDate'=>'Datum','cDrive'=>'Fahrtzeit','cHoursNon'=>'Nicht abrechb. Hrs','cKm'=>'KM','ckmNon'=>'Nicht abrechb.','cEntryType'=>'Tätigkeit');
+	
+
+	public function getDBFields($input)
+	{
+		foreach($input as $key=>$value)
+		{
+			$key1				=	(array_key_exists($key, $this->dbField_array)  && $this->dbField_array[$key])?$this->dbField_array[$key]:$key;
+			$field_array[$key1]	=	$value;
+		}
+		
+		return $field_array;
+	}
+	public function list(Request $request)
+	{
+		$case_id				=	(is_numeric($request['case_id']))? $request['case_id'] : 0;
+		$Query				=	Entrie::query()->where('case_id',$case_id);//->where('deleted_at', NULL);
+	
+		$request['cTotalhours']	=	trim($request['cTotalhours']);
+		if($request['cTotalhours'])
+		{
+			$Query->where('total_hours', 'LIKE', "{$request['cTotalhours']}%");
+		}
+		
+		$request['cDate']	=	trim($request['cDate']);
+		if($request['cDate'])
+		{
+			$Query->where('date', 'LIKE', "%{$request['cDate']}%");
+		}
+		
+		$request['cDrive']	=	trim($request['cDrive']);
+		if($request['cDrive'])
+		{
+			$Query->where('drive', 'LIKE', "%{$request['cDrive']}%");
+		}
+		
+		
+		
+		$total_data				=	$Query->get(DB::raw('count(id) as count_records'));
+		
+		// $reorder_by			=	$request['OrderBy'];
+		$request['Order']		=	(isset($request['Order']) && $request['Order']=='DESC')?'DESC':'ASC';
+		
+		
+		$request['OrderBy']		=	array_key_exists($request['OrderBy'], $this->dbField_array) ? $this->dbField_array[$request['OrderBy']] : 'id';
+		if(isset($request['OrderBy']))
+		{
+			$Query->orderBy($request['OrderBy'], $request['Order']);
+		}
+		else
+		{
+			$Query->orderBy('total_hours', 'asc');
+			//$Query->orderBy('first_name', 'asc');
+		}
+		
+		$page					=	(is_numeric($request['Page']))? $request['Page'] : 1;
+		$page_limit				=	(is_numeric($request['Page_Limit']))? $request['Page_Limit'] : 10;
+		$Query->offset(($page-1) * $page_limit)->limit($page_limit);
+		
+		// Get the results and return them.
+		$Query->selectRaw('entries.*,TRIM(DATE_FORMAT(entries.date, "%d.%m.%Y")) as date, IF(entries.entry_type="-1","Sonstiges","Nicht abrechenbar") as entry_type');
+		$data_array									=	$Query->get();
+		
+		$grid_data									=	array();
+		$grid										=	array();
+		$row_count									=	0;
+		
+		foreach($data_array as $k1=>$data)
+		{
+			foreach($this->GridField_array as $grd_field=>$db_field)
+			{
+				
+				$grid_data[$row_count][$grd_field]	=	$data[$db_field];
+			}		
+			$row_count++;
+		}
+		
+		$grid['title']			=	$this->GridTitle_array;
+		$grid['data']			=	$grid_data;
+		$grid['total_records']	=	$total_data[0]['count_records'];
+		
+		return $grid;
+		
+	}
+
+	public function view($GID)
+    {
+		$validfields_array		=	[
+										'GID' => 'required|numeric',
+									];
+		
+		$input['GID']			=	$GID;
+	
+		$validator 				= 	Validator::make($input, $validfields_array);
+        if($validator->fails())
+		{
+            return response(['message' => 'Validation errors', 'errors' =>  $validator->errors(), 'status' => false], 422);
+        }
+
+
+		$data 					= 	Entrie::find($input['GID']);
+		$view_data				=	NULL;
+		if($data)
+		{
+			foreach($this->dbField_array as $grd_field=>$db_field)
+			{
+				$view_data[$grd_field]	=	$data[$db_field];
+				$view_data['entry_type_label'] = '';
+				if($data['entry_type'] == -1){
+					$view_data['entry_type_label'] = 'Sonstiges';
+				}
+			
+			}
+			
+			return $view_data;
+		}
+		else
+		{
+			  return response()->json(['message' => 'Invalid request'], 404);
+		}
+	}
+
+
+
+	public function delete($GID)
+    {
+		$input['GID'] 					= 	$GID;
+		try 
+		{
+			if($input['GID'])
+			{
+				$eDel = Entrie::where('id', $input['GID']);
+                $eDel->delete();
+				$msg	=	'DELETED';
+			}
+			return response()->json(['GID' => 1, 'message' => $msg], 201);
+        } 
+		catch (\Exception $e) 
+		{
+		  return response()->json(print_r($e, 1));
+        }
+	}
+
+	public function tatigDropDownList(Request $request)
+	{
+		$Query				=	Tatig::where('active', 1);
+		$Query->orderBy('name', 'asc');
+		// Get the results and return them.
+		$data_array		=	$Query->get();
+		
+		$dropdown_data	=	array();
+		foreach($data_array as $k1=>$data)
+		{
+			$dropdown_data[$data['id']]	=	$data['name'];	
+		}
+		
+		return $dropdown_data;
+		
+	}
+
+    public function save(Request $request)
+    {
+		$input 					= 	$request->all();
+		$validfields_array		=	[
+										'date'=>'required|string|max:255',
+									];
+		
+		$validator 				= 	Validator::make($input, $validfields_array);
+        if($validator->fails())
+		{
+            return response(['message' => 'Please enter required fields', 'errors' =>  $validator->errors(), 'status' => false], 422);
+        }
+
+		$field_array			=	$this->getDBFields($input);
+		
+		try 
+		{
+			
+			if(array_key_exists('GID', $input) && $input['GID'])
+			{
+				$variable 				= 	Entrie::find($input['GID']);
+
+				foreach($input as $key=>$val)
+				{
+					if(array_key_exists($key, $this->dbField_array) && isset($this->dbField_array[$key]))
+					{
+						$variable->{$this->dbField_array[$key]} 	=	$val;
+					}
+				}
+				$variable->save();
+				
+				// return response()->json(['GID' => $user->id, 'message' => 'UPDATED'], 201);
+				
+				$msg	=	'UPDATED';
+			}
+			else
+			{
+				$variable = Entrie::create($field_array);
+				$msg	=	'CREATED';
+			}
+			return response()->json(['GID' => $variable->id,'CID' => $variable->case_id,'message' => $msg], 201);
+			
+        } 
+		catch (\Exception $e) 
+		{
+			/* if(strpos($e->errorInfo[2], 'Duplicate entry') !== false)
+			{
+				return response()->json(['message' => 'Something went wrong! E-mail already exists!!'], 409);
+			}
+			else
+			{ */
+				//return response()->json(['message' => 'Something went wrong! Please try again later.'], 409);
+			//}
+		 return response()->json(print_r($e, 1));
+            // return response()->json(['message' => 'Something went wrong! Ensure this E-mail is unique'], 409);
+        }
+    }
+}
