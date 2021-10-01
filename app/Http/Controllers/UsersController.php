@@ -15,10 +15,10 @@ use Illuminate\Support\Facades\DB;
 class UsersController extends Controller
 {
 	
-	private $User_DbField_array		=	array('first_name'=>'first_name', 'last_name'=>'last_name', 'address'=>'address','postcode'=>'postcode','password'=>'password','repassword'=>'repassword','username'=>'username','tel_private'=>'tel_private','town'=>'town','tel_office'=>'tel_office','mobile'=>'mobile','fax'=>'fax','sallery'=>'sallery','satz_team'=>'satz_team','user_unter_date_show'=>'user_unter_date_show','status'=>'status','gender'=>'gender','week_days'=>'week_days','admin_type'=>'admin_type','unterstunden_check'=>'unterstunden_check');
+	private $User_DbField_array		=	array('first_name'=>'first_name', 'last_name'=>'last_name', 'address'=>'address','postcode'=>'postcode','password'=>'password','repassword'=>'repassword','username'=>'username','tel_private'=>'tel_private','town'=>'town','tel_office'=>'tel_office','mobile'=>'mobile','fax'=>'fax','email'=>'email','sallery'=>'sallery','satz_team'=>'satz_team','user_unter_date_show'=>'user_unter_date_show','status'=>'status','gender'=>'gender','week_days'=>'week_days','admin_type'=>'admin_type','unterstunden_check'=>'unterstunden_check');
 	
-	private $User_GridField_array	=	array('GID'=>'id', 'FName'=>'first_name', 'SName'=>'last_name',  'AName'=>'address','Status'=>'status');
-	private $User_GridTitle_array	=	array('FName'=>'First name', 'SName'=>'Last name','AName'=>'Adresse','Status'=>'Status');
+	private $User_GridField_array	=	array('GID'=>'id', 'FName'=>'first_name', 'SName'=>'last_name','UName'=>'username','Status'=>'status');
+	private $User_GridTitle_array	=	array('FName'=>'First name', 'SName'=>'Last name','UName'=>'username','Status'=>'Status');
 
 	public function getDBFields($input)
 	{
@@ -37,7 +37,11 @@ class UsersController extends Controller
 		$Query				=	User::query();//->where('deleted_at', NULL);
 		
 		
-		
+		$request['UName']	=	trim($request['UName']);
+		if($request['UName'])
+		{
+			$Query->where('username', 'LIKE', "%{$request['UName']}%");
+		}
 		$request['FName']	=	trim($request['FName']);
 		if($request['FName'])
 		{
@@ -66,6 +70,7 @@ class UsersController extends Controller
 		{
 			$Query->orderBy('last_name', 'asc');
 			$Query->orderBy('first_name', 'asc');
+			$Query->orderBy('username', 'asc');
 		}
 		
 		$page					=	(is_numeric($request['Page']))? $request['Page'] : 1;
@@ -112,7 +117,7 @@ class UsersController extends Controller
 		$input 					= 	$request->all();
 		$validfields_array		=	[
 										'first_name' => 'required|string|max:255',
-										//'Email' => 'required|string|email|max:255',										
+										//'email' => 'required|string|email|max:255',										
 									];
 		
 		$validator 				= 	Validator::make($input, $validfields_array);
@@ -155,13 +160,52 @@ class UsersController extends Controller
         }
 	}
 
-
-	public function delete(Request $request)
+	public function delete($GID)
     {
-		
+		$input['GID'] 					= 	$GID;		
+		try
+		{
+			$msg	=	"";
+			$id  	=	0; 
+			if($input['GID'])
+			{
+				list($msg,$id) = User::delete_model($input['GID']);
+			}
+			return response()->json(['GID' => $id, 'message' => $msg], 201);
+		}
+		catch (\Exception $e) 
+		{			
+			return response()->json(['message' => 'Something went wrong! Please try again later.','error' => print_r($e, 1)], 409);
+		}
 	}
+
+	/*public function delete($GID)
+    {
+		$input['GID'] 					= 	$GID;
+		try 
+		{
+			
+			if($input['GID'])
+			{
+				$data 				= 	User::find($input['GID']);
+				$data->status	=	2;
+				$data->save();
+				
+				// return response()->json(['GID' => $user->id, 'message' => 'UPDATED'], 201);
+				
+				$msg	=	'DELETED';
+			}
+			return response()->json(['GID' => $data->id, 'message' => $msg], 201);
+			
+        } 
+		catch (\Exception $e) 
+		{
+		  return response()->json(print_r($e, 1));
+        }
+	}
+	*/
 	
-	public function view($GID)
+	/*public function view($GID)
     {
 		$validfields_array		=	[
 										'GID' => 'required|numeric',
@@ -226,7 +270,40 @@ class UsersController extends Controller
 			  return response()->json(['message' => 'Invalid request'], 404);
 		}
 	}
+	*/
+	public function view($GID)
+    {
+		$validfields_array		=	[
+										'GID' => 'required|numeric',
+									];
+		
+		$input['GID']			=	$GID;
 	
+		$validator 				= 	Validator::make($input, $validfields_array);
+        if($validator->fails())
+		{
+            return response(['message' => 'Validation errors', 'errors' =>  $validator->errors(), 'status' => false], 422);
+        }
+
+
+		$data 					= 	User::find($input['GID']);
+		$view_data				=	NULL;
+		if($data)
+		{
+			foreach($this->User_GridField_array as $grd_field=>$db_field)
+			{
+				$view_data[$grd_field]	=	$data[$db_field];
+			}
+			
+			return $view_data;
+		}
+		else
+		{
+			  return response()->json(['message' => 'Invalid request'], 404);
+		}
+	}
+	
+
 	public function logout(Request $request)
 	{
 		$request->user()->token()->revoke();
@@ -245,7 +322,7 @@ class UsersController extends Controller
 		$profile_data['GID']	=	$user->id;
 		$profile_data['FName']	=	$user->first_name;
 		$profile_data['SName']	=	$user->last_name;
-		$profile_data['Email']	=	$user->email;
+		//$profile_data['Email']	=	$user->email;
 		// $profile_data['Utype']	=	$user->user_type;
 		
 		

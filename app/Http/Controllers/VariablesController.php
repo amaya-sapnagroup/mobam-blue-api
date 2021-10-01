@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use App\Models\Variable;
 use Validator;
+
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 
