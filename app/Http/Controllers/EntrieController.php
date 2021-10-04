@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use App\Models\Entrie;
 use App\Models\Tatig;
+use App\Models\JudgeMonthlyData;
 use Validator;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
@@ -13,7 +14,7 @@ use Illuminate\Support\Facades\DB;
 class EntrieController extends Controller
 {
 	
-	private $dbField_array		=	array('total_hours'=>'total_hours', 'name'=>'name', 'drive'=>'drive', 'km'=>'km','km_non'=>'km_non', 'hours_non'=>'hours_non', 'description'=>'description', 'date'=>'date', 'entry_type'=>'entry_type', 'hrs_from'=>'hrs_from', 'mins_from'=>'mins_from', 'hrs_to'=>'hrs_to', 'mins_to'=>'mins_to','case_id'=>'case_id','month_year'=>'month_year');
+	private $dbField_array		=	array('total_hours'=>'total_hours', 'name'=>'name', 'drive'=>'drive', 'km'=>'km','km_non'=>'km_non', 'hours_non'=>'hours_non', 'description'=>'description', 'date'=>'date', 'entry_type'=>'entry_type', 'hrs_from'=>'hrs_from', 'mins_from'=>'mins_from', 'hrs_to'=>'hrs_to', 'mins_to'=>'mins_to','case_id'=>'case_id','month_year'=>'month_year','user_id'=>'user_id','hours'=>'hours','total_hours_1'=>'total_hours_1','bamberg_date'=>'bamberg_date','entry_judge'=>'entry_judge');
 
 	
 	private $GridField_array	=	array('GID'=>'id', 'cTotalhours'=>'total_hours','cDate'=>'date','cDrive'=>'drive','cHoursNon'=>'hours_non','cKm'=>'km','ckmNon'=>'km_non','cEntryType'=>'entry_type');
@@ -209,6 +210,17 @@ class EntrieController extends Controller
 				}
 				$variable->save();
 				
+				$data 	= JudgeMonthlyData::query()->leftJoin('jugendamt','jugendamt.id', '=', 'judge_monthly_data.judge')->leftJoin('ansprechpartner','ansprechpartner.id', '=', 'judge_monthly_data.judgeAsd')->where("judge_monthly_data.case_id",$input['case_id'])->selectRaw('jugendamt.id as entry_judge')->get();
+				if($data){
+					foreach($data as $k1=>$data1){
+						$entry_judge = $data1['entry_judge'];
+					}
+				}
+				
+				$upd_entries = Entrie::find($variable->id);
+				$upd_entries->entry_judge=$entry_judge;
+				$upd_entries->save();
+				
 				// return response()->json(['GID' => $user->id, 'message' => 'UPDATED'], 201);
 				
 				$msg	=	'UPDATED';
@@ -216,6 +228,17 @@ class EntrieController extends Controller
 			else
 			{
 				$variable = Entrie::create($field_array);
+				
+				$data 	= JudgeMonthlyData::query()->leftJoin('jugendamt','jugendamt.id', '=', 'judge_monthly_data.judge')->leftJoin('ansprechpartner','ansprechpartner.id', '=', 'judge_monthly_data.judgeAsd')->where("judge_monthly_data.case_id",$input['case_id'])->selectRaw('jugendamt.id as entry_judge')->get();
+				if($data){
+					foreach($data as $k1=>$data1){
+						$entry_judge = $data1['entry_judge'];
+					}
+				}
+				$upd_entries = Entrie::find($variable->id);
+				$upd_entries->entry_judge=$entry_judge;
+				$upd_entries->save();
+				
 				$msg	=	'CREATED';
 			}
 			return response()->json(['GID' => $variable->id,'CID' => $variable->case_id,'message' => $msg], 201);
