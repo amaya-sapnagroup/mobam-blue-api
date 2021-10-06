@@ -4,13 +4,18 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use App\Models\User;
 use App\Models\PasswordReset;
 use App\Models\Module;
 use Validator;
 use Illuminate\Support\Str;
 use App\Notifications\PasswordSetRequest;
+//use App\Notifications\AccoutCreatedAndPasswordReset;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Helpers\AdminHelper;
+
 
 class UsersController extends Controller
 {
@@ -88,7 +93,7 @@ class UsersController extends Controller
 		{
 			foreach($this->User_GridField_array as $grd_field=>$db_field)
 			{
-				if($db_field=='user_type')
+				if($db_field=='admin_type')
 				{
 					switch($data[$db_field])
 					{
@@ -159,6 +164,17 @@ class UsersController extends Controller
 			//return response()->json(['message' => 'Something went wrong! Please try again later.'], 409);			
         }
 	}
+	public function addnew()
+    {
+		$view_data = NULL;
+		$c=0;
+		foreach ($this->userTypeOptionsArray as $key=>$value){
+			$view_data['allTypes'][$c] = ['value' => $key, 'label' => $value];
+			$c++;
+		}
+		return $view_data;
+	}
+
 
 	public function delete($GID)
     {
@@ -179,98 +195,6 @@ class UsersController extends Controller
 		}
 	}
 
-	/*public function delete($GID)
-    {
-		$input['GID'] 					= 	$GID;
-		try 
-		{
-			
-			if($input['GID'])
-			{
-				$data 				= 	User::find($input['GID']);
-				$data->status	=	2;
-				$data->save();
-				
-				// return response()->json(['GID' => $user->id, 'message' => 'UPDATED'], 201);
-				
-				$msg	=	'DELETED';
-			}
-			return response()->json(['GID' => $data->id, 'message' => $msg], 201);
-			
-        } 
-		catch (\Exception $e) 
-		{
-		  return response()->json(print_r($e, 1));
-        }
-	}
-	*/
-	
-	/*public function view($GID)
-    {
-		$validfields_array		=	[
-										'GID' => 'required|numeric',
-									];
-		
-		$input['GID']			=	$GID;
-	
-		$validator 				= 	Validator::make($input, $validfields_array);
-        if($validator->fails())
-		{
-            return response(['message' => 'Validation errors', 'errors' =>  $validator->errors(), 'status' => false], 422);
-        }
-
-
-		$user 					= 	User::find($input['GID']);
-		$view_data				=	NULL;
-		if($user)
-		{
-			foreach($this->User_GridField_array as $grd_field=>$db_field)
-			{
-				$view_data[$grd_field]	=	$user[$db_field];
-			}
-			
-			
-			
-			if($user->user_type>0)
-			{
-				$usermodules_arr			=	($user->user_type==2)?Module::all():$user->modules;
-				$profile_data['AccessType']	=	($user->user_type==2)?'SuperAdmin':'Admin';
-			}
-			else	#front end user
-			{
-				$profile_data['AccessType']	=	'FrontEnd';
-			}
-			if(is_array($usermodules_arr) && count($usermodules_arr)>0)
-			{
-				foreach($usermodules_arr as $k=>$mod_obj)
-				{					
-					if ( ($user->user_type==2) || ($mod_obj->pivot->view_perm=='Y' ))
-					{			
-						$module_links['view'][$mod_obj->name]		=	'Y';
-						if ( ($user->user_type==2) || ($mod_obj->pivot->save_perm=='Y') )
-						{
-							$module_links['edit'][$mod_obj->name]	=	'Y';
-						}
-						if ( ($user->user_type==2) || ($mod_obj->pivot->delete_perm=='Y') )
-						{
-							$module_links['delete'][$mod_obj->name]	=	'Y';
-						}
-					}
-					
-				}
-				
-				$profile_data['Modules']		=	$module_links;
-			}
-			
-			
-			return $view_data;
-		}
-		else
-		{
-			  return response()->json(['message' => 'Invalid request'], 404);
-		}
-	}
-	*/
 	public function view($GID)
     {
 		$validfields_array		=	[
@@ -322,16 +246,17 @@ class UsersController extends Controller
 		$profile_data['GID']	=	$user->id;
 		$profile_data['FName']	=	$user->first_name;
 		$profile_data['SName']	=	$user->last_name;
-		//$profile_data['Email']	=	$user->email;
+		$profile_data['Email']	=	$user->email;
+		$profile_data['PwdSet']	=	$user->pwd_set;
 		// $profile_data['Utype']	=	$user->user_type;
 		
 		
 		$module_links			=	array();
 		
-		if($user->user_type>0)
+		if($user->admin_type>0)
 		{
-			$usermodules_arr			=	($user->user_type==2)?Module::all():$user->modules;
-			$profile_data['AccessType']	=	($user->user_type==2)?'SuperAdmin':'Admin';
+			$usermodules_arr			=	($user->admin_type==2)?Module::all():$user->modules;
+			$profile_data['AccessType']	=	($user->admin_type==2)?'SuperAdmin':'Admin';
 			
 			foreach($usermodules_arr as $k=>$mod_obj)
 			{
@@ -340,7 +265,7 @@ class UsersController extends Controller
 				
 				
 				
-				if ( ($user->user_type==2) || ($mod_obj->pivot->view_perm=='Y' ))
+				if ( ($user->admin_type==2) || ($mod_obj->pivot->view_perm=='Y' ))
 				{			
 					$module_links[$mod_obj->webpath]['name']	=	$mod_obj->name;
 					$module_links[$mod_obj->webpath]['list']	=	$list_url;
@@ -350,14 +275,14 @@ class UsersController extends Controller
 					
 					$save_url			=	$path_version.$mod_obj->webpath.'/data/save';
 				
-					if ( ($user->user_type==2) || ($mod_obj->pivot->save_perm=='Y') )
+					if ( ($user->admin_type==2) || ($mod_obj->pivot->save_perm=='Y') )
 					{				
 						$module_links[$mod_obj->webpath]['save']	=	$save_url;
 					}
 					
 					$delete_url			=	$path_version.$mod_obj->webpath.'/data/delete/*';
 					
-					if ( ($user->user_type==2) || ($mod_obj->pivot->delete_perm=='Y') ) 
+					if ( ($user->admin_type==2) || ($mod_obj->pivot->delete_perm=='Y') ) 
 					{				
 						$module_links[$mod_obj->webpath]['delete']	=	str_replace("*", "{GID}", $delete_url);
 					}
@@ -400,20 +325,10 @@ class UsersController extends Controller
 		}
 	}
 
-	public function userDropDownList(Request $request)
+	
+	public function usersDrp(Request $request)
 	{
-		$Query				=	User::where('status', 1);
-		$Query->orderBy('first_name', 'asc');
-		// Get the results and return them.
-		$data_array		=	$Query->get();
-		
-		$dropdown_data	=	array();
-		foreach($data_array as $k1=>$data)
-		{
-			$dropdown_data[$data['id']]	=	$data['first_name']." ".$data['last_name'];	
-		}
-		
-		return $dropdown_data;
-		
+		return User::usersForDropdown();
 	}
+
 }

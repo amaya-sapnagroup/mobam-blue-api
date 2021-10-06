@@ -12,6 +12,10 @@ use Laravel\Passport\HasApiTokens;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Notifications\Notifiable;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Helpers\AdminHelper;
+use Illuminate\Support\Str;
+
 
 class User extends Model implements AuthenticatableContract, AuthorizableContract
 {
@@ -140,4 +144,60 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
 		
 		$this->save();
 	}
+	public static function delete_model($id){
+        $data 					= 	self::find($id);
+        if ($data){
+            $data->status		=	2;
+            $data->deleted_at	=	auth()->id();
+            $data->save();
+            $data->delete();
+            return array('DELETED',$data->id);
+        }else{
+            return array('Could not find user.');
+        }
+    }
+
+	public function created_by_user()
+    {
+        return $this->belongsTo(User::class, 'created_by');        
+    }
+
+	public function updated_by_user()
+    {
+        return $this->belongsTo(User::class, 'updated_by');        
+    }
+
+	public function getCreatedAtAttribute($value)
+    {
+        return AdminHelper::uk_date($value);
+    }
+	public function getUpdatedAtAttribute($value)
+    {
+        return AdminHelper::uk_date($value);
+    }
+
+	
+
+	public static function usersForDropdown(){
+		$Query				=	self::query();//->where('deleted_at', NULL);
+		$Query->where('status',1);
+		//$Query->where('fake_user','N');
+		$Query->where('first_name', '!=', 'XXX');
+		$user_id = auth()->id();
+		if ($user_id > 0){
+			$Query->where('id','<>',$user_id);
+		}
+		$Query->orderBy('first_name', 'asc');
+		$data_array			=	$Query->get();
+		$dropdown_data	=	array();
+
+		/*foreach($data_array as $k1=>$data)
+		{
+			$dropdown_data[$k1]	=	["value" => $data['id'], "label" => $data['first_name']." ".$data['last_name'].( (($data['other_name1'] != '') && ($data['other_name1'] != 'null')) ? ", ".$data['other_name1'] : '').((($data['other_name2'] != '') && ($data['other_name2'] != 'null')) ? ", ".$data['other_name2'] : '').(($data['email'] != '' && $data['fake_user'] != 'Y') ? " (".$data['email'].")" : '')];	
+		}
+		*/
+		return $dropdown_data;
+	}
+
+
 }
