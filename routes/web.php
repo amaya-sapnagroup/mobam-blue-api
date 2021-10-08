@@ -146,4 +146,21 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	$router->options('/v1/entrie/data/tatigDropDownList','EntrieController@tatigDropDownList');
 	$router->post('/v1/entrie/data/tatigDropDownList','EntrieController@tatigDropDownList');
 
+	$router->options('/v1/userroles/data/list', 'UserRoleController@list');
+	$router->post('/v1/userroles/data/list','UserRoleController@list');
+
+	$router->options('/v1/userroles/data/list/userRoleDrp', 'UserRoleController@userRoleDrpList');
+	$router->post('/v1/userroles/data/list/userRoleDrp','UserRoleController@userRoleDrpList');
+
+	$router->options('/v1/userroles/data/view/{GID}', 'UserRoleController@view');
+	$router->get('/v1/userroles/data/view/{GID}','UserRoleController@view');
+	
+	$router->options('/v1/userroles/data/save','UserRoleController@save');
+	$router->post('/v1/userroles/data/save','UserRoleController@save');
+
+	$router->options('/v1/userroles/data/delete/{GID}','UserRoleController@delete');
+	$router->get('/v1/userroles/data/delete/{GID}','UserRoleController@delete');
+
+
+
 });

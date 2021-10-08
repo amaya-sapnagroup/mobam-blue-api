@@ -11,7 +11,7 @@ use Validator;
 use Illuminate\Support\Str;
 use App\Notifications\PasswordSetRequest;
 use Illuminate\Support\Facades\DB;
-
+//
 class UsersController extends Controller
 {
 	
