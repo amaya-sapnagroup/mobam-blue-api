@@ -12,9 +12,9 @@ use Illuminate\Support\Facades\DB;
 class UserRoleController extends Controller
 {
 	
-	private $dbField_array		=	array('RName'=>'role_name','Status'=>'status');
-	private $GridField_array	=	array('GID'=>'id', 'cName'=>'name', 'cBookingAccER'=>'booking_acc_er', 'cBookingAccAR'=>'booking_acc_ar','Active'=>'active');
-	private $GridTitle_array	=	array('cName'=>'Name', 'cBookingAccER'=>'Booking Acc ER', 'cBookingAccAR'=>'Booking Acc AR','Active'=>'Active');
+	private $dbField_array		=	array('status'=>'status', 'role_name'=>'role_name','mod_check'=>'mod_check');
+	private $GridField_array	=	array('GID'=>'id', 'RName'=>'role_name', 'Status'=>'status');
+	private $GridTitle_array	=	array('RName'=>'Role name','Status'=>'Status');
 
 	public function getDBFields($input)
 	{
@@ -29,25 +29,15 @@ class UserRoleController extends Controller
 	public function list(Request $request)
 	{
 		
-		$Query				=	UserRole::query()->whereIn('active',array(1, 0));//->where('deleted_at', NULL);
+		$Query				=	UserRole::query()->whereIn('status',array(1, 0));//->where('deleted_at', NULL);
 		
-		$request['cName']	=	trim($request['cName']);
-		if($request['cName'])
+		$request['RName']	=	trim($request['RName']);
+		if($request['RName'])
 		{
-			$Query->where('name', 'LIKE', "{$request['cName']}%");
+			$Query->where('role_name', 'LIKE', "{$request['RName']}%");
 		}
 		
-		$request['cBookingAccER']	=	trim($request['cBookingAccER']);
-		if($request['cBookingAccER'])
-		{
-			$Query->where('booking_acc_er', 'LIKE', "%{$request['cBookingAccER']}%");
-		}
 		
-		$request['cBookingAccAR']	=	trim($request['cBookingAccAR']);
-		if($request['cBookingAccAR'])
-		{
-			$Query->where('booking_acc_ar', 'LIKE', "%{$request['cBookingAccAR']}%");
-		}
 		
 		$total_data				=	$Query->get(DB::raw('count(id) as count_records'));
 		
@@ -62,7 +52,7 @@ class UserRoleController extends Controller
 		}
 		else
 		{
-			$Query->orderBy('name', 'asc');
+			$Query->orderBy('role_name', 'asc');
 			//$Query->orderBy('first_name', 'asc');
 		}
 		
@@ -135,7 +125,7 @@ class UserRoleController extends Controller
 			if($input['GID'])
 			{
 				$data 				= 	UserRole::find($input['GID']);
-				$data->active	=	2;
+				$data->status	=	2;
 				$data->save();
 				
 				// return response()->json(['GID' => $user->id, 'message' => 'UPDATED'], 201);
@@ -150,17 +140,17 @@ class UserRoleController extends Controller
 		  return response()->json(print_r($e, 1));
         }
 	}
-	public function varDropDownList(Request $request)
+	public function userRoleDrpList(Request $request)
 	{
-		$Query				=	Variable::where('active', 1);
-		$Query->orderBy('name', 'asc');
+		$Query				=	UserRole::where('status', 1);
+		$Query->orderBy('role_name', 'asc');
 		// Get the results and return them.
 		$data_array		=	$Query->get();
 		
 		$dropdown_data	=	array();
 		foreach($data_array as $k1=>$data)
 		{
-			$dropdown_data[$data['id']]	=	$data['name'];	
+			$dropdown_data[$data['id']]	=	$data['role_name'];	
 		}
 		
 		return $dropdown_data;
@@ -172,7 +162,7 @@ class UserRoleController extends Controller
 		
 		$input 					= 	$request->all();
 		$validfields_array		=	[
-										'name' => 'required|string|max:255'
+										'role_name' => 'required|string|max:255'
 									];
 		
 		$validator 				= 	Validator::make($input, $validfields_array);
@@ -189,16 +179,16 @@ class UserRoleController extends Controller
 			
 			if(array_key_exists('GID', $input) && $input['GID'])
 			{
-				$variable 				= 	UserRole::find($input['GID']);
+				$userrole 				= 	UserRole::find($input['GID']);
 
 				foreach($input as $key=>$val)
 				{
 					if(array_key_exists($key, $this->dbField_array) && isset($this->dbField_array[$key]))
 					{
-						$variable->{$this->dbField_array[$key]} 	=	$val;
+						$userrole->{$this->dbField_array[$key]} 	=	$val;
 					}
 				}
-				$variable->save();
+				$userrole->save();
 				
 				// return response()->json(['GID' => $user->id, 'message' => 'UPDATED'], 201);
 				
@@ -206,10 +196,10 @@ class UserRoleController extends Controller
 			}
 			else
 			{
-				$variable 						= 	UserRole::create($field_array);
+				$userrole 						= 	UserRole::create($field_array);
 				$msg	=	'CREATED';
 			}
-			return response()->json(['GID' => $variable->id, 'message' => $msg], 201);
+			return response()->json(['GID' => $userrole->id, 'message' => $msg], 201);
 			
         } 
 		catch (\Exception $e) 
