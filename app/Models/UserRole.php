@@ -18,6 +18,6 @@ class UserRole extends Model implements AuthenticatableContract, AuthorizableCon
     use HasApiTokens, Authenticatable, Authorizable, HasFactory, Notifiable;
 	//protected $table = 'variables';
 	 protected $fillable = [
-        'role_name', 'status','mod_check'
+        'role_name', 'status'
     ];
 }

@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 class UserRoleController extends Controller
 {
 	
-	private $dbField_array		=	array('status'=>'status', 'role_name'=>'role_name','mod_check'=>'mod_check');
+	private $dbField_array		=	array('status'=>'status', 'role_name'=>'role_name');
 	private $GridField_array	=	array('GID'=>'id', 'RName'=>'role_name', 'Status'=>'status');
 	private $GridTitle_array	=	array('RName'=>'Role name','Status'=>'Status');
 
