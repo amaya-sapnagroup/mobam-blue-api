@@ -150,7 +150,8 @@ class VariablesController extends Controller
 		{
 		  return response()->json(print_r($e, 1));
         }
-	}List
+	}
+	
 	public function varDropDown(Request $request)
 	{
 		$Query				=	Variable::where('active', 1);

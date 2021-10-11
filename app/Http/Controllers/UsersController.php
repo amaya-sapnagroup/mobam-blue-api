@@ -20,10 +20,10 @@ use App\Helpers\AdminHelper;
 class UsersController extends Controller
 {
 	
-	private $User_DbField_array		=	array('first_name'=>'first_name', 'last_name'=>'last_name', 'address'=>'address','postcode'=>'postcode','password'=>'password','repassword'=>'repassword','username'=>'username','tel_private'=>'tel_private','town'=>'town','tel_office'=>'tel_office','mobile'=>'mobile','fax'=>'fax','email'=>'email','sallery'=>'sallery','satz_team'=>'satz_team','user_unter_date_show'=>'user_unter_date_show','status'=>'status','gender'=>'gender','week_days'=>'week_days','admin_type'=>'admin_type','unterstunden_check'=>'unterstunden_check');
+	private $User_DbField_array		=	array('first_name'=>'first_name', 'last_name'=>'last_name', 'address'=>'address','postcode'=>'postcode','password'=>'password','tel_private'=>'tel_private','town'=>'town','tel_office'=>'tel_office','mobile'=>'mobile','fax'=>'fax','email'=>'email','sallery'=>'sallery','satz_team'=>'satz_team','status'=>'status','gender'=>'gender','week_days'=>'week_days','user_type'=>'user_type','case_accompany'=>'case_accompany');
 	
-	private $User_GridField_array	=	array('GID'=>'id', 'FName'=>'first_name', 'SName'=>'last_name','UName'=>'username','Status'=>'status');
-	private $User_GridTitle_array	=	array('FName'=>'First name', 'SName'=>'Last name','UName'=>'username','Status'=>'Status');
+	private $User_GridField_array	=	array('GID'=>'id', 'FName'=>'first_name', 'SName'=>'last_name','UName'=>'email','Status'=>'status');
+	private $User_GridTitle_array	=	array('FName'=>'First name', 'SName'=>'Last name','UName'=>'Email','Status'=>'Status');
 
 	public function getDBFields($input)
 	{
@@ -45,7 +45,7 @@ class UsersController extends Controller
 		$request['UName']	=	trim($request['UName']);
 		if($request['UName'])
 		{
-			$Query->where('username', 'LIKE', "%{$request['UName']}%");
+			$Query->where('email', 'LIKE', "%{$request['UName']}%");
 		}
 		$request['FName']	=	trim($request['FName']);
 		if($request['FName'])
@@ -75,7 +75,7 @@ class UsersController extends Controller
 		{
 			$Query->orderBy('last_name', 'asc');
 			$Query->orderBy('first_name', 'asc');
-			$Query->orderBy('username', 'asc');
+			$Query->orderBy('email', 'asc');
 		}
 		
 		$page					=	(is_numeric($request['Page']))? $request['Page'] : 1;
@@ -151,7 +151,9 @@ class UsersController extends Controller
 			}
 			else
 			{
-				$user 					= 	User::create($field_array);				
+				$field_array['password'] 	= 	Hash::make($input['password']);
+				$user 					= 	User::create($field_array);	
+				$this->set_pwd_request($user->email);			
 				$msg	=	'CREATED';
 			}
 			return response()->json(['GID' => $user->id, 'message' => $msg], 201);
@@ -159,9 +161,15 @@ class UsersController extends Controller
         } 
 		catch (\Exception $e) 
 		{
-			return response()->json(print_r($e, 1));
-			//print($e);
-			//return response()->json(['message' => 'Something went wrong! Please try again later.'], 409);			
+			
+			if(strpos($e->errorInfo[2], 'Duplicate entry') !== false)
+			{
+				return response()->json(['message' => 'Error:','errors' => 'Something went wrong! E-mail already exists!!'], 409);
+			}
+			else
+			{
+				return response()->json(['message' => 'Error:','errors' => 'Something went wrong! Please try again later.'], 409);
+			}
         }
 	}
 	public function addnew()
@@ -214,7 +222,7 @@ class UsersController extends Controller
 		$view_data				=	NULL;
 		if($data)
 		{
-			foreach($this->User_GridField_array as $grd_field=>$db_field)
+			foreach($this->User_DbField_array as $grd_field=>$db_field)
 			{
 				$view_data[$grd_field]	=	$data[$db_field];
 			}
@@ -330,5 +338,25 @@ class UsersController extends Controller
 	{
 		return User::usersForDropdown();
 	}
-
+    
+	public function userDropDownList(Request $request)
+	{
+		$Query				=	User::where('status', 1);
+		if($request['case_accompany'])
+		{
+			$Query->where('case_accompany', '=', $request['case_accompany']);
+		}
+		$Query->orderBy('first_name', 'asc');
+		// Get the results and return them.
+		$data_array		=	$Query->get();
+		
+		$dropdown_data	=	array();
+		foreach($data_array as $k1=>$data)
+		{
+			$dropdown_data[$data['id']]	=	$data['first_name']." ".$data['last_name'];	
+		}
+		
+		return $dropdown_data;
+		
+	}
 }
