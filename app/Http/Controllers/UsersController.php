@@ -11,11 +11,10 @@ use App\Models\Module;
 use Validator;
 use Illuminate\Support\Str;
 use App\Notifications\PasswordSetRequest;
-//use App\Notifications\AccoutCreatedAndPasswordReset;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Helpers\AdminHelper;
-
+use App\Notifications\PasswordResetRequest;
 
 class UsersController extends Controller
 {
