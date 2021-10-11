@@ -8,6 +8,7 @@ use App\Models\UserRole;
 use Validator;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
+use App\Helpers\AdminHelper;
 
 class UserRoleController extends Controller
 {
@@ -15,6 +16,7 @@ class UserRoleController extends Controller
 	private $dbField_array		=	array('status'=>'status', 'role_name'=>'role_name');
 	private $GridField_array	=	array('GID'=>'id', 'RName'=>'role_name', 'Status'=>'status');
 	private $GridTitle_array	=	array('RName'=>'Role name','Status'=>'Status');
+	private $UserRole_Edit_array =	array('GID'=>'id', 'role_name'=>'role_name', 'status'=>'status','createdAt' => 'created_at', 'updatedAt' => 'updated_at');
 
 	public function getDBFields($input)
 	{
@@ -103,11 +105,12 @@ class UserRoleController extends Controller
 		$view_data				=	NULL;
 		if($data)
 		{
-			foreach($this->dbField_array as $grd_field=>$db_field)
+			foreach($this->UserRole_Edit_array as $grd_field=>$db_field)
 			{
 				$view_data[$grd_field]	=	$data[$db_field];
 			}
-			
+			$view_data['createdBy'] = AdminHelper::owner_info($data->created_by_user);
+			$view_data['updatedBy'] = AdminHelper::owner_info($data->updated_by_user);
 			return $view_data;
 		}
 		else
