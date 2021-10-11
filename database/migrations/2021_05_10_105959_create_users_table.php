@@ -20,8 +20,12 @@ class CreateUsersTable extends Migration
             $table->string('email')->unique()->index();
             $table->string('password');
             $table->rememberToken();
+            $table->tinyInteger('status')->default(0)->comment("1:Active,0:Inactive,2-Deleted");
 			$table->enum('status', array(1, 0));
-			$table->softDeletes('deleted_at');
+			$table->tinyInteger('case_accompany');
+            $table->tinyInteger('user_type')->comment("1:Mitarbeiter,2:Administrator,3-GF");
+			//$table->softDeletes('deleted_by');
+
             $table->timestamps();
         });
     }

@@ -58,6 +58,8 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	$router->get('/v1/user/logout', 'UsersController@logout');
 	$router->options('/v1/user/profile', 'UsersController@profile');
 	$router->get('/v1/user/profile', 'UsersController@profile');
+	$router->options('/v1/user/data/list/usersDrp', 'UserController@usersDrp');
+	$router->get('/v1/user/data/list/usersDrp','UserController@usersDrp');
 
 	$router->options('/v1/user/data/userDropDownList', 'UsersController@userDropDownList');
 	$router->post('/v1/user/data/userDropDownList', 'UsersController@userDropDownList');
