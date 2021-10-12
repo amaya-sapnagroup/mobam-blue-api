@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use App\Models\Variable;
 use Validator;
+
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 
@@ -150,7 +151,8 @@ class VariablesController extends Controller
 		  return response()->json(print_r($e, 1));
         }
 	}
-	public function varDropDownList(Request $request)
+	
+	public function varDropDown(Request $request)
 	{
 		$Query				=	Variable::where('active', 1);
 		$Query->orderBy('name', 'asc');

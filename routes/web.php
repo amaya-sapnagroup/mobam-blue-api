@@ -58,6 +58,8 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	$router->get('/v1/user/logout', 'UsersController@logout');
 	$router->options('/v1/user/profile', 'UsersController@profile');
 	$router->get('/v1/user/profile', 'UsersController@profile');
+	$router->options('/v1/user/data/list/usersDrp', 'UserController@usersDrp');
+	$router->get('/v1/user/data/list/usersDrp','UserController@usersDrp');
 
 	$router->options('/v1/user/data/userDropDownList', 'UsersController@userDropDownList');
 	$router->post('/v1/user/data/userDropDownList', 'UsersController@userDropDownList');
@@ -142,6 +144,10 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	
 	$router->options('/v1/entrie/data/delete/{GID}','EntrieController@delete');
 	$router->get('/v1/entrie/data/delete/{GID}','EntrieController@delete');
+	
+	$router->options('/v1/user/loggedin-password-reset', 'PasswordResetController@resetLoggedInUserPassword');
+	$router->post('/v1/user/loggedin-password-reset', 'PasswordResetController@resetLoggedInUserPassword');
+
 
 	$router->options('/v1/entrie/data/tatigDropDownList','EntrieController@tatigDropDownList');
 	$router->post('/v1/entrie/data/tatigDropDownList','EntrieController@tatigDropDownList');
@@ -157,5 +163,20 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	
 	$router->options('/v1/holiday/data/delete/{GID}','HolidaysController@delete');
 	$router->get('/v1/holiday/data/delete/{GID}','HolidaysController@delete');
+
+	$router->options('/v1/userroles/data/list', 'UserRoleController@list');
+	$router->post('/v1/userroles/data/list','UserRoleController@list');
+
+	$router->options('/v1/userroles/data/list/userRoleDrp', 'UserRoleController@userRoleDrpList');
+	$router->post('/v1/userroles/data/list/userRoleDrp','UserRoleController@userRoleDrpList');
+
+	$router->options('/v1/userroles/data/view/{GID}', 'UserRoleController@view');
+	$router->get('/v1/userroles/data/view/{GID}','UserRoleController@view');
+	
+	$router->options('/v1/userroles/data/save','UserRoleController@save');
+	$router->post('/v1/userroles/data/save','UserRoleController@save');
+
+	$router->options('/v1/userroles/data/delete/{GID}','UserRoleController@delete');
+	$router->get('/v1/userroles/data/delete/{GID}','UserRoleController@delete');
 
 });
