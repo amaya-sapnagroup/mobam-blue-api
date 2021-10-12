@@ -21,8 +21,8 @@ class UsersController extends Controller
 	
 	private $User_DbField_array		=	array('first_name'=>'first_name', 'last_name'=>'last_name', 'address'=>'address','postcode'=>'postcode','password'=>'password','tel_private'=>'tel_private','town'=>'town','tel_office'=>'tel_office','mobile'=>'mobile','fax'=>'fax','email'=>'email','sallery'=>'sallery','satz_team'=>'satz_team','status'=>'status','gender'=>'gender','week_days'=>'week_days','user_type'=>'user_type','case_accompany'=>'case_accompany');
 	
-	private $User_GridField_array	=	array('GID'=>'id', 'FName'=>'first_name', 'SName'=>'last_name','UName'=>'email','Status'=>'status');
-	private $User_GridTitle_array	=	array('FName'=>'First name', 'SName'=>'Last name','UName'=>'Email','Status'=>'Status');
+	private $User_GridField_array	=	array('GID'=>'id', 'FName'=>'uname','UName'=>'email','Status'=>'status');
+	private $User_GridTitle_array	=	array('FName'=>'First name','UName'=>'Email','Status'=>'Status');
 
 	public function getDBFields($input)
 	{
@@ -81,6 +81,7 @@ class UsersController extends Controller
 		$page_limit				=	(is_numeric($request['Page_Limit']))? $request['Page_Limit'] : 10;
 		$Query->offset(($page-1) * $page_limit)->limit($page_limit);
 		
+		$Query->selectRaw('users.*,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as uname');
 		// Get the results and return them.
 		$data_array									=	$Query->get();
 		
