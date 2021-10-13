@@ -178,5 +178,7 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 
 	$router->options('/v1/userroles/data/delete/{GID}','UserRoleController@delete');
 	$router->get('/v1/userroles/data/delete/{GID}','UserRoleController@delete');
-
+	
+	$router->options('/v1/userroles/data/userRoleDrp','UserRoleController@userRoleDrp');
+	$router->post('/v1/userroles/data/userRoleDrp','UserRoleController@userRoleDrp');
 });
