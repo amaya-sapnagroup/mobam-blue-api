@@ -93,7 +93,7 @@ class UsersController extends Controller
 		{
 			foreach($this->User_GridField_array as $grd_field=>$db_field)
 			{
-				if($db_field=='admin_type')
+				if($db_field=='user_type')
 				{
 					switch($data[$db_field])
 					{
@@ -261,10 +261,10 @@ class UsersController extends Controller
 		
 		$module_links			=	array();
 		
-		if($user->admin_type>0)
+		if($user->user_type>0)
 		{
-			$usermodules_arr			=	($user->admin_type==2)?Module::all():$user->modules;
-			$profile_data['AccessType']	=	($user->admin_type==2)?'SuperAdmin':'Admin';
+			$usermodules_arr			=	($user->user_type==2)?Module::all():$user->modules;
+			$profile_data['AccessType']	=	($user->user_type==2)?'SuperAdmin':'Admin';
 			
 			foreach($usermodules_arr as $k=>$mod_obj)
 			{
@@ -273,7 +273,7 @@ class UsersController extends Controller
 				
 				
 				
-				if ( ($user->admin_type==2) || ($mod_obj->pivot->view_perm=='Y' ))
+				if ( ($user->user_type==2) || ($mod_obj->pivot->view_perm=='Y' ))
 				{			
 					$module_links[$mod_obj->webpath]['name']	=	$mod_obj->name;
 					$module_links[$mod_obj->webpath]['list']	=	$list_url;
@@ -283,14 +283,14 @@ class UsersController extends Controller
 					
 					$save_url			=	$path_version.$mod_obj->webpath.'/data/save';
 				
-					if ( ($user->admin_type==2) || ($mod_obj->pivot->save_perm=='Y') )
+					if ( ($user->user_type==2) || ($mod_obj->pivot->save_perm=='Y') )
 					{				
 						$module_links[$mod_obj->webpath]['save']	=	$save_url;
 					}
 					
 					$delete_url			=	$path_version.$mod_obj->webpath.'/data/delete/*';
 					
-					if ( ($user->admin_type==2) || ($mod_obj->pivot->delete_perm=='Y') ) 
+					if ( ($user->user_type==2) || ($mod_obj->pivot->delete_perm=='Y') ) 
 					{				
 						$module_links[$mod_obj->webpath]['delete']	=	str_replace("*", "{GID}", $delete_url);
 					}
