@@ -12,12 +12,49 @@ use Laravel\Passport\HasApiTokens;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Notifications\Notifiable;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Helpers\AdminHelper;
 
 class Variable extends Model implements AuthenticatableContract, AuthorizableContract
 {
+    use SoftDeletes;
     use HasApiTokens, Authenticatable, Authorizable, HasFactory, Notifiable;
 	//protected $table = 'variables';
 	 protected $fillable = [
-        'name', 'active','booking_acc_er','booking_acc_ar','mod_check'
+        'name', 'active','booking_acc_er','booking_acc_ar','mod_check', 'created_by','updated_by'
     ];
+    public $timestamps = true;
+    public static function boot()
+    {
+        parent::boot();
+        
+        static::creating(function($model){
+            $model->created_by = auth()->id();
+        });
+
+        static::saving(function ($model){
+            $model->updated_by = auth()->id();
+        });
+
+    }
+    public function created_by_user()
+    {
+        return $this->belongsTo(User::class, 'created_by');        
+    }
+
+    public function updated_by_user()
+    {
+        return $this->belongsTo(User::class, 'updated_by');        
+    }
+
+    public function getCreatedAtAttribute($value)
+    {
+        return AdminHelper::uk_date($value);
+    }
+
+    public function getUpdatedAtAttribute($value)
+    {
+        return AdminHelper::uk_date($value);
+    }
+
 }
