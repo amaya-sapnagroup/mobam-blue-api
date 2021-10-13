@@ -23,7 +23,7 @@ class CreateUsersTable extends Migration
             $table->tinyInteger('status')->default(0)->comment("1:Active,0:Inactive,2-Deleted");
 			$table->tinyInteger('case_accompany')->default(0);
             $table->tinyInteger('user_type')->comment("1:Mitarbeiter,2:Administrator,3-GF");
-			$table->tinyInteger('login_attempts')->nullable();
+			$table->tinyInteger('login_attempts')->default(0);
 			$table->enum('locked', ['N', 'Y'])->default('N');
 			$table->datetime('locked_datetime')->nullable();
 			$table->enum('pwd_set', ['N', 'Y'])->default('N');
@@ -35,9 +35,9 @@ class CreateUsersTable extends Migration
 			$table->string('mobile')->nullable();
 			$table->string('fax')->nullable();
 			$table->string('sallery')->nullable();
-			$table->enum('gender', [0,1])->default(0);
+			$table->enum('gender', ['0','1'])->default(0);
 			$table->string('satz_team')->nullable();
-			$table->enum('week_days',[0,1])->default(0);
+			$table->enum('week_days',['0','1'])->default(0);
 			$table->date('user_unter_date_show')->nullable();
 			$table->tinyInteger('unterstunden_check')->default(0);
 			$table->bigInteger('created_by')->nullable();
