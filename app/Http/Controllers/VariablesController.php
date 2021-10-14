@@ -9,6 +9,7 @@ use Validator;
 
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
+use App\Helpers\AdminHelper;
 
 class VariablesController extends Controller
 {
@@ -16,6 +17,7 @@ class VariablesController extends Controller
 	private $dbField_array		=	array('name'=>'name', 'active'=>'active', 'booking_acc_er'=>'booking_acc_er', 'booking_acc_ar'=>'booking_acc_ar','mod_check'=>'mod_check');
 	private $GridField_array	=	array('GID'=>'id', 'cName'=>'name', 'cBookingAccER'=>'booking_acc_er', 'cBookingAccAR'=>'booking_acc_ar','Active'=>'active');
 	private $GridTitle_array	=	array('cName'=>'Name', 'cBookingAccER'=>'Booking Acc ER', 'cBookingAccAR'=>'Booking Acc AR','Active'=>'Active');
+	private $Variable_Edit_array =	array('GID'=>'id', 'name'=>'name', 'active'=>'active', 'booking_acc_er'=>'booking_acc_er', 'booking_acc_ar'=>'booking_acc_ar','mod_check'=>'mod_check','createdAt' => 'created_at', 'updatedAt' => 'updated_at');
 
 	public function getDBFields($input)
 	{
@@ -114,11 +116,12 @@ class VariablesController extends Controller
 		$view_data				=	NULL;
 		if($data)
 		{
-			foreach($this->dbField_array as $grd_field=>$db_field)
+			foreach($this->Variable_Edit_array as $grd_field=>$db_field)
 			{
 				$view_data[$grd_field]	=	$data[$db_field];
 			}
-			
+			$view_data['createdBy'] = AdminHelper::owner_info($data->created_by_user);
+			$view_data['updatedBy'] = AdminHelper::owner_info($data->updated_by_user);
 			return $view_data;
 		}
 		else
