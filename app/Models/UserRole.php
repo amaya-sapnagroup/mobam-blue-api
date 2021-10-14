@@ -65,7 +65,7 @@ class UserRole extends Model
             $data->delete();
             return array('DELETED',$data->id);
         }else{
-            return array('Could not find variable.');
+            return array('Could not find user role.');
         }
     }
 }
