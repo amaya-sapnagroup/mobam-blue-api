@@ -152,7 +152,7 @@ class VariablesController extends Controller
         }
 	}
 	
-	public function varDropDown(Request $request)
+	public function varDropDownList(Request $request)
 	{
 		$Query				=	Variable::where('active', 1);
 		$Query->orderBy('name', 'asc');
