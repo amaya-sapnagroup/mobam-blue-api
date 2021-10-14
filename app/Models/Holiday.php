@@ -16,8 +16,8 @@ use Carbon\Carbon;
 class Holiday extends Model implements AuthenticatableContract, AuthorizableContract
 {
     use HasApiTokens, Authenticatable, Authorizable, HasFactory, Notifiable;
-	// protected $table = 'variables';
-	 protected $fillable = [
+	protected $table = 'bank_holiday';
+	protected $fillable = [
         'event', 'holiday','half_day','yearly'
     ];
 }

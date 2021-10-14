@@ -13,7 +13,7 @@ class CreateHolidaysTable extends Migration
      */
     public function up()
     {
-        Schema::create('holidays', function (Blueprint $table) {
+        Schema::create('bank_holiday', function (Blueprint $table) {
             $table->increments('id')->index();
             $table->string('event');
             $table->date('holiday')->nullable();
@@ -31,6 +31,6 @@ class CreateHolidaysTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('holidays');
+        Schema::dropIfExists('bank_holiday');
     }
 }
