@@ -267,12 +267,12 @@ class StammdatenController extends Controller
 				    $caseDel = CaseMonthlyData::where('case_id', $cases->id);
                     $caseDel->delete();
 					foreach($case_details as $mKey=>$mVal){
-						if(!empty($mVal['date_from_p']) && !empty($mVal['date_till_p'])){
+						if(!empty($mVal['date_from_p'])){
 							$CaseData_array = array();
 							$CaseData_array['case_id']=$cases->id;
 							$CaseData_array['month_hours_user']=$mVal['month_hours_user'];
 							$CaseData_array['date_from']=$mVal['date_from_p'];
-							$CaseData_array['date_till']=$mVal['date_till_p'];
+							$CaseData_array['date_till']=(!empty($mVal['date_till_p']) && $mVal['date_till_p'] != 'Invalid date') ? $mVal['date_till_p']:null;
 							$CaseData_array['case_studen']=$mVal['case_studen_label'];
 							$CaseData_array['for_task']=12;
 							$CaseData_array['admin_id']=$input['admin_id'];
@@ -352,12 +352,12 @@ class StammdatenController extends Controller
 				if (is_array($case_details) || is_object($case_details))
 				{
 					foreach($case_details as $mKey=>$mVal){
-						if(!empty($mVal['date_from_p']) && !empty($mVal['date_till_p'])){
+						if(!empty($mVal['date_from_p'])){
 							$CaseData_array = array();
 							$CaseData_array['case_id']=$cases->id;
 							$CaseData_array['month_hours_user']=$mVal['month_hours_user'];
 							$CaseData_array['date_from']=$mVal['date_from_p'];
-							$CaseData_array['date_till']=$mVal['date_till_p'];
+							$CaseData_array['date_till']=(!empty($mVal['date_till_p']) && $mVal['date_till_p'] != 'Invalid date') ? $mVal['date_till_p']:null;
 							$CaseData_array['case_studen']=$mVal['case_studen_label'];
 							$CaseData_array['for_task']=12;
 							$CaseData_array['admin_id']=$input['admin_id'];
