@@ -152,6 +152,18 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	$router->options('/v1/entrie/data/tatigDropDownList','EntrieController@tatigDropDownList');
 	$router->post('/v1/entrie/data/tatigDropDownList','EntrieController@tatigDropDownList');
 
+	$router->options('/v1/holiday/data/save','HolidaysController@save');
+	$router->post('/v1/holiday/data/save','HolidaysController@save');
+
+	$router->options('/v1/holiday/data/list', 'HolidaysController@list');
+	$router->post('/v1/holiday/data/list','HolidaysController@list');
+
+	$router->options('/v1/holiday/data/view/{GID}', 'HolidaysController@view');
+	$router->get('/v1/holiday/data/view/{GID}','HolidaysController@view');
+	
+	$router->options('/v1/holiday/data/delete/{GID}','HolidaysController@delete');
+	$router->get('/v1/holiday/data/delete/{GID}','HolidaysController@delete');
+
 	$router->options('/v1/userroles/data/list', 'UserRoleController@list');
 	$router->post('/v1/userroles/data/list','UserRoleController@list');
 
@@ -166,7 +178,7 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 
 	$router->options('/v1/userroles/data/delete/{GID}','UserRoleController@delete');
 	$router->get('/v1/userroles/data/delete/{GID}','UserRoleController@delete');
-
-
-
+	
+	$router->options('/v1/userroles/data/userRoleDrp','UserRoleController@userRoleDrp');
+	$router->post('/v1/userroles/data/userRoleDrp','UserRoleController@userRoleDrp');
 });

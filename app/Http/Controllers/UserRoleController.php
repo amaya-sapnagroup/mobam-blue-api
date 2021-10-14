@@ -219,4 +219,21 @@ class UserRoleController extends Controller
             // return response()->json(['message' => 'Something went wrong! Ensure this E-mail is unique'], 409);
         }
     }
+	
+	public function userRoleDrp(Request $request)
+	{
+		$Query				=	UserRole::where('status', 1);
+		$Query->orderBy('id', 'asc');
+		// Get the results and return them.
+		$data_array		=	$Query->get();
+		
+		$dropdown_data	=	array();
+		foreach($data_array as $k1=>$data)
+		{
+			$dropdown_data[$data['id']]	=	$data['role_name'];	
+		}
+		
+		return $dropdown_data;
+		
+	}
 }
