@@ -21,6 +21,10 @@ class CreateBankHolidayTable extends Migration
             $table->tinyInteger('yearly');
             $table->tinyInteger('status')->default(0)->comment('1-Active,0-Inactive,2-Deleted');
             $table->timestamps();
+			$table->softDeletes();
+            $table->bigInteger('created_by')->default(0)->index();
+            $table->bigInteger('updated_by')->default(0)->index();
+            $table->bigInteger('deleted_by')->default(0);
         });
     }
 
