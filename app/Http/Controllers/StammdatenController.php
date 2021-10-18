@@ -142,15 +142,15 @@ class StammdatenController extends Controller
 				$view_data['admin_id']	=	$data1['auser_id'];
 				$view_data['admin_id_label']	=	$data1['faname_det']." ".$data1['laname_det'];
 				if(!empty($data1['mab'])){
-					$view_data['mab_details'][$data1['mab_mon_id']]	=	array('case_mahan_id'=>$data1['mab'],
+					$view_data['mab_details'][$data1['date_till_mab']]	=	array('case_mahan_id'=>$data1['mab'],
 					'case_mahan'=>$data1['name'],'date_till_mab'=>$data1['date_till_mab']);
 				}
 				if(!empty($data1['case_studen'])){
-					$view_data['case_details'][$data1['case_mon_id']]	=	array('case_studen'=>$data1['case_studen'],
+					$view_data['case_details'][$data1['case_date_from']]	=	array('case_studen'=>$data1['case_studen'],
 					'case_studen_label'=>$data1['case_studen'],'date_till'=>$data1['case_date_till'],'date_from'=>$data1['case_date_from'],'month_hours_user'=>$data1['month_hours_user']);
 				}
 				if(!empty($data1['judge'])){
-					$view_data['judge_details'][$data1['judge_mon_id']]	=	array('date_till_judge'=>$data1['date_till_judge'],
+					$view_data['judge_details'][$data1['date_till_judge']]	=	array('date_till_judge'=>$data1['date_till_judge'],
 					'case_judge'=>$data1['judge'],'case_judge_label'=>$data1['case_judge_label'],'case_asd'=>$data1['judgeAsd'],'case_asd_label'=>$data1['case_asd_label']);
 				}
 				/*if(!empty($data1['user_name'])){
