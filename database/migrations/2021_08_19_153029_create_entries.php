@@ -13,6 +13,7 @@ class CreateEntries extends Migration
      */
     public function up()
     {
+        
         Schema::create('entries', function (Blueprint $table) {
             $table->increments('id')->index;
             $table->string('name');
