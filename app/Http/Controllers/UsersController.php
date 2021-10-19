@@ -12,7 +12,7 @@ use Validator;
 use Illuminate\Support\Str;
 use App\Notifications\PasswordSetRequest;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Database\Eloquent\SoftDeletes;
+//use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Helpers\AdminHelper;
 use App\Notifications\PasswordResetRequest;
 
@@ -23,6 +23,7 @@ class UsersController extends Controller
 	
 	private $User_GridField_array	=	array('GID'=>'id', 'FName'=>'uname','UName'=>'email','Status'=>'status');
 	private $User_GridTitle_array	=	array('FName'=>'First name','UName'=>'Email','Status'=>'Status');
+	private $User_Edit_array		=	array('GID'=>'id','first_name'=>'first_name', 'last_name'=>'last_name', 'address'=>'address','postcode'=>'postcode','password'=>'password','tel_private'=>'tel_private','town'=>'town','tel_office'=>'tel_office','mobile'=>'mobile','fax'=>'fax','email'=>'email','sallery'=>'sallery','satz_team'=>'satz_team','status'=>'status','gender'=>'gender','week_days'=>'week_days','user_type'=>'user_type','case_accompany'=>'case_accompany','createdAt' => 'created_at', 'updatedAt' => 'updated_at');
 
 	public function getDBFields($input)
 	{
@@ -222,11 +223,12 @@ class UsersController extends Controller
 		$view_data				=	NULL;
 		if($data)
 		{
-			foreach($this->User_DbField_array as $grd_field=>$db_field)
+			foreach($this->User_Edit_array as $grd_field=>$db_field)
 			{
 				$view_data[$grd_field]	=	$data[$db_field];
 			}
-			
+			$view_data['createdBy'] = AdminHelper::owner_info($data->created_by_user);
+			$view_data['updatedBy'] = AdminHelper::owner_info($data->updated_by_user);
 			return $view_data;
 		}
 		else
