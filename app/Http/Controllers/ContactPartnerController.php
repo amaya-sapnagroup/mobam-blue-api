@@ -8,6 +8,7 @@ use App\Models\ContactPartner;
 use Validator;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
+use App\Helpers\AdminHelper;
 
 class ContactPartnerController extends Controller
 {
@@ -15,6 +16,7 @@ class ContactPartnerController extends Controller
 	private $dbField_array		=	array('jugendamt_id'=>'jugendamt_id', 'category'=>'category', 'surname'=>'surname', 'first_name'=>'first_name','direct_number'=>'direct_number','mobile'=>'mobile','email'=>'email','fax'=>'fax','active'=>'active');
 	private $GridField_array	=	array('GID'=>'id', 'surname'=>'surname', 'first_name'=>'first_name', 'email'=>'email','Active'=>'active');
 	private $GridTitle_array	=	array('surname'=>'Name', 'first_name'=>'Vorname', 'email'=>'E-Mail','Active'=>'Active');
+	private $ContactPartner_Edit_array		=	array('GID'=>'id','jugendamt_id'=>'jugendamt_id', 'category'=>'category', 'surname'=>'surname', 'first_name'=>'first_name','direct_number'=>'direct_number','mobile'=>'mobile','email'=>'email','fax'=>'fax','active'=>'active','createdAt' => 'created_at', 'updatedAt' => 'updated_at');
 	public function getDBFields($input)
 	{
 		foreach($input as $key=>$value)
@@ -106,13 +108,15 @@ class ContactPartnerController extends Controller
 		{
 			foreach($data as $k1=>$data1)
   			{
-				foreach($this->dbField_array as $grd_field=>$db_field)
+				foreach($this->ContactPartner_Edit_array as $grd_field=>$db_field)
 				{
 					$view_data[$grd_field]	=	$data1[$db_field];
 				}
 				$view_data['jug_name']	=	$data1['name'];
+				
             }
-			
+			$view_data['createdBy'] = AdminHelper::owner_info($data1->created_by_user);
+			$view_data['updatedBy'] = AdminHelper::owner_info($data1->updated_by_user);
 			return $view_data;
 		}
 		else
