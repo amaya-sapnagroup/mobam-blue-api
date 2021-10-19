@@ -281,7 +281,8 @@ class JugendamtController extends Controller
         } 
 		catch (\Exception $e) 
 		{
-			return response()->json(print_r($e, 1));
+			//print_r($e,1);
+			return response()->json(['message' => 'Something went wrong! Please try again later.'], 409);
         }
     }  
 }

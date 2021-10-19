@@ -246,16 +246,8 @@ class EntrieController extends Controller
         } 
 		catch (\Exception $e) 
 		{
-			/* if(strpos($e->errorInfo[2], 'Duplicate entry') !== false)
-			{
-				return response()->json(['message' => 'Something went wrong! E-mail already exists!!'], 409);
-			}
-			else
-			{ */
-				//return response()->json(['message' => 'Something went wrong! Please try again later.'], 409);
-			//}
-		 return response()->json(print_r($e, 1));
-            // return response()->json(['message' => 'Something went wrong! Ensure this E-mail is unique'], 409);
+			//print_r($e,1);
+			return response()->json(['message' => 'Something went wrong! Please try again later.'], 409);
         }
     }
 }

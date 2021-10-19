@@ -86,7 +86,7 @@ class StammdatenController extends Controller
 		$Query->offset(($page-1) * $page_limit)->limit($page_limit);
 		
 		// Get the results and return them.
-		$Query->selectRaw('stammdaten.*,TRIM(CONCAT(DATE_FORMAT(stammdaten.start_date, "%d.%m.%Y"),\'<br/>\',DATE_FORMAT(stammdaten.approval_until_date,"%d.%m.%Y"))) as start_end_date,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as social_worker_name,GROUP_CONCAT(jugendamt.name SEPARATOR "<br/>") as amt,GROUP_CONCAT(ansprechpartner.first_name SEPARATOR "<br/>") as asd');
+		$Query->selectRaw('stammdaten.*,TRIM(CONCAT(IFNULL(DATE_FORMAT(stammdaten.start_date, "%d.%m.%Y"),\'\'),\'<br/>\',IFNULL(DATE_FORMAT(stammdaten.approval_until_date,"%d.%m.%Y"),\'\'))) as start_end_date,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as social_worker_name,GROUP_CONCAT(jugendamt.name SEPARATOR "<br/>") as amt,GROUP_CONCAT(ansprechpartner.first_name SEPARATOR "<br/>") as asd');
 		$data_array									=	$Query->get();
 		
 		$grid_data									=	array();
@@ -197,22 +197,21 @@ class StammdatenController extends Controller
 		// echo $user = $request->user()->modules;  exit;
 		
 		$input 					= 	$request->all();
-		$input['start_date'] = ($input['start_date'] != '') ? $input['start_date']:null;
-		$input['approval_until_date'] = ($input['approval_until_date'] != '') ? $input['approval_until_date']:null;
-		
+		//start date not set or invalid date
+		if(empty($input['start_date'])){
+			$input['start_date'] = null;
+		}
 		if($input['start_date'] == 'Invalid date'){
 			$input['start_date'] = null;
 		}
 		
+		//approval date not set or invalid date
+		if(empty($input['approval_until_date'])){
+			$input['approval_until_date'] = null;
+		}
 		if($input['approval_until_date'] == 'Invalid date'){
 			$input['approval_until_date'] = null;
 		}
-		/*$date = Carbon::parse($request->input('start_date'));
-		$input['start_date'] = $date->isoFormat('Y-m-d');
-		$date = Carbon::parse($request->input('approval_until_date'));
-		$input['approval_until_date'] = $date->isoFormat('Y-m-d');
-		$date = Carbon::parse($request->input('stopped_date'));
-		$input['stopped_date'] = $date->isoFormat('Y-m-d');*/
 		
 		$validfields_array		=	[
 									    'case_name' => 'required|string|max:255'
@@ -407,16 +406,8 @@ class StammdatenController extends Controller
         } 
 		catch (\Exception $e) 
 		{
-			/* if(strpos($e->errorInfo[2], 'Duplicate entry') !== false)
-			{
-				return response()->json(['message' => 'Something went wrong! E-mail already exists!!'], 409);
-			}
-			else
-			{ */
-				//return response()->json(['message' => 'Something went wrong! Please try again later.'], 409);
-			//}
-		 return response()->json(print_r($e, 1));
-            // return response()->json(['message' => 'Something went wrong! Ensure this E-mail is unique'], 409);
+			//print_r($e,1);
+			return response()->json(['message' => 'Something went wrong! Please try again later.'], 409);
         }
     }
 }
