@@ -206,10 +206,9 @@ class UserRoleController extends Controller
 			
         } 
 		catch (\Exception $e) 
-		{
-			//print_r($e,1);
-			return response()->json(['message' => 'Something went wrong! Please try again later.'], 409);
-        }
+		{			
+			return response()->json(['message' => 'Error:','errors' => 'Something went wrong! Please try again later.'], 409);
+		}
     }
 	
 	public function userRoleDrp(Request $request)

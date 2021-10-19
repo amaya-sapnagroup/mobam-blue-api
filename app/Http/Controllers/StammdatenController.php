@@ -201,7 +201,7 @@ class StammdatenController extends Controller
 		if(empty($input['start_date'])){
 			$input['start_date'] = null;
 		}
-		if($input['start_date'] == 'Invalid date'){
+		if($input['start_date'] == 'Invalid date' || $input['start_date'] == 'null'){
 			$input['start_date'] = null;
 		}
 		
@@ -209,7 +209,7 @@ class StammdatenController extends Controller
 		if(empty($input['approval_until_date'])){
 			$input['approval_until_date'] = null;
 		}
-		if($input['approval_until_date'] == 'Invalid date'){
+		if($input['approval_until_date'] == 'Invalid date' || $input['approval_until_date'] == 'null'){
 			$input['approval_until_date'] = null;
 		}
 		
@@ -405,9 +405,8 @@ class StammdatenController extends Controller
 			
         } 
 		catch (\Exception $e) 
-		{
-			//print_r($e,1);
-			return response()->json(['message' => 'Something went wrong! Please try again later.'], 409);
-        }
+		{			
+			return response()->json(['message' => 'Error:','errors' => 'Something went wrong! Please try again later.'], 409);
+		}
     }
 }
