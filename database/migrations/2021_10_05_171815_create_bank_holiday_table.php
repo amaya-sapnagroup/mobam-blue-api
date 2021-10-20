@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateHolidaysTable extends Migration
+class CreateBankHolidayTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,7 +13,7 @@ class CreateHolidaysTable extends Migration
      */
     public function up()
     {
-        Schema::create('holidays', function (Blueprint $table) {
+        Schema::create('bank_holiday', function (Blueprint $table) {
             $table->increments('id')->index();
             $table->string('event');
             $table->date('holiday')->nullable();
@@ -21,6 +21,10 @@ class CreateHolidaysTable extends Migration
             $table->tinyInteger('yearly');
             $table->tinyInteger('status')->default(0)->comment('1-Active,0-Inactive,2-Deleted');
             $table->timestamps();
+			$table->softDeletes();
+            $table->bigInteger('created_by')->default(0)->index();
+            $table->bigInteger('updated_by')->default(0)->index();
+            $table->bigInteger('deleted_by')->default(0);
         });
     }
 
@@ -31,6 +35,6 @@ class CreateHolidaysTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('holidays');
+        Schema::dropIfExists('bank_holiday');
     }
 }

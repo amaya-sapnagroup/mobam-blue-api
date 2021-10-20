@@ -35,9 +35,12 @@ class PasswordResetRequest extends Notification implements ShouldQueue
      */
      public function toMail($notifiable)
      {
-        $url = url('/v1/user/password/find/'.$this->token);
+        $url = url(env("REACT_ADMIN_DOMAIN")."#/reset-password/".$this->token );
+        //$url = url('/v1/user/password/find/'.$this->token);
         return (new MailMessage)
-            ->line('You are receiving this email because we        received a password reset request for your account.')
+            ->subject('Your password reset link')
+            ->line('You are receiving this email because we received a password reset request for your account.')
+            ->line('Click the button below to reset your password.')
             ->action('Reset Password', url($url))
             ->line('If you did not request a password reset, no further action is required.');
     }

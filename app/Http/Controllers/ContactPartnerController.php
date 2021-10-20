@@ -206,8 +206,8 @@ class ContactPartnerController extends Controller
 			
         } 
 		catch (\Exception $e) 
-		{
-			return response()->json(print_r($e, 1));
-        }
+		{			
+			return response()->json(['message' => 'Error:','errors' => 'Something went wrong! Please try again later.'], 409);
+		}
     } 
 }

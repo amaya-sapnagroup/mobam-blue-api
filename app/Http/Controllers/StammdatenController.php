@@ -86,7 +86,7 @@ class StammdatenController extends Controller
 		$Query->offset(($page-1) * $page_limit)->limit($page_limit);
 		
 		// Get the results and return them.
-		$Query->selectRaw('stammdaten.*,TRIM(CONCAT(DATE_FORMAT(stammdaten.start_date, "%d.%m.%Y"),\'<br/>\',DATE_FORMAT(stammdaten.approval_until_date,"%d.%m.%Y"))) as start_end_date,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as social_worker_name,GROUP_CONCAT(jugendamt.name SEPARATOR "<br/>") as amt,GROUP_CONCAT(ansprechpartner.first_name SEPARATOR "<br/>") as asd');
+		$Query->selectRaw('stammdaten.*,TRIM(CONCAT(IFNULL(DATE_FORMAT(stammdaten.start_date, "%d.%m.%Y"),\'\'),\'<br/>\',IFNULL(DATE_FORMAT(stammdaten.approval_until_date,"%d.%m.%Y"),\'\'))) as start_end_date,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as social_worker_name,GROUP_CONCAT(jugendamt.name SEPARATOR "<br/>") as amt,GROUP_CONCAT(ansprechpartner.first_name SEPARATOR "<br/>") as asd');
 		$data_array									=	$Query->get();
 		
 		$grid_data									=	array();
@@ -128,7 +128,7 @@ class StammdatenController extends Controller
 		//$cases 					= 	Stammdaten::find($input['GID']);
 		$data 	= Stammdaten::query()->leftJoin('mab_monthly_data', 
 		'stammdaten.id', '=', 'mab_monthly_data.case_id')->leftJoin('variables','variables.id', '=', 'mab_monthly_data.mab')->leftJoin('case_monthly_data','stammdaten.id', '=', 'case_monthly_data.case_id')->leftJoin('judge_monthly_data','stammdaten.id', '=', 'judge_monthly_data.case_id')->leftJoin('jugendamt','jugendamt.id', '=', 'judge_monthly_data.judge')->leftJoin('ansprechpartner','ansprechpartner.id', '=', 'judge_monthly_data.judgeAsd')->leftJoin('users as u1','u1.id', '=', 'stammdaten.social_worker_id')->leftJoin('users as u2','u2.id', '=', 'stammdaten.admin_id')
-		->where("stammdaten.id",$input['GID'])->selectRaw('stammdaten.*,mab_monthly_data.*,case_monthly_data.*,variables.*,judge_monthly_data.*,mab_monthly_data.id as mab_mon_id,mab_monthly_data.date_from as date_till_mab,case_monthly_data.id as case_mon_id,case_monthly_data.date_from as case_date_from,case_monthly_data.date_till as case_date_till,judge_monthly_data.id as judge_mon_id,judge_monthly_data.date_from as date_till_judge,jugendamt.name as case_judge_label,ansprechpartner.first_name as case_asd_label,u1.first_name as fname_det,u1.last_name as lname_det,u2.id as auser_id,u2.first_name as faname_det,u2.last_name as laname_det')->get();
+		->where("stammdaten.id",$input['GID'])->orderBy('mab_monthly_data.date_from', 'asc')->orderBy('case_monthly_data.date_from', 'asc')->orderBy('judge_monthly_data.date_from', 'asc')->selectRaw('stammdaten.*,mab_monthly_data.*,case_monthly_data.*,variables.*,judge_monthly_data.*,mab_monthly_data.id as mab_mon_id,mab_monthly_data.date_from as date_till_mab,case_monthly_data.id as case_mon_id,case_monthly_data.date_from as case_date_from,case_monthly_data.date_till as case_date_till,judge_monthly_data.id as judge_mon_id,judge_monthly_data.date_from as date_till_judge,jugendamt.name as case_judge_label,ansprechpartner.first_name as case_asd_label,u1.first_name as fname_det,u1.last_name as lname_det,u2.id as auser_id,u2.first_name as faname_det,u2.last_name as laname_det')->get();
 		$view_data				=	NULL;
 		if($data)
 		{
@@ -142,15 +142,15 @@ class StammdatenController extends Controller
 				$view_data['admin_id']	=	$data1['auser_id'];
 				$view_data['admin_id_label']	=	$data1['faname_det']." ".$data1['laname_det'];
 				if(!empty($data1['mab'])){
-					$view_data['mab_details'][$data1['mab_mon_id']]	=	array('case_mahan_id'=>$data1['mab'],
+					$view_data['mab_details'][$data1['date_till_mab']]	=	array('case_mahan_id'=>$data1['mab'],
 					'case_mahan'=>$data1['name'],'date_till_mab'=>$data1['date_till_mab']);
 				}
 				if(!empty($data1['case_studen'])){
-					$view_data['case_details'][$data1['case_mon_id']]	=	array('case_studen'=>$data1['case_studen'],
+					$view_data['case_details'][$data1['case_date_from']]	=	array('case_studen'=>$data1['case_studen'],
 					'case_studen_label'=>$data1['case_studen'],'date_till'=>$data1['case_date_till'],'date_from'=>$data1['case_date_from'],'month_hours_user'=>$data1['month_hours_user']);
 				}
 				if(!empty($data1['judge'])){
-					$view_data['judge_details'][$data1['judge_mon_id']]	=	array('date_till_judge'=>$data1['date_till_judge'],
+					$view_data['judge_details'][$data1['date_till_judge']]	=	array('date_till_judge'=>$data1['date_till_judge'],
 					'case_judge'=>$data1['judge'],'case_judge_label'=>$data1['case_judge_label'],'case_asd'=>$data1['judgeAsd'],'case_asd_label'=>$data1['case_asd_label']);
 				}
 				/*if(!empty($data1['user_name'])){
@@ -197,22 +197,21 @@ class StammdatenController extends Controller
 		// echo $user = $request->user()->modules;  exit;
 		
 		$input 					= 	$request->all();
-		$input['start_date'] = ($input['start_date'] != '') ? $input['start_date']:null;
-		$input['approval_until_date'] = ($input['approval_until_date'] != '') ? $input['approval_until_date']:null;
-		
-		if($input['start_date'] == 'Invalid date'){
+		//start date not set or invalid date
+		if(empty($input['start_date'])){
+			$input['start_date'] = null;
+		}
+		if($input['start_date'] == 'Invalid date' || $input['start_date'] == 'null'){
 			$input['start_date'] = null;
 		}
 		
-		if($input['approval_until_date'] == 'Invalid date'){
+		//approval date not set or invalid date
+		if(empty($input['approval_until_date'])){
 			$input['approval_until_date'] = null;
 		}
-		/*$date = Carbon::parse($request->input('start_date'));
-		$input['start_date'] = $date->isoFormat('Y-m-d');
-		$date = Carbon::parse($request->input('approval_until_date'));
-		$input['approval_until_date'] = $date->isoFormat('Y-m-d');
-		$date = Carbon::parse($request->input('stopped_date'));
-		$input['stopped_date'] = $date->isoFormat('Y-m-d');*/
+		if($input['approval_until_date'] == 'Invalid date' || $input['approval_until_date'] == 'null'){
+			$input['approval_until_date'] = null;
+		}
 		
 		$validfields_array		=	[
 									    'case_name' => 'required|string|max:255'
@@ -254,7 +253,7 @@ class StammdatenController extends Controller
 							$MabData_array['case_id']=$cases->id;
 							$MabData_array['date_from']=$mVal['date_till_mab_p'];
 							$MabData_array['mab']=$mVal['case_mahan'];
-							$MabData_array['admin_id']=$input['admin_id'];
+							$MabData_array['admin_id']=$input['user_id'];
 							$mab = MabMonthlyData::create($MabData_array);
 						}
 					}
@@ -267,15 +266,15 @@ class StammdatenController extends Controller
 				    $caseDel = CaseMonthlyData::where('case_id', $cases->id);
                     $caseDel->delete();
 					foreach($case_details as $mKey=>$mVal){
-						if(!empty($mVal['date_from_p']) && !empty($mVal['date_till_p'])){
+						if(!empty($mVal['date_from_p'])){
 							$CaseData_array = array();
 							$CaseData_array['case_id']=$cases->id;
 							$CaseData_array['month_hours_user']=$mVal['month_hours_user'];
 							$CaseData_array['date_from']=$mVal['date_from_p'];
-							$CaseData_array['date_till']=$mVal['date_till_p'];
+							$CaseData_array['date_till']=(!empty($mVal['date_till_p']) && $mVal['date_till_p'] != 'Invalid date') ? $mVal['date_till_p']:null;
 							$CaseData_array['case_studen']=$mVal['case_studen_label'];
 							$CaseData_array['for_task']=12;
-							$CaseData_array['admin_id']=$input['admin_id'];
+							$CaseData_array['admin_id']=$input['user_id'];
 							$casMon = CaseMonthlyData::create($CaseData_array);
 						}
 					}
@@ -294,7 +293,7 @@ class StammdatenController extends Controller
 							$JudgeData_array['date_from']=$mVal['date_till_judge_p'];
 							$JudgeData_array['judge']=$mVal['case_judge'];
 							$JudgeData_array['judgeAsd']=$mVal['case_asd'];
-							$JudgeData_array['admin_id']=$input['admin_id'];
+							$JudgeData_array['admin_id']=$input['user_id'];
 							$judgeMon = JudgeMonthlyData::create($JudgeData_array);
 						}
 					}
@@ -312,7 +311,7 @@ class StammdatenController extends Controller
 							$hourData_array['date_from']=$mVal['date_till_user_p'];
 							$hourData_array['user_name']=$mVal['user_name'];
 							$hourData_array['hourly_rate']=$mVal['hourly_rate'];
-							$hourData_array['admin_id']=$input['admin_id'];
+							$hourData_array['admin_id']=$input['user_id'];
 							$hourMon = HourRateMonthlyData::create($hourData_array);
 						}
 					}
@@ -341,7 +340,7 @@ class StammdatenController extends Controller
 							$MabData_array['case_id']=$cases->id;
 							$MabData_array['date_from']=$mVal['date_till_mab_p'];
 							$MabData_array['mab']=$mVal['case_mahan'];
-							$MabData_array['admin_id']=$input['admin_id'];
+							$MabData_array['admin_id']=$input['user_id'];
 							$mab = MabMonthlyData::create($MabData_array);
 						}
 					}
@@ -352,15 +351,15 @@ class StammdatenController extends Controller
 				if (is_array($case_details) || is_object($case_details))
 				{
 					foreach($case_details as $mKey=>$mVal){
-						if(!empty($mVal['date_from_p']) && !empty($mVal['date_till_p'])){
+						if(!empty($mVal['date_from_p'])){
 							$CaseData_array = array();
 							$CaseData_array['case_id']=$cases->id;
 							$CaseData_array['month_hours_user']=$mVal['month_hours_user'];
 							$CaseData_array['date_from']=$mVal['date_from_p'];
-							$CaseData_array['date_till']=$mVal['date_till_p'];
+							$CaseData_array['date_till']=(!empty($mVal['date_till_p']) && $mVal['date_till_p'] != 'Invalid date') ? $mVal['date_till_p']:null;
 							$CaseData_array['case_studen']=$mVal['case_studen_label'];
 							$CaseData_array['for_task']=12;
-							$CaseData_array['admin_id']=$input['admin_id'];
+							$CaseData_array['admin_id']=$input['user_id'];
 							$casMon = CaseMonthlyData::create($CaseData_array);
 						}
 					}
@@ -377,7 +376,7 @@ class StammdatenController extends Controller
 							$JudgeData_array['date_from']=$mVal['date_till_judge_p'];
 							$JudgeData_array['judge']=$mVal['case_judge'];
 							$JudgeData_array['judgeAsd']=$mVal['case_asd'];
-							$JudgeData_array['admin_id']=$input['admin_id'];
+							$JudgeData_array['admin_id']=$input['user_id'];
 							$judgeMon = JudgeMonthlyData::create($JudgeData_array);
 						}
 					}
@@ -394,7 +393,7 @@ class StammdatenController extends Controller
 							$hourData_array['date_from']=$mVal['date_till_user_p'];
 							$hourData_array['user_name']=$mVal['user_name'];
 							$hourData_array['hourly_rate']=$mVal['hourly_rate'];
-							$hourData_array['admin_id']=$input['admin_id'];
+							$hourData_array['admin_id']=$input['user_id'];
 							$hourMon = HourRateMonthlyData::create($hourData_array);
 						}
 					}
@@ -406,17 +405,8 @@ class StammdatenController extends Controller
 			
         } 
 		catch (\Exception $e) 
-		{
-			/* if(strpos($e->errorInfo[2], 'Duplicate entry') !== false)
-			{
-				return response()->json(['message' => 'Something went wrong! E-mail already exists!!'], 409);
-			}
-			else
-			{ */
-				//return response()->json(['message' => 'Something went wrong! Please try again later.'], 409);
-			//}
-		 return response()->json(print_r($e, 1));
-            // return response()->json(['message' => 'Something went wrong! Ensure this E-mail is unique'], 409);
-        }
+		{			
+			return response()->json(['message' => 'Error:','errors' => 'Something went wrong! Please try again later.'], 409);
+		}
     }
 }

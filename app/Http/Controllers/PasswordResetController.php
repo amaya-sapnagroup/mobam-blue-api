@@ -129,4 +129,28 @@ class PasswordResetController extends Controller
         $user->notify(new PasswordResetSuccess($passwordReset));
         return response()->json($user);
     }
+    public function resetLoggedInUserPassword(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'email' => 'required|string|email|max:255',
+			'password' => 'required|string'
+			
+        ]);
+
+        if($validator->fails()){
+            return response(['message' => 'Validation errors', 'errors' =>  $validator->errors(), 'status' => false], 422);
+        }
+        $user = User::where('email', $request->email)->first();
+        if (!$user)
+            return response()->json([
+                'message' => 'Incorrect details!'
+            ], 200);
+        $user->password 	= 	Hash::make($request->password);
+        $user->save();
+        
+        return response()->json($user);
+        
+    }
+
+
 }
