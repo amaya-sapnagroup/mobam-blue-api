@@ -16,8 +16,8 @@ use Carbon\Carbon;
 class SickDay extends Model implements AuthenticatableContract, AuthorizableContract
 {
     use HasApiTokens, Authenticatable, Authorizable, HasFactory, Notifiable;
-	// protected $table = 'variables';
-	 protected $fillable = [
+	protected $table = 'sickreq_freies';
+	protected $fillable = [
         'user_id', 'approved','from_date','to_date','first_half','last_half','total_days','type'
         // 'user_id','from_date','to_date','first_half','last_half'
 
