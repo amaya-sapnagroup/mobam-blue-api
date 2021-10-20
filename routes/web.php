@@ -171,4 +171,7 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	$router->options('/v1/sickday/data/delete/{GID}','SickDayReqController@delete');
 	$router->get('/v1/sickday/data/delete/{GID}','SickDayReqController@delete');
 
+	$router->options('/v1/sickday/data/sickDropDownList','SickDayReqController@sickDropDownList');
+	$router->post('/v1/sickday/data/sickDropDownList','SickDayReqController@sickDropDownList');
+
 });

@@ -12,13 +12,13 @@ use Illuminate\Support\Facades\DB;
 class SickDayReqController extends Controller
 {
 	
-	private $dbField_array		=	array('user_id'=>'user_id', 'approved'=>'approved', 'from_date'=>'from_date', 'to_date'=>'to_date', 'first_half'=>'first_half', 'last_half'=>'last_half', 'total_days'=>'total_days', 'type'=>'type');
-	private $GridField_array	=	array('GID'=>'id', 'Userid'=>'user_id', 'Approved'=>'approved', 'Fromdate'=>'from_date','Todate'=>'to_date', 'Firsthalf'=>'first_half', 'Lasthalf'=>'last_half', 'Totaldays'=>'total_days','Type'=>'type');
-	private $GridTitle_array	=	array('Userid'=>'user_id', 'Approved'=>'approved', 'Fromdate'=>'from_date','Todate'=>'to_date','Firsthalf'=>'first_half', 'Lasthalf'=>'last_half', 'Totaldays'=>'total_days','Type'=>'type');
+	// private $dbField_array		=	array('user_id'=>'user_id', 'approved'=>'approved', 'from_date'=>'from_date', 'to_date'=>'to_date', 'first_half'=>'first_half', 'last_half'=>'last_half', 'total_days'=>'total_days', 'type'=>'type');
+	// private $GridField_array	=	array('GID'=>'id', 'Userid'=>'user_id', 'Approved'=>'approved', 'Fromdate'=>'from_date','Todate'=>'to_date', 'Firsthalf'=>'first_half', 'Lasthalf'=>'last_half', 'Totaldays'=>'total_days','Type'=>'type');
+	// private $GridTitle_array	=	array('Userid'=>'user_id', 'Approved'=>'approved', 'Fromdate'=>'from_date','Todate'=>'to_date','Firsthalf'=>'first_half', 'Lasthalf'=>'last_half', 'Totaldays'=>'total_days','Type'=>'type');
 
-	// private $dbField_array		=	array('user_id'=>'user_id', 'from_date'=>'from_date', 'to_date'=>'to_date', 'first_half'=>'first_half', 'last_half'=>'last_half');
-	// private $GridField_array	=	array('GID'=>'id', 'Userid'=>'user_id', 'Fromdate'=>'from_date','Todate'=>'to_date', 'Firsthalf'=>'first_half', 'Lasthalf'=>'last_half');
-	// private $GridTitle_array	=	array('Userid'=>'user_id', 'Fromdate'=>'from_date','Todate'=>'to_date','Firsthalf'=>'first_half', 'Lasthalf'=>'last_half');
+	private $dbField_array		=	array('user_id'=>'user_id', 'approved'=>'approved','from_date'=>'from_date', 'to_date'=>'to_date', 'first_half'=>'first_half', 'last_half'=>'last_half', 'total_days'=>'total_days', 'type'=>'type');
+	private $GridField_array	=	array('GID'=>'id', 'user_id'=>'user_id', 'approved'=>'approved', 'from_date'=>'from_date','to_date'=>'to_date', 'first_half'=>'first_half', 'last_half'=>'last_half', 'total_days'=>'total_days', 'type'=>'type');
+	private $GridTitle_array	=	array('user_id'=>'user_id', 'approved'=>'approved', 'from_date'=>'from_date','to_date'=>'to_date','first_half'=>'first_half', 'last_half'=>'last_half', 'total_days'=>'total_days', 'type'=>'type');
 
 	public function getDBFields($input)
 	{
@@ -41,23 +41,29 @@ class SickDayReqController extends Controller
 			$Query->where('user_id', 'LIKE', "{$request['Userid']}%");
 		}
 		
-		$request['Date']	=	trim($request['Date']);
-		if($request['Date'])
+		$request['Fromdate']	=	trim($request['Fromdate']);
+		if($request['Fromdate'])
 		{
-			$Query->where('holiday', 'LIKE', "%{$request['Date']}%");
+			$Query->where('from_date', 'LIKE', "%{$request['Fromdate']}%");
+		
+		}
+		$request['Todate']	=	trim($request['Todate']);
+		if($request['Todate'])
+		{
+			$Query->where('to_date', 'LIKE', "%{$request['Todate']}%");
 		
 		}
 		
-		$request['Halfday']	=	trim($request['Halfday']);
-		if($request['Halfday'])
+		$request['Firsthalf']	=	trim($request['Firsthalf']);
+		if($request['Firsthalf'])
 		{
-			$Query->where('half_day', 'LIKE', "%{$request['Halfday']}%");
+			$Query->where('first_half', 'LIKE', "%{$request['Firsthalf']}%");
 		}
 
-        $request['Annual']	=	trim($request['Annual']);
-		if($request['Annual'])
+        $request['Lasthalf']	=	trim($request['Lasthalf']);
+		if($request['Lasthalf'])
 		{
-			$Query->where('yearly', 'LIKE', "%{$request['Annual']}%");
+			$Query->where('last_half', 'LIKE', "%{$request['Lasthalf']}%");
 		}
 		
 		$total_data				=	$Query->get(DB::raw('count(id) as count_records'));
@@ -73,7 +79,7 @@ class SickDayReqController extends Controller
 		}
 		else
 		{
-			$Query->orderBy('event', 'asc');
+			$Query->orderBy('user_id', 'asc');
 			//$Query->orderBy('first_name', 'asc');
 		}
 		
@@ -168,17 +174,17 @@ class SickDayReqController extends Controller
 		  return response()->json(print_r($e, 1));
         }
 	}
-	public function varDropDownList(Request $request)
+	public function sickDropDownList(Request $request)
 	{
-		$Query				=	SickDay::where('active', 1);
-		$Query->orderBy('name', 'asc');
+		$Query				=	SickDay::where('status', 1);
+		$Query->orderBy('user_id', 'asc');
 		// Get the results and return them.
 		$data_array		=	$Query->get();
 		
 		$dropdown_data	=	array();
 		foreach($data_array as $k1=>$data)
 		{
-			$dropdown_data[$data['id']]	=	$data['name'];	
+			$dropdown_data[$data['id']]	=	$data['user_id'];	
 		}
 		
 		return $dropdown_data;
@@ -191,7 +197,7 @@ class SickDayReqController extends Controller
 		
 		$input 					= 	$request->all();
 		$validfields_array		=	[
-										'user_id' => 'required|string|max:255'
+										'user_id' => 'required|numeric|max:11'
 									];
 		
 		$validator 				= 	Validator::make($input, $validfields_array);
