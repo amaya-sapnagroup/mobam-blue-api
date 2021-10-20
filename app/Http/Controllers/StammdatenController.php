@@ -253,7 +253,7 @@ class StammdatenController extends Controller
 							$MabData_array['case_id']=$cases->id;
 							$MabData_array['date_from']=$mVal['date_till_mab_p'];
 							$MabData_array['mab']=$mVal['case_mahan'];
-							$MabData_array['admin_id']=$input['admin_id'];
+							$MabData_array['admin_id']=$input['user_id'];
 							$mab = MabMonthlyData::create($MabData_array);
 						}
 					}
@@ -274,7 +274,7 @@ class StammdatenController extends Controller
 							$CaseData_array['date_till']=(!empty($mVal['date_till_p']) && $mVal['date_till_p'] != 'Invalid date') ? $mVal['date_till_p']:null;
 							$CaseData_array['case_studen']=$mVal['case_studen_label'];
 							$CaseData_array['for_task']=12;
-							$CaseData_array['admin_id']=$input['admin_id'];
+							$CaseData_array['admin_id']=$input['user_id'];
 							$casMon = CaseMonthlyData::create($CaseData_array);
 						}
 					}
@@ -293,7 +293,7 @@ class StammdatenController extends Controller
 							$JudgeData_array['date_from']=$mVal['date_till_judge_p'];
 							$JudgeData_array['judge']=$mVal['case_judge'];
 							$JudgeData_array['judgeAsd']=$mVal['case_asd'];
-							$JudgeData_array['admin_id']=$input['admin_id'];
+							$JudgeData_array['admin_id']=$input['user_id'];
 							$judgeMon = JudgeMonthlyData::create($JudgeData_array);
 						}
 					}
@@ -311,7 +311,7 @@ class StammdatenController extends Controller
 							$hourData_array['date_from']=$mVal['date_till_user_p'];
 							$hourData_array['user_name']=$mVal['user_name'];
 							$hourData_array['hourly_rate']=$mVal['hourly_rate'];
-							$hourData_array['admin_id']=$input['admin_id'];
+							$hourData_array['admin_id']=$input['user_id'];
 							$hourMon = HourRateMonthlyData::create($hourData_array);
 						}
 					}
@@ -340,7 +340,7 @@ class StammdatenController extends Controller
 							$MabData_array['case_id']=$cases->id;
 							$MabData_array['date_from']=$mVal['date_till_mab_p'];
 							$MabData_array['mab']=$mVal['case_mahan'];
-							$MabData_array['admin_id']=$input['admin_id'];
+							$MabData_array['admin_id']=$input['user_id'];
 							$mab = MabMonthlyData::create($MabData_array);
 						}
 					}
@@ -359,7 +359,7 @@ class StammdatenController extends Controller
 							$CaseData_array['date_till']=(!empty($mVal['date_till_p']) && $mVal['date_till_p'] != 'Invalid date') ? $mVal['date_till_p']:null;
 							$CaseData_array['case_studen']=$mVal['case_studen_label'];
 							$CaseData_array['for_task']=12;
-							$CaseData_array['admin_id']=$input['admin_id'];
+							$CaseData_array['admin_id']=$input['user_id'];
 							$casMon = CaseMonthlyData::create($CaseData_array);
 						}
 					}
@@ -376,7 +376,7 @@ class StammdatenController extends Controller
 							$JudgeData_array['date_from']=$mVal['date_till_judge_p'];
 							$JudgeData_array['judge']=$mVal['case_judge'];
 							$JudgeData_array['judgeAsd']=$mVal['case_asd'];
-							$JudgeData_array['admin_id']=$input['admin_id'];
+							$JudgeData_array['admin_id']=$input['user_id'];
 							$judgeMon = JudgeMonthlyData::create($JudgeData_array);
 						}
 					}
@@ -393,7 +393,7 @@ class StammdatenController extends Controller
 							$hourData_array['date_from']=$mVal['date_till_user_p'];
 							$hourData_array['user_name']=$mVal['user_name'];
 							$hourData_array['hourly_rate']=$mVal['hourly_rate'];
-							$hourData_array['admin_id']=$input['admin_id'];
+							$hourData_array['admin_id']=$input['user_id'];
 							$hourMon = HourRateMonthlyData::create($hourData_array);
 						}
 					}
