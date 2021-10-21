@@ -15,8 +15,8 @@ class UpdateUsersTable extends Migration
     {
         //
         Schema::table('users', function ($table){
-            $table->bigInteger('created_by')->default(0)->index();
-            $table->bigInteger('updated_by')->default(0)->index();
+            //$table->bigInteger('created_by')->default(0)->index();
+            //$table->bigInteger('updated_by')->default(0)->index();
             $table->bigInteger('deleted_by')->default(0);   
            
         });

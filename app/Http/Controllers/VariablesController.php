@@ -130,7 +130,7 @@ class VariablesController extends Controller
 		}
 	}
 
-	public function delete($GID)
+	/*public function delete($GID)
     {
 		$input['GID'] 					= 	$GID;
 		try 
@@ -154,6 +154,26 @@ class VariablesController extends Controller
 		  return response()->json(print_r($e, 1));
         }
 	}
+	*/
+	public function delete($GID)
+    {
+		$input['GID'] 					= 	$GID;		
+		try
+		{
+			$msg	=	"";
+			$id  	=	0; 
+			if($input['GID'])
+			{
+				list($msg,$id) = Variable::delete_model($input['GID']);
+			}
+			return response()->json(['GID' => $id, 'message' => $msg], 201);
+		}
+		catch (\Exception $e) 
+		{			
+			return response()->json(['message' => 'Something went wrong! Please try again later.','error' => print_r($e, 1)], 409);
+		}
+	}
+
 	
 	public function varDropDownList(Request $request)
 	{
