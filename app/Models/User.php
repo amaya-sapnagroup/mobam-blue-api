@@ -148,9 +148,9 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
         $data 					= 	self::find($id);
         if ($data){
             $data->status		=	2;
-            //$data->deleted_at	=	auth()->id();
+            $data->deleted_by	=	auth()->id();
             $data->save();
-            //$data->delete();
+            $data->delete();
             return array('DELETED',$data->id);
         }else{
             return array('Could not find user.');

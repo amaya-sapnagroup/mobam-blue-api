@@ -44,7 +44,7 @@ class CreateUsersTable extends Migration
 			$table->bigInteger('updated_by')->nullable();
             //$table->bigInteger('created_by')->default(0)->index();
             //$table->bigInteger('updated_by')->default(0)->index();
-			$table->softDeletes();
+			//$table->softDeletes();
             $table->timestamps();
         });
     }
