@@ -108,7 +108,7 @@ class JugendamtController extends Controller
 		$data 	= Jugendamt::query()->leftJoin('rates', 
 		'jugendamt.id', '=', 'rates.main_id')->leftJoin('tatig', 
 		'jugendamt.id', '=', 'tatig.judgement_id')
-		->where("jugendamt.id",$input['GID'])->selectRaw('jugendamt.*,rates.*,rates.id as rates_id,rates.km_judge as km_judge_rates,tatig.id as tatig_id,tatig.name as tatig_name')->get();
+		->where("jugendamt.id",$input['GID'])->orderBy('rates.valid_from', 'asc')->selectRaw('jugendamt.*,rates.*,rates.id as rates_id,rates.km_judge as km_judge_rates,tatig.id as tatig_id,tatig.name as tatig_name')->get();
 		$view_data				=	NULL;
 		if($data)
 		{
@@ -121,7 +121,7 @@ class JugendamtController extends Controller
 				
 				
 				if(!empty($data1['rate_val'])){
-					$view_data['rate_details'][$data1['rates_id']]	=	array('valid_from'=>$data1['valid_from'],
+					$view_data['rate_details'][$data1['valid_from']]	=	array('valid_from'=>$data1['valid_from'],
 					'rate_val'=>$data1['rate_val'],'km_judge'=>$data1['km_judge']);
 				}
 				if(!empty($data1['tatig_name'])){
@@ -288,8 +288,8 @@ class JugendamtController extends Controller
 			
         } 
 		catch (\Exception $e) 
-		{
-			return response()->json(print_r($e, 1));
-        }
+		{			
+			return response()->json(['message' => 'Error:','errors' => 'Something went wrong! Please try again later.'], 409);
+		}
     }  
 }
