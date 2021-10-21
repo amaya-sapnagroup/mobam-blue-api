@@ -33,18 +33,18 @@ class SickDayReqController extends Controller
 	public function list(Request $request)
 	{
 		
-		$Query				=	SickDay::query();//->where('deleted_at', NULL);
+		$Query				=	SickDay::query()->whereIn('status',array(1,0));//->where('deleted_at', NULL);
 		
-		$request['Userid']	=	trim($request['Userid']);
-		if($request['Userid'])
+		$request['user_id']	=	trim($request['user_id']);
+		if($request['user_id'])
 		{
-			$Query->where('user_id', 'LIKE', "{$request['Userid']}%");
+			$Query->where('user_id', 'LIKE', "{$request['user_id']}%");
 		}
 		
-		$request['Fromdate']	=	trim($request['Fromdate']);
-		if($request['Fromdate'])
+		$request['from_date']	=	trim($request['from_date']);
+		if($request['from_date'])
 		{
-			$Query->where('from_date', 'LIKE', "%{$request['Fromdate']}%");
+			$Query->where('from_date', 'LIKE', "%{$request['from_date']}%");
 		
 		}
 		$request['Todate']	=	trim($request['Todate']);
