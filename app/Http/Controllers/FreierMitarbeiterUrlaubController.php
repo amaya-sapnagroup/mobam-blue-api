@@ -247,7 +247,7 @@ class FreierMitarbeiterUrlaubController extends Controller
 	public function list(Request $request)
 	{
 		
-		$Query				=	FreierMitarbeiterUrlaub::query();//->where('deleted_at', NULL);
+		$Query				=	FreierMitarbeiterUrlaub::query()->where('active', 0);
 		
 		$request['user_id']	=	trim($request['user_id']);
 		if($request['user_id'])
