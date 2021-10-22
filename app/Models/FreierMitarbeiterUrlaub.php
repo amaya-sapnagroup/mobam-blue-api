@@ -22,3 +22,4 @@ class FreierMitarbeiterUrlaub extends Model implements AuthenticatableContract, 
         //,'from_date_show','to_date_show','last_half',,'active','first_half'
     ];
 }
+	
