@@ -8,6 +8,7 @@ use App\Models\SickDay;
 use Validator;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
+use App\Helpers\AdminHelper;
 
 class SickDayReqController extends Controller
 {
@@ -19,6 +20,8 @@ class SickDayReqController extends Controller
 	private $dbField_array		=	array('user_id'=>'user_id', 'approved'=>'approved','from_date'=>'from_date', 'to_date'=>'to_date', 'first_half'=>'first_half', 'last_half'=>'last_half', 'total_days'=>'total_days', 'type'=>'type');
 	private $GridField_array	=	array('GID'=>'id', 'user_id'=>'user_id', 'approved'=>'approved', 'from_date'=>'from_date','to_date'=>'to_date', 'first_half'=>'first_half', 'last_half'=>'last_half', 'total_days'=>'total_days', 'type'=>'type');
 	private $GridTitle_array	=	array('user_id'=>'user_id', 'approved'=>'approved', 'from_date'=>'from_date','to_date'=>'to_date','first_half'=>'first_half', 'last_half'=>'last_half', 'total_days'=>'total_days', 'type'=>'type');
+	private $SickDay_Edit_array =	array('GID'=>'id', 'user_id'=>'user_id', 'approved'=>'approved', 'from_date'=>'from_date','to_date'=>'to_date', 'first_half'=>'first_half', 'last_half'=>'last_half', 'total_days'=>'total_days', 'type'=>'type','createdAt' => 'created_at', 'updatedAt' => 'updated_at');
+
 
 	public function getDBFields($input)
 	{
@@ -137,10 +140,12 @@ class SickDayReqController extends Controller
 		$view_data				=	NULL;
 		if($data)
 		{
-			foreach($this->dbField_array as $grd_field=>$db_field)
+			foreach($this->SickDay_Edit_array as $grd_field=>$db_field)
 			{
 				$view_data[$grd_field]	=	$data[$db_field];
 			}
+			$view_data['createdBy'] = AdminHelper::owner_info($data->created_by_user);
+			$view_data['updatedBy'] = AdminHelper::owner_info($data->updated_by_user);
 			
 			return $view_data;
 		}
@@ -152,27 +157,21 @@ class SickDayReqController extends Controller
 
 	public function delete($GID)
     {
-		$input['GID'] 					= 	$GID;
-		try 
+		$input['GID'] 					= 	$GID;		
+		try
 		{
-			
+			$msg	=	"";
+			$id  	=	0; 
 			if($input['GID'])
 			{
-				$data 				= 	SickDay::find($input['GID']);
-				$data->status	=	2;
-				$data->save();
-				
-				// return response()->json(['GID' => $user->id, 'message' => 'UPDATED'], 201);
-				
-				$msg	=	'DELETED';
+				list($msg,$id) = SickDay::delete_model($input['GID']);
 			}
-			return response()->json(['GID' => $data->id, 'message' => $msg], 201);
-			
-        } 
+			return response()->json(['GID' => $id, 'message' => $msg], 201);
+		}
 		catch (\Exception $e) 
-		{
-		  return response()->json(print_r($e, 1));
-        }
+		{			
+			return response()->json(['message' => 'Something went wrong! Please try again later.','error' => print_r($e, 1)], 409);
+		}
 	}
 	public function sickDropDownList(Request $request)
 	{
