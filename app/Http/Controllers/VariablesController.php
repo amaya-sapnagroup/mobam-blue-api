@@ -130,31 +130,6 @@ class VariablesController extends Controller
 		}
 	}
 
-	/*public function delete($GID)
-    {
-		$input['GID'] 					= 	$GID;
-		try 
-		{
-			
-			if($input['GID'])
-			{
-				$data 				= 	Variable::find($input['GID']);
-				$data->active	=	2;
-				$data->save();
-				
-				// return response()->json(['GID' => $user->id, 'message' => 'UPDATED'], 201);
-				
-				$msg	=	'DELETED';
-			}
-			return response()->json(['GID' => $data->id, 'message' => $msg], 201);
-			
-        } 
-		catch (\Exception $e) 
-		{
-		  return response()->json(print_r($e, 1));
-        }
-	}
-	*/
 	public function delete($GID)
     {
 		$input['GID'] 					= 	$GID;		
