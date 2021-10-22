@@ -181,4 +181,39 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	
 	$router->options('/v1/userroles/data/userRoleDrp','UserRoleController@userRoleDrp');
 	$router->post('/v1/userroles/data/userRoleDrp','UserRoleController@userRoleDrp');
+
+	$router->options('/v1/festemitarbeiterurlaub/data/save','FesteMitarbeiterUrlaubController@save');
+	$router->post('/v1/festemitarbeiterurlaub/data/save','FesteMitarbeiterUrlaubController@save');
+
+	$router->options('/v1/festemitarbeiterurlaub/data/list', 'FesteMitarbeiterUrlaubController@list');
+	$router->post('/v1/festemitarbeiterurlaub/data/list','FesteMitarbeiterUrlaubController@list');
+
+	$router->options('/v1/festemitarbeiterurlaub/data/view/{GID}', 'FesteMitarbeiterUrlaubController@view');
+	$router->get('/v1/festemitarbeiterurlaub/data/view/{GID}','FesteMitarbeiterUrlaubController@view');
+	
+	$router->options('/v1/festemitarbeiterurlaub/data/delete/{GID}','FesteMitarbeiterUrlaubController@delete');
+	$router->get('/v1/festemitarbeiterurlaub/data/delete/{GID}','FesteMitarbeiterUrlaubController@delete');
+
+	$router->options('/v1/festemitarbeiterurlaub/data/festeDropDownList','FesteMitarbeiterUrlaubController@festeDropDownList');
+	$router->post('/v1/festemitarbeiterurlaub/data/festeDropDownList','FesteMitarbeiterUrlaubController@festeDropDownList');
+
+
+	
+	$router->options('/v1/freiermitarbeiterurlaub/data/save','FreierMitarbeiterUrlaubController@save');
+	$router->post('/v1//v1/freiermitarbeiterurlaub/data/save','FreierMitarbeiterUrlaubController@save');
+
+	$router->options('/v1//v1/freiermitarbeiterurlaub/data/list', 'FreierMitarbeiterUrlaubController@list');
+	$router->post('/v1/freiermitarbeiterurlaub/data/list','FreierMitarbeiterUrlaubController@list');
+
+	$router->options('/v1/freiermitarbeiterurlaub/data/view/{GID}', 'FreierMitarbeiterUrlaubController@view');
+	$router->get('/v1/freiermitarbeiterurlaub/data/view/{GID}','FreierMitarbeiterUrlaubController@view');
+	
+	$router->options('/v1/freiermitarbeiterurlaub/data/delete/{GID}','FreierMitarbeiterUrlaubController@delete');
+	$router->get('/v1/freiermitarbeiterurlaub/data/delete/{GID}','FreierMitarbeiterUrlaubController@delete');
+
+	$router->options('/v1/freiermitarbeiterurlaub/data/freierDropDownList','FreierMitarbeiterUrlaubController@freierDropDownList');
+	$router->post('/v1/freiermitarbeiterurlaub/data/freierDropDownList','FreierMitarbeiterUrlaubController@freierDropDownList');
+
+
+
 });
