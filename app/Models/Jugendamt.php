@@ -78,7 +78,7 @@ class Jugendamt extends Model
             return array('DELETED',$data->id);
         }else{
             return array('Could not find.');
-            return array('Could not find user role.');
+            
         }
     }
 

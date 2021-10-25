@@ -159,10 +159,13 @@ class StammdatenController extends Controller
 					$view_data['hour_details'][$data1['hour_mon_id']]	=	array('date_till_user'=>$data1['date_till_user'],
 					'user_name'=>$data1['user_name'],'hourly_rate'=>$data1['hourly_rate']);
 				}*/
-            }
-			$view_data['createdBy'] = AdminHelper::owner_info($data1->created_by_user);
-			$view_data['updatedBy'] = AdminHelper::owner_info($data1->updated_by_user);
-			return $view_data;
+			}
+				$view_data['createdBy'] = AdminHelper::owner_info($data1->created_by_user);
+				$view_data['updatedBy'] = AdminHelper::owner_info($data1->updated_by_user);
+				return $view_data;
+           
+			
+			
 		}
 		else
 		{

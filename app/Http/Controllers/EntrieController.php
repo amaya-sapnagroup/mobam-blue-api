@@ -144,25 +144,23 @@ class EntrieController extends Controller
 		}
 	}
 
-
-
 	public function delete($GID)
     {
-		$input['GID'] 					= 	$GID;
-		try 
+		$input['GID'] 					= 	$GID;		
+		try
 		{
+			$msg	=	"";
+			$id  	=	0; 
 			if($input['GID'])
 			{
-				$eDel = Entrie::where('id', $input['GID']);
-                $eDel->delete();
-				$msg	=	'DELETED';
+				list($msg,$id) = Entrie::delete_model($input['GID']);
 			}
-			return response()->json(['GID' => 1, 'message' => $msg], 201);
-        } 
+			return response()->json(['GID' => $id, 'message' => $msg], 201);
+		}
 		catch (\Exception $e) 
-		{
-		  return response()->json(print_r($e, 1));
-        }
+		{			
+			return response()->json(['message' => 'Something went wrong! Please try again later.','error' => print_r($e, 1)], 409);
+		}
 	}
 
 	public function tatigDropDownList(Request $request)
@@ -245,11 +243,13 @@ class EntrieController extends Controller
 				$msg	=	'CREATED';
 			}
 			return response()->json(['GID' => $variable->id,'CID' => $variable->case_id,'message' => $msg], 201);
-			
+			//return response()->json(['GID' => $variable->id, 'message' => $msg], 201);
         } 
 		catch (\Exception $e) 
 		{			
-			return response()->json(['message' => 'Error:','errors' => 'Something went wrong! Please try again later.'], 409);
+			//return response()->json(['message' => 'Error:','errors' => 'Something is wrong!'], 409);
+			return response()->json(['message' => 'Something went wrong! Please try again later.','error' => print_r($e, 1)], 409);
+
 		}
     }
 }
