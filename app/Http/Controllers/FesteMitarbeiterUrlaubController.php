@@ -8,6 +8,7 @@ use App\Models\FesteMitarbeiterUrlaub;
 use Validator;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
+use App\Helpers\AdminHelper;
 
 class FesteMitarbeiterUrlaubController extends Controller
 {
@@ -15,89 +16,9 @@ class FesteMitarbeiterUrlaubController extends Controller
     private $dbField_array      =   array('user_id'=>'user_id', 'active'=>'active', 'first_half'=>'first_half', 'from_date_show'=>'from_date_show','to_date_show'=>'to_date_show','last_half'=>'last_half');
     private $GridField_array    =   array('GID'=>'id', 'user_id'=>'user_id','first_half'=>'first_half','last_half'=>'last_half','from_date_show'=>'from_date_show','to_date_show'=>'to_date_show','Active'=>'active');
     private $GridTitle_array    =   array('user_id'=>'Feste Mitarbeiter', 'Active'=>'Active');
+    private $FesteMitarbeiterUrlaub_Edit_array      =   array('GID'=>'id','user_id'=>'user_id', 'active'=>'active', 'first_half'=>'first_half', 'from_date_show'=>'from_date_show','to_date_show'=>'to_date_show','last_half'=>'last_half','createdAt' => 'created_at', 'updatedAt' => 'updated_at');
 
     public function getDBFields($input)
-	public function getDBFields($input)
-	{
-		foreach($input as $key=>$value)
-		{
-			$key1				=	(array_key_exists($key, $this->dbField_array)  && $this->dbField_array[$key])?$this->dbField_array[$key]:$key;
-			$field_array[$key1]	=	$value;
-		}
-		
-		return $field_array;
-	}
-	public function list(Request $request)
-	{
-		
-		$Query				=	FesteMitarbeiterUrlaub::query()->where('active', 0);
-		
-		$request['user_id']	=	trim($request['user_id']);
-		if($request['user_id'])
-		{
-			$Query->where('user_id', 'LIKE', "{$request['user_id']}%");
-		}
-		
-		$request['from_date_show']	=	trim($request['from_date_show']);
-		if($request['from_date_show'])
-		{
-			$Query->where('from_date_show', 'LIKE', "{$request['from_date_show']}%");
-		}
-		
-		$request['to_date_show']	=	trim($request['to_date_show']);
-		if($request['to_date_show'])
-		{
-			$Query->where('to_date_show', 'LIKE', "{$request['to_date_show']}%");
-		}
-		
-		
-		
-		$total_data				=	$Query->get(DB::raw('count(id) as count_records'));
-		
-		// $reorder_by			=	$request['OrderBy'];
-		$request['Order']		=	(isset($request['Order']) && $request['Order']=='DESC')?'DESC':'ASC';
-		
-		
-		$request['OrderBy']		=	array_key_exists($request['OrderBy'], $this->dbField_array) ? $this->dbField_array[$request['OrderBy']] : 'id';
-		if(isset($request['OrderBy']))
-		{
-			$Query->orderBy($request['OrderBy'], $request['Order']);
-		}
-		else
-		{
-			$Query->orderBy('user_id', 'asc');
-			//$Query->orderBy('first_name', 'asc');
-		}
-		
-		$page					=	(is_numeric($request['Page']))? $request['Page'] : 1;
-		$page_limit				=	(is_numeric($request['Page_Limit']))? $request['Page_Limit'] : 10;
-		$Query->offset(($page-1) * $page_limit)->limit($page_limit);
-		
-		// Get the results and return them.
-		$data_array									=	$Query->get();
-		
-		$grid_data									=	array();
-		$grid										=	array();
-		$row_count									=	0;
-		
-		foreach($data_array as $k1=>$data)
-		{
-			foreach($this->GridField_array as $grd_field=>$db_field)
-			{
-				
-				$grid_data[$row_count][$grd_field]	=	$data[$db_field];
-			}		
-			$row_count++;
-		}
-		
-		$grid['title']			=	$this->GridTitle_array;
-		$grid['data']			=	$grid_data;
-		$grid['total_records']	=	$total_data[0]['count_records'];
-		
-		return $grid;
-		
-	}
-	public function view($GID)
     {
         foreach($input as $key=>$value)
         {
@@ -196,11 +117,12 @@ class FesteMitarbeiterUrlaubController extends Controller
         $view_data              =   NULL;
         if($data)
         {
-            foreach($this->dbField_array as $grd_field=>$db_field)
+            foreach($this->FesteMitarbeiterUrlaub_Edit_array  as $grd_field=>$db_field)
             {
                 $view_data[$grd_field]  =   $data[$db_field];
             }
-            
+            $view_data['createdBy'] = AdminHelper::owner_info($data->created_by_user);
+            $view_data['updatedBy'] = AdminHelper::owner_info($data->updated_by_user);
             return $view_data;
         }
         else
@@ -209,28 +131,23 @@ class FesteMitarbeiterUrlaubController extends Controller
         }
     }
 
+    
     public function delete($GID)
     {
-        $input['GID']                   =   $GID;
-        try 
+        $input['GID']                   =   $GID;       
+        try
         {
-            
+            $msg    =   "";
+            $id     =   0; 
             if($input['GID'])
             {
-                $data               = FesteMitarbeiterUrlaub::find($input['GID']);
-                $data->active   =   2;
-                $data->save();
-                
-                // return response()->json(['GID' => $user->id, 'message' => 'UPDATED'], 201);
-                
-                $msg    =   'DELETED';
+                list($msg,$id) = FesteMitarbeiterUrlaub::delete_model($input['GID']);
             }
-            return response()->json(['GID' => $data->id, 'message' => $msg], 201);
-            
-        } 
+            return response()->json(['GID' => $id, 'message' => $msg], 201);
+        }
         catch (\Exception $e) 
-        {
-          return response()->json(print_r($e, 1));
+        {           
+            return response()->json(['message' => 'Something went wrong! Please try again later.','error' => print_r($e, 1)], 409);
         }
     }
     public function festeDropDownList(Request $request)
