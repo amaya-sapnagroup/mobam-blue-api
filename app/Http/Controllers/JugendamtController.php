@@ -104,12 +104,15 @@ class JugendamtController extends Controller
         }
 
 
-		$data 					= 	Jugendamt::find($input['GID']);
-		$data 	= Jugendamt::query()->leftJoin('rates', 
-		'jugendamt.id', '=', 'rates.main_id')->leftJoin('tatig', 
-		'jugendamt.id', '=', 'tatig.judgement_id')
-		->where("jugendamt.id",$input['GID'])->orderBy('rates.valid_from', 'asc')->selectRaw('jugendamt.*,rates.*,rates.id as rates_id,rates.km_judge as km_judge_rates,tatig.id as tatig_id,tatig.name as tatig_name')->get();
-		$view_data				=	NULL;
+		//$data 					= 	Jugendamt::find($input['GID']);
+		$data 	= Jugendamt::query()
+		->leftJoin('rates','jugendamt.id', '=', 'rates.main_id')
+		->leftJoin('tatig','jugendamt.id', '=', 'tatig.judgement_id')
+		->where("jugendamt.id",$input['GID'])
+		->orderBy('rates.valid_from', 'asc')
+		->selectRaw('jugendamt.*,rates.valid_from,rates.rate_val,rates.id as rates_id,rates.km_judge as km_judge_rates,tatig.id as tatig_id,tatig.name as tatig_name')
+        ->get();
+		$view_data	=	NULL;
 		if($data)
 		{
 			foreach($data as $k1=>$data1)
@@ -118,11 +121,10 @@ class JugendamtController extends Controller
 				{
 					$view_data[$grd_field]	=	$data1[$db_field];
 				}
-				
-				
+			
 				if(!empty($data1['rate_val'])){
 					$view_data['rate_details'][$data1['valid_from']]	=	array('valid_from'=>$data1['valid_from'],
-					'rate_val'=>$data1['rate_val'],'km_judge'=>$data1['km_judge']);
+					'rate_val'=>$data1['rate_val'],'km_judge'=>$data1['km_judge_rates']);
 				}
 				if(!empty($data1['tatig_name'])){
 					$view_data['tatig_details'][$data1['tatig_id']]	=	array('tatig_name'=>$data1['tatig_name']);

@@ -41,8 +41,6 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
     ];
 	public $timestamps = true;
 	
-	
-	
 	public function findForPassport($username)
     {
         $user_obj		=	$this->where('email', $username)->first();

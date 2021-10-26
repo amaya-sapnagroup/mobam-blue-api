@@ -12,7 +12,7 @@ use Validator;
 use Illuminate\Support\Str;
 use App\Notifications\PasswordSetRequest;
 use Illuminate\Support\Facades\DB;
-//use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Auth;
 use App\Helpers\AdminHelper;
 use App\Notifications\PasswordResetRequest;
 
@@ -146,13 +146,15 @@ class UsersController extends Controller
 						$user->{$this->User_DbField_array[$key]} 	=	$val;
 					}
 				}
-				
+				$user->updated_by = Auth::id();
 				$user->save();
 				$msg	=	'UPDATED';
 			}
 			else
 			{
 				$field_array['password'] 	= 	Hash::make($input['password']);
+				$field_array['created_by'] 	= 	Auth::id();
+				$field_array['updated_by'] 	= 	Auth::id();
 				$user 					= 	User::create($field_array);	
 				$this->set_pwd_request($user->email);			
 				$msg	=	'CREATED';

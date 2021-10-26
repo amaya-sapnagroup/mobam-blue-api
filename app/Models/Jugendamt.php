@@ -71,7 +71,6 @@ class Jugendamt extends Model
         $data 					= 	self::find($id);
         if ($data){
             $data->active		=	2;
-            $data->status		=	2;
             $data->deleted_by	=	auth()->id();
             $data->save();
             $data->delete();
