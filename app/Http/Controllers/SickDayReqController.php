@@ -132,21 +132,30 @@ class SickDayReqController extends Controller
             return response(['message' => 'Validation errors', 'errors' =>  $validator->errors(), 'status' => false], 422);
         }
 
-
-		$data 					= 	SickDay::find($input['GID']);
+		//$data = SickDay::find($input['GID']);
+		$data = SickDay::query()->join('users','users.id','=','sickreq_freies.user_id')
+		->where("sickreq_freies.id",$input['GID'])
+		->orderBy('users.first_name', 'asc')
+		->selectRaw('sickreq_freies.*,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as users_name')
+		->get();
+		
+		
 		$view_data				=	NULL;
 		if($data)
 		{
-			foreach($this->dbField_array as $grd_field=>$db_field)
-			{
-				$view_data[$grd_field]	=	$data[$db_field];
-			}
-			
+			foreach($data as $k1=>$data1)
+  			{
+				foreach($this->dbField_array as $grd_field=>$db_field)
+				{
+					$view_data[$grd_field]	=	$data1[$db_field];
+				}
+				$view_data['users_name']	=	$data1['users_name'];
+            }
 			return $view_data;
 		}
 		else
 		{
-			  return response()->json(['message' => 'Invalid request'], 404);
+			  return response()->json(['message' => 'Something went wrong! Please try again later.','error' => print_r($e, 1)], 409);
 		}
 	}
 
