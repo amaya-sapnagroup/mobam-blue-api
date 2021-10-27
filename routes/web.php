@@ -164,6 +164,37 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	$router->options('/v1/holiday/data/delete/{GID}','HolidaysController@delete');
 	$router->get('/v1/holiday/data/delete/{GID}','HolidaysController@delete');
 
+	$router->options('/v1/sickday/data/save','SickDayReqController@save');
+	$router->post('/v1/sickday/data/save','SickDayReqController@save');
+
+	$router->options('/v1/sickday/data/list', 'SickDayReqController@list');
+	$router->post('/v1/sickday/data/list','SickDayReqController@list');
+
+	$router->options('/v1/sickday/data/view/{GID}', 'SickDayReqController@view');
+	$router->get('/v1/sickday/data/view/{GID}','SickDayReqController@view');
+	
+	$router->options('/v1/sickday/data/delete/{GID}','SickDayReqController@delete');
+	$router->get('/v1/sickday/data/delete/{GID}','SickDayReqController@delete');
+
+	$router->options('/v1/sickday/data/sickDropDownList','SickDayReqController@sickDropDownList');
+	$router->post('/v1/sickday/data/sickDropDownList','SickDayReqController@sickDropDownList');
+
+
+	$router->options('/v1/holidayreq/data/save','HolidayReqController@save');
+	$router->post('/v1/holidayreq/data/save','HolidayReqController@save');
+
+	$router->options('/v1/holidayreq/data/list', 'HolidayReqController@list');
+	$router->post('/v1/holidayreq/data/list','HolidayReqController@list');
+
+	$router->options('/v1/holidayreq/data/view/{GID}', 'HolidayReqController@view');
+	$router->get('/v1/holidayreq/data/view/{GID}','HolidayReqController@view');
+	
+	$router->options('/v1/holidayreq/data/delete/{GID}','HolidayReqController@delete');
+	$router->get('/v1/holidayreq/data/delete/{GID}','HolidayReqController@delete');
+
+	$router->options('/v1/holidayreq/data/sickDropDownList','HolidayReqController@holidayreqDropDownList');
+	$router->post('/v1/holidayreq/data/sickDropDownList','HolidayReqController@holidayreqDropDownList');
+
 	$router->options('/v1/userroles/data/list', 'UserRoleController@list');
 	$router->post('/v1/userroles/data/list','UserRoleController@list');
 
@@ -181,4 +212,5 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	
 	$router->options('/v1/userroles/data/userRoleDrp','UserRoleController@userRoleDrp');
 	$router->post('/v1/userroles/data/userRoleDrp','UserRoleController@userRoleDrp');
+
 });
