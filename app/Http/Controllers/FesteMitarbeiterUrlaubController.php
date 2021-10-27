@@ -100,36 +100,45 @@ class FesteMitarbeiterUrlaubController extends Controller
     }
     public function view($GID)
     {
-        $validfields_array      =   [
-                                        'GID' => 'required|numeric',
-                                    ];
-        
-        $input['GID']           =   $GID;
-    
-        $validator              =   Validator::make($input, $validfields_array);
-
+		$validfields_array		=	[
+										'GID' => 'required|numeric',
+									];
+		
+		$input['GID']			=	$GID;
+	
+		$validator 				= 	Validator::make($input, $validfields_array);
         if($validator->fails())
-        {
+		{
             return response(['message' => 'Validation errors', 'errors' =>  $validator->errors(), 'status' => false], 422);
         }
 
-        $data                   =   FesteMitarbeiterUrlaub::find($input['GID']);
-        $view_data              =   NULL;
-        if($data)
-        {
-            foreach($this->FesteMitarbeiterUrlaub_Edit_array  as $grd_field=>$db_field)
-            {
-                $view_data[$grd_field]  =   $data[$db_field];
+		$data = SickDay::find($input['GID']);
+		// $data = FesteMitarbeiterUrlaub::query()->join('users','users.id','=','feste_mitarbeiter_urlaubs.user_id')
+		// ->where("feste_mitarbeiter_urlaubs.id",$input['GID'])
+		// ->orderBy('users.first_name', 'asc')
+		// ->selectRaw('feste_mitarbeiter_urlaubs.*,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as users_name')
+		// ->get();
+        return $data;
+		
+		
+		$view_data				=	NULL;
+		if($data)
+		{
+			foreach($data as $k1=>$data1)
+  			{
+				foreach($this->dbField_array as $grd_field=>$db_field)
+				{
+					$view_data[$grd_field]	=	$data1[$db_field];
+				}
+				$view_data['users_name']	=	$data1['users_name'];
             }
-            $view_data['createdBy'] = AdminHelper::owner_info($data->created_by_user);
-            $view_data['updatedBy'] = AdminHelper::owner_info($data->updated_by_user);
-            return $view_data;
-        }
-        else
-        {
-              return response()->json(['message' => 'Invalid request'], 404);
-        }
-    }
+			return $view_data;
+		}
+		else
+		{
+			  return response()->json(['message' => 'Something went wrong! Please try again later.','error' => print_r($e, 1)], 409);
+		}
+	}
 
     
     public function delete($GID)
