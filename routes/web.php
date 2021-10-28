@@ -179,6 +179,9 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	$router->options('/v1/sickday/data/sickDropDownList','SickDayReqController@sickDropDownList');
 	$router->post('/v1/sickday/data/sickDropDownList','SickDayReqController@sickDropDownList');
 
+	 $router->options('/v1/sickday/data/holidayreqDropDownList','SickDayReqController@holidayreqDropDownList');
+	 $router->post('/v1/sickday/data/holidayreqDropDownList','SickDayReqController@holidayreqDropDownList');
+
 
 	$router->options('/v1/holidayreq/data/save','HolidayReqController@save');
 	$router->post('/v1/holidayreq/data/save','HolidayReqController@save');
@@ -192,8 +195,8 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	$router->options('/v1/holidayreq/data/delete/{GID}','HolidayReqController@delete');
 	$router->get('/v1/holidayreq/data/delete/{GID}','HolidayReqController@delete');
 
-	$router->options('/v1/holidayreq/data/sickDropDownList','HolidayReqController@holidayreqDropDownList');
-	$router->post('/v1/holidayreq/data/sickDropDownList','HolidayReqController@holidayreqDropDownList');
+	$router->options('/v1/holidayreq/data/holidayreqDropDownList','HolidayReqController@holidayreqDropDownList');
+	$router->post('/v1/holidayreq/data/holidayreqDropDownList','HolidayReqController@holidayreqDropDownList');
 
 	$router->options('/v1/userroles/data/list', 'UserRoleController@list');
 	$router->post('/v1/userroles/data/list','UserRoleController@list');

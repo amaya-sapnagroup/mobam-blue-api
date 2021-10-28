@@ -192,7 +192,8 @@ class HolidayReqController extends Controller
 		return $dropdown_data;
 		
 	}*/
-    public function sickDropDownList(Request $request)
+
+   /* public function sickDropDownList(Request $request)
 	{
 		$Query				=	SickDay::where('status', 1);
 		$Query->orderBy('user_id', 'asc');
@@ -207,7 +208,7 @@ class HolidayReqController extends Controller
 		
 		return $dropdown_data;
 		
-	}
+	}*/
 
     public function save(Request $request)
     {

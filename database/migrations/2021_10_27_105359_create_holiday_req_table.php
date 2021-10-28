@@ -13,7 +13,7 @@ class CreateHolidayReqTable extends Migration
      */
     public function up()
     {
-        Schema::create('holiday_reqs', function (Blueprint $table) {
+        Schema::create('holiday_req', function (Blueprint $table) {
             $table->id()->index;
             $table->integer('user_id');
             $table->string('approved');
