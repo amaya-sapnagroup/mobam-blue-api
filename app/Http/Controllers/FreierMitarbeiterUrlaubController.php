@@ -12,10 +12,10 @@ use App\Helpers\AdminHelper;
 class FreierMitarbeiterUrlaubController extends Controller
 {
     
-    private $dbField_array      =   array('user_id'=>'user_id', 'active'=>'active', 'first_half'=>'first_half', 'from_date_show'=>'from_date_show','to_date_show'=>'to_date_show','last_half'=>'last_half');
-    private $GridField_array    =   array('GID'=>'id', 'user_id'=>'user_id','first_half'=>'first_half','last_half'=>'last_half','from_date_show'=>'from_date_show','to_date_show'=>'to_date_show','Active'=>'active');
+    private $dbField_array      =   array('user_id'=>'user_id', 'active'=>'active', 'first_half'=>'first_half', 'from_date'=>'from_date','to_date'=>'to_date','last_half'=>'last_half');
+    private $GridField_array    =   array('GID'=>'id', 'user_id'=>'user_id','first_half'=>'first_half','last_half'=>'last_half','from_date'=>'from_date','to_date'=>'to_date','Active'=>'active');
     private $GridTitle_array    =   array('user_id'=>'Freier Mitarbeiter', 'Active'=>'Active');
-    private $FreierMitarbeiterUrlaub_Edit_array      =   array('GID'=>'id','user_id'=>'user_id', 'active'=>'active', 'first_half'=>'first_half', 'from_date_show'=>'from_date_show','to_date_show'=>'to_date_show','last_half'=>'last_half','createdAt' => 'created_at', 'updatedAt' => 'updated_at');
+    private $FreierMitarbeiterUrlaub_Edit_array      =   array('GID'=>'id','user_id'=>'user_id', 'active'=>'active', 'first_half'=>'first_half', 'from_date'=>'from_date','to_date'=>'to_date','last_half'=>'last_half','createdAt' => 'created_at', 'updatedAt' => 'updated_at');
     public function getDBFields($input)
     {
         foreach($input as $key=>$value)
@@ -37,16 +37,16 @@ class FreierMitarbeiterUrlaubController extends Controller
             $Query->where('user_id', 'LIKE', "{$request['user_id']}%");
         }
         
-        $request['from_date_show']  =   trim($request['from_date_show']);
-        if($request['from_date_show'])
+        $request['from_date']  =   trim($request['from_date']);
+        if($request['from_date'])
         {
-            $Query->where('from_date_show', 'LIKE', "{$request['from_date_show']}%");
+            $Query->where('from_date', 'LIKE', "{$request['from_date']}%");
         }
         
-        $request['to_date_show']    =   trim($request['to_date_show']);
-        if($request['to_date_show'])
+        $request['to_date']    =   trim($request['to_date']);
+        if($request['to_date'])
         {
-            $Query->where('to_date_show', 'LIKE', "{$request['to_date_show']}%");
+            $Query->where('to_datew', 'LIKE', "{$request['to_date']}%");
         }
         
         
