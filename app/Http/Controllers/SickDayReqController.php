@@ -142,7 +142,6 @@ class SickDayReqController extends Controller
 		->orderBy('users.first_name', 'asc')
 		->selectRaw('sickreq_freies.*,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as users_name')
 		->get();
-
 		$view_data				=	NULL;
 		if($data)
 		{
@@ -160,7 +159,7 @@ class SickDayReqController extends Controller
 		}
 		else
 		{
-			  return response()->json(['message' => 'Invalid request'], 404);
+			  return response()->json(['message' => 'Something went wrong! Please try again later.','error' => print_r($e, 1)], 409);
 		}
 	}
 
