@@ -27,7 +27,7 @@ class FesteMitarbeiterUrlaub extends Model
     //use HasApiTokens, Authenticatable, Authorizable, HasFactory, Notifiable;
     protected $table = 'holiday_req';
      protected $fillable = [
-        'user_id','approved','from_date','to_date','first_half','last_half','status' ,'created_by','updated_by'
+        'user_id','approved','from_date','to_date','met_leave','met_leave_cal','first_half','last_half','over_days','status' ,'created_by','updated_by'
         //,'from_date_show','to_date_show','last_half',,'active','first_half'
     ];
     public $timestamps = true;
