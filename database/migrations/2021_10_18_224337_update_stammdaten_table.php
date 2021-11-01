@@ -15,7 +15,10 @@ class UpdateStammdatenTable extends Migration
     {
         //
         Schema::table('stammdaten', function ($table){
-            
+            $table->softDeletes();
+            $table->bigInteger('created_by')->default(0)->index();
+            $table->bigInteger('updated_by')->default(0)->index();
+            $table->bigInteger('deleted_by')->default(0);
         });
     }
 
