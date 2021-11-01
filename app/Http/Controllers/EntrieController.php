@@ -10,6 +10,7 @@ use App\Models\JudgeMonthlyData;
 use Validator;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
+use App\Helpers\AdminHelper;
 
 class EntrieController extends Controller
 {
@@ -20,7 +21,7 @@ class EntrieController extends Controller
 	private $GridField_array	=	array('GID'=>'id', 'cTotalhours'=>'total_hours','cDate'=>'date','cDrive'=>'drive','cHoursNon'=>'hours_non','cKm'=>'km','ckmNon'=>'km_non','cEntryType'=>'entry_type');
 	
 	private $GridTitle_array	=	array('cTotalhours'=>'Hrs','cDate'=>'Datum','cDrive'=>'Fahrtzeit','cHoursNon'=>'Nicht abrechb. Hrs','cKm'=>'KM','ckmNon'=>'Nicht abrechb.','cEntryType'=>'Tätigkeit');
-	
+	private $Entrie_Edit_array		=	array('GID'=>'id','total_hours'=>'total_hours', 'name'=>'name', 'drive'=>'drive', 'km'=>'km','km_non'=>'km_non', 'hours_non'=>'hours_non', 'description'=>'description', 'date'=>'date', 'entry_type'=>'entry_type', 'hrs_from'=>'hrs_from', 'mins_from'=>'mins_from', 'hrs_to'=>'hrs_to', 'mins_to'=>'mins_to','case_id'=>'case_id','month_year'=>'month_year','user_id'=>'user_id','hours'=>'hours','total_hours_1'=>'total_hours_1','bamberg_date'=>'bamberg_date','entry_judge'=>'entry_judge','createdAt' => 'created_at', 'updatedAt' => 'updated_at');
 
 	public function getDBFields($input)
 	{
@@ -123,7 +124,7 @@ class EntrieController extends Controller
 		$view_data				=	NULL;
 		if($data)
 		{
-			foreach($this->dbField_array as $grd_field=>$db_field)
+			foreach($this->Entrie_Edit_array as $grd_field=>$db_field)
 			{
 				$view_data[$grd_field]	=	$data[$db_field];
 				$view_data['entry_type_label'] = '';
@@ -132,6 +133,8 @@ class EntrieController extends Controller
 				}
 			
 			}
+			$view_data['createdBy'] = AdminHelper::owner_info($data->created_by_user);
+			$view_data['updatedBy'] = AdminHelper::owner_info($data->updated_by_user);
 			
 			return $view_data;
 		}
@@ -141,25 +144,23 @@ class EntrieController extends Controller
 		}
 	}
 
-
-
 	public function delete($GID)
     {
-		$input['GID'] 					= 	$GID;
-		try 
+		$input['GID'] 					= 	$GID;		
+		try
 		{
+			$msg	=	"";
+			$id  	=	0; 
 			if($input['GID'])
 			{
-				$eDel = Entrie::where('id', $input['GID']);
-                $eDel->delete();
-				$msg	=	'DELETED';
+				list($msg,$id) = Entrie::delete_model($input['GID']);
 			}
-			return response()->json(['GID' => 1, 'message' => $msg], 201);
-        } 
+			return response()->json(['GID' => $id, 'message' => $msg], 201);
+		}
 		catch (\Exception $e) 
-		{
-		  return response()->json(print_r($e, 1));
-        }
+		{			
+			return response()->json(['message' => 'Something went wrong! Please try again later.','error' => print_r($e, 1)], 409);
+		}
 	}
 
 	public function tatigDropDownList(Request $request)
@@ -242,11 +243,13 @@ class EntrieController extends Controller
 				$msg	=	'CREATED';
 			}
 			return response()->json(['GID' => $variable->id,'CID' => $variable->case_id,'message' => $msg], 201);
-			
+			//return response()->json(['GID' => $variable->id, 'message' => $msg], 201);
         } 
 		catch (\Exception $e) 
 		{			
-			return response()->json(['message' => 'Error:','errors' => 'Something went wrong! Please try again later.'], 409);
+			//return response()->json(['message' => 'Error:','errors' => 'Something is wrong!'], 409);
+			return response()->json(['message' => 'Something went wrong! Please try again later.','error' => print_r($e, 1)], 409);
+
 		}
     }
 }
