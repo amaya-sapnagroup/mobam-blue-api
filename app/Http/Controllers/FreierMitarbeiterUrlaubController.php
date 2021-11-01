@@ -12,10 +12,10 @@ use App\Helpers\AdminHelper;
 class FreierMitarbeiterUrlaubController extends Controller
 {
     
-    private $dbField_array      =   array('user_id'=>'user_id', 'active'=>'active', 'first_half'=>'first_half', 'from_date'=>'from_date','to_date'=>'to_date','last_half'=>'last_half');
-    private $GridField_array    =   array('GID'=>'id', 'user_id'=>'user_id','first_half'=>'first_half','last_half'=>'last_half','from_date'=>'from_date','to_date'=>'to_date','Active'=>'active');
-    private $GridTitle_array    =   array('user_id'=>'Freier Mitarbeiter', 'Active'=>'Active');
-    private $FreierMitarbeiterUrlaub_Edit_array      =   array('GID'=>'id','user_id'=>'user_id', 'active'=>'active', 'first_half'=>'first_half', 'from_date'=>'from_date','to_date'=>'to_date','last_half'=>'last_half','createdAt' => 'created_at', 'updatedAt' => 'updated_at');
+    private $dbField_array      =   array('user_id'=>'user_id', 'active'=>'active', 'approved'=>'approved','first_half'=>'first_half', 'from_date'=>'from_date','to_date'=>'to_date','last_half'=>'last_half');
+    private $GridField_array    =   array('GID'=>'id', 'user_id'=>'user_id','first_half'=>'first_half','approved'=>'approved','last_half'=>'last_half','from_date'=>'from_date','to_date'=>'to_date','Active'=>'active');
+    private $GridTitle_array    =   array('user_id'=>'Freier Mitarbeiter','approved'=>'approved', 'Active'=>'Active');
+    private $FreierMitarbeiterUrlaub_Edit_array      =   array('GID'=>'id','user_id'=>'user_id', 'active'=>'active','approved'=>'approved', 'first_half'=>'first_half', 'from_date'=>'from_date','to_date'=>'to_date','last_half'=>'last_half','createdAt' => 'created_at', 'updatedAt' => 'updated_at');
     public function getDBFields($input)
     {
         foreach($input as $key=>$value)

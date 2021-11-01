@@ -27,7 +27,7 @@ class FesteMitarbeiterUrlaub extends Model
     //use HasApiTokens, Authenticatable, Authorizable, HasFactory, Notifiable;
     protected $table = 'holiday_req';
      protected $fillable = [
-        'user_id','from_date','to_date','first_half','last_half','active' ,'created_by','updated_by'
+        'user_id','approved','from_date','to_date','first_half','last_half','status' ,'created_by','updated_by'
         //,'from_date_show','to_date_show','last_half',,'active','first_half'
     ];
     public $timestamps = true;
@@ -69,7 +69,7 @@ class FesteMitarbeiterUrlaub extends Model
     public static function delete_model($id){
         $data                   =   self::find($id);
         if ($data){
-            $data->active       =   2;
+            $data->status       =   2;
             $data->deleted_by   =   auth()->id();
             $data->save();
             $data->delete();

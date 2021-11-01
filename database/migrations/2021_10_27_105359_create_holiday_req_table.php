@@ -27,6 +27,7 @@ class CreateHolidayReqTable extends Migration
             $table->tinyInteger('met_leave_cal');
             $table->tinyInteger('met_leave');
             $table->softDeletes();
+            $table->tinyInteger('status')->default(1)->comment('1-Active,0-Inactive,2-Deleted');
             $table->bigInteger('created_by')->default(0)->index();
             $table->bigInteger('updated_by')->default(0)->index();
             $table->bigInteger('deleted_by')->default(0);

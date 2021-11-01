@@ -10,7 +10,7 @@ class HolidayReq extends Model
 {
     
     use SoftDeletes;
-	protected $table = 'holiday_reqs';
+	protected $table = 'holiday_req';
 	protected $fillable = [
         'user_id', 'approved','from_date','to_date','first_half','last_half','total_days','type','created_by','updated_by'
         // 'user_id','from_date','to_date','first_half','last_half'
