@@ -17,7 +17,7 @@ class FesteMitarbeiterUrlaubController extends Controller
     // private $GridField_array    =   array('GID'=>'id', 'user_id'=>'user_id','first_half'=>'first_half','approved'=>'approved','last_half'=>'last_half','from_date'=>'from_date','to_date'=>'to_date','Active'=>'active','total_days'=>'total_days');
     // private $GridTitle_array    =   array('user_id'=>'Feste Mitarbeiter', 'approved'=>'approved','total_days'=>'total_days', 'Active'=>'Active', 'type'=>'type');
     // private $FesteMitarbeiterUrlaub_Edit_array      =   array('GID'=>'id','user_id'=>'user_id', 'active'=>'active', 'first_half'=>'first_half','approved'=>'approved', 'from_date'=>'from_date','total_days'=>'total_days', 'to_date'=>'to_date','last_half'=>'last_half','createdAt' => 'created_at','type'=>'type', 'updatedAt' => 'updated_at');
-    private $dbField_array		=	array('user_id'=>'user_id', 'approved'=>'approved','from_date'=>'from_date', 'to_date'=>'to_date', 'first_half'=>'first_half', 'last_half'=>'last_half','met_leave'=>'met_leave','total_days'=>'total_days', 'type'=>'type','met_leave_cal'=>'met_leave_cal','over_days'=>'over_days');
+    private $dbField_array		=	array('user_id'=>'user_id', 'approved'=>'approved','from_date'=>'from_date', 'to_date'=>'to_date', 'first_half'=>'first_half', 'last_half'=>'last_half','met_leave'=>'met_leave','total_days'=>'total_days', 'type'=>'type','met_leave_cal'=>'met_leave_cal','over_days'=>'over_days','type'=>'type');
 	private $GridField_array	=	array('GID'=>'id', 'user_id'=>'uname', 'approved'=>'approved', 'from_date'=>'from_date','to_date'=>'to_date', 'first_half'=>'first_half', 'last_half'=>'last_half','met_leave'=>'met_leave','total_days'=>'total_days', 'type'=>'type','met_leave_cal'=>'met_leave_cal','over_days'=>'over_days');
 	private $GridTitle_array	=	array('user_id'=>'user_id', 'approved'=>'approved', 'from_date'=>'from_date','to_date'=>'to_date','first_half'=>'first_half', 'last_half'=>'last_half', 'met_leave'=>'met_leave','total_days'=>'total_days', 'type'=>'type','met_leave_cal'=>'met_leave_cal','over_days'=>'over_days');
 	private $FesteMitarbeiterUrlaub_Edit_array =	array('GID'=>'id', 'user_id'=>'user_id', 'approved'=>'approved', 'from_date'=>'from_date','to_date'=>'to_date', 'first_half'=>'first_half','last_half'=>'last_half', 'total_days'=>'total_days', 'met_leave'=>'met_leave','type'=>'type','met_leave_cal'=>'met_leave_cal','over_days'=>'over_days','createdAt' => 'created_at', 'updatedAt' => 'updated_at');
@@ -36,6 +36,12 @@ class FesteMitarbeiterUrlaubController extends Controller
 	{
 		$Query				=	FesteMitarbeiterUrlaub::query()->join('users','users.id', '=', 'holiday_req.user_id')->where('holiday_req.status',1);//->where('deleted_at', NULL);
 		
+		$request['type']	=	trim($request['type']);
+		if($request['type'])
+		{
+			$Query->where('holiday_req.type', '=', $request['type']);
+		}
+
 		$request['user_id']	=	trim($request['user_id']);
 		if($request['user_id'])
 		{
