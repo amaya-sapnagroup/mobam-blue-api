@@ -18,7 +18,7 @@ class FesteMitarbeiterUrlaubController extends Controller
     // private $GridTitle_array    =   array('user_id'=>'Feste Mitarbeiter', 'approved'=>'approved','total_days'=>'total_days', 'Active'=>'Active', 'type'=>'type');
     // private $FesteMitarbeiterUrlaub_Edit_array      =   array('GID'=>'id','user_id'=>'user_id', 'active'=>'active', 'first_half'=>'first_half','approved'=>'approved', 'from_date'=>'from_date','total_days'=>'total_days', 'to_date'=>'to_date','last_half'=>'last_half','createdAt' => 'created_at','type'=>'type', 'updatedAt' => 'updated_at');
     private $dbField_array		=	array('user_id'=>'user_id', 'approved'=>'approved','from_date'=>'from_date', 'to_date'=>'to_date', 'first_half'=>'first_half', 'last_half'=>'last_half','met_leave'=>'met_leave','total_days'=>'total_days', 'type'=>'type','met_leave_cal'=>'met_leave_cal','over_days'=>'over_days');
-	private $GridField_array	=	array('GID'=>'id', 'user_id'=>'user_id', 'approved'=>'approved', 'from_date'=>'from_date','to_date'=>'to_date', 'first_half'=>'first_half', 'last_half'=>'last_half','met_leave'=>'met_leave','total_days'=>'total_days', 'type'=>'type','met_leave_cal'=>'met_leave_cal','over_days'=>'over_days');
+	private $GridField_array	=	array('GID'=>'id', 'user_id'=>'uname', 'approved'=>'approved', 'from_date'=>'from_date','to_date'=>'to_date', 'first_half'=>'first_half', 'last_half'=>'last_half','met_leave'=>'met_leave','total_days'=>'total_days', 'type'=>'type','met_leave_cal'=>'met_leave_cal','over_days'=>'over_days');
 	private $GridTitle_array	=	array('user_id'=>'user_id', 'approved'=>'approved', 'from_date'=>'from_date','to_date'=>'to_date','first_half'=>'first_half', 'last_half'=>'last_half', 'met_leave'=>'met_leave','total_days'=>'total_days', 'type'=>'type','met_leave_cal'=>'met_leave_cal','over_days'=>'over_days');
 	private $FesteMitarbeiterUrlaub_Edit_array =	array('GID'=>'id', 'user_id'=>'user_id', 'approved'=>'approved', 'from_date'=>'from_date','to_date'=>'to_date', 'first_half'=>'first_half','last_half'=>'last_half', 'total_days'=>'total_days', 'met_leave'=>'met_leave','type'=>'type','met_leave_cal'=>'met_leave_cal','over_days'=>'over_days','createdAt' => 'created_at', 'updatedAt' => 'updated_at');
 
@@ -34,13 +34,12 @@ class FesteMitarbeiterUrlaubController extends Controller
 	}
 	public function list(Request $request)
 	{
-		
-		$Query				=	FesteMitarbeiterUrlaub::query()->whereIn('status',array(1,0));//->where('deleted_at', NULL);
+		$Query				=	FesteMitarbeiterUrlaub::query()->join('users','users.id', '=', 'holiday_req.user_id')->where('holiday_req.status',1);//->where('deleted_at', NULL);
 		
 		$request['user_id']	=	trim($request['user_id']);
 		if($request['user_id'])
 		{
-			$Query->where('user_id', 'LIKE', "{$request['user_id']}%");
+			$Query->where('holiday_req.user_id', 'LIKE', "{$request['user_id']}%");
 		}
 		
 		$request['from_date']	=	trim($request['from_date']);
@@ -68,20 +67,20 @@ class FesteMitarbeiterUrlaubController extends Controller
 			$Query->where('last_half', 'LIKE', "%{$request['Lasthalf']}%");
 		}
 		
-		$total_data				=	$Query->get(DB::raw('count(id) as count_records'));
+		$total_data				=	$Query->get(DB::raw('count(holiday_req.id) as count_records'));
 		
 		// $reorder_by			=	$request['OrderBy'];
 		$request['Order']		=	(isset($request['Order']) && $request['Order']=='DESC')?'DESC':'ASC';
 		
 		
-		$request['OrderBy']		=	array_key_exists($request['OrderBy'], $this->dbField_array) ? $this->dbField_array[$request['OrderBy']] : 'id';
+		$request['OrderBy']		=	array_key_exists($request['OrderBy'], $this->dbField_array) ? $this->dbField_array[$request['OrderBy']] : 'holiday_req.id';
 		if(isset($request['OrderBy']))
 		{
 			$Query->orderBy($request['OrderBy'], $request['Order']);
 		}
 		else
 		{
-			$Query->orderBy('user_id', 'asc');
+			$Query->orderBy('holiday_req.user_id', 'asc');
 			//$Query->orderBy('first_name', 'asc');
 		}
 		
@@ -89,9 +88,7 @@ class FesteMitarbeiterUrlaubController extends Controller
 		$page_limit				=	(is_numeric($request['Page_Limit']))? $request['Page_Limit'] : 10;
 		$Query->offset(($page-1) * $page_limit)->limit($page_limit);
 		
-		// Get the results and return them.
-		// $Query->selectRaw('SickDay.*,TRIM(CONCAT(DATE_FORMAT(SickDay.holiday, "%d.%m.%Y")');
-		// $Query->whereRaw("Date(holiday) = '" . date(format:'dd-mm-yyyy') . "'")->get();
+		$Query->selectRaw('holiday_req.*,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as uname');
 		
 		$data_array									=	$Query->get();
 		
@@ -134,23 +131,29 @@ class FesteMitarbeiterUrlaubController extends Controller
             return response(['message' => 'Validation errors', 'errors' =>  $validator->errors(), 'status' => false], 422);
         }
 
-		$data = FesteMitarbeiterUrlaub::find($input['GID']);
-	
+		$data = FesteMitarbeiterUrlaub::query()->join('users','users.id','=','holiday_req.user_id')
+		->where("holiday_req.id",$input['GID'])
+		->orderBy('users.first_name', 'asc')
+		->selectRaw('holiday_req.*,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as users_name')
+		->get();
 		$view_data				=	NULL;
 		if($data)
 		{
-			foreach($this->FesteMitarbeiterUrlaub_Edit_array as $grd_field=>$db_field)
-			{
-				$view_data[$grd_field]	=	$data[$db_field];
-			}
-			$view_data['createdBy'] = AdminHelper::owner_info($data->created_by_user);
-			$view_data['updatedBy'] = AdminHelper::owner_info($data->updated_by_user);
-
+			foreach($data as $k1=>$data1)
+  			{
+				foreach($this->FesteMitarbeiterUrlaub_Edit_array as $grd_field=>$db_field)
+				{
+					$view_data[$grd_field]	=	$data1[$db_field];
+				}
+				$view_data['users_name']	=	$data1['users_name'];
+            }
+			$view_data['createdBy'] = AdminHelper::owner_info($data1->created_by_user);
+			$view_data['updatedBy'] = AdminHelper::owner_info($data1->updated_by_user);	
 			return $view_data;
 		}
 		else
 		{
-			  return response()->json(['message' => 'Invalid request'], 404);
+			  return response()->json(['message' => 'Something went wrong! Please try again later.','error' => print_r($e, 1)], 409);
 		}
 	}
 
