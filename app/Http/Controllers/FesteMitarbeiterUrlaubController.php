@@ -134,7 +134,7 @@ class FesteMitarbeiterUrlaubController extends Controller
 		$data = FesteMitarbeiterUrlaub::query()->join('users','users.id','=','holiday_req.user_id')
 		->where("holiday_req.id",$input['GID'])
 		->orderBy('users.first_name', 'asc')
-		->selectRaw('holiday_req.*,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as users_name')
+		->selectRaw('holiday_req.*,REPLACE(holiday_req.over_days, ".", ",") as over_days_label,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as users_name')
 		->get();
 		$view_data				=	NULL;
 		if($data)
@@ -146,6 +146,7 @@ class FesteMitarbeiterUrlaubController extends Controller
 					$view_data[$grd_field]	=	$data1[$db_field];
 				}
 				$view_data['users_name']	=	$data1['users_name'];
+				$view_data['over_days_label']	=	$data1['over_days_label'];
             }
 			$view_data['createdBy'] = AdminHelper::owner_info($data1->created_by_user);
 			$view_data['updatedBy'] = AdminHelper::owner_info($data1->updated_by_user);	
@@ -214,7 +215,7 @@ class FesteMitarbeiterUrlaubController extends Controller
 		
 		$input 					= 	$request->all();
 		$validfields_array		=	[
-										'user_id' => 'required|numeric|max:11'
+										'user_id' => 'required|numeric'
 									];
 		
 		$validator 				= 	Validator::make($input, $validfields_array);
