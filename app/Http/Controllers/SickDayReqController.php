@@ -18,7 +18,7 @@ class SickDayReqController extends Controller
 	// private $GridTitle_array	=	array('Userid'=>'user_id', 'Approved'=>'approved', 'Fromdate'=>'from_date','Todate'=>'to_date','Firsthalf'=>'first_half', 'Lasthalf'=>'last_half', 'Totaldays'=>'total_days','Type'=>'type');
 
 	private $dbField_array		=	array('user_id'=>'user_id', 'approved'=>'approved','from_date'=>'from_date', 'to_date'=>'to_date', 'first_half'=>'first_half', 'last_half'=>'last_half', 'total_days'=>'total_days', 'type'=>'type');
-	private $GridField_array	=	array('GID'=>'id', 'user_id'=>'user_id', 'approved'=>'approved', 'from_date'=>'from_date','to_date'=>'to_date', 'first_half'=>'first_half', 'last_half'=>'last_half', 'total_days'=>'total_days', 'type'=>'type');
+	private $GridField_array	=	array('GID'=>'id', 'user_id'=>'uname', 'approved'=>'approved', 'from_date'=>'from_date','to_date'=>'to_date', 'first_half'=>'first_half', 'last_half'=>'last_half', 'total_days'=>'total_days', 'type'=>'type');
 	private $GridTitle_array	=	array('user_id'=>'user_id', 'approved'=>'approved', 'from_date'=>'from_date','to_date'=>'to_date','first_half'=>'first_half', 'last_half'=>'last_half', 'total_days'=>'total_days', 'type'=>'type');
 	private $SickDay_Edit_array =	array('GID'=>'id', 'user_id'=>'user_id', 'approved'=>'approved', 'from_date'=>'from_date','to_date'=>'to_date', 'first_half'=>'first_half', 'last_half'=>'last_half', 'total_days'=>'total_days', 'type'=>'type','createdAt' => 'created_at', 'updatedAt' => 'updated_at');
 
@@ -36,12 +36,12 @@ class SickDayReqController extends Controller
 	public function list(Request $request)
 	{
 		
-		$Query				=	SickDay::query()->whereIn('status',array(1,0));//->where('deleted_at', NULL);
+		$Query				=	SickDay::query()->join('users','users.id', '=', 'sickreq_freies.user_id')->where('sickreq_freies.status',1);//->where('deleted_at', NULL);
 		
 		$request['user_id']	=	trim($request['user_id']);
 		if($request['user_id'])
 		{
-			$Query->where('user_id', 'LIKE', "{$request['user_id']}%");
+			$Query->where('sickreq_freies.user_id', 'LIKE', "{$request['user_id']}%");
 		}
 		
 		$request['from_date']	=	trim($request['from_date']);
@@ -69,20 +69,20 @@ class SickDayReqController extends Controller
 			$Query->where('last_half', 'LIKE', "%{$request['Lasthalf']}%");
 		}
 		
-		$total_data				=	$Query->get(DB::raw('count(id) as count_records'));
+		$total_data				=	$Query->get(DB::raw('count(sickreq_freies.id) as count_records'));
 		
 		// $reorder_by			=	$request['OrderBy'];
 		$request['Order']		=	(isset($request['Order']) && $request['Order']=='DESC')?'DESC':'ASC';
 		
 		
-		$request['OrderBy']		=	array_key_exists($request['OrderBy'], $this->dbField_array) ? $this->dbField_array[$request['OrderBy']] : 'id';
+		$request['OrderBy']		=	array_key_exists($request['OrderBy'], $this->dbField_array) ? $this->dbField_array[$request['OrderBy']] : 'sickreq_freies.id';
 		if(isset($request['OrderBy']))
 		{
 			$Query->orderBy($request['OrderBy'], $request['Order']);
 		}
 		else
 		{
-			$Query->orderBy('user_id', 'asc');
+			$Query->orderBy('sickreq_freies.user_id', 'asc');
 			//$Query->orderBy('first_name', 'asc');
 		}
 		
@@ -91,8 +91,7 @@ class SickDayReqController extends Controller
 		$Query->offset(($page-1) * $page_limit)->limit($page_limit);
 		
 		// Get the results and return them.
-		// $Query->selectRaw('SickDay.*,TRIM(CONCAT(DATE_FORMAT(SickDay.holiday, "%d.%m.%Y")');
-		// $Query->whereRaw("Date(holiday) = '" . date(format:'dd-mm-yyyy') . "'")->get();
+		$Query->selectRaw('sickreq_freies.*,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as uname');
 		
 		$data_array									=	$Query->get();
 		
@@ -135,24 +134,26 @@ class SickDayReqController extends Controller
             return response(['message' => 'Validation errors', 'errors' =>  $validator->errors(), 'status' => false], 422);
         }
 
-		// $data = SickDay::find($input['GID']);
+
+		//$data 					= 	SickDay::find($input['GID']);
 		$data = SickDay::query()->join('users','users.id','=','sickreq_freies.user_id')
 		->where("sickreq_freies.id",$input['GID'])
 		->orderBy('users.first_name', 'asc')
 		->selectRaw('sickreq_freies.*,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as users_name')
 		->get();
-		
 		$view_data				=	NULL;
 		if($data)
 		{
 			foreach($data as $k1=>$data1)
   			{
-				foreach($this->dbField_array as $grd_field=>$db_field)
+				foreach($this->SickDay_Edit_array as $grd_field=>$db_field)
 				{
 					$view_data[$grd_field]	=	$data1[$db_field];
 				}
 				$view_data['users_name']	=	$data1['users_name'];
             }
+			$view_data['createdBy'] = AdminHelper::owner_info($data1->created_by_user);
+			$view_data['updatedBy'] = AdminHelper::owner_info($data1->updated_by_user);	
 			return $view_data;
 		}
 		else
@@ -218,7 +219,7 @@ class SickDayReqController extends Controller
 		
 		$input 					= 	$request->all();
 		$validfields_array		=	[
-										'user_id' => 'required|numeric|max:11'
+										'user_id' => 'required|numeric'
 									];
 		
 		$validator 				= 	Validator::make($input, $validfields_array);
@@ -260,16 +261,9 @@ class SickDayReqController extends Controller
         } 
 		catch (\Exception $e) 
 		{
-			/* if(strpos($e->errorInfo[2], 'Duplicate entry') !== false)
-			{
-				return response()->json(['message' => 'Something went wrong! E-mail already exists!!'], 409);
-			}
-			else
-			{ */
-				//return response()->json(['message' => 'Something went wrong! Please try again later.'], 409);
-			//}
-		 return response()->json(print_r($e, 1));
-            // return response()->json(['message' => 'Something went wrong! Ensure this E-mail is unique'], 409);
+			return response()->json(['message' => 'Error:','errors' => 'Something went wrong! Please try again later.'], 409);
+		 	//return response()->json(print_r($e, 1));
+            
         }
     }
 

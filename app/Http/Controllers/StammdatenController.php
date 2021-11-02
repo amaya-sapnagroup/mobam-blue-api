@@ -13,6 +13,7 @@ use Validator;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
+use App\Helpers\AdminHelper;
 
 class StammdatenController extends Controller
 {
@@ -20,6 +21,7 @@ class StammdatenController extends Controller
 	private $dbField_array		=	array('case_name'=>'case_name', 'address'=>'address', 'plz'=>'plz', 'postcode'=>'postcode','km_entry'=>'km_entry','rech_status'=>'rech_status','variable_id'=>'variable_id','status'=>1,'km_entry_non'=>'km_entry_non','km_entry'=>'km_entry','stand_der'=>'stand_der','apply_alternate_rates'=>'apply_alternate_rates','sachkosten'=>'sachkosten','letzter'=>'letzter','nachster'=>'nachster','start_date'=>'start_date','approval_until_date'=>'approval_until_date','invoice_show_start_date'=>'invoice_show_start_date','stopped_date'=>'stopped_date','status'=>'status','km_charge'=>'km_charge','start_date'=>'start_date','show_in_km_entry'=>'show_in_km_entry','km_hide'=>'km_hide','ignore_kunde'=>'ignore_kunde','eingestellt_status'=>'eingestellt_status','social_worker_id'=>'social_worker_id','admin_id'=>'admin_id');
 	private $GridField_array	=	array('GID'=>'id', 'cName'=>'case_name', 'cAddress'=>'address', 'cPlz'=>'plz',  'cPostcode'=>'postcode','cSocialWorker'=>'social_worker_name','cAmt'=>'amt','cStartDate'=>'start_end_date','cAsd'=>'asd','Status'=>'status');
 	private $GridTitle_array	=	array('cName'=>'Case name', 'cAddress'=>'Address', 'cPlz'=>'Plz',  'cPostcode'=>'Postcode','cSocialWorker'=>'Betreuer','cAmt'=>'Amt','cStartDate'=>'Beginn','cAsd'=>'ASD','Status'=>'Status');
+	private $Stammdaten_Edit_array		=	array('GID'=>'id','case_name'=>'case_name', 'address'=>'address', 'plz'=>'plz', 'postcode'=>'postcode','km_entry'=>'km_entry','rech_status'=>'rech_status','variable_id'=>'variable_id','status'=>1,'km_entry_non'=>'km_entry_non','km_entry'=>'km_entry','stand_der'=>'stand_der','apply_alternate_rates'=>'apply_alternate_rates','sachkosten'=>'sachkosten','letzter'=>'letzter','nachster'=>'nachster','start_date'=>'start_date','approval_until_date'=>'approval_until_date','invoice_show_start_date'=>'invoice_show_start_date','stopped_date'=>'stopped_date','status'=>'status','km_charge'=>'km_charge','start_date'=>'start_date','show_in_km_entry'=>'show_in_km_entry','km_hide'=>'km_hide','ignore_kunde'=>'ignore_kunde','eingestellt_status'=>'eingestellt_status','social_worker_id'=>'social_worker_id','admin_id'=>'admin_id','createdAt' => 'created_at', 'updatedAt' => 'updated_at');
 	
 	public function getDBFields($input)
 	{
@@ -128,13 +130,13 @@ class StammdatenController extends Controller
 		//$cases 					= 	Stammdaten::find($input['GID']);
 		$data 	= Stammdaten::query()->leftJoin('mab_monthly_data', 
 		'stammdaten.id', '=', 'mab_monthly_data.case_id')->leftJoin('variables','variables.id', '=', 'mab_monthly_data.mab')->leftJoin('case_monthly_data','stammdaten.id', '=', 'case_monthly_data.case_id')->leftJoin('judge_monthly_data','stammdaten.id', '=', 'judge_monthly_data.case_id')->leftJoin('jugendamt','jugendamt.id', '=', 'judge_monthly_data.judge')->leftJoin('ansprechpartner','ansprechpartner.id', '=', 'judge_monthly_data.judgeAsd')->leftJoin('users as u1','u1.id', '=', 'stammdaten.social_worker_id')->leftJoin('users as u2','u2.id', '=', 'stammdaten.admin_id')
-		->where("stammdaten.id",$input['GID'])->orderBy('mab_monthly_data.date_from', 'asc')->orderBy('case_monthly_data.date_from', 'asc')->orderBy('judge_monthly_data.date_from', 'asc')->selectRaw('stammdaten.*,mab_monthly_data.*,case_monthly_data.*,variables.*,judge_monthly_data.*,mab_monthly_data.id as mab_mon_id,mab_monthly_data.date_from as date_till_mab,case_monthly_data.id as case_mon_id,case_monthly_data.date_from as case_date_from,case_monthly_data.date_till as case_date_till,judge_monthly_data.id as judge_mon_id,judge_monthly_data.date_from as date_till_judge,jugendamt.name as case_judge_label,ansprechpartner.first_name as case_asd_label,u1.first_name as fname_det,u1.last_name as lname_det,u2.id as auser_id,u2.first_name as faname_det,u2.last_name as laname_det')->get();
+		->where("stammdaten.id",$input['GID'])->orderBy('mab_monthly_data.date_from', 'asc')->orderBy('case_monthly_data.date_from', 'asc')->orderBy('judge_monthly_data.date_from', 'asc')->selectRaw('stammdaten.*,variables.name,mab_monthly_data.mab,mab_monthly_data.id as mab_mon_id,mab_monthly_data.date_from as date_till_mab,case_monthly_data.id as case_mon_id,case_monthly_data.case_studen,case_monthly_data.month_hours_user,case_monthly_data.date_from as case_date_from,case_monthly_data.date_till as case_date_till,judge_monthly_data.id as judge_mon_id,judge_monthly_data.judge,judge_monthly_data.judgeAsd,judge_monthly_data.date_from as date_till_judge,jugendamt.name as case_judge_label,ansprechpartner.first_name as case_asd_label,u1.first_name as fname_det,u1.last_name as lname_det,u2.id as auser_id,u2.first_name as faname_det,u2.last_name as laname_det')->get();
 		$view_data				=	NULL;
 		if($data)
 		{
 			foreach($data as $k1=>$data1)
   			{
-				foreach($this->dbField_array as $grd_field=>$db_field)
+				foreach($this->Stammdaten_Edit_array as $grd_field=>$db_field)
 				{
 					$view_data[$grd_field]	=	$data1[$db_field];
 				}
@@ -157,9 +159,13 @@ class StammdatenController extends Controller
 					$view_data['hour_details'][$data1['hour_mon_id']]	=	array('date_till_user'=>$data1['date_till_user'],
 					'user_name'=>$data1['user_name'],'hourly_rate'=>$data1['hourly_rate']);
 				}*/
-            }
+			}
+				$view_data['createdBy'] = AdminHelper::owner_info($data1->created_by_user);
+				$view_data['updatedBy'] = AdminHelper::owner_info($data1->updated_by_user);
+				return $view_data;
+           
 			
-			return $view_data;
+			
 		}
 		else
 		{
@@ -167,7 +173,7 @@ class StammdatenController extends Controller
 		}
 	}
 
-	public function delete($GID)
+	/*public function delete($GID)
     {
 		$input['GID'] 					= 	$GID;
 		try 
@@ -191,6 +197,26 @@ class StammdatenController extends Controller
 		  return response()->json(print_r($e, 1));
         }
 	}
+	*/
+	public function delete($GID)
+    {
+		$input['GID'] 					= 	$GID;		
+		try
+		{
+			$msg	=	"";
+			$id  	=	0; 
+			if($input['GID'])
+			{
+				list($msg,$id) = Stammdaten::delete_model($input['GID']);
+			}
+			return response()->json(['GID' => $id, 'message' => $msg], 201);
+		}
+		catch (\Exception $e) 
+		{			
+			return response()->json(['message' => 'Something went wrong! Please try again later.','error' => print_r($e, 1)], 409);
+		}
+	}
+	
 
     public function save(Request $request)
     {

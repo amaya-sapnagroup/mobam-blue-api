@@ -10,6 +10,7 @@ use App\Models\Tatig;
 use Validator;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
+use App\Helpers\AdminHelper;
 
 class JugendamtController extends Controller
 {
@@ -17,7 +18,9 @@ class JugendamtController extends Controller
 	private $dbField_array		=	array('name'=>'name', 'address'=>'address', 'postcode'=>'postcode', 'town'=>'town','tel_office'=>'tel_office','fax'=>'fax','comments'=>'comments','satz'=>'satz','km_judge'=>'km_judge','customer_account'=>'customer_account','name1'=>'name1','mod_check'=>'mod_check','km_selecttick'=>'km_selecttick','active'=>'active');
 	private $GridField_array	=	array('GID'=>'id', 'name'=>'name', 'address'=>'address', 'postcode'=>'postcode','Active'=>'active');
 	private $GridTitle_array	=	array('name'=>'Jugendamt', 'address'=>'Adresse', 'postcode'=>'Postleitzahl','Active'=>'Active');
-	public function getDBFields($input)
+	//private $Va_Edit_array = =	array('GID'=>'id','name'=>'name', 'address'=>'address', 'postcode'=>'postcode', 'town'=>'town','tel_office'=>'tel_office','fax'=>'fax','comments'=>'comments','satz'=>'satz','km_judge'=>'km_judge','customer_account'=>'customer_account','name1'=>'name1','mod_check'=>'mod_check','km_selecttick'=>'km_selecttick','active'=>'active','createdAt' => 'created_at', 'updatedAt' => 'updated_at');
+	private $Jugendamt_Edit_array =	array('GID'=>'id', 'name'=>'name', 'address'=>'address', 'postcode'=>'postcode', 'town'=>'town','tel_office'=>'tel_office','fax'=>'fax','comments'=>'comments','satz'=>'satz','km_judge'=>'km_judge','customer_account'=>'customer_account','name1'=>'name1','mod_check'=>'mod_check','km_selecttick'=>'km_selecttick','active'=>'active','createdAt' => 'created_at', 'updatedAt' => 'updated_at');
+	public function getDBFields($input) 
 	{
 		foreach($input as $key=>$value)
 		{
@@ -101,28 +104,35 @@ class JugendamtController extends Controller
         }
 
 
-		$data 					= 	Jugendamt::find($input['GID']);
-		$data 	= Jugendamt::query()->leftJoin('rates', 
-		'jugendamt.id', '=', 'rates.main_id')->leftJoin('tatig', 
-		'jugendamt.id', '=', 'tatig.judgement_id')
-		->where("jugendamt.id",$input['GID'])->orderBy('rates.valid_from', 'asc')->selectRaw('jugendamt.*,rates.*,rates.id as rates_id,rates.km_judge as km_judge_rates,tatig.id as tatig_id,tatig.name as tatig_name')->get();
-		$view_data				=	NULL;
+		//$data 					= 	Jugendamt::find($input['GID']);
+		$data 	= Jugendamt::query()
+		->leftJoin('rates','jugendamt.id', '=', 'rates.main_id')
+		->leftJoin('tatig','jugendamt.id', '=', 'tatig.judgement_id')
+		->where("jugendamt.id",$input['GID'])
+		->orderBy('rates.valid_from', 'asc')
+		->selectRaw('jugendamt.*,rates.valid_from,rates.rate_val,rates.id as rates_id,rates.km_judge as km_judge_rates,tatig.id as tatig_id,tatig.name as tatig_name')
+        ->get();
+		$view_data	=	NULL;
 		if($data)
 		{
 			foreach($data as $k1=>$data1)
   			{
-				foreach($this->dbField_array as $grd_field=>$db_field)
+				foreach($this->Jugendamt_Edit_array as $grd_field=>$db_field)
 				{
 					$view_data[$grd_field]	=	$data1[$db_field];
 				}
+			
 				if(!empty($data1['rate_val'])){
 					$view_data['rate_details'][$data1['valid_from']]	=	array('valid_from'=>$data1['valid_from'],
-					'rate_val'=>$data1['rate_val'],'km_judge'=>$data1['km_judge']);
+					'rate_val'=>$data1['rate_val'],'km_judge'=>$data1['km_judge_rates']);
 				}
 				if(!empty($data1['tatig_name'])){
 					$view_data['tatig_details'][$data1['tatig_id']]	=	array('tatig_name'=>$data1['tatig_name']);
 				}
+				
 			}
+			$view_data['createdBy'] = AdminHelper::owner_info($data1->created_by_user);
+			$view_data['updatedBy'] = AdminHelper::owner_info($data1->updated_by_user);
 			return $view_data;
 		}
 		else
@@ -131,7 +141,7 @@ class JugendamtController extends Controller
 		}
 	}
 
-	public function delete($GID)
+	/*public function delete($GID)
     {
 		$input['GID'] 					= 	$GID;
 		try 
@@ -152,7 +162,26 @@ class JugendamtController extends Controller
 		{
 		  return response()->json(print_r($e, 1));
         }
+	}*/
+	public function delete($GID)
+    {
+		$input['GID'] 					= 	$GID;		
+		try
+		{
+			$msg	=	"";
+			$id  	=	0; 
+			if($input['GID'])
+			{
+				list($msg,$id) = Jugendamt::delete_model($input['GID']);
+			}
+			return response()->json(['GID' => $id, 'message' => $msg], 201);
+		}
+		catch (\Exception $e) 
+		{			
+			return response()->json(['message' => 'Something went wrong! Please try again later.','error' => print_r($e, 1)], 409);
+		}
 	}
+	
 	public function jugDropDownList(Request $request)
 	{
 		$Query				=	Jugendamt::where('active', 1);

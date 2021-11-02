@@ -20,14 +20,14 @@ use Illuminate\Support\Str;
 class User extends Model implements AuthenticatableContract, AuthorizableContract
 {
     use HasApiTokens, Authenticatable, Authorizable, HasFactory, Notifiable;
-
+	
     /**
      * The attributes that are mass assignable.
      *
      * @var array
      */
     protected $fillable = [
-		'first_name','last_name', 'status','gender','week_days','user_type','password','address','postcode','town','tel_private','tel_office','mobile','fax','email','sallery','satz_team','case_accompany'
+		'first_name','last_name', 'status','gender','week_days','user_type','password','address','postcode','town','tel_private','tel_office','mobile','fax','email','sallery','satz_team','case_accompany','created_by','updated_by'
         
     ];
 
@@ -39,9 +39,7 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
     protected $hidden = [
         'password',
     ];
-	
-	
-	
+	public $timestamps = true;
 	
 	public function findForPassport($username)
     {
@@ -148,9 +146,9 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
         $data 					= 	self::find($id);
         if ($data){
             $data->status		=	2;
-            //$data->deleted_at	=	auth()->id();
+            $data->deleted_by	=	auth()->id();
             $data->save();
-            //$data->delete();
+            $data->delete();
             return array('DELETED',$data->id);
         }else{
             return array('Could not find user.');
