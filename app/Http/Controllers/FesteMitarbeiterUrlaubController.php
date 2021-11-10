@@ -34,12 +34,12 @@ class FesteMitarbeiterUrlaubController extends Controller
 	}
 	public function list(Request $request)
 	{
-		$Query				=	FesteMitarbeiterUrlaub::query()->join('users','users.id', '=', 'holiday_req.user_id')->where('holiday_req.status',1);//->where('deleted_at', NULL);
+		$Query				=	FesteMitarbeiterUrlaub::query()->join('users','users.id', '=', 'holiday_req.user_id')->where([['holiday_req.status','=',1],['holiday_req.type','=',0]]);//->where('deleted_at', NULL);
 		
-		$request['type']	=	trim($request['type']);
-		if($request['type'])
+		$request['fester']	=	trim($request['fester']);
+		if($request['fester'])
 		{
-			$Query->where('holiday_req.type', '=', $request['type']);
+			$Query->where('users.fester', '=', $request['fester']);
 		}
 
 		$request['user_id']	=	trim($request['user_id']);
@@ -91,7 +91,7 @@ class FesteMitarbeiterUrlaubController extends Controller
 		}
 		
 		$page					=	(is_numeric($request['Page']))? $request['Page'] : 1;
-		$page_limit				=	(is_numeric($request['Page_Limit']))? $request['Page_Limit'] : 10;
+		$page_limit				=	(is_numeric($request['Page_Limit']))? $request['Page_Limit'] : 100;
 		$Query->offset(($page-1) * $page_limit)->limit($page_limit);
 		
 		$Query->selectRaw('holiday_req.*,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as uname');
@@ -184,15 +184,37 @@ class FesteMitarbeiterUrlaubController extends Controller
 	}
 	public function festeDropDownList(Request $request)
 	{
-		$Query				=	FesteMitarbeiterUrlaub::where('status', 1);
+		//$Query				=	SickDay::where('status', 1);
+		$Query				=	FesteMitarbeiterUrlaub::query()->join('users','users.id', '=', 'holiday_req.user_id')->where([['holiday_req.status','=',1],['holiday_req.type','=',0],['holiday_req.approved','=',1],['users.approved','=',1]
+		]);//->where('deleted_at', NULL);
+
+		$request['fester']	=	trim($request['fester']);
+		if($request['fester'])
+		{
+			$Query->where('users.fester', '=', $request['fester']);
+		}
+
 		$Query->orderBy('user_id', 'asc');
+		$Query->selectRaw('holiday_req.*,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as uname');
 		// Get the results and return them.
 		$data_array		=	$Query->get();
 		
 		$dropdown_data	=	array();
 		foreach($data_array as $k1=>$data)
 		{
-			$dropdown_data[$data['id']]	=	$data['user_id'];	
+			$color = "#FF0000";
+			if($data['last_half'] == 1){
+				$color = "blue";
+			}
+			
+			if($data['first_half'] == 1){
+				$color = "blue";
+			}
+			$dropdown_data[$data['id']]['title'] =	$data['uname'];	
+			$dropdown_data[$data['id']]['from_date'] =	$data['from_date'];	
+			$dropdown_data[$data['id']]['to_date'] =	$data['to_date'];	
+			$dropdown_data[$data['id']]['color'] = $color;	
+			$dropdown_data[$data['id']]['user_id'] = $data['user_id'];	
 		}
 		
 		return $dropdown_data;

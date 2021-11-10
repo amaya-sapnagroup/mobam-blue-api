@@ -76,7 +76,7 @@ class HolidaysController extends Controller
 		}
 		
 		$page					=	(is_numeric($request['Page']))? $request['Page'] : 1;
-		$page_limit				=	(is_numeric($request['Page_Limit']))? $request['Page_Limit'] : 10;
+		$page_limit				=	(is_numeric($request['Page_Limit']))? $request['Page_Limit'] : 100;
 		$Query->offset(($page-1) * $page_limit)->limit($page_limit);
 		
 		// Get the results and return them.
@@ -166,21 +166,29 @@ class HolidaysController extends Controller
 		  return response()->json(print_r($e, 1));
         }
 	}
-	public function varDropDownList(Request $request)
+	public function holEventList(Request $request)
 	{
-		$Query				=	Holiday::where('active', 1);
-		$Query->orderBy('name', 'asc');
+		$Query				=	Holiday::where('status', 1);
+		$Query->orderBy('holiday', 'asc');
 		// Get the results and return them.
 		$data_array		=	$Query->get();
 		
 		$dropdown_data	=	array();
 		foreach($data_array as $k1=>$data)
 		{
-			$dropdown_data[$data['id']]	=	$data['name'];	
+			$color = "#FF0000";
+			if($data['half_day'] == 1){
+				$color = "#0000FF";	
+			}
+			
+			$dropdown_data[$data['id']]['title'] =	$data['event'];	
+			$dropdown_data[$data['id']]['from_date'] =	$data['holiday'];	
+			$dropdown_data[$data['id']]['to_date'] =	$data['holiday'];	
+			$dropdown_data[$data['id']]['color'] =	$color;	
+			$dropdown_data[$data['id']]['user_id'] = $data['user_id'];	
 		}
 		
 		return $dropdown_data;
-		
 	}
 
     public function save(Request $request)

@@ -84,7 +84,7 @@ class StammdatenController extends Controller
 		}
 		
 		$page					=	(is_numeric($request['Page']))? $request['Page'] : 1;
-		$page_limit				=	(is_numeric($request['Page_Limit']))? $request['Page_Limit'] : 10;
+		$page_limit				=	(is_numeric($request['Page_Limit']))? $request['Page_Limit'] : 100;
 		$Query->offset(($page-1) * $page_limit)->limit($page_limit);
 		
 		// Get the results and return them.

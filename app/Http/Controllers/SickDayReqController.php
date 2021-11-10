@@ -38,6 +38,12 @@ class SickDayReqController extends Controller
 		
 		$Query				=	SickDay::query()->join('users','users.id', '=', 'sickreq_freies.user_id')->where('sickreq_freies.status',1);//->where('deleted_at', NULL);
 		
+		$request['fester']	=	trim($request['fester']);
+		if($request['fester'])
+		{
+			$Query->where('users.fester', '=', $request['fester']);
+		}
+
 		$request['user_id']	=	trim($request['user_id']);
 		if($request['user_id'])
 		{
@@ -87,7 +93,7 @@ class SickDayReqController extends Controller
 		}
 		
 		$page					=	(is_numeric($request['Page']))? $request['Page'] : 1;
-		$page_limit				=	(is_numeric($request['Page_Limit']))? $request['Page_Limit'] : 10;
+		$page_limit				=	(is_numeric($request['Page_Limit']))? $request['Page_Limit'] : 100;
 		$Query->offset(($page-1) * $page_limit)->limit($page_limit);
 		
 		// Get the results and return them.
@@ -182,15 +188,30 @@ class SickDayReqController extends Controller
 	}
 	public function sickDropDownList(Request $request)
 	{
-		$Query				=	SickDay::where('status', 1);
+		//$Query				=	SickDay::where('status', 1);
+		$Query				=	SickDay::query()->join('users','users.id', '=', 'sickreq_freies.user_id')->where([['sickreq_freies.status','=',1],['sickreq_freies.approved','=',1],['users.fester','=',2]]);//->where('deleted_at', NULL);
 		$Query->orderBy('user_id', 'asc');
+		$Query->selectRaw('sickreq_freies.*,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as uname');
 		// Get the results and return them.
 		$data_array		=	$Query->get();
 		
 		$dropdown_data	=	array();
 		foreach($data_array as $k1=>$data)
 		{
-			$dropdown_data[$data['id']]	=	$data['user_id'];	
+			$color = "#9a3a3a";
+			if($data['last_half'] == 1){
+				$color = "#f213d5";	
+			}
+			
+			if($data['first_half'] == 1){
+				$color = "#f213d5";	
+			}
+			
+			$dropdown_data[$data['id']]['title'] =	$data['uname'];	
+			$dropdown_data[$data['id']]['from_date'] =	$data['from_date'];	
+			$dropdown_data[$data['id']]['to_date'] =	$data['to_date'];	
+			$dropdown_data[$data['id']]['color'] =	$color;	
+			$dropdown_data[$data['id']]['user_id'] = $data['user_id'];	
 		}
 		
 		return $dropdown_data;

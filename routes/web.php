@@ -163,6 +163,9 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	
 	$router->options('/v1/holiday/data/delete/{GID}','HolidaysController@delete');
 	$router->get('/v1/holiday/data/delete/{GID}','HolidaysController@delete');
+	
+	$router->options('/v1/holiday/data/holEventList','HolidaysController@holEventList');
+	$router->post('/v1/holiday/data/holEventList','HolidaysController@holEventList');
 
 	$router->options('/v1/sickday/data/save','SickDayReqController@save');
 	$router->post('/v1/sickday/data/save','SickDayReqController@save');
