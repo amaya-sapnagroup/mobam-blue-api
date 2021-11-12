@@ -185,7 +185,7 @@ class FesteMitarbeiterUrlaubController extends Controller
 	public function festeDropDownList(Request $request)
 	{
 		//$Query				=	SickDay::where('status', 1);
-		$Query				=	FesteMitarbeiterUrlaub::query()->join('users','users.id', '=', 'holiday_req.user_id')->where([['holiday_req.status','=',1],['holiday_req.type','=',0],['holiday_req.approved','=',1],['users.approved','=',1]
+		$Query				=	FesteMitarbeiterUrlaub::query()->join('users','users.id', '=', 'holiday_req.user_id')->where([['holiday_req.status','=',1],['holiday_req.type','=',0],['holiday_req.approved','=',1]
 		]);//->where('deleted_at', NULL);
 
 		$request['fester']	=	trim($request['fester']);
