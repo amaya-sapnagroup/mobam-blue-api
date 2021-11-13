@@ -345,7 +345,7 @@ class UsersController extends Controller
     
 	public function userDropDownList(Request $request)
 	{
-		$Query				=	User::where('status', 1);
+		$Query = User::join('user_roles','users.user_type', '=', 'user_roles.id')->where('users.status', 1);
 
 		if($request['case_accompany'])
 		{
@@ -355,7 +355,12 @@ class UsersController extends Controller
 		{
 			$Query->where('fester', '=', $request['fester']);
 		}
+		if($request['show_user_drop'])
+		{
+			$Query->where('user_roles.show_user_drop', '=', $request['show_user_drop']);
+		}
 		$Query->orderBy('first_name', 'asc');
+		$Query->selectRaw('users.*');
 		// Get the results and return them.
 		$data_array		=	$Query->get();
 		
