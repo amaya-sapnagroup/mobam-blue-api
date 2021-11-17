@@ -252,7 +252,8 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	$router->post('/v1/freiermitarbeiterurlaub/data/freierDropDownList','FreierMitarbeiterUrlaubController@freierDropDownList');
 
 
-	
+	$router->options('/v1/monthclosed/data/list', 'MonthClosedController@list');
+	$router->post('/v1/monthclosed/data/list','MonthClosedController@list');
 	
 
 });
