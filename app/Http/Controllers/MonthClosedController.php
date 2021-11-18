@@ -106,13 +106,16 @@ class MonthClosedController extends Controller
 		// $Query->split(" ");
 		// $Query->slice(1);
 		$Query->orderBy('month', 'asc');
+
+		$Query->selectRaw('month,substr(month,-4) as year');
+		
 		// Get the results and return them.
 		$data_array		=	$Query->get();
 		
 		$dropdown_data	=	array();
 		foreach($data_array as $k1=>$data)
 		{
-			$dropdown_data[$data['id']]	=	$data['month'];	
+			$dropdown_data[$data['year']]	=	$data['year'];	
 		}
 		
 		return $dropdown_data;
