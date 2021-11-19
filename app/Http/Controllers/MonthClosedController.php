@@ -38,7 +38,7 @@ class MonthClosedController extends Controller
 		$request['month']	=	trim($request['month']);
 		if($request['month'])
 		{
-			$Query->where('month', 'LIKE', "{$request['month']}%");
+			$Query->where('month', 'LIKE', "%{$request['month']}");
 		}
 		
 		$request['open_closed']	=	trim($request['open_closed']);
