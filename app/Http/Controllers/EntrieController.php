@@ -183,7 +183,7 @@ class EntrieController extends Controller
     public function save(Request $request)
     {
 		$input 					= 	$request->all();
-		$validfields_array		=	[
+		/*$validfields_array		=	[
 										'date'=>'required|string|max:255',
 									];
 		
@@ -191,7 +191,7 @@ class EntrieController extends Controller
         if($validator->fails())
 		{
             return response(['message' => 'Please enter required fields', 'errors' =>  $validator->errors(), 'status' => false], 422);
-        }
+        }*/
 
 		$field_array			=	$this->getDBFields($input);
 		
@@ -228,18 +228,50 @@ class EntrieController extends Controller
 			}
 			else
 			{
-				$variable = Entrie::create($field_array);
-				
-				$data 	= JudgeMonthlyData::query()->leftJoin('jugendamt','jugendamt.id', '=', 'judge_monthly_data.judge')->leftJoin('ansprechpartner','ansprechpartner.id', '=', 'judge_monthly_data.judgeAsd')->where("judge_monthly_data.case_id",$input['case_id'])->selectRaw('jugendamt.id as entry_judge')->get();
-				if($data){
-					foreach($data as $k1=>$data1){
-						$entry_judge = $data1['entry_judge'];
+				$ent_details = $input['ent_details'];
+				$ent_details = json_decode($ent_details, true);
+				if (is_array($ent_details) || is_object($ent_details))
+				{
+					foreach($ent_details as $mKey=>$mVal){
+						$entData = Entrie::where([['case_id','=',$input['case_id']],['date','=',$mVal['entry_date']]]);
+						$entData->delete();
+						//if(empty($entry_id)){
+							if(!empty($mVal['entry_hours']) || !empty($mVal['entry_km'])){
+								$MabData_array = array();
+								$MabData_array['case_id']=$input['case_id'];
+								$MabData_array['date']=$mVal['entry_date'];
+								$MabData_array['hours']=$mVal['entry_hours'];
+								$MabData_array['total_hours']=$mVal['entry_hours'];
+								$MabData_array['km']=$mVal['entry_km'];
+								$MabData_array['km_non']=0;
+								$MabData_array['drive']=0;
+								$MabData_array['hrs_from']=0;
+								$MabData_array['mins_from']=0;
+								$MabData_array['hrs_to']=0;
+								$MabData_array['mins_to']=0;
+								$MabData_array['month_year']=$input['month_year'];
+								$MabData_array['entry_type']=$input['entry_type'] || 0;
+								$MabData_array['user_id']=$input['user_id'];
+								$MabData_array['bamberg_date']=$input['bamberg_date'];
+								$variable = Entrie::create($MabData_array);
+							}
+					    //}
 					}
-				}
-				$upd_entries = Entrie::find($variable->id);
-				$upd_entries->entry_judge=$entry_judge;
-				$upd_entries->save();
+					$msg	=	'CREATED';
+					return response()->json(['GID' => 1,'CID' => $input['case_id'],'message' => $msg], 201);
+			    }else{
+					$variable = Entrie::create($field_array);
 				
+					$data 	= JudgeMonthlyData::query()->leftJoin('jugendamt','jugendamt.id', '=', 'judge_monthly_data.judge')->leftJoin('ansprechpartner','ansprechpartner.id', '=', 'judge_monthly_data.judgeAsd')->where("judge_monthly_data.case_id",$input['case_id'])->selectRaw('jugendamt.id as entry_judge')->get();
+					if($data){
+						foreach($data as $k1=>$data1){
+							$entry_judge = $data1['entry_judge'];
+						}
+					}
+					$upd_entries = Entrie::find($variable->id);
+					$upd_entries->entry_judge=$entry_judge;
+					$upd_entries->save();
+				}
 				$msg	=	'CREATED';
 			}
 			return response()->json(['GID' => $variable->id,'CID' => $variable->case_id,'message' => $msg], 201);
