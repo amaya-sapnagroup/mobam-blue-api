@@ -176,9 +176,9 @@ class HolidaysController extends Controller
 		$dropdown_data	=	array();
 		foreach($data_array as $k1=>$data)
 		{
-			$color = "#FF0000";
+			$color = "#0000FF";
 			if($data['half_day'] == 1){
-				$color = "#0000FF";	
+				$color = "#4D4DFF";	
 			}
 			
 			$dropdown_data[$data['id']]['title'] =	$data['event'];	

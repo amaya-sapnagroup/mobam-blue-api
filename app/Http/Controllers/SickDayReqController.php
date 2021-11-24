@@ -198,13 +198,13 @@ class SickDayReqController extends Controller
 		$dropdown_data	=	array();
 		foreach($data_array as $k1=>$data)
 		{
-			$color = "#9a3a3a";
+			$color = "#FFA500";
 			if($data['last_half'] == 1){
-				$color = "#f213d5";	
+				$color = "#FFC04D";	
 			}
 			
 			if($data['first_half'] == 1){
-				$color = "#f213d5";	
+				$color = "#FFC04D";	
 			}
 			
 			$dropdown_data[$data['id']]['title'] =	$data['uname'];	
