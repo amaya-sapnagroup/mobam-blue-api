@@ -64,14 +64,14 @@ class HolidaysController extends Controller
 		$request['Order']		=	(isset($request['Order']) && $request['Order']=='DESC')?'DESC':'ASC';
 		
 		
-		$request['OrderBy']		=	array_key_exists($request['OrderBy'], $this->dbField_array) ? $this->dbField_array[$request['OrderBy']] : 'id';
+		$request['OrderBy']		=	array_key_exists($request['OrderBy'], $this->dbField_array) ? $this->dbField_array[$request['OrderBy']] : 'holiday';
 		if(isset($request['OrderBy']))
 		{
 			$Query->orderBy($request['OrderBy'], $request['Order']);
 		}
 		else
 		{
-			$Query->orderBy('event', 'asc');
+			$Query->orderBy('holiday', 'asc');
 			//$Query->orderBy('first_name', 'asc');
 		}
 		
