@@ -38,7 +38,7 @@ class MonthClosedController extends Controller
 		$request['month']	=	trim($request['month']);
 		if($request['month'])
 		{
-			$Query->where('month', 'LIKE', "{$request['month']}%");
+			$Query->where('month', 'LIKE', "%{$request['month']}%");
 		}
 		
 		$request['open_closed']	=	trim($request['open_closed']);
@@ -108,7 +108,7 @@ class MonthClosedController extends Controller
 		$Query->orderBy('month', 'asc');
 
 		$Query->selectRaw('month,substr(month,-4) as year');
-		
+		$Query->orderBy('substr(month,-4)', 'desc');
 		// Get the results and return them.
 		$data_array		=	$Query->get();
 		
