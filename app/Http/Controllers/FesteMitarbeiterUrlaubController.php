@@ -195,20 +195,31 @@ class FesteMitarbeiterUrlaubController extends Controller
 		}
 
 		$Query->orderBy('user_id', 'asc');
-		$Query->selectRaw('holiday_req.*,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as uname');
+		$Query->selectRaw('holiday_req.*,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as uname,users.fester');
 		// Get the results and return them.
 		$data_array		=	$Query->get();
 		
 		$dropdown_data	=	array();
 		foreach($data_array as $k1=>$data)
 		{
-			$color = "#FF0000";
-			if($data['last_half'] == 1){
-				$color = "blue";
-			}
-			
-			if($data['first_half'] == 1){
-				$color = "blue";
+			if($data['fester'] == 2){
+				$color = "#FF0000";
+				if($data['last_half'] == 1){
+					$color = "#FF4D4D";
+				}
+				
+				if($data['first_half'] == 1){
+					$color = "#FF4D4D";
+				}
+		    }else{
+				$color = "#FF4162";
+				if($data['last_half'] == 1){
+					$color = "#FFA7B6";
+				}
+				
+				if($data['first_half'] == 1){
+					$color = "#FFA7B6";
+				}
 			}
 			$dropdown_data[$data['id']]['title'] =	$data['uname'];	
 			$dropdown_data[$data['id']]['from_date'] =	$data['from_date'];	
