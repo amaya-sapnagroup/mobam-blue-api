@@ -8,6 +8,7 @@ use App\Models\FesteMitarbeiterUrlaub;
 use Validator;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
+use Carbon\CarbonPeriod;
 use App\Helpers\AdminHelper;
 
 class FesteMitarbeiterUrlaubController extends Controller
@@ -308,6 +309,45 @@ class FesteMitarbeiterUrlaubController extends Controller
             // return response()->json(['message' => 'Something went wrong! Ensure this E-mail is unique'], 409);
         }
     }
+	public function leaveUserList(Request $request)
+	{
+		//$Query				=	SickDay::where('status', 1);
+		$Query				=	FesteMitarbeiterUrlaub::query()->join('users','users.id', '=', 'holiday_req.user_id')->where([['holiday_req.status','=',1],['holiday_req.type','=',0],['holiday_req.approved','=',1]
+		]);//->where('deleted_at', NULL);
 
+		$request['fester']	=	trim($request['fester']);
+		if($request['fester'])
+		{
+			$Query->where('users.fester', '=', $request['fester']);
+		}
+		$request['user_id']	=	trim($request['user_id']);
+		if($request['user_id'])
+		{
+			$Query->where('holiday_req.user_id', '=', $request['user_id']);
+		}
+
+		$Query->orderBy('user_id', 'asc');
+		$Query->selectRaw('holiday_req.*,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as uname,users.fester');
+		// Get the results and return them.
+		$data_array		=	$Query->get();
+		
+		$dropdown_data	=	array();
+		foreach($data_array as $k1=>$data)
+		{
+			$period = CarbonPeriod::create($data['from_date'], $data['to_date']);
+			$half_day = 0;
+			if($data['first_half'] == 1 || $data['last_half'] == 1)
+			$half_day = 1;
+
+            foreach ($period as $date) {
+				$dateVal = $date->format('Y-m-d');
+				$dropdown_data[$dateVal]['date'] = $dateVal;
+				$dropdown_data[$dateVal]['half_day'] = $half_day;
+			}
+		}
+		
+		return $dropdown_data;
+		
+	}
 
 }
