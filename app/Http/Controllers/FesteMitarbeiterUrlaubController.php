@@ -249,6 +249,26 @@ class FesteMitarbeiterUrlaubController extends Controller
 		
 	}
 
+	public function hyDropDownList(Request $request)
+	{
+		$Query				=	FesteMitarbeiterUrlaub::where('status', 1);
+		// $Query->orderBy('to_date', 'asc');
+
+		$Query->selectRaw('to_date,substr(to_date,1, 4) as year');
+		$Query->orderBy('to_date', 'desc');
+		// Get the results and return them.
+		$data_array		=	$Query->get();
+		
+		$dropdown_data	=	array();
+		foreach($data_array as $k1=>$data)
+		{
+			$dropdown_data[$data['year']]	=	$data['year'];	
+		}
+		
+		return $dropdown_data;
+		
+	}
+
     public function save(Request $request)
     {
 		// echo $user = $request->user()->modules;  exit;
