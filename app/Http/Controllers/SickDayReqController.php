@@ -8,6 +8,7 @@ use App\Models\SickDay;
 use Validator;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
 use App\Helpers\AdminHelper;
 
 class SickDayReqController extends Controller
@@ -38,6 +39,14 @@ class SickDayReqController extends Controller
 		
 		$Query				=	SickDay::query()->join('users','users.id', '=', 'sickreq_freies.user_id')->where('sickreq_freies.status',1);//->where('deleted_at', NULL);
 		
+		$request['showLeaves']	=	trim($request['showLeaves']);
+		if($request['showLeaves'])
+		{
+			$current_year = Carbon::now()->format('Y');
+			$next_year = Carbon::now()->addYear()->format('Y');
+			$Query->whereIn( DB::raw('YEAR(from_date)'),array($current_year,$next_year));
+		}
+
 		$request['fester']	=	trim($request['fester']);
 		if($request['fester'])
 		{
