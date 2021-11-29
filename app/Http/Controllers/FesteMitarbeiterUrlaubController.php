@@ -9,6 +9,8 @@ use Validator;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Carbon\CarbonPeriod;
+use App\Models\SickDay;
+use Carbon\Carbon;
 use App\Helpers\AdminHelper;
 
 class FesteMitarbeiterUrlaubController extends Controller
@@ -37,6 +39,14 @@ class FesteMitarbeiterUrlaubController extends Controller
 	{
 		$Query				=	FesteMitarbeiterUrlaub::query()->join('users','users.id', '=', 'holiday_req.user_id')->where([['holiday_req.status','=',1],['holiday_req.type','=',0]]);//->where('deleted_at', NULL);
 		
+		$request['showLeaves']	=	trim($request['showLeaves']);
+		if($request['showLeaves'])
+		{
+			$current_year = Carbon::now()->format('Y');
+			$next_year = Carbon::now()->addYear()->format('Y');
+			$Query->whereIn( DB::raw('YEAR(from_date)'),array($current_year,$next_year));
+		}
+
 		$request['fester']	=	trim($request['fester']);
 		if($request['fester'])
 		{
@@ -325,6 +335,11 @@ class FesteMitarbeiterUrlaubController extends Controller
 		{
 			$Query->where('holiday_req.user_id', '=', $request['user_id']);
 		}
+		$request['startDate']	=	trim($request['startDate']);
+		if($request['startDate'])
+		{
+			$Query->where('holiday_req.from_date', '>=', $request['startDate']);
+		}
 
 		$Query->orderBy('user_id', 'asc');
 		$Query->selectRaw('holiday_req.*,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as uname,users.fester');
@@ -335,17 +350,51 @@ class FesteMitarbeiterUrlaubController extends Controller
 		foreach($data_array as $k1=>$data)
 		{
 			$period = CarbonPeriod::create($data['from_date'], $data['to_date']);
-			$half_day = 0;
-			if($data['first_half'] == 1 || $data['last_half'] == 1)
-			$half_day = 1;
-
             foreach ($period as $date) {
 				$dateVal = $date->format('Y-m-d');
 				$dropdown_data[$dateVal]['date'] = $dateVal;
-				$dropdown_data[$dateVal]['half_day'] = $half_day;
+				$dropdown_data[$dateVal]['fhalf_day'] = $data['first_half'];
+				$dropdown_data[$dateVal]['lhalf_day'] = $data['last_half'];
 			}
 		}
+
+		//
+
+		$Query = SickDay::query()->join('users','users.id', '=', 'sickreq_freies.user_id')->where([['sickreq_freies.status','=',1],['sickreq_freies.type','=',0],['sickreq_freies.approved','=',1]
+		]);//->where('deleted_at', NULL);
+
+		$request['fester']	=	trim($request['fester']);
+		if($request['fester'])
+		{
+			$Query->where('users.fester', '=', $request['fester']);
+		}
+		$request['user_id']	=	trim($request['user_id']);
+		if($request['user_id'])
+		{
+			$Query->where('sickreq_freies.user_id', '=', $request['user_id']);
+		}
+		$request['startDate']	=	trim($request['startDate']);
+		if($request['startDate'])
+		{
+			$Query->where('sickreq_freies.from_date', '>=', $request['startDate']);
+		}
+
+		$Query->orderBy('user_id', 'asc');
+		$Query->selectRaw('sickreq_freies.*,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as uname,users.fester');
+		// Get the results and return them.
+		$data_array		=	$Query->get();
 		
+		//$dropdown_data	=	array();
+		foreach($data_array as $k1=>$data)
+		{
+			$period = CarbonPeriod::create($data['from_date'], $data['to_date']);
+            foreach ($period as $date) {
+				$dateVal = $date->format('Y-m-d');
+				$dropdown_data[$dateVal]['date'] = $dateVal;
+				$dropdown_data[$dateVal]['fhalf_day'] = $data['first_half'];
+				$dropdown_data[$dateVal]['lhalf_day'] = $data['last_half'];
+			}
+		}
 		return $dropdown_data;
 		
 	}
