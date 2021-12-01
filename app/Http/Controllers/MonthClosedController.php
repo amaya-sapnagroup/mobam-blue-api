@@ -108,7 +108,7 @@ class MonthClosedController extends Controller
 		$Query->orderBy('month', 'asc');
 
 		$Query->selectRaw('month,substr(month,-4) as year');
-		$Query->orderBy('substr(month,-4)', 'desc');
+		$Query->orderBy('month', 'desc');
 		// Get the results and return them.
 		$data_array		=	$Query->get();
 		
@@ -117,8 +117,9 @@ class MonthClosedController extends Controller
 		{
 			$dropdown_data[$data['year']]	=	$data['year'];	
 		}
-		
-		return $dropdown_data;
+		$collection = collect($dropdown_data);
+		$sorted = $collection->sortDesc();
+		return $sorted->values()->all();
 		
 	}
 
