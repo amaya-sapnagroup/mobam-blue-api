@@ -267,11 +267,16 @@ class FesteMitarbeiterUrlaubController extends Controller
 
 	public function hyDropDownList(Request $request)
 	{
-		$Query				=	FesteMitarbeiterUrlaub::where('status', 1);
-		// $Query->orderBy('to_date', 'asc');
-
+		$Query	=	FesteMitarbeiterUrlaub::query()->join('users','users.id', '=', 'holiday_req.user_id')->where([['holiday_req.status','=',1],['holiday_req.type','=',0],['holiday_req.approved','=',1]
+		]);//->where('deleted_at', NULL);
 		$Query->selectRaw('to_date,substr(to_date,1, 4) as year');
 		$Query->orderBy('to_date', 'desc');
+
+		$request['fester']	=	trim($request['fester']);
+		if($request['fester'])
+		{
+			$Query->where('users.fester', '=', $request['fester']);
+		}
 		// Get the results and return them.
 		$data_array		=	$Query->get();
 		
