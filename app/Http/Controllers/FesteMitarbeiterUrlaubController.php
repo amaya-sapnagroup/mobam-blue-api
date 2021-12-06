@@ -47,6 +47,12 @@ class FesteMitarbeiterUrlaubController extends Controller
 			$Query->whereIn( DB::raw('YEAR(from_date)'),array($current_year,$next_year));
 		}
 
+		$request['year']	=	trim($request['year']);
+		if($request['year'] > 0)
+		{
+			$Query->where( DB::raw('YEAR(from_date)'),'=',$request['year']);
+		}
+
 		$request['fester']	=	trim($request['fester']);
 		if($request['fester'])
 		{
