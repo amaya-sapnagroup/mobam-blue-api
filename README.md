@@ -5,8 +5,6 @@ Franework used: React JS + Lumen
 
 ### Local Environments
 
-Local projects setups are on Lizard
-
 Project path: /home/mobam/admin-api/public/
 
 Setup for developers (KOMODO):
