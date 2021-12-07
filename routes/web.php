@@ -12,7 +12,7 @@
 | and give it the Closure to call when that URI is requested.
 |
 */
-
+$router->get('/v1/invoice_pdf_generate4','InvoiceController@pdf_generate');
 $router->get('/', function () use ($router) {
 	
 	return "404";
@@ -22,9 +22,12 @@ $router->get('/', function () use ($router) {
 	// return print_R($dd);
 });
 
+
 $router->get('/flush', function() {
     Cache::flush();
 });
+
+
 
 $router->group(['middleware' => 'cors'], function () use ($router) {
 	
@@ -32,7 +35,19 @@ $router->group(['middleware' => 'cors'], function () use ($router) {
 	$router->get('/v1/key', function() {
 		return \Illuminate\Support\Str::random(32);
 	});
+
+	
+	
+	Route::get('/v1/invoice_pdf_generate2', function (Codedge\Fpdf\Fpdf\Fpdf $fpdf) {
+
+		$fpdf->AddPage();
+		$fpdf->SetFont('Courier', 'B', 18);
+		$fpdf->Cell(50, 25, 'Hello World!');
+		$fpdf->Output('D');
+	
+	});
 });
+
 
 
 $router->group(['middleware' => ['cors', 'json.response', 'access']], function () use ($router) {
@@ -44,6 +59,8 @@ $router->group(['middleware' => ['cors', 'json.response', 'access']], function (
     $router->post('/v1/user/password/reset', 'PasswordResetController@reset');
 	$router->post('/v1/user/refresh', '\Laravel\Passport\Http\Controllers\AccessTokenController@issueToken');
 	
+	
+
 	//$router->options('/v1/variable/data/save','VariablesController@save');
 	//$router->post('/v1/variable/data/save','VariablesController@save');
 	//$router->post('/v1/stammdaten/data/save','StammdatenController@save');
@@ -263,5 +280,8 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	$router->options('/v1/monthclosed/data/yearDropDownList','MonthClosedController@yearDropDownList');
 	$router->post('/v1/monthclosed/data/yearDropDownList','MonthClosedController@yearDropDownList');
 	
+
+	$router->options('/v1/invoice_pdf_generate','InvoiceController@pdf_generate');
+	$router->get('/v1/invoice_pdf_generate','InvoiceController@pdf_generate');
 
 });
