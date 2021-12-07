@@ -11,10 +11,10 @@ Setup for developers (KOMODO):
 
 | Developer     | API WEBSITE URL                   | Path              |  UI URL                   |        Path                 | 
 | ------------- | ---------------------------------| ----------------- | ---------------------------------| --------------------------- |
-| Delissa        | https://team1-mobam-api-komodo.devdomain.biz:444/ | /home/mobam-team1/admin-api/public/ | https://team1-mobam-ui.sapna.komodo | /home/mobam-team1/admin-ui | 
-| Clarissa        | https://team2-mobam-api-komodo.devdomain.biz:444/ | /home/mobam-team2/admin-api/public/ | https://team2-mobam-ui.sapna.komodo | /home/mobam-team2/admin-ui | 
-| Jaysingh        | https://team3-mobam-api-komodo.devdomain.biz:444/ | /home/mobam-team3/admin-api/public/ | https://team3-mobam-ui.sapna.komodo | /home/mobam-team3/admin-ui | 
-| Amaya        | https://mobam-api-komodo.devdomain.biz:444/ | /home/mobam/admin-api/public/ | https://mobam-ui.sapna.komodo | /home/mobam/admin-ui | 
+| Delissa        | https://team1-mobam-api.sapna.komodo/ | /home/mobam-team1/admin-api | https://team1-mobam-ui.sapna.komodo | /home/mobam-team1/admin-ui | 
+| Clarissa        | https://team2-mobam-api.sapna.komodo/ | /home/mobam-team2/admin-api | https://team2-mobam-ui.sapna.komodo | /home/mobam-team2/admin-ui | 
+| Jaysingh        | https://team3-mobam-api.sapna.komodo | /home/mobam-team3/admin-api | https://team3-mobam-ui.sapna.komodo | /home/mobam-team3/admin-ui | 
+| Main        | https://mobam-api.sapna.komodo | /home/mobam/admin-api | https://mobam-ui.sapna.komodo | /home/mobam/admin-ui | 
 
 
 ### Development Environments
