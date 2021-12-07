@@ -53,6 +53,12 @@ class SickDayReqController extends Controller
 			$Query->where('users.fester', '=', $request['fester']);
 		}
 
+		$request['year']	=	trim($request['year']);
+		if($request['year'] > 0)
+		{
+			$Query->where( DB::raw('YEAR(from_date)'),'=',$request['year']);
+		}
+		
 		$request['user_id']	=	trim($request['user_id']);
 		if($request['user_id'])
 		{
@@ -297,5 +303,28 @@ class SickDayReqController extends Controller
         }
     }
 
-   
+	public function yearDropDownList(Request $request)
+	{
+		$Query	=	SickDay::query()->join('users','users.id', '=', 'sickreq_freies.user_id')->where([['sickreq_freies.status','=',1],['sickreq_freies.approved','=',1]
+		]);//->where('deleted_at', NULL);
+		$Query->selectRaw('to_date,substr(to_date,1, 4) as year');
+		$Query->orderBy('to_date', 'desc');
+
+		$request['fester']	=	trim($request['fester']);
+		if($request['fester'])
+		{
+			$Query->where('users.fester', '=', $request['fester']);
+		}
+		// Get the results and return them.
+		$data_array		=	$Query->get();
+		
+		$dropdown_data	=	array();
+		foreach($data_array as $k1=>$data)
+		{
+			$dropdown_data[$data['year']]	=	$data['year'];	
+		}
+		
+		return $dropdown_data;	
+	}
+
 }

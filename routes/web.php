@@ -182,8 +182,8 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	$router->options('/v1/sickday/data/sickDropDownList','SickDayReqController@sickDropDownList');
 	$router->post('/v1/sickday/data/sickDropDownList','SickDayReqController@sickDropDownList');
 
-	 $router->options('/v1/sickday/data/holidayreqDropDownList','SickDayReqController@holidayreqDropDownList');
-	 $router->post('/v1/sickday/data/holidayreqDropDownList','SickDayReqController@holidayreqDropDownList');
+	$router->options('/v1/sickday/data/yearDropDownList','SickDayReqController@yearDropDownList');
+	$router->post('/v1/sickday/data/yearDropDownList','SickDayReqController@yearDropDownList');
 
 //
 	//$router->options('/v1/holidayreq/data/save','HolidayReqController@save');
@@ -236,6 +236,9 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 
 	$router->options('/v1/festemitarbeiterurlaub/data/leaveUserList','FesteMitarbeiterUrlaubController@leaveUserList');
 	$router->post('/v1/festemitarbeiterurlaub/data/leaveUserList','FesteMitarbeiterUrlaubController@leaveUserList');
+
+	$router->options('/v1/festemitarbeiterurlaub/data/hyDropDownList','FesteMitarbeiterUrlaubController@hyDropDownList');
+	$router->post('/v1/festemitarbeiterurlaub/data/hyDropDownList','FesteMitarbeiterUrlaubController@hyDropDownList');
 	
 	$router->options('/v1/freiermitarbeiterurlaub/data/save','FreierMitarbeiterUrlaubController@save');
 	$router->post('/v1//v1/freiermitarbeiterurlaub/data/save','FreierMitarbeiterUrlaubController@save');
