@@ -12,7 +12,7 @@ Homestead.yaml
 /specs
 /cgi-bin
 .local
-.composer.lock
 .editorconfig
-.styleci.yml
-README.md
+/storage/*.key
+/storage/app
+/vendor
