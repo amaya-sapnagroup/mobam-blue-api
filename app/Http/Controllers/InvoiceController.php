@@ -11,6 +11,9 @@ class InvoiceController extends Controller
 		
 	private $fpdf;
 
+	/**
+	 * Function to generate the pdf using FPDF library
+	 */
 	public function pdf_generate()
 	{
 
