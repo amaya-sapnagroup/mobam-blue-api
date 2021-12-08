@@ -13,4 +13,6 @@ Homestead.yaml
 /cgi-bin
 .local
 .editorconfig
+/storage/*.key
+/storage/app
 /vendor
