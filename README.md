@@ -46,3 +46,5 @@ Delete the 'vendor' folder if present. Retain the composer.lock file as it is.
 On dev and komodo we run the below command
 php8.0 /usr/local/bin/composer2 install
 
+checking composer version - php8.0 /usr/local/bin/composer2 -v
+
