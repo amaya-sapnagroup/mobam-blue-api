@@ -91,6 +91,8 @@ class FesteMitarbeiterUrlaubController extends Controller
 		}
 		
 		$total_data				=	$Query->get(DB::raw('count(holiday_req.id) as count_records'));
+
+		$sum_total_days			=	$Query->get(DB::raw('sum(holiday_req.total_days) as sum_total_days'));
 		
 		// $reorder_by			=	$request['OrderBy'];
 		$request['Order']		=	(isset($request['Order']) && $request['Order']=='DESC')?'DESC':'ASC';
@@ -136,6 +138,7 @@ class FesteMitarbeiterUrlaubController extends Controller
 		$grid['title']			=	$this->GridTitle_array;
 		$grid['data']			=	$grid_data;
 		$grid['total_records']	=	$total_data[0]['count_records'];
+		$grid['sum_total_days']	=	$sum_total_days[0]['sum_total_days'];
 		
 		return $grid;
 		
