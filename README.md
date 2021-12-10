@@ -42,9 +42,11 @@ Make a copy of .env from /home/mobam project. Only the urls will change to use t
 
 
 Delete the 'vendor' folder if present. Retain the composer.lock file as it is.
+On dev and crocodile we run the below command
+php8.0 /usr/local/bin/composer2 install
 
-On dev and komodo we run the below command
-php8.0 /usr/local/bin/composer install
+On Komodo we run the below command
+composer install
 
-checking composer version - php8.0 /usr/local/bin/composer -V
+checking composer version - composer -V
 
