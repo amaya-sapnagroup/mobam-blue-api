@@ -298,7 +298,6 @@ class FesteMitarbeiterUrlaubController extends Controller
 		// echo $user = $request->user()->modules;  exit;
 		
 		$input 					= 	$request->all();
-
 		$validfields_array		=	[
 										'user_id' => 'required|numeric'
 									];
@@ -360,11 +359,6 @@ class FesteMitarbeiterUrlaubController extends Controller
 		$Query				=	FesteMitarbeiterUrlaub::query()->join('users','users.id', '=', 'holiday_req.user_id')->where([['holiday_req.status','=',1],['holiday_req.type','=',0],['holiday_req.approved','=',1]
 		]);//->where('deleted_at', NULL);
 
-		if($request['id']) 
-		{
-			$Query->where('holiday_req.id', '!=', $request['id']);
-		}
-
 		$request['fester']	=	trim($request['fester']);
 		if($request['fester'])
 		{
@@ -375,18 +369,11 @@ class FesteMitarbeiterUrlaubController extends Controller
 		{
 			$Query->where('holiday_req.user_id', '=', $request['user_id']);
 		}
-
 		$request['startDate']	=	trim($request['startDate']);
-			if($request['startDate'])
-			{
-				$Query->where('holiday_req.from_date', '<>', $request['startDate']);
-				// $query->whereBetween('holiday_req.from_date', [$startDate, $ToDateShow]);
-
-			}
-		
-		
-			
-		
+		if($request['startDate'])
+		{
+			$Query->where('holiday_req.from_date', '>=', $request['startDate']);
+		}
 
 		$Query->orderBy('user_id', 'asc');
 		$Query->selectRaw('holiday_req.*,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as uname,users.fester');
@@ -409,7 +396,6 @@ class FesteMitarbeiterUrlaubController extends Controller
 
 		$Query = SickDay::query()->join('users','users.id', '=', 'sickreq_freies.user_id')->where([['sickreq_freies.status','=',1],['sickreq_freies.type','=',0],['sickreq_freies.approved','=',1]
 		]);//->where('deleted_at', NULL);
-		
 
 		$request['fester']	=	trim($request['fester']);
 		if($request['fester'])
