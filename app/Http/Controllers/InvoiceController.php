@@ -5,11 +5,36 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Codedge\Fpdf\Fpdf\Fpdf;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
 
 class InvoiceController extends Controller
 {
 		
 	private $fpdf;
+	
+	public static $sortByOptions = [ 
+			[ 'value' => 1, 'label'=>'Fallname'] , 
+			[ 'value' => 2, 'label'=>'Rechungsbetrag aufsteigend'] ,
+			[ 'value' => 3, 'label'=>'Rechungsbetrag absteigend'] ,
+			[ 'value' => 4, 'label'=>'Rechnungsnummer']
+		];
+
+	// Fall list
+	public function fall_drop_list()
+	{
+		$Query = DB::table('stammdaten as s');
+		$Query->select('s.id as value', 's.case_name as label');
+		return $cases = $Query->get();
+		
+	}
+
+	public function invoice_init()
+	{
+		$return_data['sortByOptionsDefaultIndex'] = 0;
+		$return_data['sortByOptions'] = self::$sortByOptions;
+		$return_data['caseDrpOptions'] = $this->fall_drop_list();
+		return $return_data;
+	}
 
 	/**
 	 * Function to generate the pdf using FPDF library
@@ -30,5 +55,7 @@ class InvoiceController extends Controller
        	return response(['message' => 'SUCCESS', 'path' => storage_path($filename) ], 422);
 
 	}
+
+	
 	
 }
