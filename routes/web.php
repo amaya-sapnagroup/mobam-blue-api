@@ -1,6 +1,8 @@
 <?php
 
 /** @var \Laravel\Lumen\Routing\Router $router */
+use Illuminate\Support\Facades\App;
+App::setLocale('de');
 
 /*
 |--------------------------------------------------------------------------
