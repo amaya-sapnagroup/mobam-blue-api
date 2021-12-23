@@ -239,6 +239,13 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 
 	$router->options('/v1/festemitarbeiterurlaub/data/hyDropDownList','FesteMitarbeiterUrlaubController@hyDropDownList');
 	$router->post('/v1/festemitarbeiterurlaub/data/hyDropDownList','FesteMitarbeiterUrlaubController@hyDropDownList');
+
+	$router->options('/v1/festemitarbeiterurlaub/data/upload_csv','FesteMitarbeiterUrlaubController@upload_csv');
+	$router->post('/v1/festemitarbeiterurlaub/data/upload_csv','FesteMitarbeiterUrlaubController@upload_csv');
+
+	$router->options('/v1/festemitarbeiterurlaub/data/upload_reviewer_csv','FesteMitarbeiterUrlaubController@upload_reviewer_csv');
+	$router->post('/v1/festemitarbeiterurlaub/data/upload_reviewer_csv','FesteMitarbeiterUrlaubController@upload_reviewer_csv');
+
 	
 	$router->options('/v1/freiermitarbeiterurlaub/data/save','FreierMitarbeiterUrlaubController@save');
 	$router->post('/v1//v1/freiermitarbeiterurlaub/data/save','FreierMitarbeiterUrlaubController@save');

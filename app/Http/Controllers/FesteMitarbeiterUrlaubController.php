@@ -12,6 +12,16 @@ use Carbon\CarbonPeriod;
 use App\Models\SickDay;
 use Carbon\Carbon;
 use App\Helpers\AdminHelper;
+use App\Traits\FileUploadTrait;
+use App\Models\FileUpload;
+use Illuminate\Support\Facades\Storage;
+
+
+
+use App\Helpers\StringHelper;
+
+
+
 
 class FesteMitarbeiterUrlaubController extends Controller
 {
@@ -350,6 +360,154 @@ class FesteMitarbeiterUrlaubController extends Controller
             // return response()->json(['message' => 'Something went wrong! Ensure this E-mail is unique'], 409);
         }
     }
+
+	public function verifyAndStoreDocumentDynamics($fileData, $directory = '',$slot = 10, $module_name=''){
+					// mail('request', 'request', print_r($fileData, 1)); 
+				// mail('in', 'in', print_r("in", 1)); 
+			
+		// return $fileData;
+
+
+				
+				if ($fileData && $fileData->isValid()){
+					$file = $fileData;		
+
+
+					$filename = StringHelper::str_sanitize(StringHelper::str_lower(pathinfo($fileData->getClientOriginalName(), PATHINFO_FILENAME)));
+			
+					
+					$extension = StringHelper::str_lower(pathinfo($fileData->getClientOriginalName(), PATHINFO_EXTENSION));
+
+
+					$full_file_name = $filename."_".time().'.'.$extension;
+	
+
+					$path = Storage::putFileAs($directory.'/uploads', $fileData,$full_file_name);
+				
+				
+					// lets store in table
+					try
+					{
+						$dbStore  = 	FileUpload::create([
+							'src_id' => 1,
+							'src_table' => 'stammdaten',
+							'upload_type' => ($fileData->getType()) ? $fileData->getType() : 'file',
+							'dir_path' => $path,
+							'filename' => $full_file_name,
+							'file_type' => mime_content_type($fileData->getRealPath()), // gets the file at tmp/ 
+							'file_size' => $fileData->getSize(),
+							'slot_no' => $slot,
+							'module_name' => $module_name,                        
+							'status' => 1                        
+						]);
+					}
+					catch (\Exception $e) 
+					{			
+						return $e;
+					}
+
+					if (Storage::exists($path)) {
+						$res = array(
+							'message' => 'FILE_UPLOAD_SUCCESS',
+							'filepath' => $path,
+							'dbStore' => $dbStore
+						);                    
+					}else{
+						$res = array(
+							'message' => 'FILE_UPLOAD_FAILED'                
+						);                   
+					}
+					return (object) $res;
+					
+				}else{
+					$res = array(
+						'message' => 'FILE_UPLOAD_FAILED'                
+					);
+					return (object) $res;
+				
+				}  
+			
+			
+
+			return null;
+	}
+	
+	
+
+	public function upload_reviewer_csv(Request $request)
+	{
+		//$this->deleteDirectory('uploads');
+		//$this->deleteDirectory('logs');
+		// mail('ba', 'ba', print_r($request->file(), 1));
+		$error_list = array(1 => 'Reviewer');
+
+		$counter = 10;
+		$file_hash = array();
+		foreach ($request->file() as $fileName)
+		{
+	
+
+			
+			$uploadStatus = $this->verifyAndStoreDocumentDynamics($fileName , '', $counter,'stammdaten');
+			// $uploadStatus = "FILE_UPLOAD_SUCCESS" ;
+
+			mail('out', 'out', print_r($uploadStatus, 1)); 
+	
+		// mail('request', 'request', print_r($uploadStatus, 1));
+
+			$counter++;
+			$return_status;
+			$response_array = array();
+
+			if ($uploadStatus && $uploadStatus->message == "FILE_UPLOAD_SUCCESS"){
+				// now lets try to read the csv uploaded.
+				if (Storage::exists($uploadStatus->filepath)) {
+					// $required_headers = ['case_id'];
+					
+					$file_hash[] = $uploadStatus->dbStore->file_hash_id;
+
+
+					$response_array = array(
+						'message' => 'file upload is successful',
+						'file_path_token' => $file_hash,
+						// 'imagepath' => "/v1/relation/data/importcsv_job?path=".$uploadStatus->filepath."&uploadedby=".Auth::id()."&token=".$uploadStatus->dbStore->file_hash_id	
+					);
+
+
+				}else{
+
+					$response_array = array(
+						'message' => 'file not found.',
+						'imagepath' => $uploadStatus->filepath
+					);
+
+					
+				}
+			}else{
+
+				$response_array = array(
+					'message' => 'file upload has failed'  
+				);
+
+				// return response()->json([
+				// 	'message' => 'file upload has failed'               
+				// ]);
+			}
+
+			
+
+		}
+
+		//var_dump($response_array);
+		return response()->json($response_array);
+		
+
+		//$uploadStatus = $this->verifyAndStoreDocument($request, '','1','csv_import_conflcit');
+
+
+		
+
+	}
 	public function leaveUserList(Request $request)
 	{
 		//$Query				=	SickDay::where('status', 1);
