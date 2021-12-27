@@ -47,6 +47,12 @@ class SickDayReqController extends Controller
 			$Query->whereIn( DB::raw('YEAR(from_date)'),array($current_year,$next_year));
 		}
 
+		$request['year']	=	trim($request['year']);
+		if($request['year'] > 0)
+		{
+			$Query->where( DB::raw('YEAR(from_date)'),'=',$request['year']);
+		}
+
 		$request['fester']	=	trim($request['fester']);
 		if($request['fester'])
 		{
@@ -91,6 +97,8 @@ class SickDayReqController extends Controller
 		}
 		
 		$total_data				=	$Query->get(DB::raw('count(sickreq_freies.id) as count_records'));
+
+		$sum_total_days			=	$Query->get(DB::raw('sum(sickreq_freies.total_days) as sum_total_days'));
 		
 		// $reorder_by			=	$request['OrderBy'];
 		$request['Order']		=	(isset($request['Order']) && $request['Order']=='DESC')?'DESC':'ASC';
@@ -119,6 +127,7 @@ class SickDayReqController extends Controller
 		$grid_data									=	array();
 		$grid										=	array();
 		$row_count									=	0;
+		$grid['sum_total_days']	=	$sum_total_days[0]['sum_total_days'];
 		
 		foreach($data_array as $k1=>$data)
 		{
