@@ -361,8 +361,8 @@ class FesteMitarbeiterUrlaubController extends Controller
         }
     }
 
-	public function verifyAndStoreDocumentDynamics($fileData, $directory = '',$slot = 10, $module_name=''){
-					// mail('request', 'request', print_r($fileData, 1)); 
+	public function verifyAndStoreDocumentDynamics($fileData, $directory = '',$slot = 1, $module_name=''){
+					mail('fileData', 'fileData', print_r($fileData, 1)); 
 				// mail('in', 'in', print_r("in", 1)); 
 			
 		// return $fileData;
@@ -438,22 +438,18 @@ class FesteMitarbeiterUrlaubController extends Controller
 	{
 		//$this->deleteDirectory('uploads');
 		//$this->deleteDirectory('logs');
-		// mail('ba', 'ba', print_r($request->file(), 1));
-		$error_list = array(1 => 'Reviewer');
+		mail('ba', 'ba', print_r($request, 1));
+		$error_list = 'Reviewer';
 
-		$counter = 10;
+		$counter = 1;
 		$file_hash = array();
 		foreach ($request->file() as $fileName)
 		{
+			mail('baa', 'baa', print_r($fileName, 1));
 	
 
 			
 			$uploadStatus = $this->verifyAndStoreDocumentDynamics($fileName , '', $counter,'stammdaten');
-			// $uploadStatus = "FILE_UPLOAD_SUCCESS" ;
-
-			mail('out', 'out', print_r($uploadStatus, 1)); 
-	
-		// mail('request', 'request', print_r($uploadStatus, 1));
 
 			$counter++;
 			$return_status;
@@ -462,9 +458,11 @@ class FesteMitarbeiterUrlaubController extends Controller
 			if ($uploadStatus && $uploadStatus->message == "FILE_UPLOAD_SUCCESS"){
 				// now lets try to read the csv uploaded.
 				if (Storage::exists($uploadStatus->filepath)) {
-					// $required_headers = ['case_id'];
+					// $required_headers = ['case_ref_id'];
+					
 					
 					$file_hash[] = $uploadStatus->dbStore->file_hash_id;
+					mail('file_hash', 'file_hash', print_r($file_hash, 1));
 
 
 					$response_array = array(
@@ -498,7 +496,7 @@ class FesteMitarbeiterUrlaubController extends Controller
 
 		}
 
-		//var_dump($response_array);
+		// var_dump($response_array);
 		return response()->json($response_array);
 		
 
