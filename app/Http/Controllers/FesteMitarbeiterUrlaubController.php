@@ -427,7 +427,7 @@ class FesteMitarbeiterUrlaubController extends Controller
 		if($request['startDate'])
 		{
 			//$Query->where('holiday_req.from_date', '>=', $request['startDate']);
-			$Query->whereRaw("((sickreq_freies.from_date >= '".$request['startDate']."' AND sickreq_freies.from_date <= '".$request['ToDateShow']."') OR (sickreq_freies.to_date >= '".$request['startDate']."' AND sickreq_freies.to_date <= '".$request['ToDateShow']."'))");
+			$Query->whereRaw("((sickreq_freies.from_date >= '".$request['startDate']."' AND sickreq_freies.from_date <= '".$request['ToDateShow']."') OR (sickreq_freies.to_date >= '".$request['startDate']."' AND sickreq_freies.to_date <= '".$request['ToDateShow']."') OR ('".$request['startDate']."' between sickreq_freies.from_date and sickreq_freies.to_date) OR ('".$request['ToDateShow']."' between sickreq_freies.from_date and sickreq_freies.to_date))");
 	
 		}
 
