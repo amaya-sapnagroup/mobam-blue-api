@@ -444,11 +444,15 @@ class FesteMitarbeiterUrlaubController extends Controller
 		foreach($data_array as $k1=>$data)
 		{
 			$period = CarbonPeriod::create($data['from_date'], $data['to_date']);
+			$first_half = $data['first_half'];
+			$last_half = $data['last_half'];
             foreach ($period as $date) {
 				$dateVal = $date->format('Y-m-d');
 				$dropdown_data[$dateVal]['date'] = $dateVal;
-				$dropdown_data[$dateVal]['fhalf_day'] = $data['first_half'];
-				$dropdown_data[$dateVal]['lhalf_day'] = $data['last_half'];
+				$dropdown_data[$dateVal]['fhalf_day'] = $first_half;
+				$dropdown_data[$dateVal]['lhalf_day'] = $last_half;
+				$first_half = false;
+				$last_half = false;
 			}
 		}
 		return $dropdown_data;
