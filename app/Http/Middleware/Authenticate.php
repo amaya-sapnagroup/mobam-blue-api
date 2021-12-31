@@ -48,7 +48,7 @@ class Authenticate
 		
 		
 		$allowed			=	0;
-		if($request->user()->user_type==2)
+		if($request->user()->user_type==1)
 		{
 			$allowed			=	1;	//all module functions are allowed to a superuser
 		}

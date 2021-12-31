@@ -37,8 +37,9 @@ class PasswordSetRequest extends Notification implements ShouldQueue
      */
      public function toMail($notifiable)
      {
-        $url = str_replace('[[token]]', $this->token , env('WEB_PWDRESET_LINK')); //url('/v1/user/password/find/'.$this->token);
+        $url = url(env("REACT_ADMIN_DOMAIN")."#/reset-password/".$this->token );//url('/v1/user/password/find/'.$this->token);
         return (new MailMessage)
+			->subject('Your password set link')
             ->line('Hi '.$this->name.'!')
             ->line('Your account has been created successfully.')
             ->line('login.......')

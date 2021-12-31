@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use App\Models\User;
 use App\Models\PasswordReset;
+use App\Models\SalleryData;
 use App\Models\Module;
 use Validator;
 use Illuminate\Support\Str;
@@ -19,11 +20,11 @@ use App\Notifications\PasswordResetRequest;
 class UsersController extends Controller
 {
 	
-	private $User_DbField_array		=	array('first_name'=>'first_name', 'last_name'=>'last_name', 'address'=>'address','postcode'=>'postcode','password'=>'password','tel_private'=>'tel_private','town'=>'town','tel_office'=>'tel_office','mobile'=>'mobile','fax'=>'fax','email'=>'email','sallery'=>'sallery','satz_team'=>'satz_team','status'=>'status','gender'=>'gender','week_days'=>'week_days','user_type'=>'user_type','case_accompany'=>'case_accompany','fester'=>'fester');
+	private $User_DbField_array		=	array('first_name'=>'first_name', 'last_name'=>'last_name', 'address'=>'address','postcode'=>'postcode','password'=>'password','tel_private'=>'tel_private','town'=>'town','tel_office'=>'tel_office','mobile'=>'mobile','fax'=>'fax','email'=>'email','sallery'=>'sallery','satz_team'=>'satz_team','status'=>'status','gender'=>'gender','week_days'=>'week_days','user_type'=>'user_type','case_accompany'=>'case_accompany','fester'=>'fester','user_role'=>'user_role');
 	
 	private $User_GridField_array	=	array('GID'=>'id', 'FName'=>'uname','last_name'=>'last_name','UName'=>'email','Status'=>'status');
 	private $User_GridTitle_array	=	array('FName'=>'First name','last_name'=>'last_name','UName'=>'Email','Status'=>'Status');
-	private $User_Edit_array		=	array('GID'=>'id','first_name'=>'first_name', 'last_name'=>'last_name', 'address'=>'address','postcode'=>'postcode','password'=>'password','tel_private'=>'tel_private','town'=>'town','tel_office'=>'tel_office','mobile'=>'mobile','fax'=>'fax','email'=>'email','sallery'=>'sallery','satz_team'=>'satz_team','status'=>'status','gender'=>'gender','week_days'=>'week_days','user_type'=>'user_type','case_accompany'=>'case_accompany','createdAt' => 'created_at', 'updatedAt' => 'updated_at','fester'=>'fester');
+	private $User_Edit_array		=	array('GID'=>'id','first_name'=>'first_name', 'last_name'=>'last_name', 'address'=>'address','postcode'=>'postcode','password'=>'password','tel_private'=>'tel_private','town'=>'town','tel_office'=>'tel_office','mobile'=>'mobile','fax'=>'fax','email'=>'email','sallery'=>'sallery','satz_team'=>'satz_team','status'=>'status','gender'=>'gender','week_days'=>'week_days','user_type'=>'user_type','case_accompany'=>'case_accompany','createdAt' => 'created_at', 'updatedAt' => 'updated_at','fester'=>'fester','user_role'=>'user_role');
 
 	public function getDBFields($input)
 	{
@@ -149,6 +150,24 @@ class UsersController extends Controller
 				$user->updated_by = Auth::id();
 				$user->save();
 				$msg	=	'UPDATED';
+				$sal_details = $input['sal_details'];
+				$sal_details = json_decode($sal_details, true);
+				if (is_array($sal_details) || is_object($sal_details))
+				{
+					$userDel = SalleryData::where('user_id', $user->id);
+                    $userDel->delete();
+					foreach($sal_details as $mKey=>$mVal){
+						if(!empty($mVal['date_from_p'])){
+							$SalData_array = array();
+							$SalData_array['user_id']=$user->id;
+							$SalData_array['date_from']=$mVal['date_from_p'];
+							$SalData_array['date_till']=$mVal['date_till_p'];
+							$SalData_array['sallery']=$mVal['sallery'];
+							$SalData_array['admin_id']=Auth::id();
+							$mab = SalleryData::create($SalData_array);
+						}
+					}
+			    }
 			}
 			else
 			{
@@ -158,6 +177,22 @@ class UsersController extends Controller
 				$user 					= 	User::create($field_array);	
 				$this->set_pwd_request($user->email);			
 				$msg	=	'CREATED';
+				$sal_details = $input['sal_details'];
+				$sal_details = json_decode($sal_details, true);
+				if (is_array($sal_details) || is_object($sal_details))
+				{
+					foreach($sal_details as $mKey=>$mVal){
+						if(!empty($mVal['date_from_p'])){
+							$SalData_array = array();
+							$SalData_array['user_id']=$user->id;
+							$SalData_array['date_from']=$mVal['date_from_p'];
+							$SalData_array['date_till']=$mVal['date_till_p'];
+							$SalData_array['sallery']=$mVal['sallery'];
+							$SalData_array['admin_id']=Auth::id();
+							$mab = SalleryData::create($SalData_array);
+						}
+					}
+			    }
 			}
 			return response()->json(['GID' => $user->id, 'message' => $msg], 201);
 			
@@ -222,15 +257,25 @@ class UsersController extends Controller
 
 
 		$data 					= 	User::find($input['GID']);
+		$data 	= User::query()->leftJoin('sallery_data', 
+		'users.id', '=', 'sallery_data.user_id')->leftJoin('user_roles', 
+		'users.user_role', '=', 'user_roles.id')
+		->where("users.id",$input['GID'])->orderBy('sallery_data.date_from', 'asc')->selectRaw('users.*,sallery_data.id as sal_data_id,sallery_data.sallery as sal_data,sallery_data.date_from as sal_date_from,sallery_data.date_till as sal_date_till,user_roles.role_name')->get();
 		$view_data				=	NULL;
 		if($data)
-		{
-			foreach($this->User_Edit_array as $grd_field=>$db_field)
+		{	foreach($data as $k1=>$data1)
 			{
-				$view_data[$grd_field]	=	$data[$db_field];
+				foreach($this->User_Edit_array as $grd_field=>$db_field)
+				{
+					$view_data[$grd_field]	=	$data1[$db_field];
+				}
+				if(!empty($data1['sal_data'])){
+					$view_data['sal_details'][$data1['sal_date_from']]	=	array('sallery'=>$data1['sal_data'],'date_from'=>$data1['sal_date_from'],'date_till'=>$data1['sal_date_till']);
+				}
+				$view_data['user_role_label']	=	$data1['role_name'];
 			}
-			$view_data['createdBy'] = AdminHelper::owner_info($data->created_by_user);
-			$view_data['updatedBy'] = AdminHelper::owner_info($data->updated_by_user);
+			$view_data['createdBy'] = AdminHelper::owner_info($data1->created_by_user);
+			$view_data['updatedBy'] = AdminHelper::owner_info($data1->updated_by_user);
 			return $view_data;
 		}
 		else
@@ -265,10 +310,10 @@ class UsersController extends Controller
 		
 		$module_links			=	array();
 		
-		if($user->user_type>0)
+		/*if($user->user_type>0)
 		{
-			$usermodules_arr			=	($user->user_type==2)?Module::all():$user->modules;
-			$profile_data['AccessType']	=	($user->user_type==2)?'SuperAdmin':'Admin';
+			$usermodules_arr			=	($user->user_type==1)?Module::all():$user->modules;
+			$profile_data['AccessType']	=	($user->user_type==1)?'SuperAdmin':'Admin';
 			
 			foreach($usermodules_arr as $k=>$mod_obj)
 			{
@@ -306,7 +351,7 @@ class UsersController extends Controller
 		else	#front end user
 		{
 			$profile_data['AccessType']	=	'FrontEnd';
-		}
+		}*/
 		
 		return $profile_data;
 	}
@@ -372,5 +417,49 @@ class UsersController extends Controller
 		
 		return $dropdown_data;
 		
+	}
+
+	public function userRoleDropDownList(Request $request)
+	{
+		$Query = User::join('user_roles','users.user_type', '=', 'user_roles.id')->where('users.status', 1);
+
+		if($request['case_accompany'])
+		{
+			$Query->where('case_accompany', '=', $request['case_accompany']);
+		}
+		if($request['fester'])
+		{
+			$Query->where('fester', '=', $request['fester']);
+		}
+		if($request['show_user_drop'])
+		{
+			$Query->where('user_roles.show_user_drop', '=', $request['show_user_drop']);
+		}
+		$Query->orderBy('first_name', 'asc');
+		$Query->selectRaw('users.*');
+		// Get the results and return them.
+		$data_array		=	$Query->get();
+		
+		$dropdown_data	=	array();
+		foreach($data_array as $k1=>$data)
+		{
+			$dropdown_data[$data['id']]	=	$data['first_name']." ".$data['last_name'];	
+		}
+		
+		return $dropdown_data;
+		
+	}
+
+	public function get_module_list(Request $request){
+		$Query = Module::where('status', 1);
+		$Query->orderBy('order_no', 'asc');
+		
+		$data_array		=	$Query->get();
+		$dropdown_data	=	array();
+		foreach($data_array as $k1=>$data)
+		{
+			$dropdown_data[$data['id']]	=	array('name'=>$data['name'],'parent_module_id'=>$data['parent_module_id']);
+		}
+		return $dropdown_data;
 	}
 }

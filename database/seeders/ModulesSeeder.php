@@ -17,20 +17,130 @@ class ModulesSeeder extends Seeder
        // Module::truncate(); 
 	   $modules = [ 
 					[ 
-					  'name' => 'Users',
-					  'webpath' => 'user',
+					  'name' => 'Integrationsdienst',
+					  'webpath' => 'Integration/',
+					  'icon' => 'faPlus',
+					  'order' => 1,
+					  'parent_module_id' => 0,
 					],
 					[ 
-					  'name' => 'Navigation',
-					  'webpath' => 'nav',
+					  'name' => 'Fälle',
+					  'webpath' => '/Integration/IntegrationCases/List',
+					  'icon' => 'faUniversity',
+					  'order' => 2,
+					  'parent_module_id' => 1,
 					],
 					[ 
-					  'name' => 'Articles',
-					  'webpath' => 'article',
+					  'name' => 'Maßnahmen',
+					  'webpath' => '/Integration/IntegrationVariables/List',
+					  'icon' => 'faClipboardList',
+					  'order' => 3,
+					  'parent_module_id' => 1,
 					],
 					[ 
-					  'name' => 'Customer',
-					  'webpath' => 'customer',
+					  'name' => 'Ämter',
+					  'webpath' => '/Integration/IntegrationJugendamt/List',
+					  'icon' => 'faStore',
+					  'order' => 4,
+					  'parent_module_id' => 1,
+					],
+					[ 
+						'name' => 'Ansprechpartner',
+						'webpath' => '/Integration/IntegrationContactPartner/List',
+						'icon' => 'faHandshake',
+						'order' => 5,
+						'parent_module_id' => 1,
+					],
+					[ 
+						'name' => 'Benutzer',
+						'webpath' => '/Integration/Users/List',
+						'icon' => 'faUsers',
+						'order' => 6,
+						'parent_module_id' => 1,
+					],
+					[ 
+						'name' => 'Urlaub',
+						'webpath' => 'Integration/Urlaub',
+						'icon' => 'faUserShield',
+						'order' => 7,
+						'parent_module_id' => 0,
+					],
+					[ 
+						'name' => 'Feiertage',
+						'webpath' => '/Integration/Urlaub/Holidays/List',
+						'icon' => 'faMugHot',
+						'order' => 8,
+						'parent_module_id' => 7,
+					],
+					[ 
+						'name' => 'Urlaubskalender',
+						'webpath' => '/Integration/Urlaub/HolidayCalendar/List',
+						'icon' => 'faCalendarCheck',
+						'order' => 9,
+						'parent_module_id' => 7,
+					],
+					[ 
+						'name' => 'Feste Mitarbeiter Urlaub',
+						'webpath' => '/Integration/Urlaub/Festemitarbeiter/List',
+						'icon' => 'faCalendar',
+						'order' => 10,
+						'parent_module_id' => 7,
+					],
+					[ 
+						'name' => 'Freie Mitarbeiter Urlaub',
+						'webpath' => '/Integration/Urlaub/Freiermitarbeiter/List',
+						'icon' => 'faCalendarAlt',
+						'order' => 11,
+						'parent_module_id' => 7,
+					],
+					[ 
+						'name' => 'Feste Mitarbeiter Krankentage',
+						'webpath' => '/Integration/Urlaub/SickDays/List',
+						'icon' => 'faCalendarPlus',
+						'order' => 12,
+						'parent_module_id' => 7,
+					],
+					[ 
+						'name' => 'Urlaubsliste',
+						'webpath' => '/Integration/Urlaub/holidayList/HolidayList',
+						'icon' => 'faTable',
+						'order' => 13,
+						'parent_module_id' => 7,
+					],
+					[ 
+						'name' => 'Monate schließen',
+						'webpath' => '/Integration/MonthClosed/List',
+						'icon' => 'faBook',
+						'order' => 14,
+						'parent_module_id' => 0,
+					],
+					[ 
+						'name' => 'Settings',
+						'webpath' => '/settings',
+						'icon' => 'faCog',
+						'order' => 15,
+						'parent_module_id' => 0,
+					],
+					[ 
+						'name' => 'Profile',
+						'webpath' => '/settings/profile/',
+						'icon' => 'faUserCircle',
+						'order' => 16,
+						'parent_module_id' => 15,
+					],
+					[ 
+						'name' => 'Role',
+						'webpath' => '/settings/UserRole/List',
+						'icon' => 'faUserCog',
+						'order' => 17,
+						'parent_module_id' => 15,
+					],
+					[ 
+						'name' => 'Password Reset',
+						'webpath' => '/reset-password/:token',
+						'icon' => 'faKey',
+						'order' => 18,
+						'parent_module_id' => 15,
 					],
 				 ];
 
@@ -39,6 +149,9 @@ class ModulesSeeder extends Seeder
 		  Module::create([
 		   'name' => $module['name'],
 		   'webpath' => $module['webpath'],
+		   'module_icon' => $module['icon'],
+		   'order_no' => $module['order'],
+		   'parent_module_id' => $module['parent_module_id']
 		 ]);
 	   }
     }
