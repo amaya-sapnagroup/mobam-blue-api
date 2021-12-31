@@ -256,7 +256,7 @@ class UsersController extends Controller
         }
 
 
-		$data 					= 	User::find($input['GID']);
+		//$data 					= 	User::find($input['GID']);
 		$data 	= User::query()->leftJoin('sallery_data', 
 		'users.id', '=', 'sallery_data.user_id')->leftJoin('user_roles', 
 		'users.user_role', '=', 'user_roles.id')
@@ -284,7 +284,6 @@ class UsersController extends Controller
 		}
 	}
 	
-
 	public function logout(Request $request)
 	{
 		$request->user()->token()->revoke();
@@ -451,14 +450,27 @@ class UsersController extends Controller
 	}
 
 	public function get_module_list(Request $request){
-		$Query = Module::where('status', 1);
-		$Query->orderBy('order_no', 'asc');
-		
-		$data_array		=	$Query->get();
-		$dropdown_data	=	array();
-		foreach($data_array as $k1=>$data)
+		if(!empty($request['role_id']) && $request['role_id'] != 'undefined')
 		{
-			$dropdown_data[$data['id']]	=	array('name'=>$data['name'],'parent_module_id'=>$data['parent_module_id']);
+			$Query = Module::leftJoin('role_module','modules.id', '=', 'role_module.module_id')->where('status', 1);
+			$Query->where('role_module.user_role_id', '=', $request['role_id']);
+			$Query->orderBy('order_no', 'asc');
+			$Query->selectRaw('modules.*,role_module.read_perm,role_module.create_perm,role_module.delete_perm');
+			$data_array		=	$Query->get();
+			$dropdown_data	=	array();
+			foreach($data_array as $k1=>$data)
+			{
+				$dropdown_data[$data['id']]	=	array('name'=>$data['name'],'parent_module_id'=>$data['parent_module_id'],'read_perm'=>$data['read_perm'],'create_perm'=>$data['create_perm'],'delete_perm'=>$data['delete_perm']);
+			}
+		}else{
+			$Query = Module::query()->where('status', 1);
+			$Query->orderBy('order_no', 'asc');
+			$data_array		=	$Query->get();
+			$dropdown_data	=	array();
+			foreach($data_array as $k1=>$data)
+			{
+				$dropdown_data[$data['id']]	=	array('name'=>$data['name'],'parent_module_id'=>$data['parent_module_id'],'read_perm'=>0,'create_perm'=>0,'delete_perm'=>0);
+			}
 		}
 		return $dropdown_data;
 	}
