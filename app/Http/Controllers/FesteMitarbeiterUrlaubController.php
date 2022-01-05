@@ -368,6 +368,12 @@ class FesteMitarbeiterUrlaubController extends Controller
 		$Query				=	FesteMitarbeiterUrlaub::query()->join('users','users.id', '=', 'holiday_req.user_id')->where([['holiday_req.status','=',1],['holiday_req.type','=',0],['holiday_req.approved','=',1]
 		]);//->where('deleted_at', NULL);
 
+		$request['id']	=	trim($request['id']);
+		if($request['id']) 
+		{
+			$Query->where('holiday_req.id', '!=', $request['id']);
+		}
+
 		$request['fester']	=	trim($request['fester']);
 		if($request['fester'])
 		{
@@ -379,9 +385,12 @@ class FesteMitarbeiterUrlaubController extends Controller
 			$Query->where('holiday_req.user_id', '=', $request['user_id']);
 		}
 		$request['startDate']	=	trim($request['startDate']);
+		$request['ToDateShow']	=	trim($request['ToDateShow']);
 		if($request['startDate'])
 		{
-			$Query->where('holiday_req.from_date', '>=', $request['startDate']);
+			//$Query->where('holiday_req.from_date', '>=', $request['startDate']);
+			$Query->whereRaw("((holiday_req.from_date >= '".$request['startDate']."' AND holiday_req.from_date <= '".$request['ToDateShow']."') OR (holiday_req.to_date >= '".$request['startDate']."' AND holiday_req.to_date <= '".$request['ToDateShow']."') OR ('".$request['startDate']."' between holiday_req.from_date and holiday_req.to_date) OR ('".$request['ToDateShow']."' between holiday_req.from_date and holiday_req.to_date))");
+	
 		}
 
 		$Query->orderBy('user_id', 'asc');
@@ -393,11 +402,15 @@ class FesteMitarbeiterUrlaubController extends Controller
 		foreach($data_array as $k1=>$data)
 		{
 			$period = CarbonPeriod::create($data['from_date'], $data['to_date']);
+			$first_half = $data['first_half'];
+			$last_half = $data['last_half'];
             foreach ($period as $date) {
 				$dateVal = $date->format('Y-m-d');
 				$dropdown_data[$dateVal]['date'] = $dateVal;
-				$dropdown_data[$dateVal]['fhalf_day'] = $data['first_half'];
-				$dropdown_data[$dateVal]['lhalf_day'] = $data['last_half'];
+				$dropdown_data[$dateVal]['fhalf_day'] = $first_half;
+				$dropdown_data[$dateVal]['lhalf_day'] = $last_half;
+				$first_half = false;
+				$last_half = false;
 			}
 		}
 
@@ -405,6 +418,12 @@ class FesteMitarbeiterUrlaubController extends Controller
 
 		$Query = SickDay::query()->join('users','users.id', '=', 'sickreq_freies.user_id')->where([['sickreq_freies.status','=',1],['sickreq_freies.type','=',0],['sickreq_freies.approved','=',1]
 		]);//->where('deleted_at', NULL);
+
+		$request['id']	=	trim($request['id']);
+		if($request['id']) 
+		{
+			$Query->where('sickreq_freies.id', '!=', $request['id']);
+		}
 
 		$request['fester']	=	trim($request['fester']);
 		if($request['fester'])
@@ -417,9 +436,12 @@ class FesteMitarbeiterUrlaubController extends Controller
 			$Query->where('sickreq_freies.user_id', '=', $request['user_id']);
 		}
 		$request['startDate']	=	trim($request['startDate']);
+		$request['ToDateShow']	=	trim($request['ToDateShow']);
 		if($request['startDate'])
 		{
-			$Query->where('sickreq_freies.from_date', '>=', $request['startDate']);
+			//$Query->where('holiday_req.from_date', '>=', $request['startDate']);
+			$Query->whereRaw("((sickreq_freies.from_date >= '".$request['startDate']."' AND sickreq_freies.from_date <= '".$request['ToDateShow']."') OR (sickreq_freies.to_date >= '".$request['startDate']."' AND sickreq_freies.to_date <= '".$request['ToDateShow']."') OR ('".$request['startDate']."' between sickreq_freies.from_date and sickreq_freies.to_date) OR ('".$request['ToDateShow']."' between sickreq_freies.from_date and sickreq_freies.to_date))");
+	
 		}
 
 		$Query->orderBy('user_id', 'asc');
@@ -431,11 +453,15 @@ class FesteMitarbeiterUrlaubController extends Controller
 		foreach($data_array as $k1=>$data)
 		{
 			$period = CarbonPeriod::create($data['from_date'], $data['to_date']);
+			$first_half = $data['first_half'];
+			$last_half = $data['last_half'];
             foreach ($period as $date) {
 				$dateVal = $date->format('Y-m-d');
 				$dropdown_data[$dateVal]['date'] = $dateVal;
-				$dropdown_data[$dateVal]['fhalf_day'] = $data['first_half'];
-				$dropdown_data[$dateVal]['lhalf_day'] = $data['last_half'];
+				$dropdown_data[$dateVal]['fhalf_day'] = $first_half;
+				$dropdown_data[$dateVal]['lhalf_day'] = $last_half;
+				$first_half = false;
+				$last_half = false;
 			}
 		}
 		return $dropdown_data;
