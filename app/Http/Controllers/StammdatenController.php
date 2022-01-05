@@ -15,6 +15,12 @@ use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 use App\Helpers\AdminHelper;
 
+// use App\Traits\FileUploadTrait;
+use App\Models\FileUpload;
+use App\Helpers\StringHelper;
+use Illuminate\Support\Facades\Storage;
+
+
 class StammdatenController extends Controller
 {
 	
@@ -22,7 +28,11 @@ class StammdatenController extends Controller
 	private $GridField_array	=	array('GID'=>'id', 'cName'=>'case_name', 'cAddress'=>'address', 'cPlz'=>'plz',  'cPostcode'=>'postcode','cSocialWorker'=>'social_worker_name','cAmt'=>'amt','cStartDate'=>'start_end_date','cAsd'=>'asd','Status'=>'status');
 	private $GridTitle_array	=	array('cName'=>'Case name', 'cAddress'=>'Address', 'cPlz'=>'Plz',  'cPostcode'=>'Postcode','cSocialWorker'=>'Betreuer','cAmt'=>'Amt','cStartDate'=>'Beginn','cAsd'=>'ASD','Status'=>'Status');
 	private $Stammdaten_Edit_array		=	array('GID'=>'id','case_name'=>'case_name', 'address'=>'address', 'plz'=>'plz', 'postcode'=>'postcode','km_entry'=>'km_entry','rech_status'=>'rech_status','variable_id'=>'variable_id','status'=>1,'km_entry_non'=>'km_entry_non','km_entry'=>'km_entry','stand_der'=>'stand_der','apply_alternate_rates'=>'apply_alternate_rates','sachkosten'=>'sachkosten','letzter'=>'letzter','nachster'=>'nachster','start_date'=>'start_date','approval_until_date'=>'approval_until_date','invoice_show_start_date'=>'invoice_show_start_date','stopped_date'=>'stopped_date','status'=>'status','km_charge'=>'km_charge','start_date'=>'start_date','show_in_km_entry'=>'show_in_km_entry','km_hide'=>'km_hide','ignore_kunde'=>'ignore_kunde','eingestellt_status'=>'eingestellt_status','social_worker_id'=>'social_worker_id','admin_id'=>'admin_id','createdAt' => 'created_at', 'updatedAt' => 'updated_at','co_worker_id'=>'co_worker_id','co_worker_id2'=>'co_worker_id2','co_worker_id3'=>'co_worker_id3');
+	private $upload_dbField_array		=	array('src_id'=>'src_id','src_table'=>'src_table', 'upload_type'=>'upload_type', 'dir_path'=>'dir_path', 'filename'=>'filename','file_type'=>'file_type','file_size'=>'file_size','slot_no'=>'slot_no','module_name'=>'module_name','status'=>1,'created_by'=>'created_by','updated_by'=>'updated_by','file_hash_id'=>'file_hash_id');
+	private $upload_GridField_array	=	array('GID'=>'id','src_id'=>'src_id','src_table'=>'src_table', 'upload_type'=>'upload_type', 'dir_path'=>'dir_path', 'filename'=>'filename','file_type'=>'file_type','file_size'=>'file_size','slot_no'=>'slot_no','module_name'=>'module_name','status'=>1,'created_by'=>'created_by','updated_by'=>'updated_by','file_hash_id'=>'file_hash_id');
+	private $upload_GridTitle_array		=	array('src_id'=>'src_id','src_table'=>'src_table', 'upload_type'=>'upload_type', 'dir_path'=>'dir_path', 'filename'=>'filename','file_type'=>'file_type','file_size'=>'file_size','slot_no'=>'slot_no','module_name'=>'module_name','status'=>1,'created_by'=>'created_by','updated_by'=>'updated_by','file_hash_id'=>'file_hash_id');
 	
+
 	public function getDBFields($input)
 	{
 		foreach($input as $key=>$value)
@@ -112,6 +122,79 @@ class StammdatenController extends Controller
 		return $grid;
 		
 	}
+
+	public function uploadList(Request $request)
+	{
+
+		$Query				=	FileUpload::query()->where('file_uploads.status',1);//->where('deleted_at', NULL);
+		
+		$request['case_id']	=	trim($request['case_id']);
+		if($request['case_id'])
+		{
+			$Query->where('src_id', '=', "{$request['case_id']}");
+		}
+		
+		// $request['path']	=	trim($request['path']);
+		// mail('dbStore', 'dbStore', print_r($request['path'], 1));
+
+		// if($request['cPlz'])
+		// {
+		// 	$Query->where('plz', 'LIKE', "%{$request['cPlz']}%");
+		// }
+		
+		// $request['cPostcode']	=	trim($request['cPostcode']);
+		// if($request['cPostcode'])
+		// {
+		// 	$Query->where('postcode', 'LIKE', "%{$request['cPostcode']}%");
+		// }
+		
+		$total_data				=	$Query->get(DB::raw('count(file_uploads.id) as count_records'));
+		$Query->groupBy('file_uploads.id');
+		// $reorder_by			=	$request['OrderBy'];
+		$request['Order']		=	(isset($request['Order']) && $request['Order']=='DESC')?'DESC':'ASC';
+		
+		
+		$request['OrderBy']		=	array_key_exists($request['OrderBy'], $this->upload_dbField_array) ? $this->upload_dbField_array[$request['OrderBy']] : 'file_uploads.id';
+		if(isset($request['OrderBy']))
+		{
+			$Query->orderBy($request['OrderBy'], $request['Order']);
+		}
+		else
+		{
+			$Query->orderBy('case_id', 'asc');
+			//$Query->orderBy('first_name', 'asc');
+		}
+		
+		$page					=	(is_numeric($request['Page']))? $request['Page'] : 1;
+		$page_limit				=	(is_numeric($request['Page_Limit']))? $request['Page_Limit'] : 100;
+		$Query->offset(($page-1) * $page_limit)->limit($page_limit);
+		
+		// Get the results and return them.
+		// $Query->selectRaw('file_uploads.*,TRIM(CONCAT(IFNULL(DATE_FORMAT(file_uploads.start_date, "%d.%m.%Y"),\'\'),\'<br/>\',IFNULL(DATE_FORMAT(file_uploads.approval_until_date,"%d.%m.%Y"),\'\'))) as start_end_date,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as social_worker_name,GROUP_CONCAT(jugendamt.name SEPARATOR "<br/>") as amt,GROUP_CONCAT(TRIM(CONCAT(ansprechpartner.first_name,\' \',ansprechpartner.surname)) SEPARATOR "<br/>") as asd');
+		$data_array									=	$Query->get();
+		
+		$grid_data									=	array();
+		$grid										=	array();
+		$row_count									=	0;
+		
+		foreach($data_array as $k1=>$data)
+		{
+			foreach($this->upload_GridField_array as $grd_field=>$db_field)
+			{
+				
+				$grid_data[$row_count][$grd_field]	=	$data[$db_field];
+			}		
+			$row_count++;
+		}
+		
+		$grid['title']			=	$this->upload_GridTitle_array;
+		$grid['data']			=	$grid_data;
+		$grid['total_records']	=	$total_data[0]['count_records'];
+		
+		return $grid;
+		
+	}
+
 	public function view($GID)
     {
 		$validfields_array		=	[
@@ -220,6 +303,161 @@ class StammdatenController extends Controller
 			return response()->json(['message' => 'Something went wrong! Please try again later.','error' => print_r($e, 1)], 409);
 		}
 	}
+
+	public function deleteUploads($GID)
+    {
+		$input['GID'] 					= 	$GID;		
+		try
+		{
+			$msg	=	"";
+			$id  	=	0; 
+			if($input['GID'])
+			{
+				list($msg,$id) = FileUpload::delete_model($input['GID']);
+			}
+			return response()->json(['GID' => $id, 'message' => $msg], 201);
+		}
+		catch (\Exception $e) 
+		{			
+			return response()->json(['message' => 'Something went wrong! Please try again later.','error' => print_r($e, 1)], 409);
+		}
+	}
+
+	public function verifyAndStoreDocumentDynamics($fileData, $case_id, $directory = '',$slot = 1, $module_name=''){
+
+	if ($fileData && $fileData->isValid()){
+		$file = $fileData;		
+
+		$filename = StringHelper::str_sanitize(StringHelper::str_lower(pathinfo($fileData->getClientOriginalName(), PATHINFO_FILENAME)));
+		
+		$extension = StringHelper::str_lower(pathinfo($fileData->getClientOriginalName(), PATHINFO_EXTENSION));
+
+		$full_file_name = $filename."_".time().'.'.$extension;
+
+		$path = Storage::putFileAs($directory.'/uploads', $fileData,$full_file_name);
+		// mail('path', 'path', print_r($path, 1));
+	
+		//$request['case_id']	=	trim($request['case_id']);
+		// mail('case_id', 'case_id', print_r($request['case_id'], 1));
+	
+		// lets store in table
+		try
+		{
+			$dbStore  = 	FileUpload::create([
+				'src_id' => $case_id,
+				'src_table' => 'stammdaten',
+				'upload_type' => ($fileData->getType()) ? $fileData->getType() : 'file',
+				'dir_path' => $path,
+				'filename' => $full_file_name,
+				'file_type' => mime_content_type($fileData->getRealPath()), // gets the file at tmp/ 
+				'file_size' => $fileData->getSize(),
+				'slot_no' => $slot,
+				'module_name' => $module_name,                        
+				'status' => 1                        
+			]);
+		}
+		catch (\Exception $e) 
+		{			
+			return $e;
+		}
+
+		if (Storage::exists($path)) {
+			$res = array(
+				'message' => 'FILE_UPLOAD_SUCCESS',
+				'filepath' => $path,
+				'dbStore' => $dbStore
+			);                    
+		}else{
+			$res = array(
+				'message' => 'FILE_UPLOAD_FAILED'                
+			);                   
+		}
+		return (object) $res;
+		
+	}else{
+		$res = array(
+			'message' => 'FILE_UPLOAD_FAILED'                
+		);
+		return (object) $res;
+	
+	}  
+
+
+
+return null;
+}
+
+
+
+public function upload_reviewer_csv(Request $request)
+{
+//$this->deleteDirectory('uploads');
+//$this->deleteDirectory('logs');
+// mail('ba', 'ba', print_r($request, 1));
+
+$error_list = 'Reviewer';
+
+$counter = 1;
+$file_hash = array();
+foreach ($request->file() as $fileName)
+{
+
+$request['case_id']	=	trim($request['case_id']);
+$case_id = $request['case_id'];
+// mail('case_id', 'case_id', print_r($case_id, 1));
+
+$uploadStatus = $this->verifyAndStoreDocumentDynamics($fileName,$case_id , '', $counter,'stammdaten');
+
+$counter++;
+$return_status;
+$response_array = array();
+
+if ($uploadStatus && $uploadStatus->message == "FILE_UPLOAD_SUCCESS"){
+
+	if (Storage::exists($uploadStatus->filepath)) {
+		// $required_headers = ['case_ref_id'];		
+		
+		$file_hash[] = $uploadStatus->dbStore->file_hash_id;
+		// mail('file_hash', 'file_hash', print_r($file_hash, 1));
+
+		$response_array = array(
+			'message' => 'file upload is successful',
+			'file_path_token' => $file_hash,
+			// 'imagepath' => "/v1/relation/data/importcsv_job?path=".$uploadStatus->filepath."&uploadedby=".Auth::id()."&token=".$uploadStatus->dbStore->file_hash_id	
+		);
+
+
+	}else{
+
+		$response_array = array(
+			'message' => 'file not found.',
+			'imagepath' => $uploadStatus->filepath
+		);
+
+		
+	}
+}else{
+
+	$response_array = array(
+		'message' => 'file upload has failed'  
+	);
+
+}
+
+
+
+}
+
+// var_dump($response_array);
+return response()->json($response_array);
+
+
+//$uploadStatus = $this->verifyAndStoreDocument($request, '','1','csv_import_conflcit');
+
+
+
+
+} 
 	
 
     public function save(Request $request)

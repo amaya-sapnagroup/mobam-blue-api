@@ -88,6 +88,15 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	$router->options('/v1/stammdaten/data/delete/{GID}','StammdatenController@delete');
 	$router->get('/v1/stammdaten/data/delete/{GID}','StammdatenController@delete');
 
+	$router->options('/v1/file_uploads/data/uploadList', 'StammdatenController@uploadList');
+	$router->post('/v1/file_uploads/data/uploadList','StammdatenController@uploadList');
+
+	$router->options('/v1/file_uploads/data/deleteUploads/{GID}','StammdatenController@deleteUploads');
+	$router->get('/v1/file_uploads/data/deleteUploads/{GID}','StammdatenController@deleteUploads');
+
+	$router->options('/v1/stammdaten/data/upload_reviewer_csv','StammdatenController@upload_reviewer_csv');
+	$router->post('/v1/stammdaten/data/upload_reviewer_csv','StammdatenController@upload_reviewer_csv');
+
 	$router->options('/v1/variable/data/list', 'VariablesController@list');
 	$router->post('/v1/variable/data/list','VariablesController@list');
 
@@ -239,13 +248,6 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 
 	$router->options('/v1/festemitarbeiterurlaub/data/hyDropDownList','FesteMitarbeiterUrlaubController@hyDropDownList');
 	$router->post('/v1/festemitarbeiterurlaub/data/hyDropDownList','FesteMitarbeiterUrlaubController@hyDropDownList');
-
-	$router->options('/v1/festemitarbeiterurlaub/data/upload_csv','FesteMitarbeiterUrlaubController@upload_csv');
-	$router->post('/v1/festemitarbeiterurlaub/data/upload_csv','FesteMitarbeiterUrlaubController@upload_csv');
-
-	$router->options('/v1/festemitarbeiterurlaub/data/upload_reviewer_csv','FesteMitarbeiterUrlaubController@upload_reviewer_csv');
-	$router->post('/v1/festemitarbeiterurlaub/data/upload_reviewer_csv','FesteMitarbeiterUrlaubController@upload_reviewer_csv');
-
 	
 	$router->options('/v1/freiermitarbeiterurlaub/data/save','FreierMitarbeiterUrlaubController@save');
 	$router->post('/v1//v1/freiermitarbeiterurlaub/data/save','FreierMitarbeiterUrlaubController@save');

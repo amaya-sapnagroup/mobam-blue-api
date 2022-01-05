@@ -19,6 +19,8 @@ class FileUpload extends Model
      *
      * @var array
      */
+    
+    protected $table = 'file_uploads';
     protected $fillable = [
         'src_id','src_table','upload_type','dir_path','filename','file_type','file_size','slot_no','module_name','status','created_by','updated_by','file_hash_id'
     ];
@@ -70,6 +72,19 @@ class FileUpload extends Model
         return ($value) ? AdminHelper::uk_date($value) : '';
     }
 
+    // public static function delete_model($id){
+    //     $data 					= 	self::find($id);
+    //     if ($data){
+    //         $data->status		=	2;
+    //         $data->deleted_by	=	auth()->id();
+    //         $data->save();
+    //         $data->delete();
+    //         return array('DELETED',$data->id);
+    //     }else{
+    //         return array('Could not find record');
+    //     }
+    // }
+
     public static function delete_model($id){
         $data 					= 	self::find($id);
         if ($data){
@@ -79,7 +94,7 @@ class FileUpload extends Model
             $data->delete();
             return array('DELETED',$data->id);
         }else{
-            return array('Could not find record');
+            return array('Could not find .');
         }
     }
 
