@@ -52,6 +52,12 @@ class StammdatenController extends Controller
 
 		$Query				=	Stammdaten::query()->leftJoin('users','users.id', '=', 'stammdaten.social_worker_id')->leftJoin('judge_monthly_data','stammdaten.id', '=', 'judge_monthly_data.case_id')->leftJoin('jugendamt','jugendamt.id', '=', 'judge_monthly_data.judge')->leftJoin('ansprechpartner','ansprechpartner.id', '=', 'judge_monthly_data.judgeAsd')->whereIn('stammdaten.status',array(1, 0));//->where('deleted_at', NULL);
 		
+		$request['case_id']	=	trim($request['case_id']);
+		if($request['case_id'])
+		{
+			$Query->where('stammdaten.id', '=', "{$request['case_id']}");
+		}
+
 		$request['cName']	=	trim($request['cName']);
 		if($request['cName'])
 		{
@@ -134,19 +140,6 @@ class StammdatenController extends Controller
 			$Query->where('src_id', '=', "{$request['case_id']}");
 		}
 		
-		// $request['path']	=	trim($request['path']);
-		// mail('dbStore', 'dbStore', print_r($request['path'], 1));
-
-		// if($request['cPlz'])
-		// {
-		// 	$Query->where('plz', 'LIKE', "%{$request['cPlz']}%");
-		// }
-		
-		// $request['cPostcode']	=	trim($request['cPostcode']);
-		// if($request['cPostcode'])
-		// {
-		// 	$Query->where('postcode', 'LIKE', "%{$request['cPostcode']}%");
-		// }
 		
 		$total_data				=	$Query->get(DB::raw('count(file_uploads.id) as count_records'));
 		$Query->groupBy('file_uploads.id');
@@ -322,23 +315,24 @@ class StammdatenController extends Controller
 			return response()->json(['message' => 'Something went wrong! Please try again later.','error' => print_r($e, 1)], 409);
 		}
 	}
+	//////////download
+	public function download (Request $request){
+		$destination_path = 'public/';
+		return Storage::download($destination_path.$request->file);
+
+	}
+
 
 	public function verifyAndStoreDocumentDynamics($fileData, $case_id, $directory = '',$slot = 1, $module_name=''){
 
 	if ($fileData && $fileData->isValid()){
 		$file = $fileData;		
-
 		$filename = StringHelper::str_sanitize(StringHelper::str_lower(pathinfo($fileData->getClientOriginalName(), PATHINFO_FILENAME)));
-		
 		$extension = StringHelper::str_lower(pathinfo($fileData->getClientOriginalName(), PATHINFO_EXTENSION));
-
 		$full_file_name = $filename."_".time().'.'.$extension;
-
-		$path = Storage::putFileAs($directory.'/uploads', $fileData,$full_file_name);
-		// mail('path', 'path', print_r($path, 1));
-	
-		//$request['case_id']	=	trim($request['case_id']);
-		// mail('case_id', 'case_id', print_r($request['case_id'], 1));
+		$path = Storage::putFileAs($directory.'/public', $fileData,$full_file_name);
+		// $url = Storage::url($full_file_name);
+		// mail('path', 'path', print_r($url, 1));
 	
 		// lets store in table
 		try
@@ -346,11 +340,12 @@ class StammdatenController extends Controller
 			$dbStore  = 	FileUpload::create([
 				'src_id' => $case_id,
 				'src_table' => 'stammdaten',
-				'upload_type' => ($fileData->getType()) ? $fileData->getType() : 'file',
+				'upload_type' => ($fileData->getType()) ? $fileData->getType() : 'file/image',
 				'dir_path' => $path,
 				'filename' => $full_file_name,
 				'file_type' => mime_content_type($fileData->getRealPath()), // gets the file at tmp/ 
 				'file_size' => $fileData->getSize(),
+				'order_no' => $slot,
 				'slot_no' => $slot,
 				'module_name' => $module_name,                        
 				'status' => 1                        
@@ -389,7 +384,7 @@ return null;
 
 
 
-public function upload_reviewer_csv(Request $request)
+public function upload_reviewer(Request $request)
 {
 //$this->deleteDirectory('uploads');
 //$this->deleteDirectory('logs');

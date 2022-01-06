@@ -27,14 +27,10 @@ class CreateFileUploadsTable extends Migration
             $table->integer('height')->nullable();
             $table->text('alt_text')->nullable();
             $table->text('caption')->nullable();
-            $table->integer('order_no')->nullable();
+            $table->integer('order_no');
             $table->tinyInteger('slot_no');
             $table->char('module_name',255);            
-            $table->tinyInteger('status')->comment('1:Active, 0-Inactive, 2-Deleted');
-            $table->tinyInteger('imported')->default(0)->comment('0-Not imported, 1-Imported, 2-Set for import,3- Running');
-            $table->timestamp('import_started_at')->nullable();
-            $table->timestamp('import_ended_at')->nullable();
-            $table->bigInteger('last_row_imported')->nullable();
+            $table->tinyInteger('status')->comment('1:Active,2-Deleted');
             $table->timestamps();
             $table->softDeletes();
             $table->bigInteger('created_by')->default(0)->index();
