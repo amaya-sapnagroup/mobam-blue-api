@@ -8,7 +8,7 @@ use Illuminate\Contracts\Auth\Factory as Auth;
 class Authenticate
 {
 	
-	private $_gAllowedPathArr	=	array('user/logout', 'user/contact', 'user/profile');		#URLS like contact us / logout that are not a  module but allowed only to logged in user
+	private $_gAllowedPathArr	=	array('user/logout', 'user/contact', 'user/profile','user/password/reset');		#URLS like contact us / logout that are not a  module but allowed only to logged in user
     /**
      * The authentication guard factory instance.
      *
@@ -62,9 +62,18 @@ class Authenticate
 					break;
 				}
 			}
-			if($allowed==0 && $request->user()->user_type==1)	#only admin has access to modules. front end users dont have it.
+			if($allowed==0 && $request->user()->user_type==2)	#only admin has access to modules. front end users dont have it.
 			{
-				$usermodules_arr	=	$request->user()->modules;
+				$moduleLinks = $request->user()->get_module_list($request,$request->user()->user_role,$request->user()->user_type);
+				foreach($moduleLinks as $k=>$mod_val)
+				{
+					$pth = $mod_val['apipath'];
+					if($request->is($path_version.$pth)){
+						$allowed	=	1;
+						break;
+					}
+				}
+				/*$usermodules_arr	=	$request->user()->modules;
 				foreach($usermodules_arr as $k=>$mod_obj)
 				{
 					$view_url		=	$path_version.$mod_obj->webpath.'/data/view/*';
@@ -92,8 +101,9 @@ class Authenticate
 						$allowed	=	1;
 						break;
 					}
-				}
+				}*/
 			}
+			//$allowed	=	1;
 		}
 		if($allowed==0)
 		{

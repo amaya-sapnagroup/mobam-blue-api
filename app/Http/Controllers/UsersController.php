@@ -309,48 +309,19 @@ class UsersController extends Controller
 		
 		$module_links			=	array();
 		
-		/*if($user->user_type>0)
+		if($user->user_type > 0)
 		{
-			$usermodules_arr			=	($user->user_type==1)?Module::all():$user->modules;
-			$profile_data['AccessType']	=	($user->user_type==1)?'SuperAdmin':'Admin';
-			
-			foreach($usermodules_arr as $k=>$mod_obj)
-			{
-				$view_url			=	$path_version.$mod_obj->webpath.'/data/view/*';
-				$list_url			=	$path_version.$mod_obj->webpath.'/data/list';
-				
-				
-				
-				if ( ($user->user_type==2) || ($mod_obj->pivot->view_perm=='Y' ))
-				{			
-					$module_links[$mod_obj->webpath]['name']	=	$mod_obj->name;
-					$module_links[$mod_obj->webpath]['list']	=	$list_url;
-					$module_links[$mod_obj->webpath]['view']	=	str_replace("*", "{GID}", $view_url);
-					
-					
-					
-					$save_url			=	$path_version.$mod_obj->webpath.'/data/save';
-				
-					if ( ($user->user_type==2) || ($mod_obj->pivot->save_perm=='Y') )
-					{				
-						$module_links[$mod_obj->webpath]['save']	=	$save_url;
-					}
-					
-					$delete_url			=	$path_version.$mod_obj->webpath.'/data/delete/*';
-					
-					if ( ($user->user_type==2) || ($mod_obj->pivot->delete_perm=='Y') ) 
-					{				
-						$module_links[$mod_obj->webpath]['delete']	=	str_replace("*", "{GID}", $delete_url);
-					}
-				}
-			}
-			
+			//$usermodules_arr			=	($user->user_type==1)?Module::all():$user->modules;
+			$profile_data['AccessType']	=	($user->user_type == 1)?'SuperAdmin':'User';
+			$user_type = $user->user_type;
+			$role_id = $user->user_role;
+            $module_links = $this->get_module_list($request, $role_id, $user_type);
 			$profile_data['Modules']		=	$module_links;
 		}
 		else	#front end user
 		{
 			$profile_data['AccessType']	=	'FrontEnd';
-		}*/
+		}
 		
 		return $profile_data;
 	}
@@ -449,29 +420,8 @@ class UsersController extends Controller
 		
 	}
 
-	public function get_module_list(Request $request){
-		if(!empty($request['role_id']) && $request['role_id'] != 'undefined')
-		{
-			$Query = Module::leftJoin('role_module','modules.id', '=', 'role_module.module_id')->where('status', 1);
-			$Query->where('role_module.user_role_id', '=', $request['role_id']);
-			$Query->orderBy('order_no', 'asc');
-			$Query->selectRaw('modules.*,role_module.read_perm,role_module.create_perm,role_module.delete_perm');
-			$data_array		=	$Query->get();
-			$dropdown_data	=	array();
-			foreach($data_array as $k1=>$data)
-			{
-				$dropdown_data[$data['id']]	=	array('name'=>$data['name'],'parent_module_id'=>$data['parent_module_id'],'read_perm'=>$data['read_perm'],'create_perm'=>$data['create_perm'],'delete_perm'=>$data['delete_perm']);
-			}
-		}else{
-			$Query = Module::query()->where('status', 1);
-			$Query->orderBy('order_no', 'asc');
-			$data_array		=	$Query->get();
-			$dropdown_data	=	array();
-			foreach($data_array as $k1=>$data)
-			{
-				$dropdown_data[$data['id']]	=	array('name'=>$data['name'],'parent_module_id'=>$data['parent_module_id'],'read_perm'=>0,'create_perm'=>0,'delete_perm'=>0);
-			}
-		}
+	public function get_module_list(Request $request,$role_id = 0,$user_type = 0){
+		$dropdown_data = $request->user()->get_module_list($request,$role_id,$user_type);
 		return $dropdown_data;
 	}
 }
