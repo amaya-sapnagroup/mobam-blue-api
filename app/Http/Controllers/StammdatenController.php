@@ -21,6 +21,7 @@ use App\Helpers\StringHelper;
 use Illuminate\Support\Facades\Storage;
 
 
+
 class StammdatenController extends Controller
 {
 	
@@ -154,7 +155,7 @@ class StammdatenController extends Controller
 		}
 		else
 		{
-			$Query->orderBy('case_id', 'asc');
+			$Query->orderBy('src_id', 'asc');
 			//$Query->orderBy('first_name', 'asc');
 		}
 		
@@ -315,6 +316,7 @@ class StammdatenController extends Controller
 			return response()->json(['message' => 'Something went wrong! Please try again later.','error' => print_r($e, 1)], 409);
 		}
 	}
+
 	//////////download
 	public function download (Request $request){
 		$destination_path = 'public/';

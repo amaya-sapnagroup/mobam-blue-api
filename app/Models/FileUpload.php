@@ -9,6 +9,7 @@ use App\Helpers\AdminHelper;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 
 class FileUpload extends Model
 {
@@ -92,6 +93,10 @@ class FileUpload extends Model
             $data->deleted_by	=	auth()->id();
             $data->save();
             $data->delete();
+            $path = storage_path().'/app/'.$data['dir_path'];
+            if(File::exists($path)){
+                unlink($path);
+            }
             return array('DELETED',$data->id);
         }else{
             return array('Could not find .');
