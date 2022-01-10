@@ -200,7 +200,7 @@ class UserRoleController extends Controller
 		
 		try 
 		{
-			
+			$fixed_modules = array(17,18);
 			if(array_key_exists('GID', $input) && $input['GID'])
 			{
 				$userrole 				= 	UserRole::find($input['GID']);
@@ -214,7 +214,6 @@ class UserRoleController extends Controller
 				}
 				$userrole->save();
 				
-
 				$role_details = $input['role_module_details'];
 				$role_details = json_decode($role_details, true);
 				if (is_array($role_details) || is_object($role_details))
@@ -231,6 +230,15 @@ class UserRoleController extends Controller
 							$MabData_array['delete_perm']=$mVal['delete_perm'];
 							$mab = RoleModule::create($MabData_array);
 						//}
+					}
+					foreach($fixed_modules as $fKey=>$fVal){
+						$fmData_array = array();
+						$fmData_array['user_role_id']=$userrole->id;
+						$fmData_array['module_id']=$fVal;
+						$fmData_array['read_perm']=1;
+						$fmData_array['create_perm']=1;
+						$fmData_array['delete_perm']=1;
+						$fm = RoleModule::create($fmData_array);
 					}
 			    }
 				// return response()->json(['GID' => $user->id, 'message' => 'UPDATED'], 201);
@@ -252,6 +260,15 @@ class UserRoleController extends Controller
 							$MabData_array['create_perm']=$mVal['create_perm'];
 							$MabData_array['delete_perm']=$mVal['delete_perm'];
 							$mab = RoleModule::create($MabData_array);
+					}
+					foreach($fixed_modules as $fKey=>$fVal){
+						$fmData_array = array();
+						$fmData_array['user_role_id']=$userrole->id;
+						$fmData_array['module_id']=$fVal;
+						$fmData_array['read_perm']=1;
+						$fmData_array['create_perm']=1;
+						$fmData_array['delete_perm']=1;
+						$fm = RoleModule::create($fmData_array);
 					}
 			    }
 				$msg	=	'CREATED';

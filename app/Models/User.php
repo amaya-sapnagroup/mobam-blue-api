@@ -203,10 +203,10 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
 			if(!empty($request['role_id']) && $request['role_id'] != 'undefined')
 			{
 				$user_role = $request['role_id'];
-				$Query = Module::leftJoin('role_module','modules.id', '=', 'role_module.module_id')->leftJoin('modules as m1','modules.id', '=', 'm1.parent_module_id')->whereIn('modules.status',array(0,1));
+				$Query = Module::leftJoin('role_module','modules.id', '=', 'role_module.module_id')->leftJoin('modules as m1','modules.id', '=', 'm1.parent_module_id')->whereIn('modules.status',array(1));
 			}else{
 				$user_role = $role_id;
-				$Query = Module::leftJoin('role_module','modules.id', '=', 'role_module.module_id')->leftJoin('modules as m1','modules.id', '=', 'm1.parent_module_id')->whereIn('modules.status',array(0,1,3));
+				$Query = Module::leftJoin('role_module','modules.id', '=', 'role_module.module_id')->leftJoin('modules as m1','modules.id', '=', 'm1.parent_module_id')->whereIn('modules.status',array(1,3));
 			}
 			
 			$Query->where('role_module.user_role_id', '=', $user_role);
@@ -221,7 +221,7 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
 			}
 		}else if(!empty($user_type) && $user_type == 1)
 		{
-			$Query = Module::query()->leftJoin('modules as m1','modules.id', '=', 'm1.parent_module_id')->whereIn('modules.status',array(0,1,3));
+			$Query = Module::query()->leftJoin('modules as m1','modules.id', '=', 'm1.parent_module_id')->whereIn('modules.status',array(1,3));
 			$Query->groupBy('modules.id');
 			$Query->orderBy('modules.order_no', 'asc');
 			$Query->selectRaw('modules.*,COUNT(DISTINCT(m1.id)) as cnt');
@@ -232,7 +232,7 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
 				$dropdown_data[$data['id']]	=	array('name'=>$data['name'],'webpath'=>$data['webpath'],'icon'=>$data['module_icon'],'parent_module_id'=>$data['parent_module_id'],'read_perm'=>1,'create_perm'=>1,'delete_perm'=>1,'sub_cnt'=>$data['cnt'],'apipath'=>$data['apipath']);
 			}
 		}else{
-			$Query = Module::query()->leftJoin('modules as m1','modules.id', '=', 'm1.parent_module_id')->whereIn('modules.status',array(0,1));
+			$Query = Module::query()->leftJoin('modules as m1','modules.id', '=', 'm1.parent_module_id')->whereIn('modules.status',array(1));
 			$Query->groupBy('modules.id');
 			$Query->orderBy('modules.order_no', 'asc');
 			$Query->selectRaw('modules.*,COUNT(DISTINCT(m1.id)) as cnt');
