@@ -282,6 +282,8 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	$router->options('/v1/monthclosed/data/yearDropDownList','MonthClosedController@yearDropDownList');
 	$router->post('/v1/monthclosed/data/yearDropDownList','MonthClosedController@yearDropDownList');
 	
+	$router->options('/v1/user/get_module_list', 'UsersController@get_module_list');
+	$router->get('/v1/user/get_module_list', 'UsersController@get_module_list');
 
 	$router->options('/v1/invoice_pdf_generate','InvoiceController@pdf_generate');
 	$router->get('/v1/invoice_pdf_generate','InvoiceController@pdf_generate');
