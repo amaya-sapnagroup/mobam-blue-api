@@ -22,7 +22,8 @@ class ModulesSeeder extends Seeder
 					  'icon' => 'plus',
 					  'order' => 1,
 					  'parent_module_id' => 0,
-					  'apipath' => ''
+					  'apipath' => '',
+					  'status'=> 1
 					],
 					[ 
 					  'name' => 'Fälle',
@@ -30,7 +31,8 @@ class ModulesSeeder extends Seeder
 					  'icon' => 'university',
 					  'order' => 2,
 					  'parent_module_id' => 1,
-					  'apipath' => 'stammdaten/data/list'
+					  'apipath' => 'stammdaten/data/list',
+					  'status'=> 1
 					],
 					[ 
 					  'name' => 'Maßnahmen',
@@ -38,7 +40,8 @@ class ModulesSeeder extends Seeder
 					  'icon' => 'clipboard-list',
 					  'order' => 3,
 					  'parent_module_id' => 1,
-					  'apipath' => 'variable/data/list'
+					  'apipath' => 'variable/data/list',
+					  'status'=> 1
 					],
 					[ 
 					  'name' => 'Ämter',
@@ -46,7 +49,8 @@ class ModulesSeeder extends Seeder
 					  'icon' => 'store',
 					  'order' => 4,
 					  'parent_module_id' => 1,
-					  'apipath' => 'jugendamt/data/list'
+					  'apipath' => 'jugendamt/data/list',
+					  'status'=> 1
 					],
 					[ 
 						'name' => 'Ansprechpartner',
@@ -54,7 +58,8 @@ class ModulesSeeder extends Seeder
 						'icon' => 'handshake',
 						'order' => 5,
 						'parent_module_id' => 1,
-						'apipath' => 'contactPartner/data/list'
+						'apipath' => 'contactPartner/data/list',
+						'status'=> 1
 					],
 					[ 
 						'name' => 'Benutzer',
@@ -62,7 +67,8 @@ class ModulesSeeder extends Seeder
 						'icon' => 'users',
 						'order' => 6,
 						'parent_module_id' => 1,
-						'apipath' => 'user/data/list'
+						'apipath' => 'user/data/list',
+						'status'=> 1
 					],
 					[ 
 						'name' => 'Urlaub',
@@ -70,7 +76,8 @@ class ModulesSeeder extends Seeder
 						'icon' => 'user-shield',
 						'order' => 7,
 						'parent_module_id' => 1,
-						'apipath' => ''
+						'apipath' => '',
+						'status'=> 1
 					],
 					[ 
 						'name' => 'Feiertage',
@@ -78,7 +85,8 @@ class ModulesSeeder extends Seeder
 						'icon' => 'mug-hot',
 						'order' => 8,
 						'parent_module_id' => 7,
-						'apipath' => 'holiday/data/list'
+						'apipath' => 'holiday/data/list',
+						'status'=> 1
 					],
 					[ 
 						'name' => 'Urlaubskalender',
@@ -86,7 +94,8 @@ class ModulesSeeder extends Seeder
 						'icon' => 'calendar-check',
 						'order' => 9,
 						'parent_module_id' => 7,
-						'apipath' => 'holiday/data/holEventList'
+						'apipath' => 'holiday/data/holEventList',
+						'status'=> 1
 					],
 					[ 
 						'name' => 'Feste Mitarbeiter Urlaub',
@@ -94,7 +103,8 @@ class ModulesSeeder extends Seeder
 						'icon' => 'calendar',
 						'order' => 10,
 						'parent_module_id' => 7,
-						'apipath' => 'festemitarbeiterurlaub/data/list'
+						'apipath' => 'festemitarbeiterurlaub/data/list',
+						'status'=> 1
 					],
 					[ 
 						'name' => 'Freie Mitarbeiter Urlaub',
@@ -102,7 +112,8 @@ class ModulesSeeder extends Seeder
 						'icon' => 'calendar-alt',
 						'order' => 11,
 						'parent_module_id' => 7,
-						'apipath' => 'festemitarbeiterurlaub/data/list?fester=1'
+						'apipath' => 'festemitarbeiterurlaub/data/list?fester=1',
+						'status'=> 1
 					],
 					[ 
 						'name' => 'Feste Mitarbeiter Krankentage',
@@ -110,7 +121,8 @@ class ModulesSeeder extends Seeder
 						'icon' => 'calendar-plus',
 						'order' => 12,
 						'parent_module_id' => 7,
-						'apipath' => 'sickday/data/list'
+						'apipath' => 'sickday/data/list',
+						'status'=> 1
 					],
 					[ 
 						'name' => 'Urlaubsliste',
@@ -118,7 +130,8 @@ class ModulesSeeder extends Seeder
 						'icon' => 'table',
 						'order' => 13,
 						'parent_module_id' => 7,
-						'apipath' => 'user/data/userDropDownList'
+						'apipath' => 'user/data/userDropDownList',
+						'status'=> 1
 					],
 					[ 
 						'name' => 'Monate schließen',
@@ -126,7 +139,8 @@ class ModulesSeeder extends Seeder
 						'icon' => 'book',
 						'order' => 14,
 						'parent_module_id' => 0,
-						'apipath' => 'monthclosed/data/list'
+						'apipath' => 'monthclosed/data/list',
+						'status'=> 1
 					],
 					[ 
 						'name' => 'Settings',
@@ -134,7 +148,8 @@ class ModulesSeeder extends Seeder
 						'icon' => 'cog',
 						'order' => 15,
 						'parent_module_id' => 0,
-						'apipath' => ''
+						'apipath' => '',
+						'status'=> 1
 					],
 					[ 
 						'name' => 'Role',
@@ -142,7 +157,8 @@ class ModulesSeeder extends Seeder
 						'icon' => 'user-cog',
 						'order' => 16,
 						'parent_module_id' => 15,
-						'apipath' => 'userroles/data/list'
+						'apipath' => 'userroles/data/list',
+						'status'=> 1
 					],
 					[ 
 						'name' => 'Profile',
@@ -150,7 +166,8 @@ class ModulesSeeder extends Seeder
 						'icon' => 'user-circle',
 						'order' => 17,
 						'parent_module_id' => 15,
-						'apipath' => 'user/profile'
+						'apipath' => 'user/profile',
+						'status'=> 3
 					],
 					[ 
 						'name' => 'Password Reset',
@@ -158,9 +175,10 @@ class ModulesSeeder extends Seeder
 						'icon' => 'key',
 						'order' => 18,
 						'parent_module_id' => 15,
-						'apipath' => 'user/password/reset'
+						'apipath' => 'user/password/reset',
+						'status'=> 3
 					],
-				 ];
+				];
 
 	  foreach($modules as $module)
 	  {
@@ -170,7 +188,8 @@ class ModulesSeeder extends Seeder
 		   'module_icon' => $module['icon'],
 		   'order_no' => $module['order'],
 		   'parent_module_id' => $module['parent_module_id'],
-		   'apipath' => $module['apipath']
+		   'apipath' => $module['apipath'],
+		   'status' => $module['status']
 		 ]);
 	   }
     }
