@@ -178,7 +178,7 @@ class ModulesSeeder extends Seeder
 						'apipath' => 'user/password/reset',
 						'status'=> 3
 					],
-				 ];
+				];
 
 	  foreach($modules as $module)
 	  {
