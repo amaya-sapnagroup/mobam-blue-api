@@ -178,6 +178,24 @@ class ModulesSeeder extends Seeder
 						'apipath' => 'user/password/reset',
 						'status'=> 3
 					],
+					[ 
+						'name' => 'Invoices',
+						'webpath' => '/Integration/invoices/generate',
+						'icon' => 'money-bill-alt',
+						'order' => 19,
+						'parent_module_id' => 1,
+						'apipath' => '',
+						'status'=> 1
+					],
+					[ 
+						'name' => 'Invoices',
+						'webpath' => '/invoices/generate',
+						'icon' => 'money-bill-alt',
+						'order' => 20,
+						'parent_module_id' => 0,
+						'apipath' => '',
+						'status'=> 1
+					]
 				];
 
 	  foreach($modules as $module)
