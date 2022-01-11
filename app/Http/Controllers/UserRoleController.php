@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use App\Models\UserRole;
+use App\Models\RoleModule;
 use Validator;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
@@ -199,7 +200,7 @@ class UserRoleController extends Controller
 		
 		try 
 		{
-			
+			$fixed_modules = array(17,18);
 			if(array_key_exists('GID', $input) && $input['GID'])
 			{
 				$userrole 				= 	UserRole::find($input['GID']);
@@ -213,6 +214,33 @@ class UserRoleController extends Controller
 				}
 				$userrole->save();
 				
+				$role_details = $input['role_module_details'];
+				$role_details = json_decode($role_details, true);
+				if (is_array($role_details) || is_object($role_details))
+				{
+				    $roleDel = RoleModule::where('user_role_id', $userrole->id);
+                    $roleDel->delete();
+					foreach($role_details as $mKey=>$mVal){
+						//if(!empty($mVal['read_perm']) || !empty($mVal['create_perm']) || !empty($mVal['delete_perm'])){
+							$MabData_array = array();
+							$MabData_array['user_role_id']=$userrole->id;
+							$MabData_array['module_id']=$mVal['module_id'];
+							$MabData_array['read_perm']=$mVal['read_perm'];
+							$MabData_array['create_perm']=$mVal['create_perm'];
+							$MabData_array['delete_perm']=$mVal['delete_perm'];
+							$mab = RoleModule::create($MabData_array);
+						//}
+					}
+					foreach($fixed_modules as $fKey=>$fVal){
+						$fmData_array = array();
+						$fmData_array['user_role_id']=$userrole->id;
+						$fmData_array['module_id']=$fVal;
+						$fmData_array['read_perm']=1;
+						$fmData_array['create_perm']=1;
+						$fmData_array['delete_perm']=1;
+						$fm = RoleModule::create($fmData_array);
+					}
+			    }
 				// return response()->json(['GID' => $user->id, 'message' => 'UPDATED'], 201);
 				
 				$msg	=	'UPDATED';
@@ -220,6 +248,29 @@ class UserRoleController extends Controller
 			else
 			{
 				$userrole 						= 	UserRole::create($field_array);
+				$role_details = $input['role_module_details'];
+				$role_details = json_decode($role_details, true);
+				if (is_array($role_details) || is_object($role_details))
+				{
+					foreach($role_details as $mKey=>$mVal){
+							$MabData_array = array();
+							$MabData_array['user_role_id']=$userrole->id;
+							$MabData_array['module_id']=$mVal['module_id'];
+							$MabData_array['read_perm']=$mVal['read_perm'];
+							$MabData_array['create_perm']=$mVal['create_perm'];
+							$MabData_array['delete_perm']=$mVal['delete_perm'];
+							$mab = RoleModule::create($MabData_array);
+					}
+					foreach($fixed_modules as $fKey=>$fVal){
+						$fmData_array = array();
+						$fmData_array['user_role_id']=$userrole->id;
+						$fmData_array['module_id']=$fVal;
+						$fmData_array['read_perm']=1;
+						$fmData_array['create_perm']=1;
+						$fmData_array['delete_perm']=1;
+						$fm = RoleModule::create($fmData_array);
+					}
+			    }
 				$msg	=	'CREATED';
 			}
 			return response()->json(['GID' => $userrole->id, 'message' => $msg], 201);
