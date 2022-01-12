@@ -288,6 +288,7 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	$router->options('/v1/invoice_pdf_generate','InvoiceController@pdf_generate');
 	$router->get('/v1/invoice_pdf_generate','InvoiceController@pdf_generate');
 	$router->options('/v1/invoice_init','InvoiceController@invoice_init');
-	$router->get('/v1/invoice_init','InvoiceController@invoice_init');
-
+	$router->post('/v1/invoice_init','InvoiceController@invoice_init');
+	$router->options('/v1/invoice_months','InvoiceController@month_drop_list');
+	$router->post('/v1/invoice_months','InvoiceController@month_drop_list');
 });

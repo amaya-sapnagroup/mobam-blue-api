@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Log;
 use Illuminate\Http\Request;
 use Codedge\Fpdf\Fpdf\Fpdf;
 use Illuminate\Support\Facades\Storage;
@@ -11,7 +12,7 @@ use Illuminate\Support\Str;
 class InvoiceController extends Controller
 {
 		
-	private $fpdf;
+	private $fpdf;	
 	
 	public static $sortByOptions = [ 
 			[ 'value' => 1, 'label'=>'Fallname'] , 
@@ -23,35 +24,47 @@ class InvoiceController extends Controller
 	function __construct(){
 		// if you wish to use a mix of translations and want to overide the setting in route.php
 		//app('translator')->setLocale('de');
-		// After you set  app('translator')->getLocale() should give you de;
+		// After you set  app('translator')->getLocale() should give you de;		
+		DB::enableQueryLog();
 	}
 
 	// Fall/cases list
-	public function fall_drop_list()
+	public function fall_drop_list($integration=false)
 	{
 		$Query = DB::table('stammdaten as s');
 		$Query->select('s.id as value', 's.case_name as label',DB::raw("SUM(REPLACE (e.hours, ',','.')) as sum_hours"), DB::raw("SUM(REPLACE (total_hours_1, ',','.')) as sum_hours_none"));
 		$Query->leftJoin('entries as e','s.id','=','e.case_id');
-		$Query->where('s.mod_check','=',0);		
+		$Query->where('s.mod_check','=',(($integration) ? 1 : 0));		
 		$Query->groupBy('s.id','s.case_name');		
 		$Query->orderBy('s.case_name');
 		$Query->havingRaw('(sum_hours_none > 0 or sum_hours > 0)');
+		
+		Log::info("-----fall_drop_list----");
+		Log::info($Query->toSql());
+
 		return $Query->get();
+
+
 		
 	}
 
 	// Month list
-	public function month_drop_list($case_id='')
+	public function month_drop_list(Request $request)
 	{
 		// get months for 1st invoice
-		// If case ID is selected
-		
-		//SELECT distinct(DATE_FORMAT(date, '%Y-%c')) as month,case_id,sum(REPLACE (e.hours, ',','.')) as sum_hours, sum(REPLACE (total_hours_1, ',','.')) as sum_hours_none FROM `entries` e WHERE case_id > 0 group by month_year HAVING (sum_hours_none>0 or sum_hours>0)
+		$case_id = (isset($request['case_id'])) && ($request['case_id'] !="Alle") && ($request['case_id'] !="" ) ? $request['case_id'] : 0;
+		$case_id = ((isset($request['case_id'])) && ($request['case_id'] == 'Alle') ) ? 0 : $case_id;
+		$integration = (isset($request['integration'])) ? $request['integration'] : false;
 
-		// If no case ID select all
 		$Query = DB::table('entries as e');
 		$Query->selectRaw("DATE_FORMAT(e.date, '%c') as month, DATE_FORMAT(e.date, '%Y') as year, SUM(REPLACE (e.hours, ',','.')) as sum_hours, SUM(REPLACE (total_hours_1, ',','.')) as sum_hours_none");
 		$Query->where('e.case_id','>',0);
+		
+		if ($integration){
+			$Query->join('stammdaten as s','s.id','=','e.case_id');
+			$Query->where('s.mod_check','=',1);
+		}		
+		$Query->where('e.entry_judge','>',0); // this was added else we do not get judg entries
 		if ($case_id > 0){
 			$Query->where('e.case_id','=',$case_id);
 		}		
@@ -60,12 +73,15 @@ class InvoiceController extends Controller
 		$Query->havingRaw('(sum_hours_none > 0 or sum_hours > 0)');
 		$dates = $Query->distinct()->get();
 		
+		Log::info("-----month_drop_list----");
+		Log::info($Query->toSql());
+
 		$return_data = null;
 		$tmp=null;
 		if ($dates && (count($dates) >0) ){
 			foreach ($dates as $k=>$date){
 				$label = __('months.format_1.'.Str::padLeft($date->month, 2,"0"))." ".$date->year;
-				$tmp[$label] = ['label' => $label, 'value' => $k ];
+				$tmp[$label] = ['label' => $label, 'value' => $k,'raw_label' => Str::padLeft($date->month, 2,"0")."-".$date->year  ];
 			}
 			if (is_array($tmp)){
 				foreach ($tmp as $k=>$date){
@@ -76,12 +92,59 @@ class InvoiceController extends Controller
 		}
 	}
 
-	public function invoice_init()
+	public function jugen_drop_list(Request $request)
 	{
+		$case_id = (isset($request['case_id'])) && ($request['case_id'] !="Alle") && ($request['case_id'] !="" ) ? $request['case_id'] : 0;
+		$case_id = ((isset($request['case_id'])) && ($request['case_id'] == 'Alle') ) ? 0 : $case_id;
+		$integration = (isset($request['integration'])) ? $request['integration'] : false;
+		
+		
+
+		// normal invoices
+		$Query = DB::table('stammdaten as s');
+		$Query->leftJoin('entries as e','s.id','=','e.case_id');
+		$Query->join('jugendamt as j','e.entry_judge','=','j.id');
+		$Query->where('s.mod_check',(($integration) ? 1 : 0));
+		if (isset($request['first_month'])){
+			$Query->where('e.month_year','=',$request['first_month']);
+		}
+		if ($case_id > 0){
+			$Query->where('s.id','=',$case_id);
+		}
+		$Query->groupBy('j.id');
+		$Query->havingRaw('entry_count>0 and (sum_hours_none>0 or sum_hours>0)');
+		$Query->orderBy('j.name','ASC');
+		$Query->selectRaw("distinct(j.id), j.name , COUNT(e.id) as entry_count , SUM(REPLACE (e.hours, ',','.')) as sum_hours, SUM(REPLACE (total_hours_1, ',','.')) as sum_hours_none,	s.jugendamt_id, e.month_year");
+		$jugen = $Query->get();
+
+		
+		Log::info("-----jugen_drop_list----");
+		Log::info($Query->toSql());
+		
+		
+		
+
+		$return_data = null;
+		if ($jugen && (count($jugen) >0) ){
+			foreach ($jugen as $k=>$jugen_data){
+				$return_data[] = ['label' => $jugen_data->name, 'value' => $jugen_data->id ];
+			}
+		}
+		return $return_data;
+	}
+
+	public function invoice_init(Request $request)
+	{
+		
 		$return_data['sortByOptionsDefaultIndex'] = 0;
 		$return_data['sortByOptions'] = self::$sortByOptions;
-		$return_data['caseDrpOptions'] = $this->fall_drop_list();
-		$return_data['monthDrpOptions'] = $this->month_drop_list();
+		$return_data['caseDrpOptions'] = $this->fall_drop_list($request['integration']);
+		$return_data['monthDrpOptions'] = $this->month_drop_list($request);
+		if ((isset($return_data['monthDrpOptions'])) && (count($return_data['monthDrpOptions'])))
+			$request['first_month'] = $return_data['monthDrpOptions'][0]['raw_label'];		
+		$return_data['jugenDrpOptions'] = $this->jugen_drop_list($request);
+		
+		Log::info((DB::getQueryLog()));
 		return $return_data;
 	}
 
