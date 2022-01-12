@@ -35,7 +35,7 @@ class InvoiceController extends Controller
 		$Query->select('s.id as value', 's.case_name as label',DB::raw("SUM(REPLACE (e.hours, ',','.')) as sum_hours"), DB::raw("SUM(REPLACE (total_hours_1, ',','.')) as sum_hours_none"));
 		$Query->leftJoin('entries as e','s.id','=','e.case_id');
 		$Query->where('s.mod_check','=',(($integration) ? 1 : 0));		
-		$Query->groupBy('s.id','s.case_name');		
+		$Query->groupBy('s.id');		
 		$Query->orderBy('s.case_name');
 		$Query->havingRaw('(sum_hours_none > 0 or sum_hours > 0)');
 		
@@ -87,9 +87,11 @@ class InvoiceController extends Controller
 				foreach ($tmp as $k=>$date){
 					$return_data[] = $date;
 				}
-			}
-			return $return_data;
+			}			
+		}else{
+			$return_data[] = ['label' => "", 'value' => "", 'raw_label' => ""];			
 		}
+		return $return_data;
 	}
 
 	public function jugen_drop_list(Request $request)
@@ -129,24 +131,39 @@ class InvoiceController extends Controller
 			foreach ($jugen as $k=>$jugen_data){
 				$return_data[] = ['label' => $jugen_data->name, 'value' => $jugen_data->id ];
 			}
+		}else{
+			$return_data[] = ['label' => "", 'value' => "" ];
 		}
 		return $return_data;
 	}
 
 	public function invoice_init(Request $request)
 	{
-		
-		$return_data['sortByOptionsDefaultIndex'] = 0;
-		$return_data['sortByOptions'] = self::$sortByOptions;
-		$return_data['caseDrpOptions'] = $this->fall_drop_list($request['integration']);
-		$return_data['monthDrpOptions'] = $this->month_drop_list($request);
-		if ((isset($return_data['monthDrpOptions'])) && (count($return_data['monthDrpOptions'])))
-			$request['first_month'] = $return_data['monthDrpOptions'][0]['raw_label'];		
-		$return_data['jugenDrpOptions'] = $this->jugen_drop_list($request);
+		Log::info("dropdwn updates: ".$request['dropdown_updates']);
+		$initial_load = ((isset($request['dropdown_updates'])) && ($request['dropdown_updates'] == 1))? false : true;
+		Log::info("initial_load: ".$initial_load);
+		if ($initial_load){
+			// this is the default
+			$return_data['sortByOptionsDefaultIndex'] = 0;
+			$return_data['sortByOptions'] = self::$sortByOptions;
+			$return_data['caseDrpOptions'] = $this->fall_drop_list($request['integration']);
+		}else{
+			if ((isset($request['month_raw_label'])) && ($request['month_raw_label'] != '')){
+				$request['first_month'] = $request['month_raw_label'];
+			}else{
+				$return_data['monthDrpOptions'] = $this->month_drop_list($request);
+				if ((isset($return_data['monthDrpOptions'])) && (count($return_data['monthDrpOptions'])) && ($return_data['monthDrpOptions'][0]['raw_label'] != '') )
+				$request['first_month'] = $return_data['monthDrpOptions'][0]['raw_label'];	
+			}				
+			$return_data['jugenDrpOptions'] = $this->jugen_drop_list($request);
+		}	
 		
 		Log::info((DB::getQueryLog()));
 		return $return_data;
 	}
+
+
+
 
 	/**
 	 * Function to generate the pdf using FPDF library
