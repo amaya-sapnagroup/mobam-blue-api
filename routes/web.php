@@ -26,6 +26,8 @@ $router->get('/flush', function() {
     Cache::flush();
 });
 
+$router->get('/v1/stammdaten/data/download','StammdatenController@download');
+
 $router->group(['middleware' => 'cors'], function () use ($router) {
 	
 
@@ -87,6 +89,15 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	
 	$router->options('/v1/stammdaten/data/delete/{GID}','StammdatenController@delete');
 	$router->get('/v1/stammdaten/data/delete/{GID}','StammdatenController@delete');
+
+	$router->options('/v1/file_uploads/data/uploadList', 'StammdatenController@uploadList');
+	$router->post('/v1/file_uploads/data/uploadList','StammdatenController@uploadList');
+
+	$router->options('/v1/file_uploads/data/deleteUploads/{GID}','StammdatenController@deleteUploads');
+	$router->get('/v1/file_uploads/data/deleteUploads/{GID}','StammdatenController@deleteUploads');
+
+	$router->options('/v1/stammdaten/data/upload_reviewer','StammdatenController@upload_reviewer');
+	$router->post('/v1/stammdaten/data/upload_reviewer','StammdatenController@upload_reviewer');
 
 	$router->options('/v1/variable/data/list', 'VariablesController@list');
 	$router->post('/v1/variable/data/list','VariablesController@list');
