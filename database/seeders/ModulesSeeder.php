@@ -179,7 +179,7 @@ class ModulesSeeder extends Seeder
 						'status'=> 3
 					],
 					[ 
-						'name' => 'Invoices',
+						'name' => 'Rechnungen',
 						'webpath' => '/Integration/invoices/generate',
 						'icon' => 'money-bill-alt',
 						'order' => 19,
@@ -188,7 +188,7 @@ class ModulesSeeder extends Seeder
 						'status'=> 1
 					],
 					[ 
-						'name' => 'Invoices',
+						'name' => 'Rechnungen',
 						'webpath' => '/invoices/generate',
 						'icon' => 'money-bill-alt',
 						'order' => 20,
