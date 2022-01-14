@@ -13,6 +13,7 @@ class InvoiceController extends Controller
 {
 		
 	private $fpdf;	
+	private $log_sqls = false;
 	
 	public static $sortByOptions = [ 
 			[ 'value' => 1, 'label'=>'Fallname'] , 
@@ -25,7 +26,7 @@ class InvoiceController extends Controller
 		// if you wish to use a mix of translations and want to overide the setting in route.php
 		//app('translator')->setLocale('de');
 		// After you set  app('translator')->getLocale() should give you de;		
-		DB::enableQueryLog();
+		if ($this->log_sqls) DB::enableQueryLog();
 	}
 
 	// Fall/cases list
@@ -39,8 +40,8 @@ class InvoiceController extends Controller
 		$Query->orderBy('s.case_name');
 		$Query->havingRaw('(sum_hours_none > 0 or sum_hours > 0)');
 		
-		Log::info("-----fall_drop_list----");
-		Log::info($Query->toSql());
+		//Log::info("-----fall_drop_list----");
+		//Log::info($Query->toSql());
 
 		return $Query->get();
 
@@ -73,7 +74,51 @@ class InvoiceController extends Controller
 		$Query->havingRaw('(sum_hours_none > 0 or sum_hours > 0)');
 		$dates = $Query->distinct()->get();
 		
-		Log::info("-----month_drop_list----");
+		//Log::info("-----month_drop_list----");
+		//Log::info($Query->toSql());
+
+		$return_data = null;
+		$tmp=null;
+		if ($dates && (count($dates) >0) ){
+			foreach ($dates as $k=>$date){
+				$label = __('months.format_1.'.Str::padLeft($date->month, 2,"0"))." ".$date->year;
+				$tmp[$label] = ['label' => $label, 'value' => $k,'raw_label' => Str::padLeft($date->month, 2,"0")."-".$date->year  ];
+			}
+			if (is_array($tmp)){
+				foreach ($tmp as $k=>$date){
+					$return_data[] = $date;
+				}
+			}			
+		}else{
+			$return_data[] = ['label' => "", 'value' => "", 'raw_label' => ""];			
+		}
+		return $return_data;
+	}
+
+	// Month list for second option Freie Mitarbeiter Rechnungen
+	public function month_drop_list_2(Request $request)
+	{
+		$integration = (isset($request['integration'])) ? $request['integration'] : false;
+		
+		$Query = DB::table('stammdaten  as s');
+		$Query->join('entries as e','s.id','=','e.case_id');
+		$Query->leftJoin('users as a', function($join)
+        {
+            $join->on('a.id', '=', 's.social_worker_id')->orOn('a.id', '=', 's.co_worker_id')->orOn('a.id', '=', 's.co_worker_id2');
+			$join->orOn('a.id', '=', 'e.user_id');
+        });
+		$Query->where('a.fester','=',1);
+		$Query->where('e.user_id','>',0);
+		$Query->where('s.mod_check','=',(($integration) ? 1 : 0));
+		/*if ((isset($request['month_2_raw_label'])) && ($request['month_2_raw_label'] != '')){
+			$Query->where('e.month_year','=',$request['month_2_raw_label']);
+		}*/
+		$Query->selectRaw("DATE_FORMAT(e.date, '%c') as month, DATE_FORMAT(e.date, '%Y') as year");
+		$Query->groupBy('e.date');
+		$Query->orderBy('e.date','DESC');
+		$dates = $Query->distinct()->get();
+
+		Log::info("-----month_drop_list_2----");
 		Log::info($Query->toSql());
 
 		$return_data = null;
@@ -92,6 +137,7 @@ class InvoiceController extends Controller
 			$return_data[] = ['label' => "", 'value' => "", 'raw_label' => ""];			
 		}
 		return $return_data;
+
 	}
 
 	public function jugen_drop_list(Request $request)
@@ -120,8 +166,8 @@ class InvoiceController extends Controller
 		$jugen = $Query->get();
 
 		
-		Log::info("-----jugen_drop_list----");
-		Log::info($Query->toSql());
+		//Log::info("-----jugen_drop_list----");
+		//Log::info($Query->toSql());
 		
 		
 		
@@ -137,16 +183,57 @@ class InvoiceController extends Controller
 		return $return_data;
 	}
 
+	public function users_drop_list(Request $request)
+	{
+		$integration = (isset($request['integration'])) ? $request['integration'] : false;
+		$Query = DB::table('stammdaten  as s');
+		$Query->join('entries as e','s.id','=','e.case_id');
+		$Query->leftJoin('users as a', function($join)
+        {
+            $join->on('a.id', '=', 's.social_worker_id')->orOn('a.id', '=', 's.co_worker_id')->orOn('a.id', '=', 's.co_worker_id2');
+			$join->orOn('a.id', '=', 'e.user_id');
+        });
+		$Query->where('a.fester','=',1);
+		$Query->where('e.user_id','>',0);
+		$Query->where('s.mod_check','=',(($integration) ? 1 : 0));
+		if ((isset($request['month_2_raw_label'])) && ($request['month_2_raw_label'] != '')){
+			$Query->where('e.month_year','=',$request['month_2_raw_label']);
+		}
+		$Query->selectRaw("DISTINCT a.id, concat(a.first_name, ' ',a.last_name) as name");
+		//Log::info("-----users_drop_list----");
+		//Log::info($Query->toSql());
+
+		$users = $Query->distinct()->get();
+
+		$return_data = null;
+		if ($users && (count($users) >0) ){
+			foreach ($users as $k=>$user_data){
+				$return_data[] = ['label' => $user_data->name, 'value' => $user_data->id ];
+			}
+		}else{
+			$return_data[] = ['label' => "", 'value' => "" ];
+		}
+		return $return_data;
+	}
+
+	public function load_users(Request $request)
+	{
+		$return_data['userDrpOptions'] = $this->users_drop_list($request);
+		return $return_data;
+	}
+
 	public function invoice_init(Request $request)
 	{
-		Log::info("dropdwn updates: ".$request['dropdown_updates']);
+		//Log::info("dropdwn updates: ".$request['dropdown_updates']);
 		$initial_load = ((isset($request['dropdown_updates'])) && ($request['dropdown_updates'] == 1))? false : true;
-		Log::info("initial_load: ".$initial_load);
+		//Log::info("initial_load: ".$initial_load);
 		if ($initial_load){
 			// this is the default
 			$return_data['sortByOptionsDefaultIndex'] = 0;
 			$return_data['sortByOptions'] = self::$sortByOptions;
 			$return_data['caseDrpOptions'] = $this->fall_drop_list($request['integration']);
+			$return_data['monthDrp2Options'] = $this->month_drop_list_2($request);
+			$return_data['userDrpOptions'] = $this->users_drop_list($request);
 		}else{
 			if ((isset($request['month_raw_label'])) && ($request['month_raw_label'] != '')){
 				$request['first_month'] = $request['month_raw_label'];
@@ -158,7 +245,7 @@ class InvoiceController extends Controller
 			$return_data['jugenDrpOptions'] = $this->jugen_drop_list($request);
 		}	
 		
-		Log::info((DB::getQueryLog()));
+		if ($this->log_sqls) Log::info((DB::getQueryLog()));
 		return $return_data;
 	}
 

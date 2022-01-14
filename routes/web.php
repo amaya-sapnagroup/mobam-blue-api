@@ -291,4 +291,6 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	$router->post('/v1/invoice_init','InvoiceController@invoice_init');
 	$router->options('/v1/invoice_months','InvoiceController@month_drop_list');
 	$router->post('/v1/invoice_months','InvoiceController@month_drop_list');
+	$router->options('/v1/load_users','InvoiceController@load_users');
+	$router->post('/v1/load_users','InvoiceController@load_users');
 });
