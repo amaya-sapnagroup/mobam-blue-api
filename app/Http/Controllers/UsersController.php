@@ -206,7 +206,7 @@ class UsersController extends Controller
 			}
 			else
 			{
-				return response()->json(['message' => 'Error:','errors' => 'Something went wrong! Please try again later.'], 409);
+				return response()->json(['message' => 'Error:','errors' => 'Something went wrong! Please try again later.','error' => print_r($e, 1)], 409);
 			}
         }
 	}

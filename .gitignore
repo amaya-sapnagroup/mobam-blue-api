@@ -16,3 +16,4 @@ Homestead.yaml
 /storage/*.key
 /storage/app
 /vendor
+/public/storage

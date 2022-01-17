@@ -13,6 +13,13 @@ use App\Models\SickDay;
 use Carbon\Carbon;
 use App\Helpers\AdminHelper;
 
+
+
+
+
+
+
+
 class FesteMitarbeiterUrlaubController extends Controller
 {
     
@@ -353,6 +360,8 @@ class FesteMitarbeiterUrlaubController extends Controller
             // return response()->json(['message' => 'Something went wrong! Ensure this E-mail is unique'], 409);
         }
     }
+
+	
 	public function leaveUserList(Request $request)
 	{
 		//$Query				=	SickDay::where('status', 1);
