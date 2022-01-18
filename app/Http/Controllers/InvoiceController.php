@@ -8,10 +8,12 @@ use Codedge\Fpdf\Fpdf\Fpdf;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use App\CustomClass\generate_invoice_pdf;
 
 class InvoiceController extends Controller
 {
-		
+	
+
 	private $fpdf;	
 	private $log_sqls = false;
 	
@@ -257,9 +259,18 @@ class InvoiceController extends Controller
 	 */
 	public function pdf_generate()
 	{
+		if (Storage::disk('local')->has('invoices')){
+			Storage::deleteDirectory('invoices');			
+		}
 
-		$this->fpdf = new Fpdf;
-		$this->fpdf->AddPage("L", 'A4');
+		
+
+		//return response(['message' => 'SUCCESS', 'path' => "test" ], 200);
+
+		//$this->fpdf = new Fpdf;
+		$this->fpdf = new generate_invoice_pdf("P","mm","A4");
+		$this->fpdf->setShowHeaderRow(true);
+		$this->fpdf->AddPage("P", 'A4');
         $this->fpdf->SetFont('Courier', 'B', 18);
 		$this->fpdf->Cell(50, 25, 'Hello World test 123!');
 		//$this->fpdf->Output('D');
@@ -268,10 +279,17 @@ class InvoiceController extends Controller
 		$filename = "invoices/invoice_".time().'.pdf';
 		Storage::disk('local')->put($filename, $generated_file);
 		//Storage::putFileAs('invs', $generated_file ,"invoice_".time().'.pdf');
-       	return response(['message' => 'SUCCESS', 'path' => storage_path($filename) ], 422);
+       return response(['message' => 'SUCCESS', 'path' => $filename ], 200);
+	  
+	   
 
 	}
 
+	public function download_invoice(Request $request)
+	{
+		if (!$request->file) return null;
+		return Storage::download($request->file, 'invoice-downloaded-'.time().'.pdf');
+	}
 	
 	
 }

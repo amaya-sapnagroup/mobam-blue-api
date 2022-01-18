@@ -30,6 +30,7 @@ $router->get('/flush', function() {
 });
 
 $router->get('/v1/stammdaten/data/download','StammdatenController@download');
+$router->get('/v1/invoice/download','InvoiceController@download_invoice');
 
 $router->group(['middleware' => 'cors'], function () use ($router) {
 	
