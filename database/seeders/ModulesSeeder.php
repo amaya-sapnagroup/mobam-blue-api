@@ -223,7 +223,7 @@ class ModulesSeeder extends Seeder
 		  Module::create([
 		   'name' => $module['name'],
 		   'webpath' => $module['webpath'],
-		   'modulepath' => $module['modulepath'],
+		   'module_path' => $module['modulepath'],
 		   'module_icon' => $module['icon'],
 		   'order_no' => $module['order'],
 		   'parent_module_id' => $module['parent_module_id'],
