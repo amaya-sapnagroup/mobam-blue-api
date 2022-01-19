@@ -217,7 +217,7 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
 			$dropdown_data	=	array();
 			foreach($data_array as $k1=>$data)
 			{
-				$dropdown_data[$data['id']]	=	array('name'=>$data['name'],'webpath'=>$data['webpath'],'icon'=>$data['module_icon'],'parent_module_id'=>$data['parent_module_id'],'read_perm'=>$data['read_perm'],'create_perm'=>$data['create_perm'],'delete_perm'=>$data['delete_perm'],'sub_cnt'=>$data['cnt'],'apipath'=>$data['apipath']);
+				$dropdown_data[$data['id']]	=	array('name'=>$data['name'],'webpath'=>$data['webpath'],'icon'=>$data['module_icon'],'parent_module_id'=>$data['parent_module_id'],'read_perm'=>$data['read_perm'],'create_perm'=>$data['create_perm'],'delete_perm'=>$data['delete_perm'],'sub_cnt'=>$data['cnt'],'apipath'=>$data['apipath'],'module_path'=>$data['module_path']);
 			}
 		}else if(!empty($user_type) && $user_type == 1)
 		{
@@ -229,7 +229,7 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
 			$dropdown_data	=	array();
 			foreach($data_array as $k1=>$data)
 			{
-				$dropdown_data[$data['id']]	=	array('name'=>$data['name'],'webpath'=>$data['webpath'],'icon'=>$data['module_icon'],'parent_module_id'=>$data['parent_module_id'],'read_perm'=>1,'create_perm'=>1,'delete_perm'=>1,'sub_cnt'=>$data['cnt'],'apipath'=>$data['apipath']);
+				$dropdown_data[$data['id']]	=	array('name'=>$data['name'],'webpath'=>$data['webpath'],'icon'=>$data['module_icon'],'parent_module_id'=>$data['parent_module_id'],'read_perm'=>1,'create_perm'=>1,'delete_perm'=>1,'sub_cnt'=>$data['cnt'],'apipath'=>$data['apipath'],'module_path'=>$data['module_path']);
 			}
 		}else{
 			$Query = Module::query()->leftJoin('modules as m1','modules.id', '=', 'm1.parent_module_id')->whereIn('modules.status',array(1));
@@ -240,7 +240,7 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
 			$dropdown_data	=	array();
 			foreach($data_array as $k1=>$data)
 			{
-				$dropdown_data[$data['id']]	=	array('name'=>$data['name'],'webpath'=>$data['webpath'],'icon'=>$data['module_icon'],'parent_module_id'=>$data['parent_module_id'],'read_perm'=>0,'create_perm'=>0,'delete_perm'=>0,'sub_cnt'=>$data['cnt'],'apipath'=>$data['apipath']);
+				$dropdown_data[$data['id']]	=	array('name'=>$data['name'],'webpath'=>$data['webpath'],'icon'=>$data['module_icon'],'parent_module_id'=>$data['parent_module_id'],'read_perm'=>0,'create_perm'=>0,'delete_perm'=>0,'sub_cnt'=>$data['cnt'],'apipath'=>$data['apipath'],'module_path'=>$data['module_path']);
 			}
 		}
 		return $dropdown_data;
