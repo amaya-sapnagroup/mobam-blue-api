@@ -14,6 +14,9 @@ class UpdateModulesModulepathTable extends Migration
     public function up()
     {
         //
+        Schema::table('modules', function ($table){
+            $table->string('module_path');    
+        });
     }
 
     /**
