@@ -16,7 +16,9 @@ class InvoiceController extends Controller
 
 	private $fpdf;	
 	private $log_sqls = false;
-	
+	private $apply_new_invoice_layout_to = array(19);  # When its "Landratsamt Haßberge Jugendamt"
+	private $show_second_page_only_to = array(19); # When its "Landratsamt Haßberge Jugendamt" show only second page.
+
 	public static $sortByOptions = [ 
 			[ 'value' => 1, 'label'=>'Fallname'] , 
 			[ 'value' => 2, 'label'=>'Rechungsbetrag aufsteigend'] ,
@@ -256,23 +258,53 @@ class InvoiceController extends Controller
 
 	/**
 	 * Function to generate the pdf using FPDF library
+	 * request should take params
+	 * month_id
+	 * case_id
+	 * the_judge_id
+	 * sortBy
+	 * printInvoice
+	 * show_only_second_page 
 	 */
-	public function pdf_generate()
+	public function pdf_generate(Request $request)
 	{
+		$year = $month = 0;
+
+		if (isset($request->month_id)){
+			$month_split = explode("-",$request->month_id);
+			$month_id =  $request->month_id;
+			$month = $month_split[0];
+			$year = $month_split[1];
+		}
+		$month_id =  $request->month_id;
+	 	$case_id = $request->case_id;
+	 	$the_judge_id = $request->the_judge_id;
+	 	$sort_by = $request->sort_by;
+	 	//$print_invoice = 1; // to be checked
+	 	//$show_only_second_page = 0; // to be checked again for 19.. one more button needs to 
+
 		if (Storage::disk('local')->has('invoices')){
 			Storage::deleteDirectory('invoices');			
 		}
-
 		
-
-		//return response(['message' => 'SUCCESS', 'path' => "test" ], 200);
-
 		//$this->fpdf = new Fpdf;
 		$this->fpdf = new generate_invoice_pdf("P","mm","A4");
-		$this->fpdf->setShowHeaderRow(true);
+		$this->fpdf->setShowHeaderRow(true); // to be used
+		$this->fpdf->setShowLogo(true); // to be used
+		$this->fpdf->SetLeftMargin(33);
+		$this->fpdf->SetTopMargin(15);
+		$this->fpdf->setApplyNewInvoiceLayoutTo($this->apply_new_invoice_layout_to);
+		$this->fpdf->setShowSecondPageOnlyTo($this->show_second_page_only_to);
 		$this->fpdf->AddPage("P", 'A4');
-        $this->fpdf->SetFont('Courier', 'B', 18);
-		$this->fpdf->Cell(50, 25, 'Hello World test 123!');
+
+		$params['invoice_type'] = 1; // clarissa to check
+		$params['actual_judge'] = $the_judge_id;// // clarissa to check for 19;
+		$params['month'] = $month;
+		$params['year'] = $year;
+		$this->fpdf->printData($params);
+
+        //$this->fpdf->SetFont('Courier', 'B', 18);
+		//$this->fpdf->Cell(50, 25, 'Hello World test 123!');
 		//$this->fpdf->Output('D');
 		//$this->fpdf->Output(storage_path('app/invoice/invoice.pdf'),'F');
 		$generated_file = $this->fpdf->Output('S');
