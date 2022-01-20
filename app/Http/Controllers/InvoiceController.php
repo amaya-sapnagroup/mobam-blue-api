@@ -297,7 +297,7 @@ class InvoiceController extends Controller
 		$this->fpdf->setShowSecondPageOnlyTo($this->show_second_page_only_to);
 		$this->fpdf->AddPage("P", 'A4');
 
-		$params['invoice_type'] = 1; // clarissa to check
+		$params['invoice_type'] = 2; // clarissa to check
 		$params['actual_judge'] = $the_judge_id;// // clarissa to check for 19;
 		$params['month'] = $month;
 		$params['year'] = $year;
