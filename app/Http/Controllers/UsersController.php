@@ -158,6 +158,12 @@ class UsersController extends Controller
                     $userDel->delete();
 					foreach($sal_details as $mKey=>$mVal){
 						if(!empty($mVal['date_from_p'])){
+							if(empty($mVal['date_till_p'])){
+								$mVal['date_till_p'] = null;
+							}
+							if($mVal['date_till_p'] == 'Invalid date' || $mVal['date_till_p'] == 'null'){
+								$mVal['date_till_p'] = null;
+							}
 							$SalData_array = array();
 							$SalData_array['user_id']=$user->id;
 							$SalData_array['date_from']=$mVal['date_from_p'];
@@ -183,6 +189,12 @@ class UsersController extends Controller
 				{
 					foreach($sal_details as $mKey=>$mVal){
 						if(!empty($mVal['date_from_p'])){
+							if(empty($mVal['date_till_p'])){
+								$mVal['date_till_p'] = null;
+							}
+							if($mVal['date_till_p'] == 'Invalid date' || $mVal['date_till_p'] == 'null'){
+								$mVal['date_till_p'] = null;
+							}
 							$SalData_array = array();
 							$SalData_array['user_id']=$user->id;
 							$SalData_array['date_from']=$mVal['date_from_p'];
