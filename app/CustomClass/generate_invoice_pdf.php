@@ -396,7 +396,7 @@ class generate_invoice_pdf extends Fpdf
                     // Date and signature row
                     $this->SetXY($this->x-20, $this->y+15);
                     $this->SetTableBorder(false);
-                    $this->SetWidths(array(35,50,5,70,20));
+                    $this->SetWidths(array(35,50,5,80,20));
                     $this->Row(array(" ","01.12.2020"," "," "));
                     $this->SetAligns(array('L','C','L','C'));
                     $this->SetXY($this->x-20, $this->y);
@@ -409,7 +409,7 @@ class generate_invoice_pdf extends Fpdf
                     if (isset($other_hours) or 1){
                         // pending
                         $this->setStyle("black", "white", '', 9,'B');  
-                        $this->printSmallBoxes(utf8_decode("Arbeitsnachweis für Monat: MONTH XXX"), $this->x-20, $this->y, 180, "L", 0);
+                        $this->printSmallBoxes(utf8_decode("Arbeitsnachweis für Monat: MONTH XXX"), $this->x-20, $this->y-20, 180, "L", 0);
                         $this->setStyle("black", "white", '', 9,'');  
                         $this->printSmallBoxes("Betreuende Fachkraft: betreuer XXX" , $this->x-20, $this->y, 180, "L", 0);
                         $this->setStyle("black", "white", '', 9,'B'); 
@@ -424,56 +424,57 @@ class generate_invoice_pdf extends Fpdf
                         $this->SetAligns(array('R','L'));
                         $this->Row(array($this->Image($image_name, $this->x, $this->y+1, 3, 3, 'jpg', ''),"Betreutem Wohnen"));
                         $this->SetXY($this->x+5, $this->y);
-                        $this->Row(array($this->Image($image_name, $this->x, $this->y, 3, 3, 'jpg', ''),utf8_decode("Intensiver Sozialpädagogischer Einzelbetreuung")));
+                        $this->Row(array($this->Image($image_name, $this->x, $this->y+1, 3, 3, 'jpg', ''),utf8_decode("Intensiver Sozialpädagogischer Einzelbetreuung")));
                         $this->SetXY($this->x+5, $this->y);
-                        $this->Row(array($this->Image($image_name, $this->x, $this->y, 3, 3, 'jpg', ''),utf8_decode("Eingliederungshilfe § 35 a")));
+                        $this->Row(array($this->Image($image_name, $this->x, $this->y+1, 3, 3, 'jpg', ''),utf8_decode("Eingliederungshilfe § 35 a")));
                         $this->SetXY($this->x+5, $this->y);
-                        $this->Row(array($this->Image($image_name, $this->x, $this->y, 3, 3, 'jpg', ''),"Nachbetreuung"));
+                        $this->Row(array($this->Image($image_name, $this->x, $this->y+1, 3, 3, 'jpg', ''),"Nachbetreuung"));
 
                         $this->setStyle("black", "white", '', 9,'B');      
-                        $this->printSmallBoxes(utf8_decode("Name des Leistungsempfängers: XXX"), $this->x-20, $this->y+10, 180, "L", 0);
+                        $this->printSmallBoxes(utf8_decode("Name des Leistungsempfängers: XXX"), $this->x-20, $this->y+5, 180, "L", 0);
                         
                         // Next table starts
                         $this->SetTableBorder(false);
-                        $this->SetWidths(array(30,20,20,(8 * 14) ));    
+                        $this->SetWidths(array(30,13,13,(9 * 14) ));    
                         $this->SetAligns(array('C','C','C','C'));
-                        $this->SetXY($this->x-20, $this->y);
+                        $this->SetXY($this->x-20, $this->y+10);
                         $this->Row(array(" "," "," ","Art des Kontaktes"),array('LT','LT','LT','LTR'));
 
-                        $this->SetWidths(array(30,20,20,8,8,8,8,8,8,8,8,8,8,8,8,8,8));                        
+                        $this->SetWidths(array(30,13,13,9,9,9,9,9,9,9,9,9,9,9,9,9,9));                        
                         $this->SetAligns(array('L','C','C','C','C','C','C','C','C','C','C','C','C','C','C','C','C'));
                         $this->SetXY($this->x-20, $this->y);
-                        $this->setStyle("black", "white", '', 9,'');     
+                        $this->setStyle("black", "white", '', 9,'B');     
                         $this->Row(array("Datum","h","km","1","2","3","4","5","6","7","8","9","10","11","12","13","14"),array('L','L','L','LT','LT',"LT","LT","LT","LT","LT","LT","LT","LT","LT","LT","LT","LTR"));
+                        $this->SetXY($this->x-20, $this->y);
+                        $this->setStyle("black", "white", '', 9,'');     
+                        $this->Row(array("17.11.2020","XX","XX","X","2","3","4","5","6","7","8","9","10","11","12","13","14"),array('LT','LT','LT','LT','LT',"LT","LT","LT","LT","LT","LT","LT","LT","LT","LT","LT","LTR"));
                         $this->SetXY($this->x-20, $this->y);
                         $this->Row(array("17.11.2020","XX","XX","X","2","3","4","5","6","7","8","9","10","11","12","13","14"),array('LT','LT','LT','LT','LT',"LT","LT","LT","LT","LT","LT","LT","LT","LT","LT","LT","LTR"));
                         $this->SetXY($this->x-20, $this->y);
-                        $this->Row(array("17.11.2020","XX","XX","X","2","3","4","5","6","7","8","9","10","11","12","13","14"),array('L','L','L','LT','LT',"LT","LT","LT","LT","LT","LT","LT","LT","LT","LT","LT","LTR"));
-                        $this->SetXY($this->x-20, $this->y);
                         $this->setStyle("black", "white", '', 9,'B');     
-                        $this->Row(array("Summe","XX","XX","X","2","3","4","5","6","7","8","9","10","11","12","13","14"),array('BL','BL','BL','BLT','BLT',"BLT","BLT","BLT","BLT","BLT","BLT","BLT","BLT","BLT","BLT","BLT","BLTR"));
+                        $this->Row(array("Summe","XX","XX","X","2","3","4","5","6","7","8","9","10","11","12","13","14"),array('BLT','BLT','BLT','BLT','BLT',"BLT","BLT","BLT","BLT","BLT","BLT","BLT","BLT","BLT","BLT","BLT","BLTR"));
 
                         // text below table
                         $this->setStyle("black", "white", '', 9,'');     
 
                         // index table start
-                        $this->SetTableBorder(true);
-                        $this->SetWidths(array(7,7,80,7,7,80)); 
+                        $this->SetTableBorder(false);
+                        $this->SetWidths(array(7,7,79,7,7,80)); 
                         $this->SetAligns(array('L','L','L','L','L','L'));
-                        $this->SetXY($this->x-20, $this->y);
+                        $this->SetXY($this->x-20, $this->y+10);
                         $this->Row(array("1","=","Wohnungssuche","8","=",utf8_decode("Hilfeplangespräch")));
                         $this->SetXY($this->x-20, $this->y);
-                        $this->Row(array("2","=","Basisversorgung (Einkauf, Essenzubereitung, Wohnungseinrichtung)","9","=",utf8_decode("Hilfeplangespräch")));
+                        $this->Row(array("2","=","Basisversorgung (Einkauf, Essenzubereitung, Wohnungseinrichtung)","9","=",utf8_decode("Berufl. u. schulische Begleitung")));
                         $this->SetXY($this->x-20, $this->y);
-                        $this->Row(array("3","=",utf8_decode("Hilfeplangespräch"),"10","=",utf8_decode("Hilfeplangespräch")));
+                        $this->Row(array("3","=",utf8_decode("Hausbesuch sonstiges"),"10","=",utf8_decode("Freizeitpädagogische Maßnahme")));
                         $this->SetXY($this->x-20, $this->y);
-                        $this->Row(array("4","=",utf8_decode("Hausbesuch sonstiges"),"11","=",utf8_decode("Hilfeplangespräch")));
+                        $this->Row(array("4","=",utf8_decode("Begleitung bei Ämtern und Institutionen"),"11","=",utf8_decode("Sonstiges")));
                         $this->SetXY($this->x-20, $this->y);
-                        $this->Row(array("5","=",utf8_decode("Begleitung bei Ämtern und Institutionen"),"12","=",utf8_decode("Hilfeplangespräch")));
+                        $this->Row(array("5","=",utf8_decode("Begleitung bei Sonstigem"),"12","=",utf8_decode("Elternkontakt")));
                         $this->SetXY($this->x-20, $this->y);
-                        $this->Row(array("6","=",utf8_decode("Begleitung bei Sonstigem"),"13","=",utf8_decode("Hilfeplangespräch")));
+                        $this->Row(array("6","=",utf8_decode("Gespräch persönliche Entwicklung"),"13","=",utf8_decode("Kontakte mit dem sozialen Umfeld des Jugendlichen")));
                         $this->SetXY($this->x-20, $this->y);
-                        $this->Row(array("7","=",utf8_decode("Gespräch persönliche Entwicklung"),"14","=",utf8_decode("Hilfeplangespräch")));
+                        $this->Row(array("7","=",utf8_decode("Krisenintervention"),"14","=",utf8_decode("Krisenintervention")));
                         
 
                     }else{
