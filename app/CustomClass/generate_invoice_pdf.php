@@ -4,6 +4,7 @@ namespace App\CustomClass;
 
 use Codedge\Fpdf\Fpdf\Fpdf;
 use App\Helpers\AdminHelper;
+use App\Models\InvoiceNumber;
 
 class generate_invoice_pdf extends Fpdf
 {
@@ -277,7 +278,10 @@ class generate_invoice_pdf extends Fpdf
      * $params - array consists of below data
      * -- invoice_type: 1 or 2
      * -- actual_judge: judge/office ID
-     * -- month: month passed from UI in format MM-YYYY
+     * -- month: month in format MM
+     * -- year: year in format YYYY
+     * -- jugen_data: StdClass object containing jugendamt details
+     * -- case_data: StdClass object containing case details (stammdaten table)
      */
     function printData($params)
     {
@@ -290,6 +294,9 @@ class generate_invoice_pdf extends Fpdf
                 break;
                 
                 case 2:
+
+                   
+
                     $this->setStyle("black", "white", '', 9, 'BI');
                     //$this->SetX(4);
                     //$this->SetY(13);
@@ -312,7 +319,8 @@ class generate_invoice_pdf extends Fpdf
                     $this->printSmallBoxes(__('company_address.address_1.email'), $this->x+118, $this->GetY(), 65, "L", 0,false,3);	
                     if ((isset($params['month'])) && ($params['month'] != ''))
                         $this->printSmallBoxes(__('company_address.address_1.line_8').' 01.'.$params['month'].".".$params['year'], $this->x+118, $this->GetY()+2, 65, "L", 0,false,3);	
-                    
+                    $y_after_company_address = $this->GetY();
+
                     // company line header
 
                     $this->setStyle("black", "white", '', 7);
@@ -334,21 +342,31 @@ class generate_invoice_pdf extends Fpdf
                     $this->printSmallBoxes(__('company_address.address_2.line_3'), $this->x, $this->y, 20, "L", 0);	
 
                     // Judgenment name and address
-                    $this->setStyle("black", "white", '', 9);
-                    $this->SetXY($this->x, $this->y +1);
-                    $this->printSmallBoxes("Name comes here\r\nfdgdfgfhgf\r\ndfdgdfg", $this->x, $this->y, 100, "L", 0);	
-                    $this->printSmallBoxes("Address comes here", $this->x, $this->y, 80, "L", 0);	
-                    $this->printSmallBoxes("Postcode and town", $this->x, $this->y+4, 80, "L", 0);	
+                    if (isset($params['jugen_data'])){
+                        $this->setStyle("black", "white", '', 9);
+                        $this->SetXY($this->x, $this->y +1);
+                        $this->printSmallBoxes($params['jugen_data']->name, $this->x, $this->y, 100, "L", 0);	
+                        if (isset($params['jugen_data']->address)) $this->printSmallBoxes($params['jugen_data']->address, $this->x, $this->y, 80, "L", 0);	
+                        if ((isset($params['jugen_data']->postcode)) && (isset($params['jugen_data']->town))) $this->printSmallBoxes($params['jugen_data']->postcode." ".$params['jugen_data']->town, $this->x, $this->y+4, 80, "L", 0);
+                    }
+                    	
                     
                     //generate the Invoice number and print
-                    $this->setStyle("black", "white", '', 9);
-                    $this->printSmallBoxes("Rechnungsnummer: XXXXX", $this->x, $this->y+6, 80, "L", 0);
+                    if ($params['year'] >= 2008){
+                        $this->SetXY($this->x, $this->y +1);
+                        $this->setStyle("black", "white", '', 9);
+                        $total = "99.99";
+                        $this->printSmallBoxes("Rechnungsnummer: ".InvoiceNumber::generate_invoice_number($params['month'],$params['year'],((isset($params['case_data']))? $params['case_data']->case_name : "" ),$params['case_id'],1,$params['actual_judge'],$total), $this->x, $this->y+6, 80, "L", 0);
+                    }
+                    
 
                     // Abrechnung
+                    $this->SetXY($this->x, $this->y +1);
                     $this->setStyle("black", "white", '', 9,'B');
                     $this->printSmallBoxes("Abrechnung XXXXX", $this->x, $this->y, 80, "L", 0);
 
                     // Case details table
+                    $this->SetXY($this->x, $y_after_company_address+4);
                     $this->setStyle("black", "white", '', 9,'');
                     $this->SetTableBorder(false);
                     $this->SetWidths(array(105,5,55));
@@ -544,9 +562,8 @@ class generate_invoice_pdf extends Fpdf
     }
 
 
-    public function create() {
-        //return 
-    }
+    
+    
 }
 
 ?>

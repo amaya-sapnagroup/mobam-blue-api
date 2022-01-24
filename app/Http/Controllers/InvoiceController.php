@@ -122,8 +122,8 @@ class InvoiceController extends Controller
 		$Query->orderBy('e.date','DESC');
 		$dates = $Query->distinct()->get();
 
-		Log::info("-----month_drop_list_2----");
-		Log::info($Query->toSql());
+		//Log::info("-----month_drop_list_2----");
+		//Log::info($Query->toSql());
 
 		$return_data = null;
 		$tmp=null;
@@ -249,7 +249,7 @@ class InvoiceController extends Controller
 			$return_data['jugenDrpOptions'] = $this->jugen_drop_list($request);
 		}	
 		
-		if ($this->log_sqls) Log::info((DB::getQueryLog()));
+		//if ($this->log_sqls) Log::info((DB::getQueryLog()));
 		return $return_data;
 	}
 
@@ -269,7 +269,7 @@ class InvoiceController extends Controller
 	public function pdf_generate(Request $request)
 	{
 		$year = $month = 0;
-
+		$integration = (isset($request->integration)) ? $request->integration : false;
 		if (isset($request->month_id)){
 			$month_split = explode("-",$request->month_id);
 			$month_id =  $request->month_id;
@@ -283,37 +283,92 @@ class InvoiceController extends Controller
 	 	//$print_invoice = 1; // to be checked
 	 	//$show_only_second_page = 0; // to be checked again for 19.. one more button needs to 
 
-		if (Storage::disk('local')->has('invoices')){
-			Storage::deleteDirectory('invoices');			
+		// get all data needed for the pdf
+		//SELECT j.name, j.address, j.postcode, j.town, e.month_year from entries as e inner join stammdaten as s on (s.id = e.case_id) left join jugendamt as j on s.jugendamt_id=j.name1 where e.month_year='11-2020' and s.mod_check = 0 and e.case_id=2420
+		
+		$Query = DB::table('jugendamt as j');
+		$Query->select('j.name', 'j.address', 'j.postcode', 'j.town');
+		$Query->where('j.id',$the_judge_id);
+		$Query->where('j.active',1);
+		$jugen_data = $Query->first();
+
+		if (!$jugen_data){
+			return response(['message' => 'FAILURE','reason' =>'Empty jugen data'  ], 201);
+		}
+
+		if ($case_id > 0){
+			$Query = DB::table('stammdaten as s');
+			$Query->select('s.case_name', 's.postcode');
+			$Query->where('s.id',$case_id);
+			$case_data = $Query->first();
+		}else{
+			return response(['message' => 'FAILURE','reason' =>'Empty case data'  ], 201);
 		}
 		
-		//$this->fpdf = new Fpdf;
-		$this->fpdf = new generate_invoice_pdf("P","mm","A4");
-		$this->fpdf->setShowHeaderRow(true); // to be used
-		$this->fpdf->setShowLogo(true); // to be used
-		$this->fpdf->SetLeftMargin(33);
-		$this->fpdf->SetTopMargin(15);
-		$this->fpdf->setApplyNewInvoiceLayoutTo($this->apply_new_invoice_layout_to);
-		$this->fpdf->setShowSecondPageOnlyTo($this->show_second_page_only_to);
-		$this->fpdf->AddPage("P", 'A4');
+		
+		//Log::info($Query->toSql());
+		//if ($this->log_sqls) Log::info((DB::getQueryLog()));
 
-		$params['invoice_type'] = 2; // clarissa to check
-		$params['actual_judge'] = $the_judge_id;// // clarissa to check for 19;
-		$params['month'] = $month;
-		$params['year'] = $year;
-		$this->fpdf->printData($params);
+		
+		if ((isset($jugen_data)) && (is_object($jugen_data))){
 
-        //$this->fpdf->SetFont('Courier', 'B', 18);
-		//$this->fpdf->Cell(50, 25, 'Hello World test 123!');
-		//$this->fpdf->Output('D');
-		//$this->fpdf->Output(storage_path('app/invoice/invoice.pdf'),'F');
-		$generated_file = $this->fpdf->Output('S');
-		$filename = "invoices/invoice_".time().'.pdf';
-		Storage::disk('local')->put($filename, $generated_file);
-		//Storage::putFileAs('invs', $generated_file ,"invoice_".time().'.pdf');
-       return response(['message' => 'SUCCESS', 'path' => $filename ], 200);
-	  
-	   
+			if (Storage::disk('local')->has('invoices')){
+				Storage::deleteDirectory('invoices');			
+			}
+			
+			//$this->fpdf = new Fpdf;
+			$this->fpdf = new generate_invoice_pdf("P","mm","A4");
+			$this->fpdf->setShowHeaderRow(true); // to be used
+			$this->fpdf->setShowLogo(true); // to be used
+			$this->fpdf->SetLeftMargin(33);
+			$this->fpdf->SetTopMargin(15);
+			$this->fpdf->setApplyNewInvoiceLayoutTo($this->apply_new_invoice_layout_to);
+			$this->fpdf->setShowSecondPageOnlyTo($this->show_second_page_only_to);
+			$this->fpdf->AddPage("P", 'A4');
+	
+			$params['invoice_type'] = 2; // clarissa to check
+			$params['actual_judge'] = $the_judge_id;// // clarissa to check for 19;
+			$params['case_id'] = $case_id;
+			$params['month'] = $month;
+			$params['year'] = $year;
+			$params['jugen_data'] = $jugen_data;
+			$params['case_data'] = $case_data;
+			$this->fpdf->printData($params);
+	
+			//$this->fpdf->SetFont('Courier', 'B', 18);
+			//$this->fpdf->Cell(50, 25, 'Hello World test 123!');
+			//$this->fpdf->Output('D');
+			//$this->fpdf->Output(storage_path('app/invoice/invoice.pdf'),'F');
+			$generated_file = $this->fpdf->Output('S');
+			$filename = "invoices/invoice_".time().'.pdf';
+			Storage::disk('local')->put($filename, $generated_file);
+			//Storage::putFileAs('invs', $generated_file ,"invoice_".time().'.pdf');
+		   	return response(['message' => 'SUCCESS', 'path' => $filename ], 200);
+			
+		}else{
+			return response(['message' => 'FAILURE'  ], 201);
+		}
+		
+		
+
+			/*$Query = DB::table('entries as e');
+			$Query->join('stammdaten as s','s.id','=','e.case_id');
+			$Query->join('jugendamt as j','e.entry_judge','=','j.id');
+			if ($case_id > 0){
+				$Query->where('e.case_id','=',$case_id);
+			}
+			if (isset($month_id)){
+				$Query->where('e.month_year','=',$month_id);
+			}
+			$Query->where('s.mod_check','=',(($integration) ? 1 : 0));
+			$Query->select('j.name', 'j.address', 'j.postcode', 'j.town', 'e.month_year');
+			
+
+			$data = $Query->get();*/
+
+			
+		
+
 
 	}
 
