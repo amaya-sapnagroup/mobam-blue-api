@@ -38,11 +38,13 @@ class PasswordResetRequest extends Notification implements ShouldQueue
         $url = url(env("REACT_ADMIN_DOMAIN")."#/reset-password/".$this->token );
         //$url = url('/v1/user/password/find/'.$this->token);
         return (new MailMessage)
-            ->subject('Your password reset link')
-            ->line('You are receiving this email because we received a password reset request for your account.')
-            ->line('Click the button below to reset your password.')
-            ->action('Reset Password', url($url))
-            ->line('If you did not request a password reset, no further action is required.');
+            ->subject('Ihr Link zum Zurücksetzen Ihres Passworts')
+            ->greeting('Hallo,')
+            ->line('Sie erhalten diese E-Mail, weil wir eine Anfrage zum Zurücksetzen des Passworts für Ihr Konto erhalten haben.')
+            ->line('Klicken Sie auf die Schaltfläche unten, um Ihr Passwort zurückzusetzen.')
+            ->action('Passwort zurücksetzen', url($url))
+            ->line('Wenn Sie kein Zurücksetzen des Passworts angefordert haben, sind keine weiteren Maßnahmen erforderlich.')
+            ->salutation('Freundliche Grüße');
     }
     /**
     * Get the array representation of the notification.
