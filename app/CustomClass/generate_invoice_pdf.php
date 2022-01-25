@@ -281,7 +281,7 @@ class generate_invoice_pdf extends Fpdf
      * -- month: month in format MM
      * -- year: year in format YYYY
      * -- jugen_data: StdClass object containing jugendamt details
-     * -- case_data: StdClass object containing case details (stammdaten table)
+     * -- case_data: StdClass object containing case details (stammdaten table): case_name, postcode
      */
     function printData($params)
     {
@@ -354,32 +354,41 @@ class generate_invoice_pdf extends Fpdf
                     //generate the Invoice number and print
                     if ($params['year'] >= 2008){
                         $this->SetXY($this->x, $this->y +1);
-                        $this->setStyle("black", "white", '', 9);
-                        $total = "99.99";
-                        $this->printSmallBoxes("Rechnungsnummer: ".InvoiceNumber::generate_invoice_number($params['month'],$params['year'],((isset($params['case_data']))? $params['case_data']->case_name : "" ),$params['case_id'],1,$params['actual_judge'],$total), $this->x, $this->y+6, 80, "L", 0);
+                        $this->setStyle("red", "white", '', 9);
+                        $total = "00.00"; // pending
+                        $this->printSmallBoxes("Rechnungsnummer: (TOTAL PENDING) ".InvoiceNumber::generate_invoice_number($params['month'],$params['year'],((isset($params['case_data']))? $params['case_data']->case_name : "" ),$params['case_id'],1,$params['actual_judge'],$total), $this->x, $this->y+6, 80, "L", 0);
                     }
                     
 
                     // Abrechnung
                     $this->SetXY($this->x, $this->y +1);
-                    $this->setStyle("black", "white", '', 9,'B');
-                    $this->printSmallBoxes("Abrechnung XXXXX", $this->x, $this->y, 80, "L", 0);
+                    $this->setStyle("red", "white", '', 9,'B');
+                    $this->printSmallBoxes("Abrechnung PENDING due to variable table", $this->x, $this->y, 80, "L", 0);
 
                     // Case details table
-                    $this->SetXY($this->x, $y_after_company_address+4);
-                    $this->setStyle("black", "white", '', 9,'');
-                    $this->SetTableBorder(false);
-                    $this->SetWidths(array(105,5,55));
-                    $this->SetAligns(array('R','L',"L"));
-                    $this->Row(array("Betreuter:"," ","Case name"));
-                    $this->Row(array("Wohnort:"," ","Case postcode"));
-                    $this->Row(array("Fahrstrecke:"," ","XX km"));
-                    $this->Row(array("Wirtschaftlicher Bearbeiter:"," ","amdName"));
-                    $this->Row(array("ASD:"," ","asd name"));
-                    $this->Row(array("Betreuer:"," ","betreuer name"));            
-                    $this->Row(array(" "," ","co_worker_name"));           
-                    $this->Row(array("Abrechnungszeitraum:"," ","month"));
-                    $this->Row(array("Beginn:"," ","start_date"));
+                    if ((isset($params['case_data'])) && (is_object($params['case_data']))) {
+                        $this->SetXY($this->x, $y_after_company_address+4);
+                        $this->setStyle("black", "white", '', 9,'');
+                        $this->SetTableBorder(false);
+                        $this->SetWidths(array(105,5,55));
+                        $this->SetAligns(array('R','L',"L"));
+                        $this->Row(array("Betreuter:"," ",$params['case_data']->case_name));
+                        if (isset($params['case_data']->postcode)) $this->Row(array("Wohnort:"," ",$params['case_data']->postcode));
+                        
+                        // kms - this is not properly done as in monthly kms data is not used from monthy_judge_kmselect
+                        if ($params['jugen_data']->km_selecttick == 1){
+                            $this->setStyle("red", "white", '', 9,'');
+                            $this->Row(array("Fahrstrecke:"," ",$params['case_data']->km_entry." km"));
+                        }
+                        
+                        $this->Row(array("Wirtschaftlicher Bearbeiter:"," ","amdName"));
+                        $this->Row(array("ASD:"," ","asd name"));
+                        $this->Row(array("Betreuer:"," ","betreuer name"));            
+                        $this->Row(array(" "," ","co_worker_name"));           
+                        $this->Row(array("Abrechnungszeitraum:"," ","month"));
+                        $this->Row(array("Beginn:"," ","start_date"));
+                    }
+                    
 
                     // some more case details
                     $this->setStyle("black", "white", '', 9,'B');

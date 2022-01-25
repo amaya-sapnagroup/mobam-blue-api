@@ -286,8 +286,26 @@ class InvoiceController extends Controller
 		// get all data needed for the pdf
 		//SELECT j.name, j.address, j.postcode, j.town, e.month_year from entries as e inner join stammdaten as s on (s.id = e.case_id) left join jugendamt as j on s.jugendamt_id=j.name1 where e.month_year='11-2020' and s.mod_check = 0 and e.case_id=2420
 		
+
+		/*$Query = DB::table('stammdaten as s');
+		$Query->leftJoin('entries as e','s.id','=','e.case_id');
+		$Query->join('jugendamt as j','e.entry_judge','=','j.id');
+		$Query->where('s.mod_check',(($integration) ? 1 : 0));
+		if (isset($request['first_month'])){
+			$Query->where('e.month_year','=',$request['first_month']);
+		}
+		if ($case_id > 0){
+			$Query->where('s.id','=',$case_id);
+		}
+		$Query->groupBy('j.id');
+		$Query->havingRaw('entry_count>0 and (sum_hours_none>0 or sum_hours>0)');
+		$Query->orderBy('j.name','ASC');
+		$Query->selectRaw("distinct(j.id), j.name , COUNT(e.id) as entry_count , SUM(REPLACE (e.hours, ',','.')) as sum_hours, SUM(REPLACE (total_hours_1, ',','.')) as sum_hours_none,	s.jugendamt_id, e.month_year");
+		$jugen = $Query->get();*/
+		
+		// office details
 		$Query = DB::table('jugendamt as j');
-		$Query->select('j.name', 'j.address', 'j.postcode', 'j.town');
+		$Query->select('j.name', 'j.address', 'j.postcode', 'j.town','j.km_selecttick');
 		$Query->where('j.id',$the_judge_id);
 		$Query->where('j.active',1);
 		$jugen_data = $Query->first();
@@ -296,15 +314,25 @@ class InvoiceController extends Controller
 			return response(['message' => 'FAILURE','reason' =>'Empty jugen data'  ], 201);
 		}
 
+		// case details
 		if ($case_id > 0){
 			$Query = DB::table('stammdaten as s');
-			$Query->select('s.case_name', 's.postcode');
+			$Query->select('s.case_name', 's.postcode','s.km_entry');
 			$Query->where('s.id',$case_id);
 			$case_data = $Query->first();
 		}else{
 			return response(['message' => 'FAILURE','reason' =>'Empty case data'  ], 201);
 		}
 		
+		// total calculated -PENDING
+		$current_date_judge = date("Y-m-d",mktime (0,0,0,$month  ,1,$year));	
+		$date_aug_2020 = date("Y-m-d",mktime (0,0,0,07,31,2020));	
+		//$date_dec_2020 = date("Y-m-d",mktime (0,0,0,12,31,2020));	
+		//$date_nov_2021 = date("Y-m-d",mktime (0,0,0,10,30,2021));
+		//if($the_judge_id == 16 && $current_date_judge < $date_aug_2020){
+			//$total = (($satz_value*$month_hours)+($km_value*$total_km)+($handgeld_value));
+		//}
+
 		
 		//Log::info($Query->toSql());
 		//if ($this->log_sqls) Log::info((DB::getQueryLog()));
