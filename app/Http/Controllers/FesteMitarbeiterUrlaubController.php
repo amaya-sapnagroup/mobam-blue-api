@@ -231,27 +231,39 @@ class FesteMitarbeiterUrlaubController extends Controller
 		{
 			if($data['fester'] == 2){
 				$color = "#FF0000";
+				$half_day = "";
 				if($data['last_half'] == 1){
 					$color = "#FF4D4D";
+					$half_day = " (HD)";
 				}
 				
 				if($data['first_half'] == 1){
 					$color = "#FF4D4D";
+					$half_day = " (HD)";
 				}
+				$color ='rgb(190 32 32)';
+				$backgroundcolor ='rgb(255, 0, 0, 0.3)';
 		    }else{
 				$color = "#FF4162";
+				$half_day = "";
 				if($data['last_half'] == 1){
 					$color = "#FFA7B6";
+					$half_day = " (HD)";
 				}
 				
 				if($data['first_half'] == 1){
 					$color = "#FFA7B6";
+					$half_day = " (HD)";
 				}
+				$color ='rgb(208 135 0)';
+				$backgroundcolor ='rgb(255, 165, 0, 0.3)';
 			}
-			$dropdown_data[$data['id']]['title'] =	$data['uname'];	
+			$half_day = "";
+			$dropdown_data[$data['id']]['title'] =	$data['uname'].$half_day;	
 			$dropdown_data[$data['id']]['from_date'] =	$data['from_date'];	
 			$dropdown_data[$data['id']]['to_date'] =	$data['to_date'];	
-			$dropdown_data[$data['id']]['color'] = $color;	
+			$dropdown_data[$data['id']]['color'] = $color;
+			$dropdown_data[$data['id']]['backgroundcolor'] = $backgroundcolor;
 			$dropdown_data[$data['id']]['user_id'] = $data['user_id'];	
 		}
 		
