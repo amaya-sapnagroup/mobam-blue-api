@@ -177,14 +177,18 @@ class HolidaysController extends Controller
 		foreach($data_array as $k1=>$data)
 		{
 			$color = "#0000FF";
+			$half_day = "";
 			if($data['half_day'] == 1){
 				$color = "#4D4DFF";	
+				$half_day = " (HT)";
 			}
-			
-			$dropdown_data[$data['id']]['title'] =	$data['event'];	
+			$color ='rgb(27 106 62)';
+			$backgroundcolor ='rgb(60, 179, 113, 0.3)';
+			$dropdown_data[$data['id']]['title'] =	$data['event'].$half_day;	
 			$dropdown_data[$data['id']]['from_date'] =	$data['holiday'];	
 			$dropdown_data[$data['id']]['to_date'] =	$data['holiday'];	
 			$dropdown_data[$data['id']]['color'] =	$color;	
+			$dropdown_data[$data['id']]['backgroundcolor'] =	$backgroundcolor;	
 			$dropdown_data[$data['id']]['user_id'] = $data['user_id'];	
 		}
 		
