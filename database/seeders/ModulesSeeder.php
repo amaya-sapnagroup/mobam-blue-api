@@ -167,7 +167,7 @@ class ModulesSeeder extends Seeder
 						'status'=> 1
 					],
 					[ 
-						'name' => 'Role',
+						'name' => 'Rollen',
 						'webpath' => '/settings/UserRole/List',
 						'modulepath' => '/settings/UserRole',
 						'icon' => 'user-cog',
