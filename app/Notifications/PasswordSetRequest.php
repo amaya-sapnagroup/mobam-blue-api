@@ -39,13 +39,15 @@ class PasswordSetRequest extends Notification implements ShouldQueue
      {
         $url = url(env("REACT_ADMIN_DOMAIN")."#/reset-password/".$this->token );//url('/v1/user/password/find/'.$this->token);
         return (new MailMessage)
-			->subject('Your password set link')
-            ->line('Hi '.$this->name.'!')
-            ->line('Your account has been created successfully.')
-            ->line('login.......')
-            ->line($this->email)
-            ->action('Click here to set your password', url($url));
+			->subject('Ihr Link zur Vergabe Ihres Passworts')
+            ->greeting('Hallo '.$this->name.',')
+            ->line('Sie erhalten diese E-Mail, weil Ihnen ein Account für Sie eingerichtet wurde. Ihr Benutzername lautet: '.$this->email)
+            ->line('Bitte klicken Sie auf die Schaltfläche unten, um erstmalig Ihr Passwort zu vergeben.')
+            ->action('Passwort setzen', url($url))
             // ->line('This link is valid for 2 days. After it expires, you can request a new one.');
+            ->salutation("\r\n\r\n Freundliche Grüße,  \r\n Ihr Team von Mobam ");
+
+
     }
     /**
     * Get the array representation of the notification.
