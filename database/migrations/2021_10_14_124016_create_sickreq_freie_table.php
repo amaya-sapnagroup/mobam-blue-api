@@ -22,7 +22,7 @@ class CreateSickreqFreieTable extends Migration
             $table->date('to_date')->nullable();
             $table->tinyInteger('first_half');
             $table->tinyInteger('last_half');
-            $table->float('total_days')->default(1);
+            $table->float('total_days')->default(1.00);
             $table->integer('type')->default(0);
             $table->bigInteger('created_by')->default(0)->index();
             $table->bigInteger('updated_by')->default(0)->index();
