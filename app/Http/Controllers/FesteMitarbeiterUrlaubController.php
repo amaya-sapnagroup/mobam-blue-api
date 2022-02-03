@@ -234,12 +234,12 @@ class FesteMitarbeiterUrlaubController extends Controller
 				$half_day = "";
 				if($data['last_half'] == 1){
 					$color = "#FF4D4D";
-					$half_day = " (HD)";
+					$half_day = " (HT)";
 				}
 				
 				if($data['first_half'] == 1){
 					$color = "#FF4D4D";
-					$half_day = " (HD)";
+					$half_day = " (HT)";
 				}
 				$color ='rgb(190 32 32)';
 				$backgroundcolor ='rgb(255, 0, 0, 0.3)';
@@ -248,17 +248,17 @@ class FesteMitarbeiterUrlaubController extends Controller
 				$half_day = "";
 				if($data['last_half'] == 1){
 					$color = "#FFA7B6";
-					$half_day = " (HD)";
+					$half_day = " (HT)";
 				}
 				
 				if($data['first_half'] == 1){
 					$color = "#FFA7B6";
-					$half_day = " (HD)";
+					$half_day = " (HT)";
 				}
 				$color ='rgb(208 135 0)';
 				$backgroundcolor ='rgb(255, 165, 0, 0.3)';
 			}
-			$half_day = "";
+			// $half_day = "";
 			$dropdown_data[$data['id']]['title'] =	$data['uname'].$half_day;	
 			$dropdown_data[$data['id']]['from_date'] =	$data['from_date'];	
 			$dropdown_data[$data['id']]['to_date'] =	$data['to_date'];	
