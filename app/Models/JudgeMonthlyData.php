@@ -18,6 +18,6 @@ class JudgeMonthlyData extends Model implements AuthenticatableContract, Authori
     use HasApiTokens, Authenticatable, Authorizable, HasFactory, Notifiable;
 	protected $table = 'judge_monthly_deta';
 	protected $fillable = [
-        'case_id','date_from','judge','judgeAsd','admin_id'
+        'user_id','date_from','judge','judgeAsd','admin_id'
     ];
 }
