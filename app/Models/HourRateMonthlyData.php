@@ -16,7 +16,7 @@ use Carbon\Carbon;
 class HourRateMonthlyData extends Model implements AuthenticatableContract, AuthorizableContract
 {
     use HasApiTokens, Authenticatable, Authorizable, HasFactory, Notifiable;
-	protected $table = 'hour_rate_monthly_data';
+	protected $table = 'hour_rate_monthly_deta';
 	protected $fillable = [
         'case_id','date_from','user_name','hourly_rate','admin_id'
     ];

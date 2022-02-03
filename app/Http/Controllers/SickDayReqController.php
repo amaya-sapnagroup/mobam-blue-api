@@ -37,7 +37,7 @@ class SickDayReqController extends Controller
 	public function list(Request $request)
 	{
 		
-		$Query				=	SickDay::query()->join('users','users.id', '=', 'sickreq_freies.user_id')->where('sickreq_freies.status',1);//->where('deleted_at', NULL);
+		$Query				=	SickDay::query()->join('users','users.id', '=', 'sickday_req.user_id')->where('sickday_req.status',1);//->where('deleted_at', NULL);
 		
 		$request['showLeaves']	=	trim($request['showLeaves']);
 		if($request['showLeaves'])
@@ -68,7 +68,7 @@ class SickDayReqController extends Controller
 		$request['user_id']	=	trim($request['user_id']);
 		if($request['user_id'])
 		{
-			$Query->where('sickreq_freies.user_id', 'LIKE', "{$request['user_id']}%");
+			$Query->where('sickday_req.user_id', 'LIKE', "{$request['user_id']}%");
 		}
 		
 		$request['from_date']	=	trim($request['from_date']);
@@ -96,9 +96,9 @@ class SickDayReqController extends Controller
 			$Query->where('last_half', 'LIKE', "%{$request['Lasthalf']}%");
 		}
 		
-		$total_data				=	$Query->get(DB::raw('count(sickreq_freies.id) as count_records'));
+		$total_data				=	$Query->get(DB::raw('count(sickday_req.id) as count_records'));
 
-		$sum_total_days			=	$Query->get(DB::raw('sum(sickreq_freies.total_days) as sum_total_days'));
+		$sum_total_days			=	$Query->get(DB::raw('sum(sickday_req.total_days) as sum_total_days'));
 		
 		// $reorder_by			=	$request['OrderBy'];
 		$request['Order']		=	(isset($request['Order']) && $request['Order']=='DESC')?'DESC':'ASC';
@@ -111,7 +111,7 @@ class SickDayReqController extends Controller
 		}
 		else
 		{
-			$Query->orderBy('sickreq_freies.user_id', 'asc');
+			$Query->orderBy('sickday_req.user_id', 'asc');
 			//$Query->orderBy('first_name', 'asc');
 		}
 		
@@ -120,7 +120,7 @@ class SickDayReqController extends Controller
 		$Query->offset(($page-1) * $page_limit)->limit($page_limit);
 		
 		// Get the results and return them.
-		$Query->selectRaw('sickreq_freies.*,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as uname');
+		$Query->selectRaw('sickday_req.*,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as uname');
 		
 		$data_array									=	$Query->get();
 		
@@ -166,10 +166,10 @@ class SickDayReqController extends Controller
 
 
 		//$data 					= 	SickDay::find($input['GID']);
-		$data = SickDay::query()->join('users','users.id','=','sickreq_freies.user_id')
-		->where("sickreq_freies.id",$input['GID'])
+		$data = SickDay::query()->join('users','users.id','=','sickday_req.user_id')
+		->where("sickday_req.id",$input['GID'])
 		->orderBy('users.first_name', 'asc')
-		->selectRaw('sickreq_freies.*,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as users_name')
+		->selectRaw('sickday_req.*,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as users_name')
 		->get();
 		$view_data				=	NULL;
 		if($data)
@@ -213,9 +213,9 @@ class SickDayReqController extends Controller
 	public function sickDropDownList(Request $request)
 	{
 		//$Query				=	SickDay::where('status', 1);
-		$Query				=	SickDay::query()->join('users','users.id', '=', 'sickreq_freies.user_id')->where([['sickreq_freies.status','=',1],['sickreq_freies.approved','=',1],['users.fester','=',2]]);//->where('deleted_at', NULL);
+		$Query				=	SickDay::query()->join('users','users.id', '=', 'sickday_req.user_id')->where([['sickday_req.status','=',1],['sickday_req.approved','=',1],['users.fester','=',2]]);//->where('deleted_at', NULL);
 		$Query->orderBy('user_id', 'asc');
-		$Query->selectRaw('sickreq_freies.*,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as uname');
+		$Query->selectRaw('sickday_req.*,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as uname');
 		// Get the results and return them.
 		$data_array		=	$Query->get();
 		
@@ -316,7 +316,7 @@ class SickDayReqController extends Controller
 
 	public function yearDropDownList(Request $request)
 	{
-		$Query	=	SickDay::query()->join('users','users.id', '=', 'sickreq_freies.user_id')->where([['sickreq_freies.status','=',1],['sickreq_freies.approved','=',1]
+		$Query	=	SickDay::query()->join('users','users.id', '=', 'sickday_req.user_id')->where([['sickday_req.status','=',1],['sickday_req.approved','=',1]
 		]);//->where('deleted_at', NULL);
 		$Query->selectRaw('to_date,substr(to_date,1, 4) as year');
 		$Query->orderBy('to_date', 'desc');

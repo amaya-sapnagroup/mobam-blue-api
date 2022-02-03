@@ -16,10 +16,10 @@ class CreateJugendamtTable extends Migration
         Schema::create('jugendamt', function (Blueprint $table) {
 			$table->increments('id')->index;
             $table->string('name')->unique()->index;
-            $table->string('address');
-            $table->string('postcode');
-            $table->string('town');
-            $table->string('tel_office');
+            $table->string('address')->nullable();
+            $table->string('postcode')->nullable();
+            $table->string('town')->nullable();
+            $table->string('tel_office')->nullable();
             $table->string('fax');
             $table->string('comments');
             $table->string('satz');
@@ -28,7 +28,7 @@ class CreateJugendamtTable extends Migration
             $table->string('name1')->unique()->index;
             $table->tinyInteger('mod_check');
             $table->tinyInteger('km_selecttick');
-            $table->tinyInteger('active');
+            $table->tinyInteger('active')->default(1);
             $table->timestamps();
         });
     }

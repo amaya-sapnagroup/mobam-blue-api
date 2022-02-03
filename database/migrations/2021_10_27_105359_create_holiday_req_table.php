@@ -15,10 +15,10 @@ class CreateHolidayReqTable extends Migration
     {
         Schema::create('holiday_req', function (Blueprint $table) {
             $table->id()->index;
-            $table->integer('user_id');
+            $table->integer('user_id')->index();
             $table->string('approved');
-            $table->date('from_date');
-            $table->date('to_date');
+            $table->date('from_date')->nullable();
+            $table->date('to_date')->nullable();
             $table->tinyInteger('first_half')->default(0);
             $table->tinyInteger('last_half')->default(0);
             $table->float('total_days');
