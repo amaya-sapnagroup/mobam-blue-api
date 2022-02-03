@@ -13,9 +13,9 @@ class CreateMabMonthlyDataTable extends Migration
      */
     public function up()
     {
-        Schema::create('mab_monthly_data', function (Blueprint $table) {
+        Schema::create('mab_monthly_deta', function (Blueprint $table) {
             $table->increments('id')->index;
-            $table->integer('case_id');
+            $table->integer('user_id')->default(0);
             $table->date('date_from')->nullable();
             $table->integer('mab');
             $table->integer('admin_id');
@@ -30,6 +30,6 @@ class CreateMabMonthlyDataTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('mab_monthly_data');
+        Schema::dropIfExists('mab_monthly_deta');
     }
 }

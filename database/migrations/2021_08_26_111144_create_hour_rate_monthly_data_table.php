@@ -13,9 +13,9 @@ class CreateHourRateMonthlyDataTable extends Migration
      */
     public function up()
     {
-        Schema::create('hour_rate_monthly_data', function (Blueprint $table) {
+        Schema::create('hour_rate_monthly_deta', function (Blueprint $table) {
             $table->increments('id')->index;
-            $table->integer('case_id');
+            $table->integer('user_id')->default(0);
             $table->date('date_from')->nullable();
             $table->string('user_name');
             $table->decimal('hourly_rate',10,2);
@@ -31,6 +31,6 @@ class CreateHourRateMonthlyDataTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('hour_rate_monthly_data');
+        Schema::dropIfExists('hour_rate_monthly_deta');
     }
 }

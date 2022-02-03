@@ -16,8 +16,8 @@ use Carbon\Carbon;
 class MabMonthlyData extends Model implements AuthenticatableContract, AuthorizableContract
 {
     use HasApiTokens, Authenticatable, Authorizable, HasFactory, Notifiable;
-	protected $table = 'mab_monthly_data';
+	protected $table = 'mab_monthly_deta';
 	protected $fillable = [
-        'case_id', 'date_from','mab','admin_id'
+        'user_id', 'date_from','mab','admin_id'
     ];
 }

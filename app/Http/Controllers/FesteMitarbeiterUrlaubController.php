@@ -428,13 +428,13 @@ class FesteMitarbeiterUrlaubController extends Controller
 
 		//
 
-		$Query = SickDay::query()->join('users','users.id', '=', 'sickreq_freies.user_id')->where([['sickreq_freies.status','=',1],['sickreq_freies.type','=',0],['sickreq_freies.approved','=',1]
+		$Query = SickDay::query()->join('users','users.id', '=', 'sickday_req.user_id')->where([['sickday_req.status','=',1],['sickday_req.type','=',0],['sickday_req.approved','=',1]
 		]);//->where('deleted_at', NULL);
 
 		$request['id']	=	trim($request['id']);
 		if($request['id']) 
 		{
-			$Query->where('sickreq_freies.id', '!=', $request['id']);
+			$Query->where('sickday_req.id', '!=', $request['id']);
 		}
 
 		$request['fester']	=	trim($request['fester']);
@@ -445,19 +445,19 @@ class FesteMitarbeiterUrlaubController extends Controller
 		$request['user_id']	=	trim($request['user_id']);
 		if($request['user_id'])
 		{
-			$Query->where('sickreq_freies.user_id', '=', $request['user_id']);
+			$Query->where('sickday_req.user_id', '=', $request['user_id']);
 		}
 		$request['startDate']	=	trim($request['startDate']);
 		$request['ToDateShow']	=	trim($request['ToDateShow']);
 		if($request['startDate'])
 		{
 			//$Query->where('holiday_req.from_date', '>=', $request['startDate']);
-			$Query->whereRaw("((sickreq_freies.from_date >= '".$request['startDate']."' AND sickreq_freies.from_date <= '".$request['ToDateShow']."') OR (sickreq_freies.to_date >= '".$request['startDate']."' AND sickreq_freies.to_date <= '".$request['ToDateShow']."') OR ('".$request['startDate']."' between sickreq_freies.from_date and sickreq_freies.to_date) OR ('".$request['ToDateShow']."' between sickreq_freies.from_date and sickreq_freies.to_date))");
+			$Query->whereRaw("((sickday_req.from_date >= '".$request['startDate']."' AND sickday_req.from_date <= '".$request['ToDateShow']."') OR (sickday_req.to_date >= '".$request['startDate']."' AND sickday_req.to_date <= '".$request['ToDateShow']."') OR ('".$request['startDate']."' between sickday_req.from_date and sickday_req.to_date) OR ('".$request['ToDateShow']."' between sickday_req.from_date and sickday_req.to_date))");
 	
 		}
 
 		$Query->orderBy('user_id', 'asc');
-		$Query->selectRaw('sickreq_freies.*,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as uname,users.fester');
+		$Query->selectRaw('sickday_req.*,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as uname,users.fester');
 		// Get the results and return them.
 		$data_array		=	$Query->get();
 		
