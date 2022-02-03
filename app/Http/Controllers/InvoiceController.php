@@ -281,7 +281,7 @@ class InvoiceController extends Controller
 		if (isset($params['judge_id'])){
 			$Query->where('e.entry_judge','=',$params['judge_id']);
 		}		
-		$Query->select('e.id', DB::raw('DATE_FORMAT(e.date, "%d.%m.%Y") as date'),'e.hours','e.total_hours_1','e.km','e.sonstiges','e.entry_type','t.name as entry_name');
+		$Query->select('e.id', DB::raw('DATE_FORMAT(e.date, "%d.%m.%Y") as date'),'e.hours','e.total_hours_1','e.km','e.sonstiges','e.entry_type','t.id as tatig_id','t.name as entry_name');
 		$Query->orderBy('e.date');
 		$entries = $Query->get();
 
@@ -293,6 +293,16 @@ class InvoiceController extends Controller
 			foreach ($entries as $key=>$entry_values){
 				$entry_array[$entry_values->id]['date'] = $entry_values->date; 	
 				$entry_array[$entry_values->id]['hours'] = (isset($entry_values->hours)) ? $entry_values->hours : ( ($entry_values->total_hours_1) ? $entry_values->total_hours_1 : ''); 
+				
+				// special case foe jug=1 where some hours are replaced
+				// this code can be improved if we have a new field in tagig table with a flag
+				if (($params['judge_id'] == 1) && (in_array($entry_values->tatig_id,['Bürotermin','Hausbesuch mit Schwerpunkt Erziehungsberatung','Hausbesuch mit Schwerpunkt Grundversorgung','Hausbesuch - Sonstiges','Begleitung bei Ämtergängen/Institutionen','Begleitung bei - Sonstiges','Ressourcenerschließung innerhalb/außerhalb der Familie','Ressourcenerschließung - Soziale Integration','Ressourcenrschließung - soziale Integration','Ressourcenerschließung - Sonstiges','Freizeitangebote','Hilfeplan / Helferkonferenz','Geplatzter Termin']))){
+					$entry_array[$entry_values->id]['hours'] = str_replace(".15", ".25", $entry_array[$entry_values->id]['hours']);
+					$entry_array[$entry_values->id]['hours'] = str_replace(".30", ".50", $entry_array[$entry_values->id]['hours']);
+					$entry_array[$entry_values->id]['hours'] = str_replace(".45", ".75", $entry_array[$entry_values->id]['hours']);
+				}
+
+				
 				$entry_array[$entry_values->id]['km'] = number_format( (($entry_values->km) ? $entry_values->km : 0), 2, ',', '.'); 
 				if ((isset($entry_values->sonstiges)) && ($entry_values->sonstiges != '')){
 					// for older records entry name is may be saved in sonstiges field
@@ -547,8 +557,12 @@ class InvoiceController extends Controller
 							// PENDING money -> select money from satze
 
 							// monthly_case_km: get the kms charge 
-
-							$params['invoice_type'] = 2; // clarissa to check
+							if ($judge_monthly_data_values->judge == 1){
+								$params['invoice_type'] = 1; // clarissa to check
+							}else{
+								$params['invoice_type'] = 2; // clarissa to check
+							}
+							
 							$params['actual_judge'] = $judge_monthly_data_values->judge;// // clarissa to check for 19;
 							$params['case_id'] = $case_data[$i]->case_id;
 							$params['month'] = $month;

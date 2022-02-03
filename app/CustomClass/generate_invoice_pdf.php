@@ -416,11 +416,11 @@ class generate_invoice_pdf extends Fpdf
                         $this->Row(array("Betreuungszeit","Fachleistungsstundensatz","Gegenstand der Betreuung","Betrag"),array('TB','TB','TB','TB'));
                         $this->setStyle("black", "white", '', 9,'');
                         $this->SetXY($this->x-20, $this->y);
-                        $this->Row(array("month_hours_dis","satz","case_name","XXX"));
-                        $this->SetXY($this->x-20, $this->y);
+                        $this->Row(array($params['entries']['month_hours_total'] ,"satz",$params['case_data']->case_name,"XXX"));
+                        /*$this->SetXY($this->x-20, $this->y);
                         $this->Row(array("total_km_dis","km","Kilometergeld","XXX"));
                         $this->SetXY($this->x-20, $this->y);
-                        $this->Row(array("","","Handgeld","XXX"));
+                        $this->Row(array("","","Handgeld","XXX"));*/
                         $this->SetXY($this->x-20, $this->y+3);
                         $this->Row(array("Gesamtbetreuungsaufwand","","","XXX"),array('TB','TB','TB','TB'));
 
