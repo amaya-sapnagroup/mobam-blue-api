@@ -14,7 +14,7 @@ App::setLocale('de');
 | and give it the Closure to call when that URI is requested.
 |
 */
-$router->get('/v1/invoice_pdf_generate4','InvoiceController@pdf_generate');
+//$router->get('/v1/invoice_pdf_generate4','InvoiceController@pdf_generate');
 $router->get('/', function () use ($router) {
 	
 	return "404";
@@ -41,14 +41,14 @@ $router->group(['middleware' => 'cors'], function () use ($router) {
 
 	
 	
-	Route::get('/v1/invoice_pdf_generate2', function (Codedge\Fpdf\Fpdf\Fpdf $fpdf) {
+	/*Route::get('/v1/invoice_pdf_generate2', function (Codedge\Fpdf\Fpdf\Fpdf $fpdf) {
 
 		$fpdf->AddPage();
 		$fpdf->SetFont('Courier', 'B', 18);
 		$fpdf->Cell(50, 25, 'Hello World!');
 		$fpdf->Output('D');
 	
-	});
+	});*/
 });
 
 

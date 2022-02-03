@@ -255,6 +255,68 @@ class InvoiceController extends Controller
 		return $return_data;
 	}
 
+	/**
+	 * case_id - case id
+	 * month_id - MM-YYYY
+	 * tatig - entry type
+	 * two_tasks - not sure
+	 * actual_judge - JUdg ID
+	 */
+
+	function get_invoice_entries($params){
+
+		/* 
+		select e.id, DATE_FORMAT(e.date, "%d.%m.%Y") as date, e.hours
+		from entries as e
+		left join tatig as t on (e.entry_type=t.id)
+		where e.case_id= and e.month_year= and e.entry_judge
+		order by e.date
+		*/
+		$Query = DB::table('entries as e');
+		$Query->leftJoin('tatig as t','e.entry_type','=','t.id');		
+		$Query->where('e.case_id',$params['case_id']);
+		if (isset($params['month_id'])){
+			$Query->where('e.month_year','=',$params['month_id']);
+		}
+		if (isset($params['judge_id'])){
+			$Query->where('e.entry_judge','=',$params['judge_id']);
+		}		
+		$Query->select('e.id', DB::raw('DATE_FORMAT(e.date, "%d.%m.%Y") as date'),'e.hours','e.total_hours_1','e.km','e.sonstiges','e.entry_type','t.name as entry_name');
+		$Query->orderBy('e.date');
+		$entries = $Query->get();
+
+		$entry_array = [];
+		$return_array = [];
+		$month_hours_total = 0;
+		$month_km_total = 0;
+		if ((isset($entries)) && is_object($entries) && (count($entries))){
+			foreach ($entries as $key=>$entry_values){
+				$entry_array[$entry_values->id]['date'] = $entry_values->date; 	
+				$entry_array[$entry_values->id]['hours'] = (isset($entry_values->hours)) ? $entry_values->hours : ( ($entry_values->total_hours_1) ? $entry_values->total_hours_1 : ''); 
+				$entry_array[$entry_values->id]['km'] = number_format( (($entry_values->km) ? $entry_values->km : 0), 2, ',', '.'); 
+				if ((isset($entry_values->sonstiges)) && ($entry_values->sonstiges != '')){
+					// for older records entry name is may be saved in sonstiges field
+					$entry_array[$entry_values->id]['entry_name'] = $entry_values->sonstiges; 
+				}else if (!$entry_values->entry_name) {
+					// if the entry name is not found then we will find out from the entry type
+					if ($entry_values->entry_type == -1){
+						$entry_array[$entry_values->id]['entry_name'] = "Sonstiges";
+					}else{
+						$entry_array[$entry_values->id]['entry_name'] = "Nicht abrechenbar";
+					}
+				}else if ($entry_values->entry_name){
+					$entry_array[$entry_values->id]['entry_name'] = $entry_values->entry_name;
+				}
+				$month_hours_total += (float) str_replace(",",".",$entry_array[$entry_values->id]['hours']);
+				$month_km_total += (float) str_replace(",",".",$entry_array[$entry_values->id]['km']);
+
+			}
+		}
+		$return_array['entry_array'] 		= $entry_array;
+		$return_array['month_hours_total'] 	= number_format($month_hours_total, 2, ',', '.');
+		$return_array['month_km_total'] 	= number_format($month_km_total, 2, ',', '.');
+		return $return_array;
+	}
 
 
 
@@ -476,64 +538,62 @@ class InvoiceController extends Controller
 
 						// get the co_worker_id and co_worker_id2 from cases table + admin 
 
-
+						// In old system there was a special case for judge=1 but couldnt understand whats different except the hours changes
 						// when Jugendamt" = "Stadtjugendamt Bamberg" -- Rechnung Stadt" (invoice), Stundenzettel Stadt" (time sheet)
-						if ($judge_monthly_data_values->judge == 1){
+						//if ($judge_monthly_data_values->judge == 1){
 							// Pending
-						}else{
+						//}else{
 							// PENDING handgeld -> select money from handgeld for a case + month-year
 							// PENDING money -> select money from satze
 
 							// monthly_case_km: get the kms charge 
-						}
 
+							$params['invoice_type'] = 2; // clarissa to check
+							$params['actual_judge'] = $judge_monthly_data_values->judge;// // clarissa to check for 19;
+							$params['case_id'] = $case_data[$i]->case_id;
+							$params['month'] = $month;
+							$params['year'] = $year;						
+							$params['case_data'] = $case_data[$i];
+							$params['ignore_kunde'] = 0; // this we need to fetch from monthly_case_ignorekunde
+							$params['ansprechpartner_name'] = $judge_monthly_data_values->asdName; // this we need to fetch from monthly_case_ignorekunde
+							//$params['betreuer'] =  $betreuer; // need to also get hoursly betreuer
 
-						$params['invoice_type'] = 2; // clarissa to check
-						$params['actual_judge'] = $judge_monthly_data_values->judge;// // clarissa to check for 19;
-						$params['case_id'] = $case_data[$i]->case_id;
-						$params['month'] = $month;
-						$params['year'] = $year;						
-						$params['case_data'] = $case_data[$i];
-						$params['ignore_kunde'] = 0; // this we need to fetch from monthly_case_ignorekunde
-						$params['ansprechpartner_name'] = $judge_monthly_data_values->asdName; // this we need to fetch from monthly_case_ignorekunde
-						//$params['betreuer'] =  $betreuer; // need to also get hoursly betreuer
-
-						if ($judge_monthly_data_values->judge == 2){
-							// pending
-							/*if($variable=="Betreutes Wohnen"){
-								$params['other_hours'] = 1;
+							if ($judge_monthly_data_values->judge == 2){
+								// pending
+								/*if($variable=="Betreutes Wohnen"){
+									$params['other_hours'] = 1;
+								}else{
+									// call
+									$params['other_hours'] = 0;								
+								}*/
+								$params['other_hours'] = 0;
 							}else{
-								// call
-								$params['other_hours'] = 0;								
-							}*/
-							$params['other_hours'] = 0;
-						}else{
-							$params['other_hours'] = 0;
-							//$entry_data_values = get_invoice_entries($fall_id, $month, 0, 0, $actual_judge);				
-							//$pdf->print_data(        2, 0, $fall_id, $case_name, $betreuer, $asd, $month_id, $variable, $satz, $entry_data_values[1], $get_month_value[$month1[0]], $entry_data_values[0], $co_worker_name, $co_worker_name2, $handgeld, $km, $money, $total_handgeld, $total_km_entry, $postcode, $km_entry, $entry_data_values[2], $j_name, $j_address, $j_postcode, $j_town, $actual_judge, $actual_judge,$show_in_km_entry,$ignore_kunde);	 
-						}
+								$params['other_hours'] = 0;
+								//$entry_data_values = get_invoice_entries($fall_id, $month, 0, 0, $actual_judge);				
+								//$pdf->print_data(        2, 0, $fall_id, $case_name, $betreuer, $asd, $month_id, $variable, $satz, $entry_data_values[1], $get_month_value[$month1[0]], $entry_data_values[0], $co_worker_name, $co_worker_name2, $handgeld, $km, $money, $total_handgeld, $total_km_entry, $postcode, $km_entry, $entry_data_values[2], $j_name, $j_address, $j_postcode, $j_town, $actual_judge, $actual_judge,$show_in_km_entry,$ignore_kunde);	 
+							}
+							
+							$params['entries'] = $this->get_invoice_entries(array(
+								'case_id' => $case_data[$i]->case_id,
+								'month_id' => $month_id,
+								'judge_id' => $judge_monthly_data_values->judge));
+
+							$this->fpdf->printData($params);
+						//}
+
+
 						
-						$this->fpdf->printData($params);
 
 					}
 					
-						
-
-					
-						
-							
-
-							
-
-						
 					
 				}else{
 					// coding pending
 				}
 
-				/*if ($i < ($total_Cases-1)){
+				if ($i < ($total_Cases-1)){
 					$this->fpdf->AddPage("P", 'A4');
-				}*/
+				}
 			}			
 			
 	
@@ -551,28 +611,10 @@ class InvoiceController extends Controller
 			return response(['message' => 'FAILURE'  ], 201);
 		}
 		
-		
-
-			/*$Query = DB::table('entries as e');
-			$Query->join('stammdaten as s','s.id','=','e.case_id');
-			$Query->join('jugendamt as j','e.entry_judge','=','j.id');
-			if ($case_id > 0){
-				$Query->where('e.case_id','=',$case_id);
-			}
-			if (isset($month_id)){
-				$Query->where('e.month_year','=',$month_id);
-			}
-			$Query->where('s.mod_check','=',(($integration) ? 1 : 0));
-			$Query->select('j.name', 'j.address', 'j.postcode', 'j.town', 'e.month_year');
-			
-
-			$data = $Query->get();*/
-
-			
-		
-
 
 	}
+
+	
 
 	public function download_invoice(Request $request)
 	{

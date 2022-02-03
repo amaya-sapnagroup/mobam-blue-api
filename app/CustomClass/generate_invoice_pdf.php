@@ -427,7 +427,7 @@ class generate_invoice_pdf extends Fpdf
                         if($params['case_data']->jugendamt_name=="Stadtjugendamt Bamberg Beispiel"){
                             $this->printSmallBoxes("Die Stundenaufstellung entnehmen Sie bitte der Anlage der Rechnung.", $this->x-20, $this->y+5, 180, "L", 0);
                         }else{
-                            $this->printSmallBoxes("Die Stundenaufstellung entnehmen Sie bitte der Anlage der Rechnung. Die Richtigkeit der geleisteten Stunden wird durch die Leitung bestätigt.", $this->x-20, $this->y+5, 180, "L", 0);
+                            $this->printSmallBoxes(utf8_decode("Die Stundenaufstellung entnehmen Sie bitte der Anlage der Rechnung. Die Richtigkeit der geleisteten Stunden wird durch die Leitung bestätigt."), $this->x-20, $this->y+5, 180, "L", 0);
                         }
                         $this->setStyle("red", "white", '', 9,'B');
                         $this->printSmallBoxes(utf8_decode("Bitte überweisen Sie den Betrag in Höhe von TOTAL xxxx"), $this->x-20, $this->y, 180, "L", 0);
@@ -529,8 +529,8 @@ class generate_invoice_pdf extends Fpdf
                         }else{
                             $this->setStyle("black", "white", '', 9,'B');                        
                             $this->printSmallBoxes("Anlage zur Abrechnung", $this->x-20, $this->y, 180, "L", 0);
-                            $this->setStyle("red", "white", '', 9,'');
-                            $this->printSmallBoxes("Month and case name", $this->x-20, $this->y, 180, "L", 0);
+                            $this->setStyle("black", "white", '', 9,'');       
+                            $this->printSmallBoxes(__('months.format_1.'.Str::padLeft($params['month'], 2,"0"))." ".$params['year']." ".$params['case_data']->case_name, $this->x-20, $this->y, 180, "L", 0);
                             $this->setStyle("black", "white", '', 9,'B');
                             $this->printSmallBoxes(utf8_decode("Arbeitseinsätze innerhalb und außerhalb der Familie"), $this->x-20, $this->y+5, 180, "L", 0);
 
@@ -542,28 +542,66 @@ class generate_invoice_pdf extends Fpdf
                             $this->setStyle("black", "white", '', 9,'B');
                             $this->Row(array("Datum",utf8_decode("Tätigkeit"),"Beginn","Ende","Stundenzahl\n(h)","gefahrene\nKilometer (km)"));
 */
-                            // table case 2
-                            $this->SetWidths(array(18,120,25,25));
-                            $this->SetAligns(array('C','C','C','C'));
-                            $this->Row(array("Datum",utf8_decode("Tätigkeit"),"Stundenzahl\n(h)","gefahrene\nKilometer (km)"));
-                            
-                            // Kms column can be hidden as well - > Pending
 
-                            $this->setStyle("black", "white", '', 9,'');
-                            $this->SetXY($this->x-20, $this->y);
-                            $this->SetAligns(array('C','L','C','C'));   
-                            //$this->SetXY($this->x-20, $this->y);                         
-                            for ($c=1; $c<=100; $c++){
-                                //$this->SetXY($this->x-20, $this->y);
-                                $this->Row(array("DATe".$c,"entry_name",'hours','kms' ));
+                            if ((isset($params['entries'])) && is_array($params['entries'])){
+                                // table case 2
+                                $this->SetWidths(array(18,120,25,25));
+                                $this->SetAligns(array('C','C','C','C'));
+                                $this->Row(array("Datum",utf8_decode("Tätigkeit"),"Stundenzahl\n(h)","gefahrene\nKilometer (km)"));
+
+                                // Kms column can be hidden as well - > Pending
+
+                                $this->setStyle("black", "white", '', 9,'');
+                                $this->SetAligns(array('C','L','C','C'));  
+
+                                $first_breakpoint = 40;  
+                                $sec_breakpoint = 0;  
+
+                                $c = 1;
+                                foreach ($params['entries']['entry_array'] as $key=>$entry_values){
+
+                                    $this->SetXY($this->x-20, $this->GetY());
+                                    $this->Row(array($entry_values['date'],$entry_values['entry_name'],$entry_values['hours'],$entry_values['km'] ));
+
+                                    if (($c == $first_breakpoint) || (($sec_breakpoint > 0) && ($c== ($sec_breakpoint + 47)) ) ){
+                                        $sec_breakpoint = $c;
+                                        $this->SetXY($this->GetX()-20, $this->GetY());
+                                        $this->AddPage();
+                                        $this->SetXY($this->GetX()-20, $this->GetY());
+                                        $this->printSmallBoxes(" ", $this->GetX(), $this->GetY(), 180, "L", 0);
+                                    }
+                                    $c++;                                    
+                                }
+
                                 $this->SetXY($this->x-20, $this->y);
-                                /*if ($c == 40){
-                                    $this->SetXY($this->x-20, $this->y);
-                                    $this->AddPage();
-                                    $this->SetXY($this->x-20, $this->y);
-                                }*/
-                                
+                                $this->SetTableBorder(false);
+                                $this->SetWidths(array( (18 + 90 + 15 + 15),25,25));
+                                $this->SetAligns(array('L','C','C'));
+                                $this->setStyle("black", "white", '', 9,'B');
+                                $this->Row(array("Summe",$params['entries']['month_hours_total'],$params['entries']['month_km_total'] ),array('BL','BL','BLR'));	
+
+                                $this->SetAligns(array('C','C','C'));
+                                $this->SetXY($this->x-20, $this->y+10);
+                                $this->Row(array("Honorarstunden Gesamt",' ',$params['entries']['month_hours_total'] ),array('T','T','T'));
+                                $this->SetXY($this->x-20, $this->y);
+                                $this->Row(array("gefahrene Kilometer Gesamt",' ',$params['entries']['month_km_total'] ),array('TB','TB','TB'));
+
                             }
+                            
+                             
+                                             
+                            /*for ($c=1; $c<=300; $c++){
+                                $this->SetXY($this->x-20, $this->GetY());
+                                $this->Row(array("DATe".$c,"entry_name",'hours','kms' ));
+                                if (($c == $first_breakpoint) || (($sec_breakpoint > 0) && ($c== ($sec_breakpoint + 47)) ) ){
+                                    $sec_breakpoint = $c;
+                                    $this->SetXY($this->GetX()-20, $this->GetY());
+                                    $this->AddPage();
+                                    $this->SetXY($this->GetX()-20, $this->GetY());
+                                    $this->printSmallBoxes(" ", $this->GetX(), $this->GetY(), 180, "L", 0);
+                                }
+                                
+                            }*/
                             
 
 /*
