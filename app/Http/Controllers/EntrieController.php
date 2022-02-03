@@ -211,7 +211,7 @@ class EntrieController extends Controller
 				}
 				$variable->save();
 				
-				$data 	= JudgeMonthlyData::query()->leftJoin('jugendamt','jugendamt.id', '=', 'judge_monthly_data.judge')->leftJoin('ansprechpartner','ansprechpartner.id', '=', 'judge_monthly_data.judgeAsd')->where("judge_monthly_data.case_id",$input['case_id'])->selectRaw('jugendamt.id as entry_judge')->get();
+				$data 	= JudgeMonthlyData::query()->leftJoin('jugendamt','jugendamt.id', '=', 'judge_monthly_deta.judge')->leftJoin('ansprechpartner','ansprechpartner.id', '=', 'judge_monthly_deta.judgeAsd')->where("judge_monthly_deta.case_id",$input['case_id'])->selectRaw('jugendamt.id as entry_judge')->get();
 				if($data){
 					foreach($data as $k1=>$data1){
 						$entry_judge = $data1['entry_judge'];
@@ -262,7 +262,7 @@ class EntrieController extends Controller
 			    }else{
 					$variable = Entrie::create($field_array);
 				
-					$data 	= JudgeMonthlyData::query()->leftJoin('jugendamt','jugendamt.id', '=', 'judge_monthly_data.judge')->leftJoin('ansprechpartner','ansprechpartner.id', '=', 'judge_monthly_data.judgeAsd')->where("judge_monthly_data.case_id",$input['case_id'])->selectRaw('jugendamt.id as entry_judge')->get();
+					$data 	= JudgeMonthlyData::query()->leftJoin('jugendamt','jugendamt.id', '=', 'judge_monthly_deta.judge')->leftJoin('ansprechpartner','ansprechpartner.id', '=', 'judge_monthly_deta.judgeAsd')->where("judge_monthly_deta.case_id",$input['case_id'])->selectRaw('jugendamt.id as entry_judge')->get();
 					if($data){
 						foreach($data as $k1=>$data1){
 							$entry_judge = $data1['entry_judge'];
