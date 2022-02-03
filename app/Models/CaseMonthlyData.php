@@ -16,7 +16,7 @@ use Carbon\Carbon;
 class CaseMonthlyData extends Model implements AuthenticatableContract, AuthorizableContract
 {
     use HasApiTokens, Authenticatable, Authorizable, HasFactory, Notifiable;
-	protected $table = 'case_monthly_data';
+	protected $table = 'case_monthly_deta';
 	protected $fillable = [
         'case_id','month_hours_user','date_from','date_till','case_studen','for_task','admin_id'
     ];

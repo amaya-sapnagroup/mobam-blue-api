@@ -13,9 +13,9 @@ class CreateCaseMonthlyDataTable extends Migration
      */
     public function up()
     {
-        Schema::create('case_monthly_data', function (Blueprint $table) {
+        Schema::create('case_monthly_deta', function (Blueprint $table) {
             $table->increments('id')->index;
-            $table->integer('case_id');
+            $table->integer('user_id')->default(0);
             $table->string('month_hours_user');
             $table->date('date_from')->nullable();
             $table->date('date_till')->nullable();
@@ -33,6 +33,6 @@ class CreateCaseMonthlyDataTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('case_monthly_data');
+        Schema::dropIfExists('case_monthly_deta');
     }
 }

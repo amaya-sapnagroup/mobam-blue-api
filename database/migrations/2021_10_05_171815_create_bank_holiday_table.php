@@ -17,9 +17,9 @@ class CreateBankHolidayTable extends Migration
             $table->increments('id')->index();
             $table->string('event');
             $table->date('holiday')->nullable();
-            $table->tinyInteger('half_day');
-            $table->tinyInteger('yearly');
-            $table->tinyInteger('status')->default(0)->comment('1-Active,0-Inactive,2-Deleted');
+            $table->tinyInteger('half_day')->default(0);
+            $table->tinyInteger('yearly')->default(0);
+            $table->tinyInteger('status')->default(1)->comment('1-Active,0-Inactive,2-Deleted');
             $table->timestamps();
 			$table->softDeletes();
             $table->bigInteger('created_by')->default(0)->index();

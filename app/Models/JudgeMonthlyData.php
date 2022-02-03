@@ -16,7 +16,7 @@ use Carbon\Carbon;
 class JudgeMonthlyData extends Model implements AuthenticatableContract, AuthorizableContract
 {
     use HasApiTokens, Authenticatable, Authorizable, HasFactory, Notifiable;
-	protected $table = 'judge_monthly_data';
+	protected $table = 'judge_monthly_deta';
 	protected $fillable = [
         'case_id','date_from','judge','judgeAsd','admin_id'
     ];
