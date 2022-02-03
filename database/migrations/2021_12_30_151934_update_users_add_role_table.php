@@ -17,7 +17,8 @@ class UpdateUsersAddRoleTable extends Migration
         Schema::table('users', function ($table){
             //$table->bigInteger('created_by')->default(0)->index();
             //$table->bigInteger('updated_by')->default(0)->index();
-            $table->bigInteger('user_role')->default(0);   
+            $table->bigInteger('user_role')->default(0);
+            $table->tinyInteger('mod_check')->default(0); 
            
         });
     }

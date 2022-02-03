@@ -13,9 +13,9 @@ class CreateJudgeMonthlyDataTable extends Migration
      */
     public function up()
     {
-        Schema::create('judge_monthly_data', function (Blueprint $table) {
+        Schema::create('judge_monthly_deta', function (Blueprint $table) {
             $table->increments('id')->index;
-            $table->integer('case_id');
+            $table->integer('user_id')->default(0);
             $table->date('date_from')->nullable();
             $table->integer('judge');
             $table->integer('judgeAsd');
@@ -31,6 +31,6 @@ class CreateJudgeMonthlyDataTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('judge_monthly_data');
+        Schema::dropIfExists('judge_monthly_deta');
     }
 }
