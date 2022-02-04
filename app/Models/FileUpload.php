@@ -23,7 +23,7 @@ class FileUpload extends Model
     
     protected $table = 'file_uploads';
     protected $fillable = [
-        'src_id','src_table','upload_type','dir_path','filename','file_type','file_size','order_no','slot_no','module_name','status','created_by','updated_by','file_hash_id'
+        'src_id','src_table','upload_type','dir_path','filename','file_type','file_size','order_no','slot_no','module_name','status','created_by','created_at','updated_by','file_hash_id'
     ];
 
     public $timestamps = true;
