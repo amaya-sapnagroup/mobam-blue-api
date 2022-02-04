@@ -671,7 +671,7 @@ public function save(Request $request)
 	} 
 	catch (\Exception $e) 
 	{			
-		return response()->json(['message' => 'Error:','errors' => 'Something went wrong! Please try again later.'], 409);
+		return response()->json(['message' => 'Error:'.print_r($e,1),'errors' => 'Something went wrong! Please try again later.'], 409);
 	}
 }
 }
