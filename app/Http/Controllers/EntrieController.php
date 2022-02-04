@@ -11,6 +11,7 @@ use Validator;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use App\Helpers\AdminHelper;
+use Carbon\Carbon;
 
 class EntrieController extends Controller
 {
@@ -192,6 +193,9 @@ class EntrieController extends Controller
 		{
             return response(['message' => 'Please enter required fields', 'errors' =>  $validator->errors(), 'status' => false], 422);
         }*/
+		$now = Carbon::now();
+		$startOfMonth = $now->startOfMonth('Y-m-d');
+		$endOfMonth = $now->endOfMonth()->format('Y-m-d');
 
 		$field_array			=	$this->getDBFields($input);
 		
@@ -211,7 +215,7 @@ class EntrieController extends Controller
 				}
 				$variable->save();
 				
-				$data 	= JudgeMonthlyData::query()->leftJoin('jugendamt','jugendamt.id', '=', 'judge_monthly_deta.judge')->leftJoin('ansprechpartner','ansprechpartner.id', '=', 'judge_monthly_deta.judgeAsd')->where("judge_monthly_deta.user_id",$input['case_id'])->selectRaw('jugendamt.id as entry_judge')->get();
+				$data 	= JudgeMonthlyData::query()->leftJoin('jugendamt','jugendamt.id', '=', 'judge_monthly_deta.judge')->leftJoin('ansprechpartner','ansprechpartner.id', '=', 'judge_monthly_deta.judgeAsd')->where("judge_monthly_deta.user_id",$input['case_id'])->where('judge_monthly_deta.date_from', '<=', $endOfMonth)->selectRaw('jugendamt.id as entry_judge')->get();
 				if($data){
 					foreach($data as $k1=>$data1){
 						$entry_judge = $data1['entry_judge'];
@@ -262,7 +266,7 @@ class EntrieController extends Controller
 			    }else{
 					$variable = Entrie::create($field_array);
 				
-					$data 	= JudgeMonthlyData::query()->leftJoin('jugendamt','jugendamt.id', '=', 'judge_monthly_deta.judge')->leftJoin('ansprechpartner','ansprechpartner.id', '=', 'judge_monthly_deta.judgeAsd')->where("judge_monthly_deta.user_id",$input['case_id'])->selectRaw('jugendamt.id as entry_judge')->get();
+					$data 	= JudgeMonthlyData::query()->leftJoin('jugendamt','jugendamt.id', '=', 'judge_monthly_deta.judge')->leftJoin('ansprechpartner','ansprechpartner.id', '=', 'judge_monthly_deta.judgeAsd')->where("judge_monthly_deta.user_id",$input['case_id'])->where('judge_monthly_deta.date_from', '<=', $endOfMonth)->selectRaw('jugendamt.id as entry_judge')->get();
 					if($data){
 						foreach($data as $k1=>$data1){
 							$entry_judge = $data1['entry_judge'];

@@ -223,16 +223,19 @@ class SickDayReqController extends Controller
 		foreach($data_array as $k1=>$data)
 		{
 			$color = "#FFA500";
+			$half_day = "";
 			if($data['last_half'] == 1){
 				$color = "#FFC04D";	
+				$half_day = " (HT)";
 			}
 			
 			if($data['first_half'] == 1){
 				$color = "#FFC04D";	
+				$half_day = " (HT)";
 			}
 			$color ='rgb(0 0 202)';
 			$backgroundcolor =' rgb(0, 0, 255, 0.3)';
-			$dropdown_data[$data['id']]['title'] =	$data['uname'];	
+			$dropdown_data[$data['id']]['title'] =	$data['uname'].$half_day;	
 			$dropdown_data[$data['id']]['from_date'] =	$data['from_date'];	
 			$dropdown_data[$data['id']]['to_date'] =	$data['to_date'];	
 			$dropdown_data[$data['id']]['color'] =	$color;	
