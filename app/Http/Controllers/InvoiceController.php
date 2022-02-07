@@ -311,7 +311,7 @@ class InvoiceController extends Controller
 		
 		
 		//Log::info($Query->toSql());
-		//if ($this->log_sqls) Log::info((DB::getQueryLog()));
+		if ($this->log_sqls) Log::info((DB::getQueryLog()));
 
 		
 		if ((isset($case_data)) && (is_object($case_data)) && count($case_data) ){
@@ -359,6 +359,9 @@ class InvoiceController extends Controller
 						$params['invoice_number'] = $case_judge_entries['invoice_number'];
 						$params['invoice_amount_grand_total'] = $case_judge_entries['invoice_amount_grand_total'];
 						
+						// mark the invoice as opened
+						//InvoiceFunctions::set_invoice_as_opened(); -> uses invoice_copy table, but searched to see where this table is used and couldnt find
+
 						$this->fpdf->printData($params);
 					}
 				}

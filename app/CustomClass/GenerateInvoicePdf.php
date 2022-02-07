@@ -6,6 +6,7 @@ use Codedge\Fpdf\Fpdf\Fpdf;
 use App\Helpers\AdminHelper;
 use App\Models\InvoiceNumber;
 use Illuminate\Support\Str;
+use App\CustomClass\InvoiceFunctions;
 
 class GenerateInvoicePdf extends Fpdf
 {
@@ -302,6 +303,9 @@ class GenerateInvoicePdf extends Fpdf
             // pending for 19 jugen
         }else{
 
+            // next month from the selected month
+            $next_month =  date("d.m.Y",mktime (0,0,0,$params['month']+1  ,1,$params['year']));	
+
             $this->setStyle("black", "white", '', 9, 'BI');
                    
             // Set the logo
@@ -321,7 +325,7 @@ class GenerateInvoicePdf extends Fpdf
             $this->printSmallBoxes(__('company_address.address_1.fax'), $this->x+118, $this->GetY(), 65, "L", 0,false,3);	
             $this->printSmallBoxes(__('company_address.address_1.email'), $this->x+118, $this->GetY(), 65, "L", 0,false,3);	
             if ((isset($params['month'])) && ($params['month'] != ''))
-                $this->printSmallBoxes(__('company_address.address_1.line_8').' 01.'.$params['month'].".".$params['year'], $this->x+118, $this->GetY()+2, 65, "L", 0,false,3);	
+                $this->printSmallBoxes(__('company_address.address_1.line_8').'  '.$next_month, $this->x+118, $this->GetY()+2, 65, "L", 0,false,3);	
             //$y_after_company_address = $this->GetY();
 
             // company line header

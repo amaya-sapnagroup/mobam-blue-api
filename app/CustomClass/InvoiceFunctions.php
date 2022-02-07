@@ -316,6 +316,23 @@ class InvoiceFunctions
 
     }
 
+	/**
+	 * Function to set if a invoice is opened else make an entry
+	 * This is copied from old system.
+	 */
+	/*static function set_invoice_as_opened($params){
+		if (!$params['month_id']) return;
+		$Query = DB::table('invoice_copy')->where('month_id',$params['month_id']);
+		$Query->where('case_id',$params['case_id']);
+		$Query->where('type',$params['type']);
+		$Query->select('id');
+		$data = $Query->first();
+		if ($data && ($data->id)){
+			return 1;
+		}
+
+	}*/
+
 }
 
 ?>
