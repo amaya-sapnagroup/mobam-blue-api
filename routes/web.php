@@ -284,6 +284,9 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	$router->options('/v1/exports/data/jug_drop_list','ExportsController@jug_drop_list');
 	$router->post('/v1/exports/data/jug_drop_list','ExportsController@jug_drop_list');
 
+	$router->options('/v1/exports/data/users_drop_list','ExportsController@users_drop_list');
+	$router->post('/v1/exports/data/users_drop_list','ExportsController@users_drop_list');
+
 	$router->options('/v1/invoice_pdf_generate','InvoiceController@pdf_generate');
 	$router->post('/v1/invoice_pdf_generate','InvoiceController@pdf_generate');
 	$router->options('/v1/invoice_init','InvoiceController@invoice_init');
