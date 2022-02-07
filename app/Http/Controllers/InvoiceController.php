@@ -286,12 +286,10 @@ class InvoiceController extends Controller
 	 	$the_judge_id = $request->the_judge_id;
 	 	$sort_by = $request->sort_by;
 	 	
-		 // Pending:
-		 // check get_invoice_number() function agaian as here the pending amount needs t be updated if already there
-		 // else insert new
-		 // after invoice generated no need to keep on server....
+		// Pending:
+		// after invoice generated no need to keep on server.... 
 
-		 // "Alle in cases is not working
+		
 		
 		// We first run swls to fetch data and generate the invoice number. This function also returns 
 		// required data of entries so we do not run sqls again. In next step we will left join with this create invoice number
@@ -335,7 +333,7 @@ class InvoiceController extends Controller
 			for ($i=0; $i  < count($case_data); $i++){
 				
 				// lets loop through entries
-				if (isset($invoice_data[$case_data[$i]->case_id])) {
+				if ((isset($invoice_data[$case_data[$i]->case_id])) && (is_array($invoice_data[$case_data[$i]->case_id])) ) {
 					foreach ( $invoice_data[$case_data[$i]->case_id] as $jud_id => $case_judge_entries){
 						
 						if ($jud_id == 1){
@@ -358,6 +356,8 @@ class InvoiceController extends Controller
 						$params['invoice_amount_row'] = $case_judge_entries['invoice_amount_row'];
 						$params['invoice_number'] = $case_judge_entries['invoice_number'];
 						$params['invoice_amount_grand_total'] = $case_judge_entries['invoice_amount_grand_total'];
+						$params['case_studen'] = $case_judge_entries['case_studen'];
+						
 						
 						// mark the invoice as opened
 						//InvoiceFunctions::set_invoice_as_opened(); -> uses invoice_copy table, but searched to see where this table is used and couldnt find

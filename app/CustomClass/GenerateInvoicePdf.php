@@ -317,7 +317,7 @@ class GenerateInvoicePdf extends Fpdf
             // Set company address
             $this->setStyle("black", "white", '', 7);
             $this->printSmallBoxes(__('company_address.address_1.line_1'), $this->x+118, $this->GetY()+45, 61, "L", 0);
-            $this->printSmallBoxes(__('company_address.address_1.line_2'), $this->x+118, $this->GetY()+2, 65, "L", 0,false,3);	
+            $this->printSmallBoxes(utf8_decode(__('company_address.address_1.line_2')), $this->x+118, $this->GetY()+2, 65, "L", 0,false,3);	
             $this->printSmallBoxes(__('company_address.address_1.line_3'), $this->x+118, $this->GetY(), 65, "L", 0,false,3);	
             $this->printSmallBoxes(__('company_address.address_1.line_4'), $this->x+118, $this->GetY()+2, 65, "L", 0,false,3);	
             $this->printSmallBoxes(__('company_address.address_1.line_5'), $this->x+118, $this->GetY(), 65, "L", 0,false,3);	
@@ -325,7 +325,7 @@ class GenerateInvoicePdf extends Fpdf
             $this->printSmallBoxes(__('company_address.address_1.fax'), $this->x+118, $this->GetY(), 65, "L", 0,false,3);	
             $this->printSmallBoxes(__('company_address.address_1.email'), $this->x+118, $this->GetY(), 65, "L", 0,false,3);	
             if ((isset($params['month'])) && ($params['month'] != ''))
-                $this->printSmallBoxes(__('company_address.address_1.line_8').'  '.$next_month, $this->x+118, $this->GetY()+2, 65, "L", 0,false,3);	
+                $this->printSmallBoxes(__('company_address.address_1.line_8').' '.$next_month, $this->x+118, $this->GetY()+2, 65, "L", 0,false,3);	
             //$y_after_company_address = $this->GetY();
 
             // company line header
@@ -454,7 +454,7 @@ class GenerateInvoicePdf extends Fpdf
                         $this->SetXY($this->x-20, $this->GetY()+40);
                         $this->SetTableBorder(false);
                         $this->SetWidths(array(35,50,5,80,20));
-                        $this->Row(array(" ",date("d.m.Y",mktime (0,0,0,$params['month']+1  ,1,$params['year']))," "," "));
+                        $this->Row(array(" ",$next_month," "," "));
                         $this->SetAligns(array('L','C','L','C'));
                         $this->SetXY($this->x-20, $this->y);
                         $this->Row(array(" ","Datum"," ","Unterschrift"), array(0,'T',0,'T'));
@@ -576,7 +576,7 @@ class GenerateInvoicePdf extends Fpdf
                                 foreach ($params['entries']['entry_array'] as $key=>$entry_values){
 
                                     $this->SetXY($this->x-20, $this->GetY());
-                                    $this->Row(array($entry_values['date'],$entry_values['entry_name']." ".$entry_values['entry_name']." ".$entry_values['entry_name']." ".$entry_values['entry_name']. " ".$entry_values['entry_name']." ".$entry_values['entry_name']." ".$entry_values['entry_name']." ".$entry_values['entry_name']. " ".$entry_values['entry_name'],$this->format_number($entry_values['hours']),$this->format_number($entry_values['km']) ));
+                                    $this->Row(array($entry_values['date'],$entry_values['entry_name'],$this->format_number($entry_values['hours']),$this->format_number($entry_values['km']) ));
 
                                     if (($c == $first_breakpoint) || (($sec_breakpoint > 0) && ($c== ($sec_breakpoint + 47)) ) ){
                                         $sec_breakpoint = $c;
