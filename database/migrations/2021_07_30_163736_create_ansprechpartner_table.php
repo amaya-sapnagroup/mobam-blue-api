@@ -15,8 +15,8 @@ class CreateAnsprechpartnerTable extends Migration
     {
         Schema::create('ansprechpartner', function (Blueprint $table) {
             $table->increments('id')->index;
-            $table->integer('jugendamt_id');
-            $table->string('category');
+            $table->integer('jugendamt_id')->default(0)->index;
+            $table->string('category')->default(0);
             $table->string('surname');
             $table->string('first_name');
             $table->string('direct_number');

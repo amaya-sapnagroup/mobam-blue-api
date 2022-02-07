@@ -15,17 +15,17 @@ class CreateHolidayReqTable extends Migration
     {
         Schema::create('holiday_req', function (Blueprint $table) {
             $table->id()->index;
-            $table->integer('user_id');
-            $table->string('approved');
-            $table->date('from_date');
-            $table->date('to_date');
+            $table->integer('user_id')->index();
+            $table->string('approved')->default(1);
+            $table->date('from_date')->nullable();
+            $table->date('to_date')->nullable();
             $table->tinyInteger('first_half')->default(0);
             $table->tinyInteger('last_half')->default(0);
-            $table->float('total_days');
+            $table->float('total_days')->default(1.00);
             $table->integer('type')->default(0);
-            $table->float('over_days')->default(0);
-            $table->tinyInteger('met_leave_cal')->default(0);
-            $table->tinyInteger('met_leave')->default(0);
+            $table->float('over_days')->nullable();
+            $table->tinyInteger('met_leave_cal')->nullable();
+            $table->tinyInteger('met_leave')->nullable();
             $table->softDeletes();
             $table->tinyInteger('status')->default(1)->comment('1-Active,0-Inactive,2-Deleted');
             $table->bigInteger('created_by')->default(0)->index();

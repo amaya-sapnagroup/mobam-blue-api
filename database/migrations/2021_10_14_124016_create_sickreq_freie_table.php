@@ -14,15 +14,15 @@ class CreateSickreqFreieTable extends Migration
     public function up()
     {
         
-        Schema::create('sickreq_freies', function (Blueprint $table) {
+        Schema::create('sickday_req', function (Blueprint $table) {
             $table->increments('id')->index();
-            $table->integer('user_id');
+            $table->integer('user_id')->index();
             $table->char('approved')->default(1);
             $table->date('from_date')->nullable();
             $table->date('to_date')->nullable();
             $table->tinyInteger('first_half');
             $table->tinyInteger('last_half');
-            $table->float('total_days')->default(1);
+            $table->float('total_days')->default(1.00);
             $table->integer('type')->default(0);
             $table->bigInteger('created_by')->default(0)->index();
             $table->bigInteger('updated_by')->default(0)->index();
@@ -40,6 +40,6 @@ class CreateSickreqFreieTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('sickreq_freies');
+        Schema::dropIfExists('sickday_req');
     }
 }

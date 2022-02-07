@@ -20,7 +20,7 @@ use App\Notifications\PasswordResetRequest;
 class UsersController extends Controller
 {
 	
-	private $User_DbField_array		=	array('first_name'=>'first_name', 'last_name'=>'last_name', 'address'=>'address','postcode'=>'postcode','password'=>'password','tel_private'=>'tel_private','town'=>'town','tel_office'=>'tel_office','mobile'=>'mobile','fax'=>'fax','email'=>'email','sallery'=>'sallery','satz_team'=>'satz_team','status'=>'status','gender'=>'gender','week_days'=>'week_days','user_type'=>'user_type','case_accompany'=>'case_accompany','fester'=>'fester','user_role'=>'user_role');
+	private $User_DbField_array		=	array('first_name'=>'first_name', 'last_name'=>'last_name', 'address'=>'address','postcode'=>'postcode','password'=>'password','tel_private'=>'tel_private','town'=>'town','tel_office'=>'tel_office','mobile'=>'mobile','fax'=>'fax','email'=>'email','sallery'=>'sallery','satz_team'=>'satz_team','status'=>'status','gender'=>'gender','week_days'=>'week_days','user_type'=>'user_type','case_accompany'=>'case_accompany','fester'=>'fester','user_role'=>'user_role','mod_check'=>'mod_check');
 	
 	private $User_GridField_array	=	array('GID'=>'id', 'FName'=>'uname','last_name'=>'last_name','UName'=>'email','RoleName'=>'role_name','Status'=>'status');
 	private $User_GridTitle_array	=	array('FName'=>'First name','last_name'=>'last_name','UName'=>'Email','RoleName'=>'Role Name','Status'=>'Status');
@@ -372,7 +372,7 @@ class UsersController extends Controller
     
 	public function userDropDownList(Request $request)
 	{
-		$Query = User::join('user_roles','users.user_type', '=', 'user_roles.id')->where('users.status', 1);
+		$Query = User::where('users.status', 1);
 
 		if($request['case_accompany'])
 		{
@@ -384,7 +384,7 @@ class UsersController extends Controller
 		}
 		if($request['show_user_drop'])
 		{
-			$Query->where('user_roles.show_user_drop', '=', $request['show_user_drop']);
+			//$Query->where('user_roles.show_user_drop', '=', $request['show_user_drop']);
 		}
 		$Query->orderBy('first_name', 'asc');
 		$Query->selectRaw('users.*');

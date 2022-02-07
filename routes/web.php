@@ -1,6 +1,8 @@
 <?php
 
 /** @var \Laravel\Lumen\Routing\Router $router */
+use Illuminate\Support\Facades\App;
+App::setLocale('de');
 
 /*
 |--------------------------------------------------------------------------
@@ -12,7 +14,7 @@
 | and give it the Closure to call when that URI is requested.
 |
 */
-
+//$router->get('/v1/invoice_pdf_generate4','InvoiceController@pdf_generate');
 $router->get('/', function () use ($router) {
 	
 	return "404";
@@ -22,11 +24,13 @@ $router->get('/', function () use ($router) {
 	// return print_R($dd);
 });
 
+
 $router->get('/flush', function() {
     Cache::flush();
 });
 
 $router->get('/v1/stammdaten/data/download','StammdatenController@download');
+$router->get('/v1/invoice/download','InvoiceController@download_invoice');
 
 $router->group(['middleware' => 'cors'], function () use ($router) {
 	
@@ -34,7 +38,19 @@ $router->group(['middleware' => 'cors'], function () use ($router) {
 	$router->get('/v1/key', function() {
 		return \Illuminate\Support\Str::random(32);
 	});
+
+	
+	
+	/*Route::get('/v1/invoice_pdf_generate2', function (Codedge\Fpdf\Fpdf\Fpdf $fpdf) {
+
+		$fpdf->AddPage();
+		$fpdf->SetFont('Courier', 'B', 18);
+		$fpdf->Cell(50, 25, 'Hello World!');
+		$fpdf->Output('D');
+	
+	});*/
 });
+
 
 
 $router->group(['middleware' => ['cors', 'json.response', 'access']], function () use ($router) {
@@ -46,6 +62,8 @@ $router->group(['middleware' => ['cors', 'json.response', 'access']], function (
     $router->post('/v1/user/password/reset', 'PasswordResetController@reset');
 	$router->post('/v1/user/refresh', '\Laravel\Passport\Http\Controllers\AccessTokenController@issueToken');
 	
+	
+
 	//$router->options('/v1/variable/data/save','VariablesController@save');
 	//$router->post('/v1/variable/data/save','VariablesController@save');
 	//$router->post('/v1/stammdaten/data/save','StammdatenController@save');
@@ -250,23 +268,6 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 
 	$router->options('/v1/festemitarbeiterurlaub/data/hyDropDownList','FesteMitarbeiterUrlaubController@hyDropDownList');
 	$router->post('/v1/festemitarbeiterurlaub/data/hyDropDownList','FesteMitarbeiterUrlaubController@hyDropDownList');
-	
-	$router->options('/v1/freiermitarbeiterurlaub/data/save','FreierMitarbeiterUrlaubController@save');
-	$router->post('/v1//v1/freiermitarbeiterurlaub/data/save','FreierMitarbeiterUrlaubController@save');
-
-	$router->options('/v1/freiermitarbeiterurlaub/data/list','FreierMitarbeiterUrlaubController@list');
-	$router->post('/v1/freiermitarbeiterurlaub/data/list','FreierMitarbeiterUrlaubController@list');
-
-	$router->options('/v1/freiermitarbeiterurlaub/data/view/{GID}','FreierMitarbeiterUrlaubController@view');
-	$router->get('/v1/freiermitarbeiterurlaub/data/view/{GID}','FreierMitarbeiterUrlaubController@view');
-	
-	$router->options('/v1/freiermitarbeiterurlaub/data/delete/{GID}','FreierMitarbeiterUrlaubController@delete');
-	$router->get('/v1/freiermitarbeiterurlaub/data/delete/{GID}','FreierMitarbeiterUrlaubController@delete');
-
-	$router->options('/v1/freiermitarbeiterurlaub/data/freierDropDownList','FreierMitarbeiterUrlaubController@freierDropDownList');
-	$router->post('/v1/freiermitarbeiterurlaub/data/freierDropDownList','FreierMitarbeiterUrlaubController@freierDropDownList');
-
-
 
 	$router->options('/v1/monthclosed/data/list', 'MonthClosedController@list');
 	$router->post('/v1/monthclosed/data/list','MonthClosedController@list');
@@ -283,4 +284,12 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	$router->options('/v1/exports/data/jug_drop_list','ExportsController@jug_drop_list');
 	$router->post('/v1/exports/data/jug_drop_list','ExportsController@jug_drop_list');
 
+	$router->options('/v1/invoice_pdf_generate','InvoiceController@pdf_generate');
+	$router->post('/v1/invoice_pdf_generate','InvoiceController@pdf_generate');
+	$router->options('/v1/invoice_init','InvoiceController@invoice_init');
+	$router->post('/v1/invoice_init','InvoiceController@invoice_init');
+	$router->options('/v1/invoice_months','InvoiceController@month_drop_list');
+	$router->post('/v1/invoice_months','InvoiceController@month_drop_list');
+	$router->options('/v1/load_users','InvoiceController@load_users');
+	$router->post('/v1/load_users','InvoiceController@load_users');
 });

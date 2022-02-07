@@ -22,7 +22,7 @@ class SickDay extends Model
 {
     // use SoftDeletes, HasApiTokens, Authenticatable, Authorizable, HasFactory, Notifiable;
     use SoftDeletes;
-	protected $table = 'sickreq_freies';
+	protected $table = 'sickday_req';
 	protected $fillable = [
         'user_id', 'approved','from_date','to_date','first_half','last_half','total_days','type','created_by','updated_by'
         // 'user_id','from_date','to_date','first_half','last_half'
