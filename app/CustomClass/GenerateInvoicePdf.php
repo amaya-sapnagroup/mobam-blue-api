@@ -393,9 +393,16 @@ class GenerateInvoicePdf extends Fpdf
                         $this->setStyle("black", "white", '', 9,'');
                         $this->Row(array("Abrechnungszeitraum:"," ",__('months.format_1.'.Str::padLeft($params['month'], 2,"0"))." ".$params['year']));
 
-                        // pending: case_monthly_deta to be queried  
-                        /*if(is_array($case_studen) && $case_studen[stand_der]==1){
-                        }*/
+                        // some more case details: 
+                        if ( (isset($params['case_studen'])) && ($params['case_studen']['case_studen'] != '') && ($params['case_studen']['stand_der'] == 1) ){
+                            $this->setStyle("black", "white", '', 9,'B');
+                            $this->printSmallBoxes("Bewilligte ".utf8_decode($params['case_studen']['case_studen']).": ".utf8_decode($params['case_studen']['studen']), $this->x+72, $this->y+5, 90, "L", 0);
+                            $this->printSmallBoxes(utf8_decode("Gültig ab: ").$params['case_studen']['from_date'], $this->x+72, $this->y, 90, "L", 0);
+                            $this->setStyle("red", "white", '', 9,'B');
+                            $this->printSmallBoxes( (( $params['case_studen']['case_studen'] == 'Monatsstunden') ?  "Abgerechnet" : "Bisher abgerechnet" ).": ".$this->format_number($params['case_studen']['hours']), $this->x+72, $this->y, 90, "L", 0);
+                        }
+
+                       
 
                         // kms - this is not properly done as in monthly kms data is not used from monthy_judge_kmselect
                         /*for normal invoices
@@ -408,15 +415,7 @@ class GenerateInvoicePdf extends Fpdf
                         /*
                         
                         $this->Row(array("Wirtschaftlicher Bearbeiter:"," ","amdName"));
-                        $this->Row(array("Beginn:"," ","start_date"));
-
-                        /* // some more case details: 
-                        $this->setStyle("black", "white", '', 9,'B');
-                        $this->printSmallBoxes("Bewilligte case_studen: studen", $this->x+72, $this->y+5, 90, "L", 0);
-                        $this->printSmallBoxes("Gltig ab", $this->x+72, $this->y, 90, "L", 0);
-                        $this->printSmallBoxes("Abgerechnet: ", $this->x+72, $this->y, 90, "L", 0);
-                        $this->printSmallBoxes("Bisher abgerechnet: ", $this->x+72, $this->y, 90, "L", 0);*/
-
+                        $this->Row(array("Beginn:"," ","start_date"));*/
 
                         // case care time table
                         // get_invoice_entries($fall_id, $month, $tatig, $two_tasks=0, $actual_judge=0) call is pending
@@ -428,9 +427,13 @@ class GenerateInvoicePdf extends Fpdf
                         $this->Row(array("Betreuungszeit","Fachleistungsstundensatz","Gegenstand der Betreuung","Betrag"),array('TB','TB','TB','TB'));
                         $this->setStyle("black", "white", '', 9,'');
                         $this->SetXY($this->x-20, $this->y+5);
-                        $this->Row(array($this->format_number($params['entries']['month_hours_total']) ,$this->format_number($params['hourly_rate']['rate']),$params['case_data']->case_name, $this->format_number($params['invoice_amount_row'])." ".$this->euro_sign() ));
+                        $this->Row(array($this->format_number($params['entries']['month_hours_total']) ,$this->format_number($params['hourly_rate']['rate'])." ".$this->euro_sign(),$params['case_data']->case_name, $this->format_number($params['invoice_amount_row'])." ".$this->euro_sign() ));
                        // $this->Row(array("x","x","x","x"));
-                       
+                       //case_km_entry where is this used
+                       if (($params['km_charge'] != '') && ($params['show_in_km_entry'] == 1)){
+                            $this->SetXY($this->x-20, $this->y);
+                            $this->Row(array($this->format_number($params['entries']['month_km_total']),$this->format_number($params['km_charge'])." ".$this->euro_sign(),"Kilometergeld", $this->format_number($params['entries']['month_km_total'] * $params['km_charge'])." ".$this->euro_sign() ) );
+                       }
                        
                         /*$this->SetXY($this->x-20, $this->y);
                         $this->Row(array("total_km_dis","km","Kilometergeld","XXX"));

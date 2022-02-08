@@ -69,7 +69,7 @@ class InvoiceFunctions
 			// check in the case cached table if any rate is saved
 			$Query = DB::table("monthly_case_satz as h");
 			$Query->where("h.case_id",$params['case_id']);
-			$Query->where("h.month",$params['month']."-".$params['year']);
+			$Query->where("h.month_id",$params['month']."-".$params['year']);
 			$Query->select("h.stundensatz");
 			$hourly_rate =  $Query->first();
 			if ((is_object($hourly_rate)) && ($hourly_rate->stundensatz != '')){
@@ -260,7 +260,7 @@ class InvoiceFunctions
 				$QueryJudMonth->select('j.id as jugendamt_id','j.name as jugendamt_name', 'j.address as jugendamt_address', 'j.postcode as jugendamt_postcode', 'j.town as jugendamt_town');
 				if ($case_data[$i]->jugendamt_id > 0)	$QueryJudMonth->where('cm.judgement_id',$case_data[$i]->jugendamt_id);
 				if ($case_data[$i]->case_id > 0 )	$QueryJudMonth->where('cm.case_id',$case_data[$i]->case_id);
-				if ($month_id != '' ) $QueryJudMonth->where('cm.month',$month_id);
+				if ($month_id != '' ) $QueryJudMonth->where('cm.month_id',$month_id);
 				$jud_data = $QueryJudMonth->first();
 				if ((is_object($jud_data)) && ($jud_data->jugendamt_id > 0)) {
 					//satz not fetched yet					
@@ -285,6 +285,7 @@ class InvoiceFunctions
 				// get the handgeld_value
 				$handgeld = self::get_handgeld_value(array('case_id' => $case_data[$i]->case_id, 'month_id' => $month_id));
                 
+				// get the latest judgement linked to cases
 				$edDate = date("Y-m-d", mktime(0, 0, 0,$month, date("t", mktime(0, 0, 0, $month, 1, $year)), $year));
 				$QueryJudMonth = DB::table('judge_monthly_deta as m');	
 				$QueryJudMonth->leftJoin('ansprechpartner as a','m.judgeAsd','=','a.id');
@@ -330,19 +331,26 @@ class InvoiceFunctions
 						// $satz_value - $hourly_rate['rate']
 						// month_hours - $return_data[$case_data[$i]->case_id][$j]['entries']['month_hours_total']
 
-						if (($case_data[$i]->km_entry != '') && ($show_in_km_entry == 1) ){
+						if (($km_charge != '') && ($show_in_km_entry == 1) ){
 							//old system $total = (($satz_value*$month_hours)+($km_value*$total_km)+($handgeld_value));
 							// Formula total = ( total month hours * rate ) + (total kms * km_charge)
 							$return_data[$case_data[$i]->case_id][$j]['invoice_amount_grand_total'] = ($return_data[$case_data[$i]->case_id][$j]['entries']['month_hours_total'] * $hourly_rate['rate']) + ( $return_data[$case_data[$i]->case_id][$j]['entries']['month_km_total'] * $km_charge) + $handgeld;
+							//$return_data[$case_data[$i]->case_id][$j]['invoice_amount_grand_total_cal'] = " (return_data[case_data[i]->case_id][j]['entries']['month_hours_total'] * hourly_rate['rate']) + ( return_data[case_data[i]->case_id][j]['entries']['month_km_total'] * km_charge) + handgeld ";
 						}else{
 							$return_data[$case_data[$i]->case_id][$j]['invoice_amount_grand_total'] = ($return_data[$case_data[$i]->case_id][$j]['entries']['month_hours_total'] * $hourly_rate['rate']) + $handgeld ;
+							//$return_data[$case_data[$i]->case_id][$j]['invoice_amount_grand_total_cal'] = " (return_data[case_data[i]->case_id][j]['entries']['month_hours_total'] * hourly_rate['rate']) + handgeld ";
 						}
                         
 
                         // Invoice number generation
                         $return_data[$case_data[$i]->case_id][$j]['invoice_number'] = InvoiceNumber::generate_invoice_number($params['month'],$params['year'],((isset($case_data[$i]))? $case_data[$i]->case_name : "" ),$case_data[$i]->case_id,1,$judge_monthly_data_values->judge,$return_data[$case_data[$i]->case_id][$j]['invoice_amount_grand_total'] );
 
-						//$return_data[$case_data[$i]->case_id][$j]['case_studen'] = $case_studen;
+						$return_data[$case_data[$i]->case_id][$j]['case_studen'] = $case_studen;
+						$return_data[$case_data[$i]->case_id][$j]['case_km_entry'] = $case_data[$i]->km_entry; // not sure where this is actually used in older system.
+						$return_data[$case_data[$i]->case_id][$j]['show_in_km_entry'] = $show_in_km_entry;						
+						$return_data[$case_data[$i]->case_id][$j]['km_charge'] = $km_charge;						
+											
+						
                         
                     }
                 }
@@ -356,6 +364,7 @@ class InvoiceFunctions
 	/**
 	 * Function to set if a invoice is opened else make an entry
 	 * This is copied from old system.
+	 * Not sure where this is finally useful so commented
 	 */
 	/*static function set_invoice_as_opened($params){
 		if (!$params['month_id']) return;
@@ -398,7 +407,7 @@ class InvoiceFunctions
 
 
 	/**
-	 * Function to get the handgeld per case
+	 * Function to get the handgeld per case. This money value is used when storing the total for invoices
 	 * This is older system function
 	 * case_id - Case ID
 	 * month_id - MM-YYYY selected in the UI form
@@ -419,7 +428,7 @@ class InvoiceFunctions
 	}
 
 	/**
-	 * Function that returns some more case details
+	 * Function that returns some more case details. case_studen is returned
 	 * case_id - Case Id
 	 * jugendamt_id = jugendamt ID
 	 * month= MM
@@ -449,9 +458,9 @@ class InvoiceFunctions
 			$return_data['from_date'] = $data->from_date;
 			$return_data['stand_der'] = $data->stand_der;
 			if ($entries_form == 0){
-				$return_data['hours'] = 'xx';
+				$return_data['hours'] = 0;
 			}else{
-				$return_data['hours'] = 'xx';
+				$return_data['hours'] = 0;
 			}
 			
 		}		

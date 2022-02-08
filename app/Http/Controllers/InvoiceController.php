@@ -356,7 +356,10 @@ class InvoiceController extends Controller
 						$params['invoice_amount_row'] = $case_judge_entries['invoice_amount_row'];
 						$params['invoice_number'] = $case_judge_entries['invoice_number'];
 						$params['invoice_amount_grand_total'] = $case_judge_entries['invoice_amount_grand_total'];
-						$params['case_studen'] = $case_judge_entries['case_studen'];
+						$params['case_studen'] = (isset($case_judge_entries['case_studen'])) ? $case_judge_entries['case_studen'] : null;
+						$params['case_km_entry'] = (isset($case_judge_entries['case_km_entry'])) ? $case_judge_entries['case_km_entry'] : 0;
+						$params['show_in_km_entry'] = (isset($case_judge_entries['show_in_km_entry'])) ? $case_judge_entries['show_in_km_entry'] : 0;
+						$params['km_charge'] = (isset($case_judge_entries['km_charge'])) ? $case_judge_entries['km_charge'] : 0;
 						
 						
 						// mark the invoice as opened
