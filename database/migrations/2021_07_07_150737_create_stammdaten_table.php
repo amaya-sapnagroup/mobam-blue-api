@@ -17,11 +17,17 @@ class CreateStammdatenTable extends Migration
             $table->increments('id')->index;
             $table->unsignedBigInteger('case_ref_id')->default(0);
             $table->string('case_name')->nullable();
+            $table->string('company')->nullable();
             $table->string('address')->nullable();
             $table->string('plz')->nullable();
             $table->string('postcode')->nullable();
             $table->string('km_entry')->nullable();
             $table->tinyInteger('show_in_km_entry')->default(0);
+            $table->string('tel_privat')->nullable();
+            $table->string('tel_office')->nullable();
+            $table->string('mobile')->nullable();
+            $table->string('fax')->nullable();
+            $table->string('email')->nullable();
             $table->string('rech_status')->nullable();
             $table->unsignedBigInteger('variable_id')->default(0)->index();
             $table->unsignedBigInteger('km')->default(0);

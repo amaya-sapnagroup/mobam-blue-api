@@ -40,7 +40,7 @@ class UsersSeeder extends Seeder
 					  'first_name' => 'Staff1',
 					  'last_name' => 'user',
 					  'email' => 'staff1@sapnagroup.com',
-					  'user_type' => '0',
+					  'user_type' => '1',
 					  'status' => '1',
 					  'password' => $this->RandomString(),
 					],
@@ -56,7 +56,7 @@ class UsersSeeder extends Seeder
 					  'first_name' => 'Client1',
 					  'last_name' => 'user',
 					  'email' => 'client1@sapnagroup.com',
-					  'user_type' => '0',
+					  'user_type' => '1',
 					  'status' => '1',
 					  'password' => $this->RandomString(),
 					]
