@@ -386,7 +386,7 @@ class GenerateInvoicePdf extends Fpdf
                         if (isset($params['case_data']->case_location)) $this->Row(array("Wohnort:"," ",$params['case_data']->case_location));
                         
                         if (isset($params['ansprechpartner_name'])) $this->Row(array("Ansprechpartner:"," ",$params['ansprechpartner_name']));
-                        if (isset($params['case_data']->betreuer)) $this->Row(array("Schulbegleitung:"," ",$params['case_data']->betreuer));
+                        if (isset($params['case_data']->betreuer)) $this->Row(array("Schulbegleitung:"," ", ($params['hourly_rate']['user_name'] != '') ? $params['hourly_rate']['user_name'] :  $params['case_data']->betreuer));
                         
                         if ($params['co_worker_names'] != '') $this->Row(array(" "," ",$params['co_worker_names']));  
 
@@ -563,7 +563,7 @@ class GenerateInvoicePdf extends Fpdf
                             if ((isset($params['entries'])) && is_array($params['entries'])){
                                 // table case 2
                                 $this->SetWidths(array(18,87,30,45));
-                                $this->SetAligns(array('C','L','C','C'));
+                                $this->SetAligns(array('L','L','C','C'));
                                 //$this->Row(array("Datum",utf8_decode("Tätigkeit"),"Stundenzahl\n(h)","gefahrene Kilometer\n(km)"));
                                 $this->Row(array("Datum",utf8_decode("Tätigkeit"),"Stundenzahl (h)","gefahrene Kilometer (km)"));
 
@@ -579,7 +579,7 @@ class GenerateInvoicePdf extends Fpdf
                                 foreach ($params['entries']['entry_array'] as $key=>$entry_values){
 
                                     $this->SetXY($this->x-20, $this->GetY());
-                                    $this->Row(array($entry_values['date'],$entry_values['entry_name'],$this->format_number($entry_values['hours']),$this->format_number($entry_values['km']) ));
+                                    $this->Row(array($entry_values['date'],utf8_decode($entry_values['entry_name']),$this->format_number($entry_values['hours']),$this->format_number($entry_values['km']) ));
 
                                     if (($c == $first_breakpoint) || (($sec_breakpoint > 0) && ($c== ($sec_breakpoint + 47)) ) ){
                                         $sec_breakpoint = $c;

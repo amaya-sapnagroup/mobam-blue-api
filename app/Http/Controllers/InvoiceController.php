@@ -21,11 +21,15 @@ class InvoiceController extends Controller
 	private $apply_new_invoice_layout_to = array(19);  # When its "Landratsamt Haßberge Jugendamt"
 	private $show_second_page_only_to = array(19); # When its "Landratsamt Haßberge Jugendamt" show only second page.
 
-	public static $sortByOptions = [ 
+	/*public static $sortByOptions = [ 
 			[ 'value' => 1, 'label'=>'Fallname'] , 
 			[ 'value' => 2, 'label'=>'Rechungsbetrag aufsteigend'] ,
 			[ 'value' => 3, 'label'=>'Rechungsbetrag absteigend'] ,
 			[ 'value' => 4, 'label'=>'Rechnungsnummer']
+		];*/
+	public static $sortByOptions = [ 
+			[ 'value' => 1, 'label'=>'Fallname'] , 
+			
 		];
 
 	function __construct(){
