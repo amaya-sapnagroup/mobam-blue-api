@@ -169,8 +169,8 @@ class InvoiceFunctions
 		$Query->where('month_id',$params['month_id']);
 		$Query->select('show_in_km_entry');
 		$km = $Query->first();
-		if  ($km && ($km->show_in_km_entry == 1)) {
-			return 1;
+		if  ($km && ($km->show_in_km_entry >= 0)) {
+			return $km->show_in_km_entry;
 		}else{
 			return (($params['show_in_km_entry'] == 1) ? 1 : 0);
 		}

@@ -386,7 +386,7 @@ class GenerateInvoicePdf extends Fpdf
                         if (isset($params['case_data']->case_location)) $this->Row(array("Wohnort:"," ",utf8_decode($params['case_data']->case_location)));
                         
                         if (isset($params['ansprechpartner_name'])) $this->Row(array("Ansprechpartner:"," ",utf8_decode($params['ansprechpartner_name'])));
-                        if (isset($params['case_data']->betreuer)) $this->Row(array("Schulbegleitung:"," ", ($params['hourly_rate']['user_name'] != '') ? utf8_decode($params['hourly_rate']['user_name']) :  utf8_decode($params['case_data']->betreuer)));
+                        if ( ( (isset($params['case_data']->betreuer)) && ($params['case_data']->betreuer != '') ) || ($params['hourly_rate']['user_name'] != '')) $this->Row(array("Schulbegleitung:"," ", ($params['hourly_rate']['user_name'] != '') ? utf8_decode($params['hourly_rate']['user_name']) :  utf8_decode($params['case_data']->betreuer)));
                         
                         if ($params['co_worker_names'] != '') $this->Row(array(" "," ",utf8_decode($params['co_worker_names'])));  
 
