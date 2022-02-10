@@ -286,8 +286,8 @@ class InvoiceController extends Controller
 			$year = $month_split[1];
 		}
 		$month_id =  $request->month_id;
-	 	$case_id = $request->case_id;
-	 	$the_judge_id = $request->the_judge_id;
+	 	$case_id = ($request->case_id == 'Alle') ? 0 : $request->case_id;
+	 	$the_judge_id = ($request->the_judge_id == 'Alle') ? 0 : $request->the_judge_id;
 	 	$sort_by = $request->sort_by;
 	 	
 		// Pending:
