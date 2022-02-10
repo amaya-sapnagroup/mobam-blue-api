@@ -15,13 +15,13 @@ class CreateCaseMonthlyDataTable extends Migration
     {
         Schema::create('case_monthly_deta', function (Blueprint $table) {
             $table->increments('id')->index;
-            $table->integer('user_id')->default(0);
+            $table->integer('user_id')->default(0)->index();
             $table->string('month_hours_user');
             $table->date('date_from')->nullable();
             $table->date('date_till')->nullable();
             $table->string('case_studen');
             $table->tinyInteger('for_task');
-            $table->integer('admin_id');
+            $table->integer('admin_id')->default(0)->index();
             $table->timestamps();
         });
     }
