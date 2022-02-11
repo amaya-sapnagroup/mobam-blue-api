@@ -311,21 +311,21 @@ class GenerateInvoicePdf extends Fpdf
             // Set the logo
             if ($this->show_logo) {
                 $image_name = AdminHelper::public_path()."/images/mobam_logo.jpg";               
-                $this->Image($image_name, $this->x+118, $this->y, 35, 44, 'jpg', '');
+                $this->Image($image_name, $this->x+128, $this->y, 35, 44, 'jpg', '');
             }
 
             // Set company address
             $this->setStyle("black", "white", '', 7);
-            $this->printSmallBoxes(__('company_address.address_1.line_1'), $this->x+118, $this->GetY()+45, 61, "L", 0);
-            $this->printSmallBoxes(utf8_decode(__('company_address.address_1.line_2')), $this->x+118, $this->GetY()+2, 65, "L", 0,false,3);	
-            $this->printSmallBoxes(__('company_address.address_1.line_3'), $this->x+118, $this->GetY(), 65, "L", 0,false,3);	
-            $this->printSmallBoxes(__('company_address.address_1.line_4'), $this->x+118, $this->GetY()+2, 65, "L", 0,false,3);	
-            $this->printSmallBoxes(__('company_address.address_1.line_5'), $this->x+118, $this->GetY(), 65, "L", 0,false,3);	
-            $this->printSmallBoxes(__('company_address.address_1.tel'), $this->x+118, $this->GetY()+2, 65, "L", 0,false,3);	
-            $this->printSmallBoxes(__('company_address.address_1.fax'), $this->x+118, $this->GetY(), 65, "L", 0,false,3);	
-            $this->printSmallBoxes(__('company_address.address_1.email'), $this->x+118, $this->GetY(), 65, "L", 0,false,3);	
+            $this->printSmallBoxes(__('company_address.address_1.line_1'), $this->x+128, $this->GetY()+45, 50, "L", 0);
+            $this->printSmallBoxes(utf8_decode(__('company_address.address_1.line_2')), $this->x+128, $this->GetY()+2, 50, "L", 0,false,3);	
+            $this->printSmallBoxes(__('company_address.address_1.line_3'), $this->x+128, $this->GetY(), 50, "L", 0,false,3);	
+            $this->printSmallBoxes(__('company_address.address_1.line_4'), $this->x+128, $this->GetY()+3, 50, "L", 0,false,3);	
+            $this->printSmallBoxes(__('company_address.address_1.line_5'), $this->x+128, $this->GetY(), 50, "L", 0,false,3);	
+            $this->printSmallBoxes(__('company_address.address_1.tel'), $this->x+128, $this->GetY()+3, 50, "L", 0,false,3);	
+            $this->printSmallBoxes(__('company_address.address_1.fax'), $this->x+128, $this->GetY(), 50, "L", 0,false,3);	
+            $this->printSmallBoxes(__('company_address.address_1.email'), $this->x+128, $this->GetY(), 50, "L", 0,false,3);	
             if ((isset($params['month'])) && ($params['month'] != ''))
-                $this->printSmallBoxes(__('company_address.address_1.line_8').' '.$next_month, $this->x+118, $this->GetY()+2, 65, "L", 0,false,3);	
+                $this->printSmallBoxes(__('company_address.address_1.line_8').' '.$next_month, $this->x+128, $this->GetY()+3, 50, "L", 0,false,3);	
             //$y_after_company_address = $this->GetY();
 
             // company line header
@@ -365,8 +365,8 @@ class GenerateInvoicePdf extends Fpdf
 
             // Abrechnung
             $this->SetXY($this->x, $this->y +1);
-            $this->setStyle("red", "white", '', 9,'B');
-            $this->printSmallBoxes("Abrechnung PENDING", $this->x, $this->y, 80, "L", 0);
+            $this->setStyle("black", "white", '', 9,'B');
+            $this->printSmallBoxes("Abrechnung ".( ((isset($params['variable_name'])) && ($params['variable_name'] != '') ) ? $params['variable_name'] : ''), $this->x, $this->y, 80, "L", 0);
 
             switch ($params['invoice_type']) {
                 case 1:
@@ -419,7 +419,7 @@ class GenerateInvoicePdf extends Fpdf
 
                         // case care time table
                         // get_invoice_entries($fall_id, $month, $tatig, $two_tasks=0, $actual_judge=0) call is pending
-                        $this->SetXY($this->x-20, $this->y+5);
+                        $this->SetXY($this->x-20, $this->y+15);
                         $this->setStyle("black", "white", '', 9,'B');
                         $this->SetTableBorder(false);
                         $this->SetWidths(array(50,50,50,30));

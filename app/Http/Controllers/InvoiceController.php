@@ -21,15 +21,11 @@ class InvoiceController extends Controller
 	private $apply_new_invoice_layout_to = array(19);  # When its "Landratsamt Haßberge Jugendamt"
 	private $show_second_page_only_to = array(19); # When its "Landratsamt Haßberge Jugendamt" show only second page.
 
-	/*public static $sortByOptions = [ 
+	public static $sortByOptions = [ 
 			[ 'value' => 1, 'label'=>'Fallname'] , 
 			[ 'value' => 2, 'label'=>'Rechungsbetrag aufsteigend'] ,
 			[ 'value' => 3, 'label'=>'Rechungsbetrag absteigend'] ,
 			[ 'value' => 4, 'label'=>'Rechnungsnummer']
-		];*/
-	public static $sortByOptions = [ 
-			[ 'value' => 1, 'label'=>'Fallname'] , 
-			
 		];
 
 	function __construct(){
@@ -326,7 +322,7 @@ class InvoiceController extends Controller
 			$this->fpdf->setShowHeaderRow(true);
 			$this->fpdf->setShowLogo(true);
 			$this->fpdf->SetLeftMargin(33);
-			$this->fpdf->SetTopMargin(15);
+			$this->fpdf->SetTopMargin(5);
 			$this->fpdf->setApplyNewInvoiceLayoutTo($this->apply_new_invoice_layout_to);
 			$this->fpdf->setShowSecondPageOnlyTo($this->show_second_page_only_to);
 			$this->fpdf->AddPage("P", 'A4');
@@ -364,6 +360,7 @@ class InvoiceController extends Controller
 						$params['case_km_entry'] = (isset($case_judge_entries['case_km_entry'])) ? $case_judge_entries['case_km_entry'] : 0;
 						$params['show_in_km_entry'] = (isset($case_judge_entries['show_in_km_entry'])) ? $case_judge_entries['show_in_km_entry'] : 0;
 						$params['km_charge'] = (isset($case_judge_entries['km_charge'])) ? $case_judge_entries['km_charge'] : 0;
+						$params['variable_name'] = (isset($case_judge_entries['variable_name'])) ? $case_judge_entries['variable_name'] : 0;
 						
 						
 						// mark the invoice as opened
