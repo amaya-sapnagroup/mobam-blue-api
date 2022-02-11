@@ -186,7 +186,7 @@ class InvoiceFunctions
         $join_invoice_number = (isset($params['join_invoice_number'])) ? $params['join_invoice_number'] : 0;
 
         $Query = DB::table('stammdaten as s');
-		$Query->select('s.id as case_id', 's.case_name','s.postcode as case_location', 's.km_entry','s.show_in_km_entry','s.km_charge','s.stundensatz','s.co_worker_id','s.co_worker_id2','s.co_worker_id3','j.id as jugendamt_id','j.name as jugendamt_name', 'j.address as jugendamt_address', 'j.postcode as jugendamt_postcode', 'j.town as jugendamt_town',DB::raw("SUM(REPLACE (e.hours, ',','.')) as sum_hours"), DB::raw("SUM(REPLACE (total_hours_1, ',','.')) as sum_hours_none") , DB::raw(" IF (s.user_id_text != '', s.user_id_text, concat(a.first_name,' ', a.last_name))  as betreuer") );
+		$Query->select('s.id as case_id', 's.case_name','s.postcode as case_location', 's.km_entry','s.show_in_km_entry','s.km_charge','s.stundensatz','s.co_worker_id','s.co_worker_id2','s.co_worker_id3','s.variable_id','s.mab_text','j.id as jugendamt_id','j.name as jugendamt_name', 'j.address as jugendamt_address', 'j.postcode as jugendamt_postcode', 'j.town as jugendamt_town',DB::raw("SUM(REPLACE (e.hours, ',','.')) as sum_hours"), DB::raw("SUM(REPLACE (total_hours_1, ',','.')) as sum_hours_none") , DB::raw(" IF (s.user_id_text != '', s.user_id_text, concat(a.first_name,' ', a.last_name))  as betreuer") );
 		//  DB::raw("if(s.user_id_text != '',s.user_id_text,concat(a.first_name,' ', a.last_name)) as betreuer
 		$Query->leftJoin('entries as e','s.id','=','e.case_id');
 		$Query->leftJoin('jugendamt as j','e.entry_judge','=','j.id');
@@ -284,6 +284,9 @@ class InvoiceFunctions
                 
 				// get the handgeld_value
 				$handgeld = self::get_handgeld_value(array('case_id' => $case_data[$i]->case_id, 'month_id' => $month_id));
+
+				// gte the variable name
+				$variable_name = self::get_variable_name( array('case_variable_id' => $case_data[$i]->variable_id, 'case_mab_text' => $case_data[$i]->mab_text, "month" => $month, "year" => $year) );
                 
 				// get the latest judgement linked to cases
 				$edDate = date("Y-m-d", mktime(0, 0, 0,$month, date("t", mktime(0, 0, 0, $month, 1, $year)), $year));
@@ -349,6 +352,7 @@ class InvoiceFunctions
 						$return_data[$case_data[$i]->case_id][$j]['case_km_entry'] = $case_data[$i]->km_entry; // not sure where this is actually used in older system.
 						$return_data[$case_data[$i]->case_id][$j]['show_in_km_entry'] = $show_in_km_entry;						
 						$return_data[$case_data[$i]->case_id][$j]['km_charge'] = $km_charge;						
+						$return_data[$case_data[$i]->case_id][$j]['variable_name'] = $variable_name;					
 											
 						
                         
@@ -465,6 +469,40 @@ class InvoiceFunctions
 			
 		}		
 		return $return_data;
+	}
+
+	/**
+	 * Function will return the variable name needed for invoices
+	 * Accepts case_variable_id from stamdatten table
+	 */
+	static function get_variable_name($params){
+		
+		if ((isset($params['case_mab_text'])) && ($params['case_mab_text'] != '')){
+			// this is what is set in stamdatten table. Aplicable for old invoices
+			return $params['case_mab_text'];
+		}else{
+			// check month
+			$edDate = date("Y-m-d", mktime(0, 0, 0, $params['month'], date("t", mktime(0, 0, 0, $params['month'], 1, $params['year'])), $params['year']));
+
+			$Query = DB::table('mab_monthly_deta as m');
+			$Query->join('variables as v','m.mab','=','v.id');
+			$Query->where('m.user_id',$params['case_id']);
+			$Query->where('m.date_from','<=',$edDate);
+			$Query->select('v.name');
+			$variableData = $Query->first();
+			if ($variableData && ($variableData->name)){
+				return $variableData->name;
+			}elseif ((isset($params['case_variable_id'])) && ($params['case_variable_id'] > 0)){
+				$Query = DB::table('variables as v');
+				$Query->where('id',$params['case_variable_id']);
+				$Query->select('name');
+				$variableData = $Query->first();
+				if ($variableData && ($variableData->name)){
+					return $variableData->name;
+				}	
+			}
+		}
+		return '';
 	}
 
 }
