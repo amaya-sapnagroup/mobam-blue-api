@@ -4,7 +4,7 @@ return [
     'format_1' => [
         '01' => 'Januar',
         '02' => 'Februar',
-        '03' => 'Mrz',
+        '03' => 'März',
         '04' => 'April',
         '05' => 'Mai',
         '06' => 'Juni',
@@ -19,7 +19,7 @@ return [
     'format_2' => [
         '01' => 'Jan',
         '02' => 'Feb',
-        '03' => 'Mrz',
+        '03' => 'März',
         '04' => 'April',
         '05' => 'Mai',
         '06' => 'Juni',
