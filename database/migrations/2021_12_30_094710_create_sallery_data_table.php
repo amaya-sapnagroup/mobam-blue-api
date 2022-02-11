@@ -15,10 +15,10 @@ class CreateSalleryDataTable extends Migration
     {
         Schema::create('sallery_data', function (Blueprint $table) {
             $table->increments('id')->index;
-			$table->integer('user_id');
+			$table->integer('user_id')->default(0)->index();
             $table->string('sallery');
-            $table->date('date_from')->nullable();
-            $table->date('date_till')->nullable();
+            $table->date('date_from')->nullable()->index();
+            $table->date('date_till')->nullable()->index();
 			$table->integer('admin_id');
             $table->timestamps();
         });

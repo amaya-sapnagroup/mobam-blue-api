@@ -15,11 +15,11 @@ class CreateJudgeMonthlyDataTable extends Migration
     {
         Schema::create('judge_monthly_deta', function (Blueprint $table) {
             $table->increments('id')->index;
-            $table->integer('user_id')->default(0);
-            $table->date('date_from')->nullable();
-            $table->integer('judge');
+            $table->integer('user_id')->default(0)->index();
+            $table->date('date_from')->nullable()->index();
+            $table->integer('judge')->default(0)->index();
             $table->integer('judgeAsd');
-            $table->integer('admin_id');
+            $table->integer('admin_id')->default(0)->index();
             $table->timestamps();
         });
     }
