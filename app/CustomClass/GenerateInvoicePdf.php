@@ -391,7 +391,7 @@ class GenerateInvoicePdf extends Fpdf
                         if ($params['co_worker_names'] != '') $this->Row(array(" "," ",utf8_decode($params['co_worker_names'])));  
 
                         $this->setStyle("black", "white", '', 9,'');
-                        $this->Row(array("Abrechnungszeitraum:"," ",__('months.format_1.'.Str::padLeft($params['month'], 2,"0"))." ".$params['year']));
+                        $this->Row(array("Abrechnungszeitraum:"," ",utf8_decode(__('months.format_1.'.Str::padLeft($params['month'], 2,"0")))." ".$params['year']));
 
                         // some more case details: 
                         if ( (isset($params['case_studen'])) && ($params['case_studen']['case_studen'] != '') && ($params['case_studen']['stand_der'] == 1) ){
@@ -547,7 +547,7 @@ class GenerateInvoicePdf extends Fpdf
                             $this->setStyle("black", "white", '', 9,'B');                        
                             $this->printSmallBoxes("Anlage zur Abrechnung", $this->x-20, $this->y, 180, "L", 0);
                             $this->setStyle("black", "white", '', 9,'');       
-                            $this->printSmallBoxes(__('months.format_1.'.Str::padLeft($params['month'], 2,"0"))." ".$params['year']." ".$params['case_data']->case_name, $this->x-20, $this->y, 180, "L", 0);
+                            $this->printSmallBoxes(utf8_decode(__('months.format_1.'.Str::padLeft($params['month'], 2,"0")))." ".$params['year']." ".$params['case_data']->case_name, $this->x-20, $this->y, 180, "L", 0);
                             $this->setStyle("black", "white", '', 9,'B');
                             $this->printSmallBoxes(utf8_decode("Arbeitseinsätze innerhalb und außerhalb der Familie"), $this->x-20, $this->y+5, 180, "L", 0);
 
