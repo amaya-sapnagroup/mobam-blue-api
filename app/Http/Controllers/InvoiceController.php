@@ -288,6 +288,8 @@ class InvoiceController extends Controller
 	 	
 		// Pending:
 		// after invoice generated no need to keep on server.... 
+		// ignore_kunde
+		// Invoice type =1
 
 		
 		
@@ -311,7 +313,8 @@ class InvoiceController extends Controller
 		//Log::info($Query->toSql());
 		if ($this->log_sqls) Log::info((DB::getQueryLog()));
 
-		
+		//return $invoice_data ;
+
 		if ((isset($case_data)) && (is_object($case_data)) && count($case_data) ){
 
 			if (Storage::disk('local')->has('invoices')){
@@ -361,6 +364,7 @@ class InvoiceController extends Controller
 						$params['show_in_km_entry'] = (isset($case_judge_entries['show_in_km_entry'])) ? $case_judge_entries['show_in_km_entry'] : 0;
 						$params['km_charge'] = (isset($case_judge_entries['km_charge'])) ? $case_judge_entries['km_charge'] : 0;
 						$params['variable_name'] = (isset($case_judge_entries['variable_name'])) ? $case_judge_entries['variable_name'] : 0;
+						$params['case_km_hide'] = (isset($case_judge_entries['case_km_hide'])) ? $case_judge_entries['case_km_hide'] : 0;
 						
 						
 						// mark the invoice as opened
@@ -371,8 +375,8 @@ class InvoiceController extends Controller
 				}
 				
 
-				if ($i < ($total_Cases-1)){
-					$this->fpdf->AddPage("P", 'A4');
+				if ($i < ($total_Cases-1)){					
+					$this->fpdf->AddPage("P", 'A4');					
 				}
 			}			
 			
