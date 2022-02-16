@@ -53,7 +53,7 @@ class InvoiceNumber extends Model
             $invoice_number = $invoice_check->invoice;
 
             // update the invoice total
-            self::where('id', $invoice_check->id)->update(['invoice_amount' => (float) $amount]);
+            //self::where('id', $invoice_check->id)->update(['invoice_amount' => (float) $amount]);
             
         }else{
             

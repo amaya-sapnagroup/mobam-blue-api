@@ -94,6 +94,7 @@ class InvoiceFunctions
 	 * actual_judge - JUdg ID
 	 * date_range - array of from_date and till_date
 	 * join_with_tatig - 0,1 this is done to avoid unncessary joins
+	 * integration = 0,1
 	 */
 
 	static function get_invoice_entries($params){
@@ -106,7 +107,11 @@ class InvoiceFunctions
 		order by e.date
 		*/
 
+		$special_tatig_array = ['Bürotermin','Hausbesuch mit Schwerpunkt Erziehungsberatung','Hausbesuch mit Schwerpunkt Grundversorgung','Hausbesuch - Sonstiges','Begleitung bei Ämtergängen/Institutionen','Begleitung bei - Sonstiges','Ressourcenerschließung innerhalb/außerhalb der Familie','Ressourcenerschließung - Soziale Integration','Ressourcenrschließung - soziale Integration','Ressourcenerschließung - Sonstiges','Freizeitangebote','Hilfeplan / Helferkonferenz','Geplatzter Termin'];
+		$integration = $params['integration'];
+		$invoice_layout_type = self::invoice_layout_type(array('jud_id' => ((isset($params['judge_id'])) && ($params['judge_id'] > 0) ) ? $params['judge_id'] : 0));     
 		
+
 		$Query = DB::table('entries as e');
 		if ((isset($params['join_with_tatig'])) && ($params['join_with_tatig'] == 1)){
 			$Query->leftJoin('tatig as t','e.entry_type','=','t.id');
@@ -121,6 +126,10 @@ class InvoiceFunctions
 		if ((isset($params['date_range'])) && (is_array($params['date_range']))){
 			$Query->whereRaw(" e.date >= ? and e.date <= ?", [$params['date_range']['date_from'],$params['date_range']['date_till']]);	
 		}		
+		if ((isset($integration)) && ($integration == 0) && ($invoice_layout_type == 1)){
+			// for normal mobam invoices, we get a single entry if invoice layout type =1
+			$Query->whereRaw(" ( BINARY t.name in ('".implode("','",$special_tatig_array)."') or e.entry_type='-1') ");	
+		}
 		$Query->select('e.id', DB::raw('DATE_FORMAT(e.date, "%d.%m.%Y") as date'),'e.hours','e.total_hours_1','e.km','e.sonstiges','e.entry_type');
 		/*if ((isset($params['join_with_tatig'])) && ($params['join_with_tatig'] == 1)){
 			$Query->select('t.id as tatig_id','t.name as entry_name');
@@ -135,17 +144,18 @@ class InvoiceFunctions
 		if ((isset($entries)) && is_object($entries) && (count($entries))){
 			foreach ($entries as $key=>$entry_values){
 				$entry_array[$entry_values->id]['date'] = $entry_values->date; 	
-				$entry_array[$entry_values->id]['hours'] = (isset($entry_values->hours)) ? $entry_values->hours : ( ($entry_values->total_hours_1) ? $entry_values->total_hours_1 : ''); 
+				$entry_array[$entry_values->id]['hours'] = ((isset($entry_values->hours)) && ($entry_values->hours != '')) ? $entry_values->hours : ( ($entry_values->total_hours_1 != '') ? $entry_values->total_hours_1 : ''); 
 				
 				// special case foe jug=1 where some hours are replaced
 				// this code can be improved if we have a new field in tagig table with a flag
-				if ((isset($params['judge_id'])) && ($params['judge_id'] == 1) && (in_array($entry_values->tatig_id,['Bürotermin','Hausbesuch mit Schwerpunkt Erziehungsberatung','Hausbesuch mit Schwerpunkt Grundversorgung','Hausbesuch - Sonstiges','Begleitung bei Ämtergängen/Institutionen','Begleitung bei - Sonstiges','Ressourcenerschließung innerhalb/außerhalb der Familie','Ressourcenerschließung - Soziale Integration','Ressourcenrschließung - soziale Integration','Ressourcenerschließung - Sonstiges','Freizeitangebote','Hilfeplan / Helferkonferenz','Geplatzter Termin']))){
+				if ((isset($params['judge_id'])) && ($params['judge_id'] == 1) && (isset($entry_values->tatig_id)) && (in_array($entry_values->tatig_id, $special_tatig_array))){
 					$entry_array[$entry_values->id]['hours'] = str_replace(".15", ".25", $entry_array[$entry_values->id]['hours']);
 					$entry_array[$entry_values->id]['hours'] = str_replace(".30", ".50", $entry_array[$entry_values->id]['hours']);
 					$entry_array[$entry_values->id]['hours'] = str_replace(".45", ".75", $entry_array[$entry_values->id]['hours']);
+
+					
 				}
 
-				
 				$entry_array[$entry_values->id]['km'] =  ($entry_values->km) ? $entry_values->km : 0; 
 				if ((isset($entry_values->sonstiges)) && ($entry_values->sonstiges != '')){
 					// for older records entry name is may be saved in sonstiges field
@@ -158,8 +168,11 @@ class InvoiceFunctions
 				}else{
 					$entry_array[$entry_values->id]['entry_name'] = "Nicht abrechenbar";
 				}
+
 				$month_hours_total += (float) str_replace(",",".",$entry_array[$entry_values->id]['hours']);
 				$month_km_total += (float) str_replace(",",".",$entry_array[$entry_values->id]['km']);
+
+				
 
 			}
 		}
@@ -198,11 +211,12 @@ class InvoiceFunctions
 		// show_in_km_entry is used to determine whether to show km in entry tablle pn page 1 in pdf
 		// km_hide is used to determine if we show the km column in table on page 2 in pdf
         $Query = DB::table('stammdaten as s');
-		$Query->select('s.id as case_id', 's.case_name','s.postcode as case_location', 's.km_entry','s.show_in_km_entry','s.km_hide','s.km_charge','s.stundensatz','s.co_worker_id','s.co_worker_id2','s.co_worker_id3','s.variable_id','s.mab_text','j.id as jugendamt_id','j.name as jugendamt_name', 'j.address as jugendamt_address', 'j.postcode as jugendamt_postcode', 'j.town as jugendamt_town',DB::raw("SUM(REPLACE (e.hours, ',','.')) as sum_hours"), DB::raw("SUM(REPLACE (total_hours_1, ',','.')) as sum_hours_none") , DB::raw(" IF (s.user_id_text != '', s.user_id_text, concat(a.first_name,' ', a.last_name))  as betreuer") );
+		$Query->select('s.id as case_id', 's.case_name','s.postcode as case_location', 's.km_entry','s.show_in_km_entry','s.km_hide','s.km_charge','s.stundensatz','s.co_worker_id','s.co_worker_id2','s.co_worker_id3','s.variable_id','s.mab_text','j.id as jugendamt_id','j.name as jugendamt_name', 'j.address as jugendamt_address', 'j.postcode as jugendamt_postcode', 'j.town as jugendamt_town',DB::raw("SUM(REPLACE (e.hours, ',','.')) as sum_hours"), DB::raw("SUM(REPLACE (total_hours_1, ',','.')) as sum_hours_none") , DB::raw(" IF (s.user_id_text != '', s.user_id_text, concat(a.first_name,' ', a.last_name))  as betreuer"), DB::raw(" concat(b.first_name,' ', b.last_name)  as betreuer_from_entries") );
 		//  DB::raw("if(s.user_id_text != '',s.user_id_text,concat(a.first_name,' ', a.last_name)) as betreuer
 		$Query->leftJoin('entries as e','s.id','=','e.case_id');
 		$Query->leftJoin('jugendamt as j','e.entry_judge','=','j.id');
 		$Query->leftJoin('users as a','s.social_worker_id','=','a.id');
+		$Query->leftJoin('users as b','e.user_id','=','b.id');
         if ($join_invoice_number == 1) {
             $Query->leftJoin('invoice_number as ins','s.id','=','ins.case_id');
             $Query->where('ins.month_year_num', '=',  $month_id)->where('ins.invoice_amount', '>',0);
@@ -237,6 +251,18 @@ class InvoiceFunctions
          
     }
 
+	/**
+	 * Fucntion to determine the invoce type
+	 * jud_id - jud ID
+	 */
+	static function invoice_layout_type($params){
+		$invoice_type = 2;
+		if ((isset($params['jud_id'])) && ($params['jud_id'] == 1)){
+			$invoice_type = 1;
+		}
+		return $invoice_type;
+	}
+
     /**
      * This function will generate required data for invoice_number table. This is needed to be done first
      * since they have ordering based on invoice numbers and amount when many cases are to be included in the invoice
@@ -248,7 +274,8 @@ class InvoiceFunctions
         $case_id = $params['case_id'];
         $the_judge_id = $params['the_judge_id'];
         $month = $params["month"];
-        $year = $params["year"];        
+        $year = $params["year"];  
+		 
 
         // here we do not send any sorting since its done again at invoice generation
 		// If no case_id is passed (i.e. Alle is selected) it will get all the cases
@@ -283,7 +310,7 @@ class InvoiceFunctions
 					$case_data[$i]->jugendamt_town 		= $jud_data->jugendamt_town;
 				}
 								
-				$case_studen = self::get_case_stunden(array('case_id' => $case_data[$i]->case_id, 'jugendamt_id' => $case_data[$i]->jugendamt_id, 'month' => $month, 'year' => $year ));
+				$case_studen = self::get_case_stunden(array('case_id' => $case_data[$i]->case_id, 'jugendamt_id' => $case_data[$i]->jugendamt_id, 'month' => $month, 'year' => $year, "integration" => $integration ));
 
 				// Find out if kms need to be shown.
 				$show_in_km_entry = self::show_in_km_entry(array('case_id' => $case_data[$i]->case_id, 'month_id' => $month_id, 'show_in_km_entry' => $case_data[$i]->show_in_km_entry ));
@@ -298,7 +325,7 @@ class InvoiceFunctions
 				$handgeld = self::get_handgeld_value(array('case_id' => $case_data[$i]->case_id, 'month_id' => $month_id));
 
 				// gte the variable name
-				$variable_name = self::get_variable_name( array('case_variable_id' => $case_data[$i]->variable_id, 'case_mab_text' => $case_data[$i]->mab_text, "month" => $month, "year" => $year) );
+				$variable_name = self::get_variable_name( array('case_id' => $case_data[$i]->case_id,'case_variable_id' => $case_data[$i]->variable_id, 'case_mab_text' => $case_data[$i]->mab_text, "month" => $month, "year" => $year) );
                 
 				// get the latest judgement linked to cases
 				$edDate = date("Y-m-d", mktime(0, 0, 0,$month, date("t", mktime(0, 0, 0, $month, 1, $year)), $year));
@@ -326,11 +353,13 @@ class InvoiceFunctions
                             'case_id' => $case_data[$i]->case_id,
                             'month_id' => $month_id,
                             'judge_id' => $judge_monthly_data_values->judge,
-							'join_with_tatig' => 1));
+							'join_with_tatig' => 1,
+							'integration' => $integration));
 
-							//return $return_data[$case_data[$i]->case_id][$j]['entries'];
 
                         $return_data[$case_data[$i]->case_id][$j]['asd_name'] = $judge_monthly_data_values->asdName;
+                        $return_data[$case_data[$i]->case_id][$j]['betreuer_from_entries'] = $case_data[$i]->betreuer_from_entries;
+						
                         $return_data[$case_data[$i]->case_id][$j]['co_worker_names'] = InvoiceFunctions::get_co_worker_names($judge_monthly_data_values->judgeAsd, array($case_data[$i]->co_worker_id , $case_data[$i]->co_worker_id2 , $case_data[$i]->co_worker_id3));
 
 
@@ -362,6 +391,7 @@ class InvoiceFunctions
 
                         // Invoice number generation
                         $return_data[$case_data[$i]->case_id][$j]['invoice_number'] = InvoiceNumber::generate_invoice_number($params['month'],$params['year'],((isset($case_data[$i]))? $case_data[$i]->case_name : "" ),$case_data[$i]->case_id,1,$judge_monthly_data_values->judge,$return_data[$case_data[$i]->case_id][$j]['invoice_amount_grand_total'] );
+					   //$return_data[$case_data[$i]->case_id][$j]['invoice_number'] = "xx";
 
 						$return_data[$case_data[$i]->case_id][$j]['case_studen'] = $case_studen;
 						$return_data[$case_data[$i]->case_id][$j]['case_km_entry'] = $case_data[$i]->km_entry; // not sure where this is actually used in older system.
@@ -454,6 +484,7 @@ class InvoiceFunctions
 	 * month= MM
 	 * year = YYYY
 	 * entries_form default is 0
+	 * integration = 0,1
 	 */
 	
 	static function get_case_stunden($params){
@@ -482,7 +513,7 @@ class InvoiceFunctions
 			// lets find the total hrs between the from_date in case_monthely date table and end date will be the selected month/year
 			if ($data->from_date != ''){
 
-				$entry_hrs = self::get_invoice_entries(array('case_id' => $params['case_id'], 'date_range' => array('date_from' => $data->raw_from_date, 'date_till' => $return_data['till_date']) ,'join_with_tatig' => 0 ));
+				$entry_hrs = self::get_invoice_entries(array('case_id' => $params['case_id'], 'date_range' => array('date_from' => $data->raw_from_date, 'date_till' => $return_data['till_date']) ,'join_with_tatig' => 0, 'integration' => $params['integration'] ));
 
 			
 
