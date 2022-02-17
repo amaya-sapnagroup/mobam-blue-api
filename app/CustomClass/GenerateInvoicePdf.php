@@ -299,6 +299,18 @@ class GenerateInvoicePdf extends Fpdf
      */
     function printData($params)
     {
+
+        // here we define whats different for Integration and Mobam invoices
+        if ($params['integration'] == 1){
+            $asd_label = "Ansprechpartner";
+            $integration = 1;
+        }else{
+            // Mobam invoices
+            $asd_label = "ASD";
+            $integration = 0;
+        }
+
+
         if ( (isset($params['actual_judge'])) && (in_array($params['actual_judge'], $this->apply_new_invoice_layout_to) ) ){ 
             // pending for 19 jugen
         }else{
@@ -311,21 +323,21 @@ class GenerateInvoicePdf extends Fpdf
             // Set the logo
             if ($this->show_logo) {
                 $image_name = AdminHelper::public_path()."/images/mobam_logo.jpg";               
-                $this->Image($image_name, $this->x+118, $this->y, 35, 44, 'jpg', '');
+                $this->Image($image_name, $this->x+128, $this->y, 35, 44, 'jpg', '');
             }
 
             // Set company address
             $this->setStyle("black", "white", '', 7);
-            $this->printSmallBoxes(__('company_address.address_1.line_1'), $this->x+118, $this->GetY()+45, 61, "L", 0);
-            $this->printSmallBoxes(utf8_decode(__('company_address.address_1.line_2')), $this->x+118, $this->GetY()+2, 65, "L", 0,false,3);	
-            $this->printSmallBoxes(__('company_address.address_1.line_3'), $this->x+118, $this->GetY(), 65, "L", 0,false,3);	
-            $this->printSmallBoxes(__('company_address.address_1.line_4'), $this->x+118, $this->GetY()+2, 65, "L", 0,false,3);	
-            $this->printSmallBoxes(__('company_address.address_1.line_5'), $this->x+118, $this->GetY(), 65, "L", 0,false,3);	
-            $this->printSmallBoxes(__('company_address.address_1.tel'), $this->x+118, $this->GetY()+2, 65, "L", 0,false,3);	
-            $this->printSmallBoxes(__('company_address.address_1.fax'), $this->x+118, $this->GetY(), 65, "L", 0,false,3);	
-            $this->printSmallBoxes(__('company_address.address_1.email'), $this->x+118, $this->GetY(), 65, "L", 0,false,3);	
+            $this->printSmallBoxes(__('company_address.address_1.line_1'), $this->x+128, $this->GetY()+45, 50, "L", 0);
+            $this->printSmallBoxes(utf8_decode(__('company_address.address_1.line_2')), $this->x+128, $this->GetY()+2, 50, "L", 0,false,3);	
+            $this->printSmallBoxes(__('company_address.address_1.line_3'), $this->x+128, $this->GetY(), 50, "L", 0,false,3);	
+            $this->printSmallBoxes(__('company_address.address_1.line_4'), $this->x+128, $this->GetY()+3, 50, "L", 0,false,3);	
+            $this->printSmallBoxes(__('company_address.address_1.line_5'), $this->x+128, $this->GetY(), 50, "L", 0,false,3);	
+            $this->printSmallBoxes(__('company_address.address_1.tel'), $this->x+128, $this->GetY()+3, 50, "L", 0,false,3);	
+            $this->printSmallBoxes(__('company_address.address_1.fax'), $this->x+128, $this->GetY(), 50, "L", 0,false,3);	
+            $this->printSmallBoxes(__('company_address.address_1.email'), $this->x+128, $this->GetY(), 50, "L", 0,false,3);	
             if ((isset($params['month'])) && ($params['month'] != ''))
-                $this->printSmallBoxes(__('company_address.address_1.line_8').' '.$next_month, $this->x+118, $this->GetY()+2, 65, "L", 0,false,3);	
+                $this->printSmallBoxes(__('company_address.address_1.line_8').' '.$next_month, $this->x+128, $this->GetY()+3, 50, "L", 0,false,3);	
             //$y_after_company_address = $this->GetY();
 
             // company line header
@@ -365,13 +377,15 @@ class GenerateInvoicePdf extends Fpdf
 
             // Abrechnung
             $this->SetXY($this->x, $this->y +1);
-            $this->setStyle("red", "white", '', 9,'B');
-            $this->printSmallBoxes("Abrechnung PENDING", $this->x, $this->y, 80, "L", 0);
+            $this->setStyle("black", "white", '', 9,'B');
+            $this->printSmallBoxes("Abrechnung ".utf8_decode( ((isset($params['variable_name'])) && ($params['variable_name'] != '') ) ? $params['variable_name'] : ''), $this->x, $this->y, 130, "L", 0);
+
+
+            
 
             switch ($params['invoice_type']) {
                 case 1:
-                break;
-                
+               
                 case 2:
 
                     // Case details table
@@ -380,26 +394,36 @@ class GenerateInvoicePdf extends Fpdf
                         $this->SetXY($this->x, $this->y+4);
                         $this->setStyle("black", "white", '', 9,'');
                         $this->SetTableBorder(false);
-                        $this->SetWidths(array(100,5,60));
+                        $this->SetWidths(array(110,5,50));
                         $this->SetAligns(array('R','L',"L"));
                         $this->Row(array("Betreuter:"," ",utf8_decode($params['case_data']->case_name)));
                         if (isset($params['case_data']->case_location)) $this->Row(array("Wohnort:"," ",utf8_decode($params['case_data']->case_location)));
                         
-                        if (isset($params['ansprechpartner_name'])) $this->Row(array("Ansprechpartner:"," ",utf8_decode($params['ansprechpartner_name'])));
-                        if ( ( (isset($params['case_data']->betreuer)) && ($params['case_data']->betreuer != '') ) || ($params['hourly_rate']['user_name'] != '')) $this->Row(array("Schulbegleitung:"," ", ($params['hourly_rate']['user_name'] != '') ? utf8_decode($params['hourly_rate']['user_name']) :  utf8_decode($params['case_data']->betreuer)));
+                        if (isset($params['ansprechpartner_name'])) $this->Row(array($asd_label.":"," ",utf8_decode($params['ansprechpartner_name'])));
                         
-                        if ($params['co_worker_names'] != '') $this->Row(array(" "," ",utf8_decode($params['co_worker_names'])));  
+                        // showing of User names
+                        if ($integration == 1){
+                            // social worker name
+                            if ( ( (isset($params['case_data']->betreuer)) && ($params['case_data']->betreuer != '') ) || ($params['hourly_rate']['user_name'] != ''))  $this->Row(array("Schulbegleitung:"," ", ($params['hourly_rate']['user_name'] != '') ? utf8_decode($params['hourly_rate']['user_name']) :  utf8_decode($params['case_data']->betreuer)));
+                        
+                            // coworker name
+                            if ($params['co_worker_names'] != '')  $this->Row(array(" "," ",utf8_decode($params['co_worker_names'])));  
+
+                        }else{
+                            if (isset($params['betreuer_from_entries'])) $this->Row(array("Betreuer"," ",utf8_decode($params['betreuer_from_entries']))); 
+                        }
+                                                
+                            
 
                         $this->setStyle("black", "white", '', 9,'');
-                        $this->Row(array("Abrechnungszeitraum:"," ",__('months.format_1.'.Str::padLeft($params['month'], 2,"0"))." ".$params['year']));
+                        $this->Row(array("Abrechnungszeitraum:"," ",utf8_decode(__('months.format_1.'.Str::padLeft($params['month'], 2,"0")))." ".$params['year']));
 
                         // some more case details: 
                         if ( (isset($params['case_studen'])) && ($params['case_studen']['case_studen'] != '') && ($params['case_studen']['stand_der'] == 1) ){
                             $this->setStyle("black", "white", '', 9,'B');
-                            $this->printSmallBoxes("Bewilligte ".utf8_decode($params['case_studen']['case_studen']).": ".utf8_decode($params['case_studen']['studen']), $this->x+72, $this->y+5, 90, "L", 0);
-                            $this->printSmallBoxes(utf8_decode("Gültig ab: ").$params['case_studen']['from_date'], $this->x+72, $this->y, 90, "L", 0);
-                            $this->setStyle("red", "white", '', 9,'B');
-                            $this->printSmallBoxes( (( $params['case_studen']['case_studen'] == 'Monatsstunden') ?  "Abgerechnet" : "Bisher abgerechnet" ).": ".$this->format_number($params['case_studen']['hours']), $this->x+72, $this->y, 90, "L", 0);
+                            $this->printSmallBoxes("Bewilligte ".utf8_decode($params['case_studen']['case_studen']).": ".utf8_decode($params['case_studen']['studen']), $this->x+82, $this->y+5, 90, "L", 0);
+                            $this->printSmallBoxes(utf8_decode("Gültig ab: ").$params['case_studen']['from_date'], $this->x+82, $this->y, 90, "L", 0);
+                            $this->printSmallBoxes( (( $params['case_studen']['case_studen'] == 'Monatsstunden') ?  "Abgerechnet" : "Bisher abgerechnet" ).": ".$this->format_number($params['case_studen']['hours']), $this->x+82, $this->y, 90, "L", 0);                            
                         }
 
                        
@@ -419,7 +443,7 @@ class GenerateInvoicePdf extends Fpdf
 
                         // case care time table
                         // get_invoice_entries($fall_id, $month, $tatig, $two_tasks=0, $actual_judge=0) call is pending
-                        $this->SetXY($this->x-20, $this->y+5);
+                        $this->SetXY($this->x-20, $this->y+15);
                         $this->setStyle("black", "white", '', 9,'B');
                         $this->SetTableBorder(false);
                         $this->SetWidths(array(50,50,50,30));
@@ -454,7 +478,8 @@ class GenerateInvoicePdf extends Fpdf
                         $this->printSmallBoxes("BIC: HYVEDEMM412", $this->x-20, $this->y, 180, "L", 0);
 
                         // Date and signature row
-                        $this->SetXY($this->x-20, $this->GetY()+40);
+                                              
+                        $this->SetXY($this->x-20, 260);
                         $this->SetTableBorder(false);
                         $this->SetWidths(array(35,50,5,80,20));
                         $this->Row(array(" ",$next_month," "," "));
@@ -465,10 +490,8 @@ class GenerateInvoicePdf extends Fpdf
                         // second page added
                         $this->AddPage();
 
-                         // entry data (multiple) 
+                        
                          
-                         
-                        //--- PENDING---------------
                         // This is in case of If "Jugendamt" = "Kreisjugendamt Bamberg" AND 
 				        //"Maßnahme" = either "Betreutem Wohnen" or 
 				        //"Intensiver Sozialpädagogischer Einzelbetreuung" or "§ 35 a" or "Nachbetreuung"
@@ -547,7 +570,7 @@ class GenerateInvoicePdf extends Fpdf
                             $this->setStyle("black", "white", '', 9,'B');                        
                             $this->printSmallBoxes("Anlage zur Abrechnung", $this->x-20, $this->y, 180, "L", 0);
                             $this->setStyle("black", "white", '', 9,'');       
-                            $this->printSmallBoxes(__('months.format_1.'.Str::padLeft($params['month'], 2,"0"))." ".$params['year']." ".$params['case_data']->case_name, $this->x-20, $this->y, 180, "L", 0);
+                            $this->printSmallBoxes(utf8_decode(__('months.format_1.'.Str::padLeft($params['month'], 2,"0")))." ".$params['year']." ".$params['case_data']->case_name, $this->x-20, $this->y, 180, "L", 0);
                             $this->setStyle("black", "white", '', 9,'B');
                             $this->printSmallBoxes(utf8_decode("Arbeitseinsätze innerhalb und außerhalb der Familie"), $this->x-20, $this->y+5, 180, "L", 0);
 
@@ -558,19 +581,29 @@ class GenerateInvoicePdf extends Fpdf
                             $this->SetAligns(array('C','C','C','C','C','C'));
                             $this->setStyle("black", "white", '', 9,'B');
                             $this->Row(array("Datum",utf8_decode("Tätigkeit"),"Beginn","Ende","Stundenzahl\n(h)","gefahrene\nKilometer (km)"));
-*/
+                            */
 
-                            if ((isset($params['entries'])) && is_array($params['entries'])){
-                                // table case 2
-                                $this->SetWidths(array(18,87,30,45));
-                                $this->SetAligns(array('L','L','C','C'));
+
+                            if ((isset($params['entries'])) && is_array($params['entries']) && count($params['entries'])){
+                                                                
                                 //$this->Row(array("Datum",utf8_decode("Tätigkeit"),"Stundenzahl\n(h)","gefahrene Kilometer\n(km)"));
-                                $this->Row(array("Datum",utf8_decode("Tätigkeit"),"Stundenzahl (h)","gefahrene Kilometer (km)"));
-
-                                // Kms column can be hidden as well - > Pending
+                                if ($params['case_km_hide'] == 1){
+                                    $this->SetWidths(array(18,(87 + 45 ),30));
+                                    $this->SetAligns(array('L','L','C'));
+                                    $this->Row(array("Datum",utf8_decode("Tätigkeit"),"Stundenzahl (h)"));
+                                }else{
+                                    $this->SetWidths(array(18,87,30,45));
+                                    $this->SetAligns(array('L','L','C','C'));
+                                    $this->Row(array("Datum",utf8_decode("Tätigkeit"),"Stundenzahl (h)","gefahrene Kilometer (km)"));
+                                }
+                                
 
                                 $this->setStyle("black", "white", '', 9,'');
-                                $this->SetAligns(array('C','L','C','C'));  
+                                if ($params['case_km_hide'] == 1){
+                                    $this->SetAligns(array('C','L','C'));  
+                                }else{
+                                    $this->SetAligns(array('C','L','C','C'));  
+                                }
 
                                 $first_breakpoint = 40;  
                                 $sec_breakpoint = 0;  
@@ -579,7 +612,14 @@ class GenerateInvoicePdf extends Fpdf
                                 foreach ($params['entries']['entry_array'] as $key=>$entry_values){
 
                                     $this->SetXY($this->x-20, $this->GetY());
-                                    $this->Row(array($entry_values['date'],utf8_decode($entry_values['entry_name']),$this->format_number($entry_values['hours']),$this->format_number($entry_values['km']) ));
+                                    if (isset($entry_values['entry_name'])){
+                                        if ($params['case_km_hide'] == 1){
+                                            $this->Row(array($entry_values['date'],utf8_decode($entry_values['entry_name']),$this->format_number($entry_values['hours']) ));
+                                        }else{
+                                            $this->Row(array($entry_values['date'],utf8_decode($entry_values['entry_name']),$this->format_number($entry_values['hours']),$this->format_number($entry_values['km']) ));
+                                        }
+                                    }
+                                    
 
                                     if (($c == $first_breakpoint) || (($sec_breakpoint > 0) && ($c== ($sec_breakpoint + 47)) ) ){
                                         $sec_breakpoint = $c;
@@ -593,36 +633,32 @@ class GenerateInvoicePdf extends Fpdf
 
                                 $this->SetXY($this->x-20, $this->GetY());
                                 $this->SetTableBorder(false);
-                                $this->SetWidths(array( (18 + 87),30,45));
-                                $this->SetAligns(array('L','C','C'));
-                                $this->setStyle("black", "white", '', 9,'B');
-                                $this->Row(array("Summe",$this->format_number($params['entries']['month_hours_total']),  $this->format_number($params['entries']['month_km_total']) ),array('BL','BL','BLR'));	
-
-                                $this->SetAligns(array('C','C','C'));
-                                $this->SetXY($this->x-20, $this->y+15);
-                                $this->Row(array("Honorarstunden Gesamt",' ',$this->format_number($params['entries']['month_hours_total']) ),array('T','T','T'));
-                                $this->SetXY($this->x-20, $this->y);
-                                $this->Row(array("gefahrene Kilometer Gesamt",' ',$this->format_number($params['entries']['month_km_total']) ),array('TB','TB','TB'));
-
-                            }
-                            
-                             
-                                             
-                            /*for ($c=1; $c<=300; $c++){
-                                $this->SetXY($this->x-20, $this->GetY());
-                                $this->Row(array("DATe".$c,"entry_name",'hours','kms' ));
-                                if (($c == $first_breakpoint) || (($sec_breakpoint > 0) && ($c== ($sec_breakpoint + 47)) ) ){
-                                    $sec_breakpoint = $c;
-                                    $this->SetXY($this->GetX()-20, $this->GetY());
-                                    $this->AddPage();
-                                    $this->SetXY($this->GetX()-20, $this->GetY());
-                                    $this->printSmallBoxes(" ", $this->GetX(), $this->GetY(), 180, "L", 0);
+                                if ($params['case_km_hide'] == 1){
+                                    $this->SetWidths(array( (18 + 87 + 45),30));
+                                }else{
+                                    $this->SetWidths(array( (18 + 87),30,45));
                                 }
                                 
-                            }*/
+                                $this->SetAligns(array('L','C','C'));
+                                $this->setStyle("black", "white", '', 9,'B');
+                                if ($params['case_km_hide'] == 1){
+                                    $this->Row(array("Summe",$this->format_number($params['entries']['month_hours_total']) ),array('BL','BLR'));
+                                    $this->SetAligns(array('C','C','C'));	
+                                    $this->SetXY($this->x-20, $this->y+15);
+                                    $this->Row(array("Honorarstunden Gesamt",$this->format_number($params['entries']['month_hours_total']) ),array('TB','TB'));                                    
+                                }else{
+                                    $this->Row(array("Summe",$this->format_number($params['entries']['month_hours_total']),  $this->format_number($params['entries']['month_km_total']) ),array('BL','BL','BLR'));	
+                                    $this->SetAligns(array('C','C','C'));
+                                    $this->SetXY($this->x-20, $this->y+15);
+                                    $this->Row(array("Honorarstunden Gesamt",' ',$this->format_number($params['entries']['month_hours_total']) ),array('T','T','T'));
+                                    $this->SetXY($this->x-20, $this->y);
+                                    $this->Row(array("gefahrene Kilometer Gesamt",' ',$this->format_number($params['entries']['month_km_total']) ),array('TB','TB','TB'));
+                                }
+                                
+                            }
                             
 
-/*
+                            /*
                             // table case 3
                             $this->SetWidths(array(18,145,25));
                             $this->SetAligns(array('C','C','C'));
@@ -661,14 +697,6 @@ class GenerateInvoicePdf extends Fpdf
                         }
                         // end of second page
                     }
-                    
-
-                    
-                    
-                    
-
-                   
-
                     
 
                 break;
