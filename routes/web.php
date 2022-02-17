@@ -31,6 +31,7 @@ $router->get('/flush', function() {
 
 $router->get('/v1/stammdaten/data/download','StammdatenController@download');
 $router->get('/v1/invoice/download','InvoiceController@download_invoice');
+$router->get('/v1/download_csv','ExportsController@download_csv');
 
 $router->group(['middleware' => 'cors'], function () use ($router) {
 	
@@ -295,4 +296,7 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	$router->post('/v1/invoice_months','InvoiceController@month_drop_list');
 	$router->options('/v1/load_users','InvoiceController@load_users');
 	$router->post('/v1/load_users','InvoiceController@load_users');
+
+	$router->options('/v1/generate_csv','ExportsController@generate_csv');
+	$router->post('/v1/generate_csv','ExportsController@generate_csv');
 });
