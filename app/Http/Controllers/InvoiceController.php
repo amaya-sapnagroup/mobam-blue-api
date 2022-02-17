@@ -288,6 +288,8 @@ class InvoiceController extends Controller
 	 	
 		// Pending:
 		// after invoice generated no need to keep on server.... 
+		// ignore_kunde
+		// Invoice type =1
 
 		
 		
@@ -301,9 +303,7 @@ class InvoiceController extends Controller
 		$case_data = InvoiceFunctions::case_data_main(["month_id" => $month_id, 'integration' => $integration, 'case_id' => $case_id, 'the_judge_id' => $the_judge_id, "sort_by" => $sort_by , "join_invoice_number" => 1]);
 
 
-		if (!$case_data){
-			return response(['message' => 'FAILURE','reason' =>'Empty jugen data'  ], 201);
-		}
+		
 		
 		// total calculated -PENDING
 		
@@ -311,7 +311,8 @@ class InvoiceController extends Controller
 		//Log::info($Query->toSql());
 		if ($this->log_sqls) Log::info((DB::getQueryLog()));
 
-		
+		//return $invoice_data ;
+
 		if ((isset($case_data)) && (is_object($case_data)) && count($case_data) ){
 
 			if (Storage::disk('local')->has('invoices')){
@@ -336,12 +337,7 @@ class InvoiceController extends Controller
 				if ((isset($invoice_data[$case_data[$i]->case_id])) && (is_array($invoice_data[$case_data[$i]->case_id])) ) {
 					foreach ( $invoice_data[$case_data[$i]->case_id] as $jud_id => $case_judge_entries){
 						
-						if ($jud_id == 1){
-							$params['invoice_type'] = 1;
-						}else{
-							$params['invoice_type'] = 2;
-						}
-
+						$params['invoice_type'] = InvoiceFunctions::invoice_layout_type(array('jud_id' => $jud_id));
 						$params['actual_judge'] = $jud_id;// // clarissa to check for 19;
 						$params['case_id'] = $case_data[$i]->case_id;
 						$params['month'] = $month;
@@ -351,6 +347,7 @@ class InvoiceController extends Controller
 						$params['ansprechpartner_name'] = $case_judge_entries['asd_name'];	
 						$params['hourly_rate'] = $case_judge_entries['hourly_rate'];						
 						$params['co_worker_names'] = $case_judge_entries['co_worker_names'];
+						$params['betreuer_from_entries'] = $case_data[$i]->betreuer_from_entries;
 						$params['other_hours'] = 0;
 						$params['entries'] = $case_judge_entries['entries'];
 						$params['invoice_amount_row'] = $case_judge_entries['invoice_amount_row'];
@@ -361,8 +358,10 @@ class InvoiceController extends Controller
 						$params['show_in_km_entry'] = (isset($case_judge_entries['show_in_km_entry'])) ? $case_judge_entries['show_in_km_entry'] : 0;
 						$params['km_charge'] = (isset($case_judge_entries['km_charge'])) ? $case_judge_entries['km_charge'] : 0;
 						$params['variable_name'] = (isset($case_judge_entries['variable_name'])) ? $case_judge_entries['variable_name'] : 0;
+						$params['case_km_hide'] = (isset($case_judge_entries['case_km_hide'])) ? $case_judge_entries['case_km_hide'] : 0;
+						$params['integration'] = $integration;
 						
-						
+						//return $params;
 						// mark the invoice as opened
 						//InvoiceFunctions::set_invoice_as_opened(); -> uses invoice_copy table, but searched to see where this table is used and couldnt find
 
@@ -371,8 +370,8 @@ class InvoiceController extends Controller
 				}
 				
 
-				if ($i < ($total_Cases-1)){
-					$this->fpdf->AddPage("P", 'A4');
+				if ($i < ($total_Cases-1)){					
+					$this->fpdf->AddPage("P", 'A4');					
 				}
 			}			
 			
@@ -384,7 +383,7 @@ class InvoiceController extends Controller
 		   	return response(['message' => 'SUCCESS', 'path' => $filename ], 200);
 			
 		}else{
-			return response(['message' => 'FAILURE'  ], 201);
+			return response(['message' => 'FAILURE', 'reason' =>'Empty case data'  ], 201);
 		}
 		
 
