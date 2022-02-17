@@ -490,10 +490,8 @@ class GenerateInvoicePdf extends Fpdf
                         // second page added
                         $this->AddPage();
 
-                         // entry data (multiple) 
+                        
                          
-                         
-                        //--- PENDING---------------
                         // This is in case of If "Jugendamt" = "Kreisjugendamt Bamberg" AND 
 				        //"Maßnahme" = either "Betreutem Wohnen" or 
 				        //"Intensiver Sozialpädagogischer Einzelbetreuung" or "§ 35 a" or "Nachbetreuung"
@@ -583,7 +581,7 @@ class GenerateInvoicePdf extends Fpdf
                             $this->SetAligns(array('C','C','C','C','C','C'));
                             $this->setStyle("black", "white", '', 9,'B');
                             $this->Row(array("Datum",utf8_decode("Tätigkeit"),"Beginn","Ende","Stundenzahl\n(h)","gefahrene\nKilometer (km)"));
-*/
+                            */
 
 
                             if ((isset($params['entries'])) && is_array($params['entries']) && count($params['entries'])){
@@ -659,23 +657,8 @@ class GenerateInvoicePdf extends Fpdf
                                 
                             }
                             
-                             
-                                             
-                            /*for ($c=1; $c<=300; $c++){
-                                $this->SetXY($this->x-20, $this->GetY());
-                                $this->Row(array("DATe".$c,"entry_name",'hours','kms' ));
-                                if (($c == $first_breakpoint) || (($sec_breakpoint > 0) && ($c== ($sec_breakpoint + 47)) ) ){
-                                    $sec_breakpoint = $c;
-                                    $this->SetXY($this->GetX()-20, $this->GetY());
-                                    $this->AddPage();
-                                    $this->SetXY($this->GetX()-20, $this->GetY());
-                                    $this->printSmallBoxes(" ", $this->GetX(), $this->GetY(), 180, "L", 0);
-                                }
-                                
-                            }*/
-                            
 
-/*
+                            /*
                             // table case 3
                             $this->SetWidths(array(18,145,25));
                             $this->SetAligns(array('C','C','C'));
@@ -714,14 +697,6 @@ class GenerateInvoicePdf extends Fpdf
                         }
                         // end of second page
                     }
-                    
-
-                    
-                    
-                    
-
-                   
-
                     
 
                 break;

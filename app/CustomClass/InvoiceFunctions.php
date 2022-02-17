@@ -49,6 +49,7 @@ class InvoiceFunctions
 	 * year - YYYY
 	 * integration = 1, else 0 for normal
 	 * case_satz - this is default rate from case table
+	 * judge_id - Jug ID
 	 */
 	static function get_hourly_rate($params){
 		// this section is for old invoices
@@ -56,28 +57,80 @@ class InvoiceFunctions
 
 		$edDate = date("Y-m-d", mktime(0, 0, 0, $params['month'], date("t", mktime(0, 0, 0, $params['month'], 1, $params['year'])), $params['year']));
 
-		// Get the hourly rate for user
-		$Query = DB::table("hour_rate_monthly_deta as h");
-		$Query->where("h.user_id",$params['case_id']);
-		$Query->where("h.date_from","<=",$edDate);
-		$Query->orderBy("h.date_from","DESC");
-		$Query->select("h.user_name", "h.hourly_rate");
-		$hourly_rate =  $Query->first();
-		if ((is_object($hourly_rate)) && ($hourly_rate->user_name) && ($hourly_rate->hourly_rate != '')){
-			return array("user_name" => $hourly_rate->user_name, "rate" => $hourly_rate->hourly_rate);
-		}else{
-			// check in the case cached table if any rate is saved
-			$Query = DB::table("monthly_case_satz as h");
-			$Query->where("h.case_id",$params['case_id']);
-			$Query->where("h.month_id",$params['month']."-".$params['year']);
-			$Query->select("h.stundensatz");
+		if ($params['integration'] == 1){
+			
+			$hourly_rate_value = 0;
+			$user_name = "";
+
+			// Get the hourly rate for user
+			$Query = DB::table("hour_rate_monthly_deta as h");
+			$Query->where("h.user_id",$params['case_id']);
+			$Query->where("h.date_from","<=",$edDate);
+			$Query->orderBy("h.date_from","DESC");
+			$Query->select("h.user_name", "h.hourly_rate");
 			$hourly_rate =  $Query->first();
-			if ((is_object($hourly_rate)) && ($hourly_rate->stundensatz != '')){
-				return array("user_name" => "", "rate" => $hourly_rate->stundensatz);
-			}else if (isset($params['case_satz'])){
-				return array("user_name" => "", "rate" => $params['case_satz']);
+			if ((is_object($hourly_rate)) && ($hourly_rate->user_name) && ($hourly_rate->hourly_rate != '')){
+				$user_name = $hourly_rate->user_name;
+				$hourly_rate_value = $hourly_rate->hourly_rate;
+				
+			}else{
+				// check in the case cached table if any rate is saved
+				$Query = DB::table("monthly_case_satz as h");
+				$Query->where("h.case_id",$params['case_id']);
+				$Query->where("h.month_id",$params['month']."-".$params['year']);
+				$Query->select("h.stundensatz");
+				$hourly_rate =  $Query->first();
+				if ((is_object($hourly_rate)) && ($hourly_rate->stundensatz != '')){
+					$hourly_rate_value = $hourly_rate->stundensatz;
+				}else if (isset($params['case_satz'])){
+					$hourly_rate_value = $params['case_satz'];
+				}
 			}
+
+			return array("user_name" =>$user_name, "rate" => (float) str_replace(",",".",$hourly_rate_value));
+
+		}else{
+			// for normal mobam invoices the logic is different and it uses the jug ID and checks different tables
+
+			$fetch_alt_rate = 0;
+			$hourly_rate_value = 0;
+
+			// first check if there exists entry in the months_altrates to see if entry exists for case_id
+			$Query = Db::table('months_altrates');
+			$Query->where('case_id',$params['case_id']);
+			$Query->where('month_year',$params['month']."-".$params['year']);
+			$Query->select('id');
+			$hourly_rate_check = $Query->first();
+			if ((is_object($hourly_rate_check)) && ($hourly_rate_check->id != '')){
+				$fetch_alt_rate = 1;
+			}
+
+			$Query = Db::table('rates');
+			$Query->where('main_id',$params['judge_id']);
+			$Query->where('rate_for',1); // 1 - Jugement
+			$Query->whereRaw(' (valid_from <= ?)',[$edDate]);
+			$Query->orderBy('valid_from','DESC');
+			$Query->select( (($fetch_alt_rate == 1) ? "rate_val_alt as rate_val" : "rate_val"));
+			$hourly_rate = $Query->first();
+
+			if ((is_object($hourly_rate)) && ($hourly_rate->rate_val != '')){
+				$hourly_rate_value = $hourly_rate->rate_val;
+			}else{
+				// now lets check rate for the jug
+				$Query = Db::table('monthly_judgement');
+				$Query->where('judg_id',$params['judge_id']);
+				$Query->where('month_id',$params['month']."-".$params['year']);
+				$Query->select('satz');
+				$hourly_rate = $Query->first();
+				if ((is_object($hourly_rate)) && ($hourly_rate->satz != '')){
+					$hourly_rate_value = $hourly_rate->satz;
+				}
+			}
+				
+			return array("user_name" => "", "rate" => (float) str_replace(",",".",$hourly_rate_value));	
+			
 		}
+		
 
 		// for new invoices we need to query salary table thats pending
 		// .......
@@ -107,7 +160,22 @@ class InvoiceFunctions
 		order by e.date
 		*/
 
-		$special_tatig_array = ['Bürotermin','Hausbesuch mit Schwerpunkt Erziehungsberatung','Hausbesuch mit Schwerpunkt Grundversorgung','Hausbesuch - Sonstiges','Begleitung bei Ämtergängen/Institutionen','Begleitung bei - Sonstiges','Ressourcenerschließung innerhalb/außerhalb der Familie','Ressourcenerschließung - Soziale Integration','Ressourcenrschließung - soziale Integration','Ressourcenerschließung - Sonstiges','Freizeitangebote','Hilfeplan / Helferkonferenz','Geplatzter Termin'];
+		// this was added asborken because if we corerct the names the old invoice totals do not match.
+		// for new invoices we need to start using correct names.
+		$special_tatig_array = ['Bï¿½rotermin', 'Hausbesuch mit Schwerpunkt Erziehungsberatung', 
+		'Hausbesuch mit Schwerpunkt Grundversorgung', 
+		'Hausbesuch - Sonstiges', 
+		'Begleitung bei ï¿½mtergï¿½ngen/Institutionen', 
+		'Begleitung bei - Sonstiges', 
+		'Ressourcenerschlieï¿½ung innerhalb/auï¿½erhalb der Familie', 
+		'Ressourcenerschlieï¿½ung - Soziale Integration', 
+		'Ressourcenerschlieï¿½ung - Sonstiges', 
+		'Freizeitangebote', 
+		'Hilfeplan / Helferkonferenz', 
+		'Ressourcenrschlieï¿½ung - soziale Integration',
+		'Geplatzter Termin'];
+
+		//$special_tatig_array = ['Bürotermin','Hausbesuch mit Schwerpunkt Erziehungsberatung','Hausbesuch mit Schwerpunkt Grundversorgung','Hausbesuch - Sonstiges','Begleitung bei Ämtergängen/Institutionen','Begleitung bei - Sonstiges','Ressourcenerschließung innerhalb/außerhalb der Familie','Ressourcenerschließung - Soziale Integration','Ressourcenrschließung - soziale Integration','Ressourcenerschließung - Sonstiges','Freizeitangebote','Hilfeplan / Helferkonferenz','Geplatzter Termin'];
 		$integration = $params['integration'];
 		$invoice_layout_type = self::invoice_layout_type(array('jud_id' => ((isset($params['judge_id'])) && ($params['judge_id'] > 0) ) ? $params['judge_id'] : 0));     
 		
@@ -318,9 +386,7 @@ class InvoiceFunctions
 				// Find out the charge per km
 				$km_charge = self::get_case_km_charge(array('case_id' => $case_data[$i]->case_id, 'month_id' => $month_id, 'km_charge' => $case_data[$i]->km_charge));
 				
-                // get hourly rate for cases. Cached tables are also checked here
-				$hourly_rate = self::get_hourly_rate(["case_id" => $case_data[$i]->case_id, "month" => $month, "year" => $year , "integration" => $integration, "case_satz" => $case_data[$i]->stundensatz]);
-                
+               
 				// get the handgeld_value
 				$handgeld = self::get_handgeld_value(array('case_id' => $case_data[$i]->case_id, 'month_id' => $month_id));
 
@@ -356,6 +422,10 @@ class InvoiceFunctions
 							'join_with_tatig' => 1,
 							'integration' => $integration));
 
+
+						// get hourly rate for cases. Cached tables are also checked here
+						$hourly_rate = self::get_hourly_rate(["case_id" => $case_data[$i]->case_id,"judge_id" => $judge_monthly_data_values->judge, "month" => $month, "year" => $year , "integration" => $integration, "case_satz" => $case_data[$i]->stundensatz]);
+                
 
                         $return_data[$case_data[$i]->case_id][$j]['asd_name'] = $judge_monthly_data_values->asdName;
                         $return_data[$case_data[$i]->case_id][$j]['betreuer_from_entries'] = $case_data[$i]->betreuer_from_entries;
