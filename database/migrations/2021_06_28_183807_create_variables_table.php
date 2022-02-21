@@ -19,8 +19,12 @@ class CreateVariablesTable extends Migration
 			$table->tinyInteger('active');
 			$table->string('booking_acc_er',20);
 			$table->string('booking_acc_ar',20);
+			$table->bigInteger('created_by');
+			$table->bigInteger('updated_by');
+			$table->bigInteger('deleted_by');
 			$table->tinyInteger('mod_check');
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 
