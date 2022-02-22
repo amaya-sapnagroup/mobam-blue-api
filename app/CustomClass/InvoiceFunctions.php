@@ -279,7 +279,7 @@ class InvoiceFunctions
 		// show_in_km_entry is used to determine whether to show km in entry tablle pn page 1 in pdf
 		// km_hide is used to determine if we show the km column in table on page 2 in pdf
         $Query = DB::table('stammdaten as s');
-		$Query->select('s.id as case_id', 's.case_name','s.postcode as case_location', 's.km_entry','s.show_in_km_entry','s.km_hide','s.km_charge','s.stundensatz','s.co_worker_id','s.co_worker_id2','s.co_worker_id3','s.variable_id','s.mab_text','j.id as jugendamt_id','j.name as jugendamt_name', 'j.address as jugendamt_address', 'j.postcode as jugendamt_postcode', 'j.town as jugendamt_town',DB::raw("SUM(REPLACE (e.hours, ',','.')) as sum_hours"), DB::raw("SUM(REPLACE (total_hours_1, ',','.')) as sum_hours_none") , DB::raw(" IF (s.user_id_text != '', s.user_id_text, concat(a.first_name,' ', a.last_name))  as betreuer"), DB::raw(" concat(b.first_name,' ', b.last_name)  as betreuer_from_entries") );
+		$Query->select('s.id as case_id', 's.case_name','s.postcode as case_location', 's.km_entry','s.show_in_km_entry','s.km_hide','s.km_charge','s.stundensatz','s.co_worker_id','s.co_worker_id2','s.co_worker_id3','s.variable_id','s.mab_text','s.ignore_kunde','j.id as jugendamt_id','j.name as jugendamt_name', 'j.address as jugendamt_address', 'j.postcode as jugendamt_postcode', 'j.town as jugendamt_town',DB::raw("SUM(REPLACE (e.hours, ',','.')) as sum_hours"), DB::raw("SUM(REPLACE (total_hours_1, ',','.')) as sum_hours_none") , DB::raw(" IF (s.user_id_text != '', s.user_id_text, concat(a.first_name,' ', a.last_name))  as betreuer"), DB::raw(" concat(b.first_name,' ', b.last_name)  as betreuer_from_entries") );
 		//  DB::raw("if(s.user_id_text != '',s.user_id_text,concat(a.first_name,' ', a.last_name)) as betreuer
 		$Query->leftJoin('entries as e','s.id','=','e.case_id');
 		$Query->leftJoin('jugendamt as j','e.entry_judge','=','j.id');
@@ -393,6 +393,9 @@ class InvoiceFunctions
 				// gte the variable name
 				$variable_name = self::get_variable_name( array('case_id' => $case_data[$i]->case_id,'case_variable_id' => $case_data[$i]->variable_id, 'case_mab_text' => $case_data[$i]->mab_text, "month" => $month, "year" => $year) );
                 
+				// get ignore junde address flag
+				$ignore_kunde = self::ignore_kunden(array('case_id' => $case_data[$i]->case_id,'month_id' => $month_id, 'case_ignore_kunde' => $case_data[$i]->ignore_kunde ));
+
 				// get the latest judgement linked to cases
 				$edDate = date("Y-m-d", mktime(0, 0, 0,$month, date("t", mktime(0, 0, 0, $month, 1, $year)), $year));
 				$QueryJudMonth = DB::table('judge_monthly_deta as m');	
@@ -469,7 +472,8 @@ class InvoiceFunctions
 						$return_data[$case_data[$i]->case_id][$j]['km_charge'] = $km_charge;						
 						$return_data[$case_data[$i]->case_id][$j]['variable_name'] = $variable_name;
 						$return_data[$case_data[$i]->case_id][$j]['case_km_hide'] = $case_data[$i]->km_hide;
-											
+						$return_data[$case_data[$i]->case_id][$j]['case_ignore_kunde'] = $ignore_kunde;
+																
 						
                         
                     }
@@ -632,6 +636,32 @@ class InvoiceFunctions
 			}
 		}
 		return '';
+	}
+
+
+	/**
+	 * This function will return a flag whether to show the office address in invoce
+	 * case_id - Casee ID
+	 * month_id - MM-YYYY
+	 * case_ignore_kunde -> this is ignore_kunde from stammdaten table
+	 */
+	static function ignore_kunden($params)
+	{
+		$ignore_kunde = 0;
+
+		// lets check in the cached table
+		$Query = DB::table('monthly_case_ignorekunde');
+		$Query->where('case_id',$params['case_id']);
+		$Query->where('month_id',$params['month_id']);
+		$Query->select('ignore_kunde');
+		$data = $Query->first();
+		if ((is_object($data)) && ($data->ignore_kunde == 1)) {
+			$ignore_kunde = 1;
+		}else if ( (isset($params['case_ignore_kunde'])) && ($params['case_ignore_kunde'] == 1)){
+			$ignore_kunde = 1;
+		}
+		
+		return $ignore_kunde;
 	}
 
 }
