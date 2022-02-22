@@ -361,7 +361,7 @@ class GenerateInvoicePdf extends Fpdf
             $this->printSmallBoxes(__('company_address.address_2.line_3'), $this->x, $this->y, 20, "L", 0);	
 
             // Judgenment name and address
-            if ( ($params['ignore_kunde'] != 1) && (isset($params['case_data']->jugendamt_name)) ) {
+            if ( ($params['case_ignore_kunde'] != 1) && (isset($params['case_data']->jugendamt_name)) ) {
                 $this->setStyle("black", "white", '', 9);
                 $this->SetXY($this->x, $this->y +1);
                 $this->printSmallBoxes(utf8_decode($params['case_data']->jugendamt_name), $this->x, $this->y, 100, "L", 0);	
@@ -371,6 +371,7 @@ class GenerateInvoicePdf extends Fpdf
 
             //generate the Invoice number and print
             if ($params['year'] >= 2008){
+                $this->setStyle("black", "white", '', 9);
                 $this->SetXY($this->x, $this->y + 10);                              
                 $this->printSmallBoxes("Rechnungsnummer: ".$params['invoice_number'], $this->x, $this->y+6, 80, "L", 0);
             }
