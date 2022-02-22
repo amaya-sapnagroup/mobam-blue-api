@@ -44,7 +44,7 @@ class CreateStammdatenTable extends Migration
             $table->unsignedBigInteger('co_worker_id')->default(0)->index();
             $table->unsignedBigInteger('co_worker_id2')->default(0);
             $table->unsignedBigInteger('admin_id')->default(0)->index();
-            $table->string('status')->nullable();
+            $table->string('status')->default(1);
             $table->string('eingestellt_status')->nullable();
             $table->string('sachkosten')->nullable();
             $table->tinyInteger('studen1')->default(0);
