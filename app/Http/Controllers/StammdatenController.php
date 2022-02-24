@@ -9,7 +9,7 @@ use App\Models\MabMonthlyData;
 use App\Models\CaseMonthlyData;
 use App\Models\JudgeMonthlyData;
 use App\Models\HourRateMonthlyData;
-use App\Models\CasesStatus;
+use App\Models\CasesEingestelltStatus;
 use App\Models\CasesOldStatus;
 use Validator;
 use Illuminate\Support\Str;
@@ -134,7 +134,7 @@ class StammdatenController extends Controller
 	//
 	public function casestatuslist(Request $request)
 	{
-		$Query = CasesStatus::where('cases_status.status', 1);
+		$Query = CasesEingestelltStatus::where('cases_status.status', 1);
 		$Query->orderBy('case_status_title', 'asc');
 		$Query->selectRaw('cases_status.*');
 		// Get the results and return them.
