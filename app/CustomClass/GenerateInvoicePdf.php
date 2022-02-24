@@ -400,7 +400,7 @@ class GenerateInvoicePdf extends Fpdf
                         $this->Row(array("Betreuter:"," ",utf8_decode($params['case_data']->case_name)));
                         if (isset($params['case_data']->case_location)) $this->Row(array("Wohnort:"," ",utf8_decode($params['case_data']->case_location)));
                         
-                        if (isset($params['ansprechpartner_name'])) $this->Row(array($asd_label.":"," ",utf8_decode($params['ansprechpartner_name'])));
+                        if ((isset($params['ansprechpartner_name'])) && ($params['ansprechpartner_name'] != ''))  $this->Row(array($asd_label.":"," ",utf8_decode($params['ansprechpartner_name'])));
                         
                         // showing of User names
                         if ($integration == 1){
@@ -412,6 +412,9 @@ class GenerateInvoicePdf extends Fpdf
 
                         }else{
                             if (isset($params['betreuer_from_entries'])) $this->Row(array("Betreuer"," ",utf8_decode($params['betreuer_from_entries']))); 
+
+                            // coworker name
+                            if ($params['co_worker_names'] != '')  $this->Row(array(" "," ",utf8_decode($params['co_worker_names'])));  
                         }
                                                 
                             
@@ -444,28 +447,37 @@ class GenerateInvoicePdf extends Fpdf
 
                         // case care time table
                         // get_invoice_entries($fall_id, $month, $tatig, $two_tasks=0, $actual_judge=0) call is pending
-                        $this->SetXY($this->x-20, $this->y+15);
-                        $this->setStyle("black", "white", '', 9,'B');
-                        $this->SetTableBorder(false);
-                        $this->SetWidths(array(50,50,50,30));
-                        $this->SetAligns(array('C','C','L','R'));
-                        $this->Row(array("Betreuungszeit","Fachleistungsstundensatz","Gegenstand der Betreuung","Betrag"),array('TB','TB','TB','TB'));
-                        $this->setStyle("black", "white", '', 9,'');
-                        $this->SetXY($this->x-20, $this->y+5);
-                        $this->Row(array($this->format_number($params['entries']['month_hours_total']) ,$this->format_number($params['hourly_rate']['rate'])." ".$this->euro_sign(),$params['case_data']->case_name, $this->format_number($params['invoice_amount_row'])." ".$this->euro_sign() ));
-                       
-                       
-                        if (($params['km_charge'] != '') && ($params['show_in_km_entry'] == 1)){
+                        
+                        if ((isset($params['entries'])) && (isset($params['entries']['month_hours_total']))) {
+                            $this->SetXY($this->x-20, $this->y+15);
+                            $this->setStyle("black", "white", '', 9,'B');
+                            $this->SetTableBorder(false);
+                            $this->SetWidths(array(50,50,50,30));
+                            $this->SetAligns(array('C','C','L','R'));
+                            $this->Row(array("Betreuungszeit","Fachleistungsstundensatz","Gegenstand der Betreuung","Betrag"),array('TB','TB','TB','TB'));
+                            $this->setStyle("black", "white", '', 9,'');
+                            $this->SetXY($this->x-20, $this->y+5);
+                            $this->Row(array($this->format_number($params['entries']['month_hours_total']) ,$this->format_number($params['hourly_rate']['rate'])." ".$this->euro_sign(),$params['case_data']->case_name, $this->format_number($params['invoice_amount_row'])." ".$this->euro_sign() ));
+
+                            if (($params['km_charge'] != '') && ($params['show_in_km_entry'] == 1)){
                                 $this->SetXY($this->x-20, $this->y);
                                 $this->Row(array($this->format_number($params['entries']['month_km_total']),$this->format_number($params['km_charge'])." ".$this->euro_sign(),"Kilometergeld", $this->format_number($params['entries']['month_km_total'] * $params['km_charge'])." ".$this->euro_sign() ) );
+                            }
+
+                            /*$this->SetXY($this->x-20, $this->y);
+                            $this->Row(array("total_km_dis","km","Kilometergeld","XXX"));
+                            $this->SetXY($this->x-20, $this->y);
+                            $this->Row(array("","","Handgeld","XXX"));*/
+
+                            if (isset($params['invoice_amount_grand_total'])){
+                                $this->SetXY($this->x-20, $this->y+5);
+                                $this->Row(array("Gesamtbetreuungsaufwand","","", $this->format_number($params['invoice_amount_grand_total'])." ".  $this->euro_sign()),array('TB','TB','TB','TB'));    
+                            }
+                            
                         }
+                        
                        
-                        /*$this->SetXY($this->x-20, $this->y);
-                        $this->Row(array("total_km_dis","km","Kilometergeld","XXX"));
-                        $this->SetXY($this->x-20, $this->y);
-                        $this->Row(array("","","Handgeld","XXX"));*/
-                        $this->SetXY($this->x-20, $this->y+5);
-                        $this->Row(array("Gesamtbetreuungsaufwand","","", $this->format_number($params['invoice_amount_grand_total'])." ".$this->euro_sign()),array('TB','TB','TB','TB'));
+                        
 
                         if($params['case_data']->jugendamt_name=="Stadtjugendamt Bamberg Beispiel"){
                             $this->printSmallBoxes("Die Stundenaufstellung entnehmen Sie bitte der Anlage der Rechnung.", $this->x-20, $this->y+5, 180, "L", 0);
@@ -483,6 +495,7 @@ class GenerateInvoicePdf extends Fpdf
                         $this->SetXY($this->x-20, 260);
                         $this->SetTableBorder(false);
                         $this->SetWidths(array(35,50,5,80,20));
+                        $this->SetAligns(array('C','C','C','C'));
                         $this->Row(array(" ",$next_month," "," "));
                         $this->SetAligns(array('L','C','L','C'));
                         $this->SetXY($this->x-20, $this->y);
@@ -490,62 +503,149 @@ class GenerateInvoicePdf extends Fpdf
 
                         // second page added
                         $this->AddPage();
-
                         
-                         
-                        // This is in case of If "Jugendamt" = "Kreisjugendamt Bamberg" AND 
-				        //"Maßnahme" = either "Betreutem Wohnen" or 
-				        //"Intensiver Sozialpädagogischer Einzelbetreuung" or "§ 35 a" or "Nachbetreuung"
+                        
                         if ((isset($params['other_hours'])) && ($params['other_hours'] == 1)) {
-                            // pending
-                            $this->setStyle("red", "white", '', 9,'B');  
-                            $this->printSmallBoxes(utf8_decode("Arbeitsnachweis für Monat: MONTH XXX"), $this->x-20, $this->y-20, 180, "L", 0);
-                            $this->setStyle("red", "white", '', 9,'');  
-                            $this->printSmallBoxes("Betreuende Fachkraft: betreuer XXX" , $this->x-20, $this->y, 180, "L", 0);
-                            $this->setStyle("red", "white", '', 9,'B'); 
+
+                            $this->SetXY($this->x, $this->y+5);
+                            $this->setStyle("black", "white", '', 9,'B');  
+                            $this->printSmallBoxes(utf8_decode("Arbeitsnachweis für Monat: ".__('months.format_1.'.Str::padLeft($params['month'], 2,"0"))." ".$params['year']), $this->x-20, $this->y-20, 180, "L", 0);
+                             
+                            if (isset($params['betreuer_from_entries'])){
+                                $this->setStyle("black", "white", '', 9,''); 
+                                $this->printSmallBoxes("Betreuende Fachkraft: ".utf8_decode($params['betreuer_from_entries']) , $this->x-20, $this->y, 180, "L", 0);
+                            }
+                                
+                            $this->setStyle("black", "white", '', 9,'B'); 
                             $this->printSmallBoxes(utf8_decode("Jugendhilfemaßnahme gem. §§ 27 ff SGB in Form von"), $this->x-20, $this->y+5, 180, "L", 0);
 
-                            $image_name = AdminHelper::public_path()."/images/empty_check.jpg";  
+                            
                             $this->SetXY($this->x+5, $this->y+1);
 
                             // Next table starts
                             $this->SetTableBorder(false);
                             $this->SetWidths(array(5,80));
                             $this->SetAligns(array('R','L'));
-                            $this->Row(array($this->Image($image_name, $this->x, $this->y+1, 3, 3, 'jpg', ''),"Betreutem Wohnen"));
+                           
+                            $this->Row(array($this->Image(InvoiceFunctions::variable_name_check_image('Betreutes Wohnen',$params['variable_name']), $this->x, $this->y+1, 3, 3, 'jpg', ''),"Betreutem Wohnen"));
                             $this->SetXY($this->x+5, $this->y);
-                            $this->Row(array($this->Image($image_name, $this->x, $this->y+1, 3, 3, 'jpg', ''),utf8_decode("Intensiver Sozialpädagogischer Einzelbetreuung")));
+                            $this->Row(array($this->Image(InvoiceFunctions::variable_name_check_image('Intensiver Sozialpädagogischer Einzelbetreuung',$params['variable_name']), $this->x, $this->y+1, 3, 3, 'jpg', ''),utf8_decode("Intensiver Sozialpädagogischer Einzelbetreuung")));
                             $this->SetXY($this->x+5, $this->y);
-                            $this->Row(array($this->Image($image_name, $this->x, $this->y+1, 3, 3, 'jpg', ''),utf8_decode("Eingliederungshilfe § 35 a")));
+                            $this->Row(array($this->Image(InvoiceFunctions::variable_name_check_image('Eingliederungshilfe § 35 a',$params['variable_name']), $this->x, $this->y+1, 3, 3, 'jpg', ''),utf8_decode("Eingliederungshilfe § 35 a")));
                             $this->SetXY($this->x+5, $this->y);
-                            $this->Row(array($this->Image($image_name, $this->x, $this->y+1, 3, 3, 'jpg', ''),"Nachbetreuung"));
+                            $this->Row(array($this->Image(InvoiceFunctions::variable_name_check_image('Nachbetreuung',$params['variable_name']), $this->x, $this->y+1, 3, 3, 'jpg', ''),"Nachbetreuung"));
 
-                            $this->setStyle("red", "white", '', 9,'B');      
-                            $this->printSmallBoxes(utf8_decode("Name des Leistungsempfängers: XXX"), $this->x-20, $this->y+5, 180, "L", 0);
+                            $this->setStyle("black", "white", '', 9,'B');      
+                            $this->printSmallBoxes(utf8_decode("Name des Leistungsempfängers: ".$params['case_data']->case_name), $this->x-20, $this->y+5, 180, "L", 0);
                             
                             // Next table starts
-                            $this->SetTableBorder(false);
-                            $this->SetWidths(array(30,13,13,(9 * 14) ));    
-                            $this->SetAligns(array('C','C','C','C'));
-                            $this->SetXY($this->x-20, $this->y+10);
-                            $this->Row(array(" "," "," ","Art des Kontaktes"),array('LT','LT','LT','LTR'));
+                            if ((isset($params['entries'])) && is_array($params['entries']) && count($params['entries'])){
+                                
 
-                            $this->SetWidths(array(30,13,13,9,9,9,9,9,9,9,9,9,9,9,9,9,9));                        
-                            $this->SetAligns(array('L','C','C','C','C','C','C','C','C','C','C','C','C','C','C','C','C'));
-                            $this->SetXY($this->x-20, $this->y);
-                            $this->setStyle("red", "white", '', 9,'B');     
-                            $this->Row(array("Datum","h","km","1","2","3","4","5","6","7","8","9","10","11","12","13","14"),array('L','L','L','LT','LT',"LT","LT","LT","LT","LT","LT","LT","LT","LT","LT","LT","LTR"));
-                            $this->SetXY($this->x-20, $this->y);
-                            $this->setStyle("red", "white", '', 9,'');     
-                            $this->Row(array("17.11.2020","XX","XX","X","2","3","4","5","6","7","8","9","10","11","12","13","14"),array('LT','LT','LT','LT','LT',"LT","LT","LT","LT","LT","LT","LT","LT","LT","LT","LT","LTR"));
-                            $this->SetXY($this->x-20, $this->y);
-                            $this->Row(array("17.11.2020","XX","XX","X","2","3","4","5","6","7","8","9","10","11","12","13","14"),array('LT','LT','LT','LT','LT',"LT","LT","LT","LT","LT","LT","LT","LT","LT","LT","LT","LTR"));
-                            $this->SetXY($this->x-20, $this->y);
-                            $this->setStyle("black", "white", '', 9,'B');     
-                            $this->Row(array("Summe","XX","XX","X","2","3","4","5","6","7","8","9","10","11","12","13","14"),array('BLT','BLT','BLT','BLT','BLT',"BLT","BLT","BLT","BLT","BLT","BLT","BLT","BLT","BLT","BLT","BLT","BLTR"));
+                                $this->SetTableBorder(false);
+                                $this->SetWidths(array(30,13,13,(9 * 14) ));    
+                                $this->SetAligns(array('C','C','C','C'));
+                                $this->SetXY($this->x-20, $this->y+10);
+                                $this->Row(array(" "," "," ","Art des Kontaktes"),array('LT','LT','LT','LTR'));
+
+                                $this->SetWidths(array(30,13,13,9,9,9,9,9,9,9,9,9,9,9,9,9,9));                        
+                                $this->SetAligns(array('L','C','C','C','C','C','C','C','C','C','C','C','C','C','C','C','C'));
+                                $this->SetXY($this->x-20, $this->y);
+                                $this->setStyle("black", "white", '', 9,'B');     
+                                $this->Row(array("Datum","h","km","1","2","3","4","5","6","7","8","9","10","11","12","13","14"),array('L','L','L','LT','LT',"LT","LT","LT","LT","LT","LT","LT","LT","LT","LT","LT","LTR"));
+
+                                $cols_total_net = [];
+
+                                foreach ($params['entries']['entry_array'] as $key=>$entry_values){
+                                    
+                                    
+                                    $cols_total = [];
+                                    if ($entry_values['entry_name'] == 'Wohnungssuche') 
+                                        $cols_total[1] = ((isset($cols_total[1]))? $cols_total[1] : 0 ) + 1;
+                                    else if ($entry_values['entry_name'] == 'Basisversorgung (Einkauf, Essenzubereitung, Wohnungseinrichtung)')         
+                                        $cols_total[2] = ((isset($cols_total[2]))? $cols_total[2] : 0 ) + 1;
+                                    else if ($entry_values['entry_name'] == 'Hausbesuch sonstiges') 
+                                        $cols_total[3] = ((isset($cols_total[3]))? $cols_total[3] : 0 ) + 1;
+                                    else if ($entry_values['entry_name'] == 'Begleitung bei Ämtern und Institutionen') 
+                                        $cols_total[4] = ((isset($cols_total[4]))? $cols_total[4] : 0 ) + 1;
+                                    else if ($entry_values['entry_name'] == 'Begleitung bei Sonstigem') 
+                                        $cols_total[5] = ((isset($cols_total[5]))? $cols_total[5] : 0 ) + 1;
+                                    else if ($entry_values['entry_name'] == 'Gespräch persönliche Entwicklung') 
+                                        $cols_total[6] = ((isset($cols_total[6]))? $cols_total[6] : 0 ) + 1;    
+                                    else if ($entry_values['entry_name'] == 'Krisenintervention') 
+                                        $cols_total[7] = ((isset($cols_total[7]))? $cols_total[7] : 0 ) + 1;   
+                                    else if ($entry_values['entry_name'] == 'Hilfeplangespräch') 
+                                        $cols_total[8] = ((isset($cols_total[8]))? $cols_total[8] : 0 ) + 1;   
+                                    else if ($entry_values['entry_name'] == 'Berufl. u. schulische Begleitung') 
+                                        $cols_total[9] = ((isset($cols_total[9]))? $cols_total[9] : 0 ) + 1;   
+                                    else if ($entry_values['entry_name'] == 'Freizeitpädagogische Maßnahme') 
+                                        $cols_total[10] = ((isset($cols_total[10]))? $cols_total[10] : 0 ) + 1;  
+                                    else if ($entry_values['entry_name'] == 'Elternkontakt') 
+                                        $cols_total[12] = ((isset($cols_total[12]))? $cols_total[12] : 0 ) + 1;  
+                                    else if ($entry_values['entry_name'] == 'Kontakte mit dem sozialen Umfeld des Jugendlichen') 
+                                        $cols_total[13] = ((isset($cols_total[13]))? $cols_total[13] : 0 ) + 1;  
+                                    else if ($entry_values['entry_name'] == 'Krisenintervention') 
+                                        $cols_total[14] = ((isset($cols_total[14]))? $cols_total[14] : 0 ) + 1; 
+                                    else
+                                        $cols_total[11] = ((isset($cols_total[11]))? $cols_total[11] : 0 ) + 1; 
+                                    
+                                    $this->SetXY($this->x-20, $this->y);
+                                    $this->setStyle("black", "white", '', 9,'');     
+                                    $this->Row(array($entry_values['date'],$this->format_number($entry_values['hours']),$this->format_number($entry_values['km']), 
+                                        ((isset($cols_total[1]))? $cols_total[1] : '' ),
+                                        ((isset($cols_total[2]))? $cols_total[2] : '' ),
+                                        ((isset($cols_total[3]))? $cols_total[3] : '' ),
+                                        ((isset($cols_total[4]))? $cols_total[4] : '' ),
+                                        ((isset($cols_total[5]))? $cols_total[5] : '' ),
+                                        ((isset($cols_total[6]))? $cols_total[6] : '' ),
+                                        ((isset($cols_total[7]))? $cols_total[7] : '' ),
+                                        ((isset($cols_total[8]))? $cols_total[8] : '' ),
+                                        ((isset($cols_total[9]))? $cols_total[9] : '' ),
+                                        ((isset($cols_total[10]))? $cols_total[10] : '' ),
+                                        ((isset($cols_total[11]))? $cols_total[11] : '' ),
+                                        ((isset($cols_total[12]))? $cols_total[12] : '' ),
+                                        ((isset($cols_total[13]))? $cols_total[13] : '' ),
+                                        ((isset($cols_total[14]))? $cols_total[14] : '' )                                       
+                                        ),array('LT','LT','LT','LT','LT',"LT","LT","LT","LT","LT","LT","LT","LT","LT","LT","LT","LTR"));
+
+                                    for($c=1;$c<=14;$c++){
+                                        if ( (isset($cols_total[$c])) && ($cols_total[$c] > 0) ){
+                                            if (!isset($cols_total_net[$c]))
+                                                $cols_total_net[$c] = 0;
+                                            $cols_total_net[$c] += $cols_total[$c];
+                                        }
+                                        
+
+                                    }
+                                    $cols_total = NULL;
+
+                                   
+                                }
+
+                                $this->SetXY($this->x-20, $this->y);
+                                $this->setStyle("black", "white", '', 9,'B');     
+                                $this->Row(array("Summe",$this->format_number($params['entries']['month_hours_total']),$this->format_number($params['entries']['month_km_total']),
+                                ((isset($cols_total_net[1]))? $cols_total_net[1] : '0' ),
+                                ((isset($cols_total_net[2]))? $cols_total_net[2] : '0' ),
+                                ((isset($cols_total_net[3]))? $cols_total_net[3] : '0' ),
+                                ((isset($cols_total_net[4]))? $cols_total_net[4] : '0' ),
+                                ((isset($cols_total_net[5]))? $cols_total_net[5] : '0' ),
+                                ((isset($cols_total_net[6]))? $cols_total_net[6] : '0' ),
+                                ((isset($cols_total_net[7]))? $cols_total_net[7] : '0' ),
+                                ((isset($cols_total_net[8]))? $cols_total_net[8] : '0' ),
+                                ((isset($cols_total_net[9]))? $cols_total_net[9] : '0' ),
+                                ((isset($cols_total_net[10]))? $cols_total_net[10] : '0' ),
+                                ((isset($cols_total_net[11]))? $cols_total_net[11] : '0' ),
+                                ((isset($cols_total_net[12]))? $cols_total_net[12] : '0' ),
+                                ((isset($cols_total_net[13]))? $cols_total_net[13] : '0' ),
+                                ((isset($cols_total_net[14]))? $cols_total_net[14] : '0' )   
+                                ),array('BLT','BLT','BLT','BLT','BLT',"BLT","BLT","BLT","BLT","BLT","BLT","BLT","BLT","BLT","BLT","BLT","BLTR"));
+
+                            }
+                            
 
                             // text below table
-                            $this->setStyle("red", "white", '', 9,'');     
+                            $this->setStyle("black", "white", '', 9,'');     
 
                             // index table start
                             $this->SetTableBorder(false);
