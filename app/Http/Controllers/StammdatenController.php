@@ -52,7 +52,7 @@ class StammdatenController extends Controller
 
 
 
-		$Query				=	Stammdaten::query()->leftJoin('users','users.id', '=', 'stammdaten.social_worker_id')->leftJoin('judge_monthly_deta','stammdaten.id', '=', 'judge_monthly_deta.user_id')->leftJoin('jugendamt','jugendamt.id', '=', 'judge_monthly_deta.judge')->leftJoin('ansprechpartner','ansprechpartner.id', '=', 'judge_monthly_deta.judgeAsd')->leftJoin('cases_eingestellt_status','cases_eingestellt_status.id', '=', 'stammdaten.eingestellt_status')->leftJoin('cases_old_status','cases_old_status.id', '=', 'stammdaten.old_status')->where('stammdaten.status',1)->where('stammdaten.mod_check',1)->orderBy('stammdaten.old_status',1);//->orderBy('cases_old_status.old_status_title','asc' ); //->where('cases_old_status.id',1 );//->where('deleted_at', NULL);
+		$Query				=	Stammdaten::query()->leftJoin('users','users.id', '=', 'stammdaten.social_worker_id')->leftJoin('judge_monthly_deta','stammdaten.id', '=', 'judge_monthly_deta.user_id')->leftJoin('jugendamt','jugendamt.id', '=', 'judge_monthly_deta.judge')->leftJoin('ansprechpartner','ansprechpartner.id', '=', 'judge_monthly_deta.judgeAsd')->leftJoin('cases_eingestellt_status','cases_eingestellt_status.id', '=', 'stammdaten.eingestellt_status')->leftJoin('cases_old_status','cases_old_status.id', '=', 'stammdaten.old_status')->where('stammdaten.status',1)->where('stammdaten.mod_check',1)->orderBy('stammdaten.old_status','asc');//->orderBy('cases_old_status.old_status_title','asc' ); //->where('cases_old_status.id',1 );//->where('deleted_at', NULL);
 		
 		$request['case_id']	=	trim($request['case_id']);
 		if($request['case_id'])
