@@ -13,11 +13,11 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Notifications\Notifiable;
 use Carbon\Carbon;
 
-class CasesStatus extends Model implements AuthenticatableContract, AuthorizableContract
+class CasesEingestelltStatus extends Model implements AuthenticatableContract, AuthorizableContract
 {
     use HasApiTokens, Authenticatable, Authorizable, HasFactory, Notifiable;
-	protected $table = 'cases_status';
+	protected $table = 'cases_eingestellt_status';
 	protected $fillable = [
-        'case_status_title', 'status'
+        'eingestellt_status_title', 'status'
     ];
 }
