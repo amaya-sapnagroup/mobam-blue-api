@@ -20,7 +20,7 @@ class CreateStammdatenTable extends Migration
             $table->string('company')->nullable();
             $table->string('address')->nullable();
             $table->string('plz')->nullable();
-            $table->string('postcode')->nullable();
+            $table->char('postcode',50);
             $table->string('km_entry')->nullable();
             $table->tinyInteger('show_in_km_entry')->default(0);
             $table->string('tel_privat')->nullable();
@@ -43,9 +43,11 @@ class CreateStammdatenTable extends Migration
             $table->unsignedBigInteger('social_worker_id')->default(0)->index();
             $table->unsignedBigInteger('co_worker_id')->default(0)->index();
             $table->unsignedBigInteger('co_worker_id2')->default(0);
+            $table->unsignedBigInteger('co_worker_id3')->default(0);  
             $table->unsignedBigInteger('admin_id')->default(0)->index();
-            $table->string('status')->nullable();
-            $table->string('eingestellt_status')->nullable();
+            $table->tinyInteger('status')->default(1);
+            $table->tinyInteger('old_status')->default(0);
+            $table->tinyInteger('eingestellt_status')->default(0);
             $table->string('sachkosten')->nullable();
             $table->tinyInteger('studen1')->default(0);
             $table->tinyInteger('studen2')->default(0);
@@ -82,6 +84,10 @@ class CreateStammdatenTable extends Migration
             $table->string('mab_text')->nullable();
             $table->string('user_id_text')->nullable();
             $table->date('approval_until_date')->nullable();
+            $table->softDeletes();
+            $table->bigInteger('created_by')->default(0)->index();
+            $table->bigInteger('updated_by')->default(0)->index();
+            $table->bigInteger('deleted_by')->default(0);
             $table->timestamps();
         });
     }
