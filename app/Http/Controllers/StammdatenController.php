@@ -52,7 +52,7 @@ class StammdatenController extends Controller
 
 
 
-		$Query				=	Stammdaten::query()->leftJoin('users','users.id', '=', 'stammdaten.social_worker_id')->leftJoin('judge_monthly_deta','stammdaten.id', '=', 'judge_monthly_deta.user_id')->leftJoin('jugendamt','jugendamt.id', '=', 'judge_monthly_deta.judge')->leftJoin('ansprechpartner','ansprechpartner.id', '=', 'judge_monthly_deta.judgeAsd')->leftJoin('cases_status','cases_status.id', '=', 'stammdaten.eingestellt_status')->leftJoin('cases_old_status','cases_old_status.id', '=', 'stammdaten.old_status')->where('stammdaten.status',1)->where('stammdaten.mod_check',1);//->orderBy('cases_old_status.old_status_title','asc' ); //->where('cases_old_status.id',1 );//->where('deleted_at', NULL);
+		$Query				=	Stammdaten::query()->leftJoin('users','users.id', '=', 'stammdaten.social_worker_id')->leftJoin('judge_monthly_deta','stammdaten.id', '=', 'judge_monthly_deta.user_id')->leftJoin('jugendamt','jugendamt.id', '=', 'judge_monthly_deta.judge')->leftJoin('ansprechpartner','ansprechpartner.id', '=', 'judge_monthly_deta.judgeAsd')->leftJoin('cases_eingestellt_status','cases_eingestellt_status.id', '=', 'stammdaten.eingestellt_status')->leftJoin('cases_old_status','cases_old_status.id', '=', 'stammdaten.old_status')->where('stammdaten.status',1)->where('stammdaten.mod_check',1);//->orderBy('cases_old_status.old_status_title','asc' ); //->where('cases_old_status.id',1 );//->where('deleted_at', NULL);
 		
 		$request['case_id']	=	trim($request['case_id']);
 		if($request['case_id'])
@@ -106,7 +106,7 @@ class StammdatenController extends Controller
 		$Query->offset(($page-1) * $page_limit)->limit($page_limit);
 		
 		// Get the results and return them.
-		$Query->selectRaw('stammdaten.*,TRIM(CONCAT(IFNULL(DATE_FORMAT(stammdaten.start_date, "%d.%m.%Y"),\'\'),\'<br/>\',IFNULL(DATE_FORMAT(stammdaten.approval_until_date,"%d.%m.%Y"),\'\'))) as start_end_date,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as social_worker_name,GROUP_CONCAT(jugendamt.name SEPARATOR "<br/>") as amt,GROUP_CONCAT(TRIM(CONCAT(ansprechpartner.first_name,\' \',ansprechpartner.surname)) SEPARATOR "<br/>") as asd,TRIM(CONCAT(cases_status.case_status_title )) as eingestellt_status,TRIM(CONCAT(cases_old_status.old_status_title )) as old_status');
+		$Query->selectRaw('stammdaten.*,TRIM(CONCAT(IFNULL(DATE_FORMAT(stammdaten.start_date, "%d.%m.%Y"),\'\'),\'<br/>\',IFNULL(DATE_FORMAT(stammdaten.approval_until_date,"%d.%m.%Y"),\'\'))) as start_end_date,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as social_worker_name,GROUP_CONCAT(jugendamt.name SEPARATOR "<br/>") as amt,GROUP_CONCAT(TRIM(CONCAT(ansprechpartner.first_name,\' \',ansprechpartner.surname)) SEPARATOR "<br/>") as asd,TRIM(CONCAT(cases_eingestellt_status.eingestellt_status_title )) as eingestellt_status,TRIM(CONCAT(cases_old_status.old_status_title )) as old_status');
 		$data_array									=	$Query->get();
 		// mail('w', 'w', print_r($data_array, 1));
 		$grid_data									=	array();
@@ -134,16 +134,16 @@ class StammdatenController extends Controller
 	//
 	public function casestatuslist(Request $request)
 	{
-		$Query = CasesEingestelltStatus::where('cases_status.status', 1);
-		$Query->orderBy('case_status_title', 'asc');
-		$Query->selectRaw('cases_status.*');
+		$Query = CasesEingestelltStatus::where('cases_eingestellt_status.status', 1);
+		$Query->orderBy('eingestellt_status_title', 'asc');
+		$Query->selectRaw('cases_eingestellt_status.*');
 		// Get the results and return them.
 		$data_array		=	$Query->get();
 		
 		$dropdown_data	=	array();
 		foreach($data_array as $k1=>$data)
 		{
-			$dropdown_data[$data['id']]	=	$data['case_status_title'];	
+			$dropdown_data[$data['id']]	=	$data['eingestellt_status_title'];	
 		}
 
 		return $dropdown_data;
