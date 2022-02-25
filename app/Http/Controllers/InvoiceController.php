@@ -358,6 +358,7 @@ class InvoiceController extends Controller
 						$params['case_km_hide'] = (isset($case_judge_entries['case_km_hide'])) ? $case_judge_entries['case_km_hide'] : 0;
 						$params['integration'] = $integration;
 						$params['case_ignore_kunde'] = (isset($case_judge_entries['case_ignore_kunde'])) ? $case_judge_entries['case_ignore_kunde'] : 0;
+						$params['date_from_formatted'] = (isset($case_judge_entries['date_from_formatted'])) ? $case_judge_entries['date_from_formatted'] : '';
 						
 						//return $params;
 						// mark the invoice as opened

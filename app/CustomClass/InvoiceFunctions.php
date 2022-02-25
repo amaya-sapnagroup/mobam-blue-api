@@ -11,16 +11,65 @@ use Log;
 class InvoiceFunctions
 {
     
+	static $ortVal = array ( '1' => 'bei Familie', '2' => 'Schule' , '3' => 'KiGa' , '4' => 'KiTa' , '5' => 'Arzt/Therapeut' , '6' => 'Jobcenter/Arge' , '7' => 'Büro' , '8' => 'Jugendamt' , '9' => 'Sonstiges');
+
+	static $methode = array(1 => "Gespräch" , 2 => "verhaltensorientierte Methoden", 3 => "emotionale Methoden" , 4 => "Kognitive Methode" , 5 => "Sonstiges");
+
+	static $erreicht = array(1 => 'J' , 2 => 'N' , 3 => 'TW');
+
+	/**
+	 * This function is used to return the method text. The methoid value is passed from entries table
+	 */
+	static function methodevalarr($method)
+	{
+		$methodevalarr = [];
+
+		if ($method == 1){
+			$methodevalarr[1] = "lösungsorientiert, ressourcenorientiert, lösungsfokussiert";
+			$methodevalarr[2] = "problemfokussiert";
+			$methodevalarr[3] = "systemisch, zirkulär";
+			$methodevalarr[4] = "zielorientiert, zielfindend";
+			$methodevalarr[5] = "reflektierend";
+			$methodevalarr[6] = "motivierend, empowerment";
+			$methodevalarr[7] = "Pacing";
+			$methodevalarr[8] = "Leading";
+			$methodevalarr[9] = "stabilisierend";
+			$methodevalarr[10] = "Krisen kompensatorisch";
+			$methodevalarr[11] = "§ 8a bezogen";
+			$methodevalarr[12] = "Beratung: Kompetenzerweiterung";
+		}else if ($method == 2){
+			$methodevalarr[1] = "gemeinsame Unternehmungen";
+			$methodevalarr[2] = "Verhaltensübungen";
+			$methodevalarr[3] = "strukturgebundenes Anleiten";
+			$methodevalarr[4] = "Lernen am Modell";
+			$methodevalarr[5] = "Lernen durch Verstärkung";
+			$methodevalarr[6] = "soziale Integration";
+			$methodevalarr[7] = "Umgang mit Medien";
+		}else if ($method == 3){
+			$methodevalarr[1] = "Selbstwert steigern";
+			$methodevalarr[2] = "Reflexion";
+			$methodevalarr[3] = "Regulation";
+		}else if ($method == 4){
+			$methodevalarr[1] = "Umstrukturierung:  finden neuer Bewertungen";
+			$methodevalarr[2] = "Erklären von Sachverhalten";
+			$methodevalarr[3] = "Reflexion eigener Kognitionen";
+		}
+		return $methodevalarr;
+	}
+
     /**
 	 * Function to return the co_workers
 	 * 
 	 */
-	static function get_co_worker_names($asd=0,$include_ids=[]){
+	static function get_co_worker_names($asd=0,$include_ids=[],$exclude_ids=[]){
 
 		// get the list of co-workers
 
 		$QueryCoWorkers = DB::table('users as u');
 		$QueryCoWorkers->whereIn('u.id',$include_ids);
+		if ((isset($exclude_ids)) && count($exclude_ids)){
+			$QueryCoWorkers->whereNotIn('u.id',$exclude_ids);
+		}
 		$QueryCoWorkers->where('u.id','>',0);
 		if ($asd > 0) $QueryCoWorkers->where('u.id','!=',$asd);		
 		$QueryCoWorkers->select(DB::raw("concat(u.first_name, ' ', u.last_name) as name"));
@@ -198,7 +247,8 @@ class InvoiceFunctions
 			// for normal mobam invoices, we get a single entry if invoice layout type =1
 			$Query->whereRaw(" ( BINARY t.name in ('".implode("','",$special_tatig_array)."') or e.entry_type='-1') ");	
 		}
-		$Query->select('e.id', DB::raw('DATE_FORMAT(e.date, "%d.%m.%Y") as date'),'e.hours','e.total_hours_1','e.km','e.sonstiges','e.entry_type');
+		$Query->whereRaw("(REPLACE (hours, ',','.')>0 or (e.total_hours_1!='' and e.total_hours_1!='00.0'))");
+		$Query->select('e.id', DB::raw('DATE_FORMAT(e.date, "%d.%m.%Y") as date'),'e.hours','e.total_hours_1','e.km','e.sonstiges','e.entry_type','e.hrs_from','e.hrs_to','e.ort_option','e.sonstiges_val','e.method_val','e.method','e.ziel','e.erreicht','e.stunden_option','e.motivation','e.prognose','e.particular');
 		if ((isset($params['join_with_tatig'])) && ($params['join_with_tatig'] == 1)){
 			$Query->addSelect('t.id as tatig_id','t.name as entry_name');
 		}
@@ -226,7 +276,33 @@ class InvoiceFunctions
 
 				$entry_array[$entry_values->id]['km'] =  (float) str_replace(",",".",( ($entry_values->km) ? $entry_values->km : 0));
 				
-				//$entry_array[$entry_values->id]['entry_name'] = $entry_values->entry_name;
+				$entry_array[$entry_values->id]['hrs_from'] = (float) str_replace(",",".",( ($entry_values->hrs_from) ? $entry_values->hrs_from : 0));
+				$entry_array[$entry_values->id]['hrs_to'] = (float) str_replace(",",".",( ($entry_values->hrs_to) ? $entry_values->hrs_to : 0));
+				$entry_array[$entry_values->id]['ort_option'] = $entry_values->ort_option;
+				$entry_array[$entry_values->id]['ort_option_text'] = (($entry_values->ort_option != 9) && ($entry_values->ort_option > 0))  ? self::$ortVal[$entry_values->ort_option] : $entry_values->sonstiges_val;
+				$entry_array[$entry_values->id]['sonstiges_val'] = $entry_values->sonstiges_val;
+				$entry_array[$entry_values->id]['ziel'] = $entry_values->ziel;
+				$entry_array[$entry_values->id]['erreicht_id'] = $entry_values->erreicht;
+				$entry_array[$entry_values->id]['erreicht_label'] = ($entry_values->erreicht > 0) ? self::$erreicht[$entry_values->erreicht] : '';
+				
+
+				$method_val = "";
+				if ($entry_values->method > 0){
+					$methodevalarr = self::methodevalarr($entry_values->method);
+					
+					if ( ( (int) $entry_values->method_val > 0 ) && ($methodevalarr[$entry_values->method_val]) ) {
+						$method_val = $methodevalarr[$entry_values->method_val];
+					}else{
+						if( $entry_values->method != 5){
+							$method_val = self::$methode[$entry_values->method];
+						}else{
+							$method_val = ($entry_values->method_val != '') ? $entry_values->method_val : self::$methode[$entry_values->method];
+						}
+					}
+				}
+				
+				$entry_array[$entry_values->id]['method_val'] = $method_val;
+
 				if ((isset($entry_values->sonstiges)) && ($entry_values->sonstiges != '')){
 					// for older records entry name is may be saved in sonstiges field
 					$entry_array[$entry_values->id]['entry_name'] = $entry_values->sonstiges; 
@@ -239,7 +315,17 @@ class InvoiceFunctions
 					$entry_array[$entry_values->id]['entry_name'] = "Nicht abrechenbar";
 				}
 
-				$entry_array[$entry_values->id]['entry_name_test'] =  $entry_values->entry_name;
+				$entry_array[$entry_values->id]['tatigmeth'] = (!$entry_values->sonstiges) ? $entry_array[$entry_values->id]['entry_name'] : $entry_values->sonstiges;
+				
+				if($method_val != '') $entry_array[$entry_values->id]['tatigmeth'] .= ' ('.$method_val.')';
+
+				if (($entry_values->stunden_option != '') && ($entry_values->stunden_option == '2') && ( ($entry_values->motivation != '') || ($entry_values->prognose != '') || ($entry_values->particular != '') ) ){
+					$entry_array[$entry_values->id]['motivation'] = $entry_values->motivation;
+					$entry_array[$entry_values->id]['prognose'] =  $entry_values->prognose;
+					$entry_array[$entry_values->id]['particular'] = $entry_values->particular;
+				}else{
+					$entry_array[$entry_values->id]['motivation'] = $entry_array[$entry_values->id]['prognose'] = $entry_array[$entry_values->id]['particular'] = "";
+				}
 
 				$month_hours_total += (float) str_replace(",",".",$entry_array[$entry_values->id]['hours']);
 				$month_km_total += (float) str_replace(",",".",$entry_array[$entry_values->id]['km']);
@@ -290,7 +376,7 @@ class InvoiceFunctions
 		// show_in_km_entry is used to determine whether to show km in entry tablle pn page 1 in pdf
 		// km_hide is used to determine if we show the km column in table on page 2 in pdf
         $Query = DB::table('stammdaten as s');
-		$Query->select('s.id as case_id', 's.case_name','s.postcode as case_location', 's.km_entry','s.show_in_km_entry','s.km_hide','s.km_charge','s.stundensatz','s.co_worker_id','s.co_worker_id2','s.co_worker_id3','s.variable_id','s.mab_text','s.ignore_kunde','s.asd','j.id as jugendamt_id','j.name as jugendamt_name', 'j.address as jugendamt_address', 'j.postcode as jugendamt_postcode', 'j.town as jugendamt_town',DB::raw("SUM(REPLACE (e.hours, ',','.')) as sum_hours"), DB::raw("SUM(REPLACE (total_hours_1, ',','.')) as sum_hours_none") , DB::raw(" IF (s.user_id_text != '', s.user_id_text, concat(a.first_name,' ', a.last_name))  as betreuer"), DB::raw(" concat(b.first_name,' ', b.last_name)  as betreuer_from_entries") );
+		$Query->select('s.id as case_id', 's.case_name','s.postcode as case_location', 's.km_entry','s.show_in_km_entry','s.km_hide','s.km_charge','s.stundensatz','s.co_worker_id','s.co_worker_id2','s.co_worker_id3','s.variable_id','s.mab_text','s.ignore_kunde','s.asd','j.id as jugendamt_id','j.name as jugendamt_name', 'j.address as jugendamt_address', 'j.postcode as jugendamt_postcode', 'j.town as jugendamt_town',DB::raw("SUM(REPLACE (e.hours, ',','.')) as sum_hours"), DB::raw("SUM(REPLACE (total_hours_1, ',','.')) as sum_hours_none") , DB::raw(" IF (s.user_id_text != '', s.user_id_text, concat(a.first_name,' ', a.last_name))  as betreuer"), DB::raw(" concat(b.first_name,' ', b.last_name)  as betreuer_from_entries") , "b.id as betreuer_from_entries_id" );
 		//  DB::raw("if(s.user_id_text != '',s.user_id_text,concat(a.first_name,' ', a.last_name)) as betreuer
 		$Query->leftJoin('entries as e','s.id','=','e.case_id');
 		$Query->leftJoin('jugendamt as j','e.entry_judge','=','j.id');
@@ -417,7 +503,7 @@ class InvoiceFunctions
 				if ($case_data[$i]->case_id > 0 )	$QueryJudMonth->where('m.user_id',$case_data[$i]->case_id);
 				$QueryJudMonth->where('m.date_from','<=',$edDate);				
 				$QueryJudMonth->orderBy('m.date_from','DESC');
-				$QueryJudMonth->select('m.id',DB::raw("concat(a.first_name, ' ', a.surname) as asdName"),"m.judge","m.judgeAsd");
+				$QueryJudMonth->select('m.id',DB::raw("concat(a.first_name, ' ', a.surname) as asdName"),"m.judge","m.judgeAsd",DB::raw("DATE_FORMAT(m.date_from, '%d.%m.%Y') as date_from_formatted"));
 				$judge_monthly_data_arr = $QueryJudMonth->get();
 				$judge_monthly_data = [];
 				if ((isset($judge_monthly_data_arr)) && (is_object($judge_monthly_data_arr)) && count($judge_monthly_data_arr) ){
@@ -445,9 +531,11 @@ class InvoiceFunctions
 						$return_data[$case_data[$i]->case_id][$j]['case_ignore_kunde'] = $ignore_kunde;
 						$return_data[$case_data[$i]->case_id][$j]['betreuer_from_entries'] = $case_data[$i]->betreuer_from_entries;
 						$return_data[$case_data[$i]->case_id][$j]['asd_name'] = $judge_monthly_data_values->asdName;
+						$return_data[$case_data[$i]->case_id][$j]['date_from_formatted'] = $judge_monthly_data_values->date_from_formatted;
+						
 
 						// related to looped jug ID
-						$return_data[$case_data[$i]->case_id][$j]['co_worker_names'] = InvoiceFunctions::get_co_worker_names($judge_monthly_data_values->judgeAsd, array($case_data[$i]->co_worker_id , $case_data[$i]->co_worker_id2 , $case_data[$i]->co_worker_id3));
+						$return_data[$case_data[$i]->case_id][$j]['co_worker_names'] = InvoiceFunctions::get_co_worker_names($judge_monthly_data_values->judgeAsd, array($case_data[$i]->co_worker_id , $case_data[$i]->co_worker_id2 , $case_data[$i]->co_worker_id3), array( $case_data[$i]->betreuer_from_entries_id));
 						
 						
 						$return_data[$case_data[$i]->case_id][$j]['hourly_rate'] = $hourly_rate;
@@ -501,7 +589,7 @@ class InvoiceFunctions
 					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['asd_name'] = $case_data[$i]->asd;
 
 					// related to looped jug ID
-					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['co_worker_names'] = InvoiceFunctions::get_co_worker_names($case_data[$i]->jugendamt_id, array($case_data[$i]->co_worker_id , $case_data[$i]->co_worker_id2 , $case_data[$i]->co_worker_id3));
+					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['co_worker_names'] = InvoiceFunctions::get_co_worker_names($case_data[$i]->jugendamt_id, array($case_data[$i]->co_worker_id , $case_data[$i]->co_worker_id2 , $case_data[$i]->co_worker_id3) , array($case_data[$i]->betreuer_from_entries_id));
 					
 					
 					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['hourly_rate'] = $hourly_rate;
@@ -628,7 +716,7 @@ class InvoiceFunctions
 		$Query->where('user_id',$params['case_id']);
 		$Query->whereRaw("(? between date_from and date_till or (date_from <= ? and ( date_till = ? or date_till IS NULL ) )) ", [$edDateStart,$edDate,'0000-00-00']);		
 		$Query->orderBy('c.date_from','DESC');
-		$Query->select('c.month_hours_user as hours', 'c.case_studen',DB::raw("DATE_FORMAT(c.date_from, '%d.%m.%Y') as from_date"),"c.date_from as raw_from_date","s.stand_der");
+		$Query->select('c.month_hours_user as hours', 'c.case_studen',DB::raw("DATE_FORMAT(c.date_from, '%d.%m.%Y') as from_date"),"c.date_from as raw_from_date","s.stand_der",DB::raw("DATE_FORMAT(c.date_till, '%d.%m.%Y') as db_date_till"));
 		$data = $Query->first();
 		
 		if ((is_object($data)) && ($data->case_studen)){
@@ -637,6 +725,7 @@ class InvoiceFunctions
 			$return_data['from_date'] = $data->from_date;
 			$return_data['stand_der'] = $data->stand_der;
 			$return_data['till_date'] = $edDate;
+			$return_data['db_date_till'] = $data->db_date_till;
 
 			// lets find the total hrs between the from_date in case_monthely date table and end date will be the selected month/year
 			if ($data->from_date != ''){
@@ -741,6 +830,71 @@ class InvoiceFunctions
 		$image_name = AdminHelper::public_path()."/images/".$filename;  
 		return $image_name;
 	}
+
+	/**
+	 * integration = 0 , 1
+	 * betreuer - user name
+	 */
+	static function betreuer_name($params)
+	{
+		$betreuer_name = '';
+		if ($params['integration'] == 1)
+		{
+			if ( ( (isset($params['betreuer'])) && ($params['betreuer'] != '') ) || ($params['hourly_rate_username'] != ''))
+			{
+				$betreuer_name = ($params['hourly_rate_username'] != '') ? utf8_decode($params['hourly_rate_username']) :  utf8_decode($params['betreuer']);
+			}
+		}else{
+			if (isset($params['betreuer_from_entries'])) $betreuer_name = $params['betreuer_from_entries'];
+		}
+		return $betreuer_name;
+
+	}
+
+	/**
+	 * This is used in Page 2 for some cases
+	 * case_studen
+	 */
+	static function sutdenValue($params)
+	{
+		$studenValue = "";
+		$flsValue = "";
+		$caseGesamt = 0;
+		$flsVal = "";
+		$befristetBisVal = "";
+
+		if ( (isset($params['case_studen'])) && ($params['case_studen']['case_studen'] != '')){
+
+			$befristetBisVal = $params['case_studen']['db_date_till'];
+			
+			if($params['case_studen']['case_studen'] == "Gesamtstunden" || $params['case_studen']['case_studen'] == "Monatsstunden"){
+				$flsVal = $params['case_studen']['studen']." ".$params['case_studen']['case_studen'];
+			}else{
+				$j_hours = (float) $params['case_studen']['studen'] * 4.33;
+				$flsVal = $this->format_number($j_hours)." Monatsstunden";
+			}
+
+			if ($params['case_studen']['case_studen'] == "Monatsstunden"){
+				$studenValue = "Monatsstunden";
+				$flsValue = $params['case_studen']['case_studen'];				
+			}else if ($params['case_studen']['case_studen'] == "Wochenstunden"){
+				$studenValue = "Monatsstunden";				
+				$flsValue = (float) $params['case_studen']['studen'];
+			}else if ($params['case_studen']['case_studen'] == "Gesamtstunden"){
+				$studenValue = "";
+				$flsValue = $params['case_studen']['case_studen'];
+				$caseGesamt = $params['case_studen']['studen'] - $params['case_studen']['hours'];				
+			}
+
+
+		}
+		return array($studenValue, $flsValue, $flsVal, $caseGesamt, $befristetBisVal);
+	}
+
+	static function format_number($number){
+		return number_format((float) $number, 2, ',', '.');
+	}
+
 }
 
 ?>
