@@ -80,8 +80,8 @@ class UsersController extends Controller
 		}
 		
 		$page					=	(is_numeric($request['Page']))? $request['Page'] : 1;
-		$page_limit				=	(is_numeric($request['Page_Limit']))? $request['Page_Limit'] : 100;
-		$Query->offset(($page-1) * $page_limit)->limit($page_limit);
+		// $page_limit				=	(is_numeric($request['Page_Limit']))? $request['Page_Limit'] : 100;
+		// $Query->offset(($page-1) * $page_limit)->limit($page_limit);
 		
 		$Query->selectRaw('users.*,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as uname,IFNULL(user_roles.role_name,\'Admin\') as role_name');
 		// Get the results and return them.
