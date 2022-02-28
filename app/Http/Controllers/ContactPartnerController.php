@@ -29,39 +29,44 @@ class ContactPartnerController extends Controller
 	}
 	public function list(Request $request)
 	{
-		$Query				=	ContactPartner::query()->whereIn('active',array(1, 0));//->where('deleted_at', NULL);
+		$Query				=	ContactPartner::query()->join('jugendamt','jugendamt.id', '=', 'ansprechpartner.jugendamt_id')->where('ansprechpartner.active',1);//->where('deleted_at', NULL);
 		
 		$request['surname']	=	trim($request['surname']);
 		if($request['surname'])
 		{
-			$Query->where('surname', 'LIKE', "{$request['surname']}%");
+			$Query->where('ansprechpartner.surname', 'LIKE', "{$request['surname']}%");
 		}
 		
 		$request['first_name']	=	trim($request['first_name']);
 		if($request['first_name'])
 		{
-			$Query->where('first_name', 'LIKE', "%{$request['first_name']}%");
+			$Query->where('ansprechpartner.first_name', 'LIKE', "%{$request['first_name']}%");
+		}
+		$request['mod_check']	=	trim($request['mod_check']);
+		if($request['mod_check'])
+		{
+			$Query->where('jugendamt.mod_check', '=', $request['mod_check']);
 		}
 		
-		$total_data				=	$Query->get(DB::raw('count(id) as count_records'));
+		$total_data				=	$Query->get(DB::raw('count(ansprechpartner.id) as count_records'));
 		
 		// $reorder_by			=	$request['OrderBy'];
 		$request['Order']		=	(isset($request['Order']) && $request['Order']=='DESC')?'DESC':'ASC';
 		
 		
-		$request['OrderBy']		=	array_key_exists($request['OrderBy'], $this->dbField_array) ? $this->dbField_array[$request['OrderBy']] : 'id';
+		$request['OrderBy']		=	array_key_exists($request['OrderBy'], $this->dbField_array) ? $this->dbField_array[$request['OrderBy']] : 'ansprechpartner.id';
 		if(isset($request['OrderBy']))
 		{
 			$Query->orderBy($request['OrderBy'], $request['Order']);
 		}
 		else
 		{
-			$Query->orderBy('surname', 'asc');
+			$Query->orderBy('ansprechpartner.surname', 'asc');
 		}
 		
 		$page					=	(is_numeric($request['Page']))? $request['Page'] : 1;
-		$page_limit				=	(is_numeric($request['Page_Limit']))? $request['Page_Limit'] : 100;
-		$Query->offset(($page-1) * $page_limit)->limit($page_limit);
+		// $page_limit				=	(is_numeric($request['Page_Limit']))? $request['Page_Limit'] : 100;
+		// $Query->offset(($page-1) * $page_limit)->limit($page_limit);
 		
 		// Get the results and return them.
 		$data_array									=	$Query->get();
