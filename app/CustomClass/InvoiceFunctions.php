@@ -11,16 +11,65 @@ use Log;
 class InvoiceFunctions
 {
     
+	static $ortVal = array ( '1' => 'bei Familie', '2' => 'Schule' , '3' => 'KiGa' , '4' => 'KiTa' , '5' => 'Arzt/Therapeut' , '6' => 'Jobcenter/Arge' , '7' => 'Büro' , '8' => 'Jugendamt' , '9' => 'Sonstiges');
+
+	static $methode = array(1 => "Gespräch" , 2 => "verhaltensorientierte Methoden", 3 => "emotionale Methoden" , 4 => "Kognitive Methode" , 5 => "Sonstiges");
+
+	static $erreicht = array(1 => 'J' , 2 => 'N' , 3 => 'TW');
+
+	/**
+	 * This function is used to return the method text. The methoid value is passed from entries table
+	 */
+	static function methodevalarr($method)
+	{
+		$methodevalarr = [];
+
+		if ($method == 1){
+			$methodevalarr[1] = "lösungsorientiert, ressourcenorientiert, lösungsfokussiert";
+			$methodevalarr[2] = "problemfokussiert";
+			$methodevalarr[3] = "systemisch, zirkulär";
+			$methodevalarr[4] = "zielorientiert, zielfindend";
+			$methodevalarr[5] = "reflektierend";
+			$methodevalarr[6] = "motivierend, empowerment";
+			$methodevalarr[7] = "Pacing";
+			$methodevalarr[8] = "Leading";
+			$methodevalarr[9] = "stabilisierend";
+			$methodevalarr[10] = "Krisen kompensatorisch";
+			$methodevalarr[11] = "§ 8a bezogen";
+			$methodevalarr[12] = "Beratung: Kompetenzerweiterung";
+		}else if ($method == 2){
+			$methodevalarr[1] = "gemeinsame Unternehmungen";
+			$methodevalarr[2] = "Verhaltensübungen";
+			$methodevalarr[3] = "strukturgebundenes Anleiten";
+			$methodevalarr[4] = "Lernen am Modell";
+			$methodevalarr[5] = "Lernen durch Verstärkung";
+			$methodevalarr[6] = "soziale Integration";
+			$methodevalarr[7] = "Umgang mit Medien";
+		}else if ($method == 3){
+			$methodevalarr[1] = "Selbstwert steigern";
+			$methodevalarr[2] = "Reflexion";
+			$methodevalarr[3] = "Regulation";
+		}else if ($method == 4){
+			$methodevalarr[1] = "Umstrukturierung:  finden neuer Bewertungen";
+			$methodevalarr[2] = "Erklären von Sachverhalten";
+			$methodevalarr[3] = "Reflexion eigener Kognitionen";
+		}
+		return $methodevalarr;
+	}
+
     /**
 	 * Function to return the co_workers
 	 * 
 	 */
-	static function get_co_worker_names($asd=0,$include_ids=[]){
+	static function get_co_worker_names($asd=0,$include_ids=[],$exclude_ids=[]){
 
 		// get the list of co-workers
 
 		$QueryCoWorkers = DB::table('users as u');
 		$QueryCoWorkers->whereIn('u.id',$include_ids);
+		if ((isset($exclude_ids)) && count($exclude_ids)){
+			$QueryCoWorkers->whereNotIn('u.id',$exclude_ids);
+		}
 		$QueryCoWorkers->where('u.id','>',0);
 		if ($asd > 0) $QueryCoWorkers->where('u.id','!=',$asd);		
 		$QueryCoWorkers->select(DB::raw("concat(u.first_name, ' ', u.last_name) as name"));
@@ -50,6 +99,7 @@ class InvoiceFunctions
 	 * integration = 1, else 0 for normal
 	 * case_satz - this is default rate from case table
 	 * judge_id - Jug ID
+	 * jugendamt_satz - User hourly rate from Youth office
 	 */
 	static function get_hourly_rate($params){
 		// this section is for old invoices
@@ -113,7 +163,7 @@ class InvoiceFunctions
 			$Query->select( (($fetch_alt_rate == 1) ? "rate_val_alt as rate_val" : "rate_val"));
 			$hourly_rate = $Query->first();
 
-			if ((is_object($hourly_rate)) && ($hourly_rate->rate_val != '')){
+			if ((is_object($hourly_rate)) && ($hourly_rate->rate_val != '') && ( (float)  $hourly_rate->rate_val > 0) ){
 				$hourly_rate_value = $hourly_rate->rate_val;
 			}else{
 				// now lets check rate for the jug
@@ -122,8 +172,10 @@ class InvoiceFunctions
 				$Query->where('month_id',$params['month']."-".$params['year']);
 				$Query->select('satz');
 				$hourly_rate = $Query->first();
-				if ((is_object($hourly_rate)) && ($hourly_rate->satz != '')){
+				if ((is_object($hourly_rate)) && ($hourly_rate->satz != '') && ( (float)  $hourly_rate->satz > 0)){
 					$hourly_rate_value = $hourly_rate->satz;
+				}else if (isset($params['jugendamt_satz'])){
+					$hourly_rate_value = $params['jugendamt_satz'];
 				}
 			}
 				
@@ -198,10 +250,11 @@ class InvoiceFunctions
 			// for normal mobam invoices, we get a single entry if invoice layout type =1
 			$Query->whereRaw(" ( BINARY t.name in ('".implode("','",$special_tatig_array)."') or e.entry_type='-1') ");	
 		}
-		$Query->select('e.id', DB::raw('DATE_FORMAT(e.date, "%d.%m.%Y") as date'),'e.hours','e.total_hours_1','e.km','e.sonstiges','e.entry_type');
-		/*if ((isset($params['join_with_tatig'])) && ($params['join_with_tatig'] == 1)){
-			$Query->select('t.id as tatig_id','t.name as entry_name');
-		}*/
+		$Query->whereRaw("(REPLACE (hours, ',','.')>0 or (e.total_hours_1!='' and e.total_hours_1!='00.0'))");
+		$Query->select('e.id', DB::raw('DATE_FORMAT(e.date, "%d.%m.%Y") as date'),'e.hours','e.total_hours_1','e.km','e.sonstiges','e.entry_type','e.hrs_from','e.hrs_to','e.ort_option','e.sonstiges_val','e.method_val','e.method','e.ziel','e.erreicht');
+		if ((isset($params['join_with_tatig'])) && ($params['join_with_tatig'] == 1)){
+			$Query->addSelect('t.id as tatig_id','t.name as entry_name');
+		}
 		$Query->orderBy('e.date');
 		$entries = $Query->get();
 
@@ -212,7 +265,7 @@ class InvoiceFunctions
 		if ((isset($entries)) && is_object($entries) && (count($entries))){
 			foreach ($entries as $key=>$entry_values){
 				$entry_array[$entry_values->id]['date'] = $entry_values->date; 	
-				$entry_array[$entry_values->id]['hours'] = ((isset($entry_values->hours)) && ($entry_values->hours != '')) ? $entry_values->hours : ( ($entry_values->total_hours_1 != '') ? $entry_values->total_hours_1 : ''); 
+				$entry_array[$entry_values->id]['hours'] = (float) str_replace(",",".", ((isset($entry_values->hours)) && ($entry_values->hours != '')) ? $entry_values->hours : ( ($entry_values->total_hours_1 != '') ? $entry_values->total_hours_1 : 0)); 
 				
 				// special case foe jug=1 where some hours are replaced
 				// this code can be improved if we have a new field in tagig table with a flag
@@ -224,11 +277,39 @@ class InvoiceFunctions
 					
 				}
 
-				$entry_array[$entry_values->id]['km'] =  ($entry_values->km) ? $entry_values->km : 0; 
+				$entry_array[$entry_values->id]['km'] =  (float) str_replace(",",".",( ($entry_values->km) ? $entry_values->km : 0));
+				
+				$entry_array[$entry_values->id]['hrs_from'] = (float) str_replace(",",".",( ($entry_values->hrs_from) ? $entry_values->hrs_from : 0));
+				$entry_array[$entry_values->id]['hrs_to'] = (float) str_replace(",",".",( ($entry_values->hrs_to) ? $entry_values->hrs_to : 0));
+				$entry_array[$entry_values->id]['ort_option'] = $entry_values->ort_option;
+				$entry_array[$entry_values->id]['ort_option_text'] = (($entry_values->ort_option != 9) && ($entry_values->ort_option > 0))  ? self::$ortVal[$entry_values->ort_option] : $entry_values->sonstiges_val;
+				$entry_array[$entry_values->id]['sonstiges_val'] = $entry_values->sonstiges_val;
+				$entry_array[$entry_values->id]['ziel'] = $entry_values->ziel;
+				$entry_array[$entry_values->id]['erreicht_id'] = $entry_values->erreicht;
+				$entry_array[$entry_values->id]['erreicht_label'] = ($entry_values->erreicht > 0) ? self::$erreicht[$entry_values->erreicht] : '';
+				
+
+				$method_val = "";
+				if ($entry_values->method > 0){
+					$methodevalarr = self::methodevalarr($entry_values->method);
+					
+					if ( ( (int) $entry_values->method_val > 0 ) && ($methodevalarr[$entry_values->method_val]) ) {
+						$method_val = $methodevalarr[$entry_values->method_val];
+					}else{
+						if( $entry_values->method != 5){
+							$method_val = self::$methode[$entry_values->method];
+						}else{
+							$method_val = ($entry_values->method_val != '') ? $entry_values->method_val : self::$methode[$entry_values->method];
+						}
+					}
+				}
+				
+				$entry_array[$entry_values->id]['method_val'] = $method_val;
+
 				if ((isset($entry_values->sonstiges)) && ($entry_values->sonstiges != '')){
 					// for older records entry name is may be saved in sonstiges field
 					$entry_array[$entry_values->id]['entry_name'] = $entry_values->sonstiges; 
-				}else if ( (isset($entry_values->entry_name)) && ($entry_values->entry_name) ) {
+				}else if ( (isset($entry_values->entry_name)) && ($entry_values->entry_name != '') ) {
 					$entry_array[$entry_values->id]['entry_name'] = $entry_values->entry_name;
 				}else if ($entry_values->entry_type == -1){
 					// if the entry name is not found then we will find out from the entry type
@@ -237,6 +318,11 @@ class InvoiceFunctions
 					$entry_array[$entry_values->id]['entry_name'] = "Nicht abrechenbar";
 				}
 
+				$entry_array[$entry_values->id]['tatigmeth'] = (!$entry_values->sonstiges) ? $entry_array[$entry_values->id]['entry_name'] : $entry_values->sonstiges;
+				
+				if($method_val != '') $entry_array[$entry_values->id]['tatigmeth'] .= ' ('.$method_val.')';
+
+				
 				$month_hours_total += (float) str_replace(",",".",$entry_array[$entry_values->id]['hours']);
 				$month_km_total += (float) str_replace(",",".",$entry_array[$entry_values->id]['km']);
 
@@ -250,21 +336,64 @@ class InvoiceFunctions
 		return $return_array;
 	}
 
+	/** This function is written to purely return all the entries for selected month
+	 * case_id
+	 * month_id
+	 * jugendamt_id
+	 * 	
+	*/
+	static function get_invoice_entries_for_month($params){
+		$Query = DB::table('entries as e');		
+		$Query->where('e.case_id',$params['case_id']);
+		if (isset($params['month_id'])){
+			$Query->where('e.month_year','=',$params['month_id']);
+		}
+		if (isset($params['jugendamt_id'])){
+			$Query->where('e.entry_judge','=',$params['jugendamt_id']);
+		}
+		$Query->select('e.id', DB::raw('DATE_FORMAT(e.date, "%d.%m.%Y") as date'),'e.hours','e.total_hours_1','e.km','e.sonstiges','e.entry_type','e.hrs_from','e.hrs_to','e.ort_option','e.sonstiges_val','e.method_val','e.method','e.ziel','e.erreicht','e.stunden_option','e.motivation','e.prognose','e.particular');
+		$Query->orderBy('e.date');
+		$entries = $Query->get();
+
+		$return_array = [];
+		
+		if ((isset($entries)) && is_object($entries) && (count($entries))){
+			$return_array['entries'] = $entries;
+
+			foreach ($entries as $key=>$entry_values){
+				if (($entry_values->stunden_option != '') && ($entry_values->stunden_option == '2') && ( ($entry_values->motivation != '') || ($entry_values->prognose != '') || ($entry_values->particular != '') ) ){
+					$return_array['motivation'] = trim($entry_values->motivation);
+					$return_array['prognose'] =  trim($entry_values->prognose);
+					$return_array['particular'] = trim($entry_values->particular);
+				}
+			}
+		}
+		return $return_array;
+		
+	}
+
 	/**
 	 * This function returns 0,1 depending on whether to show kms or no
 	 * It also uses the cases table value
+	 * integration - 0 ,1
 	 */	
 	static function show_in_km_entry($params){
-		$Query = DB::table('monthly_case_km as m');
-		$Query->where('case_id',$params['case_id']);
-		$Query->where('month_id',$params['month_id']);
-		$Query->select('show_in_km_entry');
-		$km = $Query->first();
-		if  ($km && ($km->show_in_km_entry >= 0)) {
-			return $km->show_in_km_entry;
+		// for Integration module we need to check the checkbox value. For normal Mobam cases this is not checked
+		if ((isset($params['integration'])) && ($params['integration'] == 0)){
+			return 1;
 		}else{
-			return (($params['show_in_km_entry'] == 1) ? 1 : 0);
+			$Query = DB::table('monthly_case_km as m');
+			$Query->where('case_id',$params['case_id']);
+			$Query->where('month_id',$params['month_id']);
+			$Query->select('show_in_km_entry');
+			$km = $Query->first();
+			if  ($km && ($km->show_in_km_entry >= 0)) {
+				return $km->show_in_km_entry;
+			}else{
+				return (($params['show_in_km_entry'] == 1) ? 1 : 0);
+			}
 		}
+		
 	}
 
     static function case_data_main($params){
@@ -279,7 +408,7 @@ class InvoiceFunctions
 		// show_in_km_entry is used to determine whether to show km in entry tablle pn page 1 in pdf
 		// km_hide is used to determine if we show the km column in table on page 2 in pdf
         $Query = DB::table('stammdaten as s');
-		$Query->select('s.id as case_id', 's.case_name','s.postcode as case_location', 's.km_entry','s.show_in_km_entry','s.km_hide','s.km_charge','s.stundensatz','s.co_worker_id','s.co_worker_id2','s.co_worker_id3','s.variable_id','s.mab_text','j.id as jugendamt_id','j.name as jugendamt_name', 'j.address as jugendamt_address', 'j.postcode as jugendamt_postcode', 'j.town as jugendamt_town',DB::raw("SUM(REPLACE (e.hours, ',','.')) as sum_hours"), DB::raw("SUM(REPLACE (total_hours_1, ',','.')) as sum_hours_none") , DB::raw(" IF (s.user_id_text != '', s.user_id_text, concat(a.first_name,' ', a.last_name))  as betreuer"), DB::raw(" concat(b.first_name,' ', b.last_name)  as betreuer_from_entries") );
+		$Query->select('s.id as case_id', 's.case_name','s.postcode as case_location', 's.km_entry','s.show_in_km_entry','s.km_hide','s.km_charge','s.stundensatz','s.co_worker_id','s.co_worker_id2','s.co_worker_id3','s.variable_id','s.mab_text','s.ignore_kunde','s.asd','j.id as jugendamt_id','j.name as jugendamt_name', 'j.address as jugendamt_address', 'j.postcode as jugendamt_postcode', 'j.town as jugendamt_town','j.km_judge as jugendamt_km_judge','j.satz as jugendamt_satz',DB::raw("SUM(REPLACE (e.hours, ',','.')) as sum_hours"), DB::raw("SUM(REPLACE (total_hours_1, ',','.')) as sum_hours_none") , DB::raw(" IF (s.user_id_text != '', s.user_id_text, concat(a.first_name,' ', a.last_name))  as betreuer"), DB::raw(" concat(b.first_name,' ', b.last_name)  as betreuer_from_entries") , "b.id as betreuer_from_entries_id" );
 		//  DB::raw("if(s.user_id_text != '',s.user_id_text,concat(a.first_name,' ', a.last_name)) as betreuer
 		$Query->leftJoin('entries as e','s.id','=','e.case_id');
 		$Query->leftJoin('jugendamt as j','e.entry_judge','=','j.id');
@@ -364,7 +493,7 @@ class InvoiceFunctions
                 // get Judgement for case from cached table
                 $QueryJudMonth = DB::table('case_month_judge as cm');
 				$QueryJudMonth->join('jugendamt as j','cm.judgement_id','=','j.id');
-				$QueryJudMonth->select('j.id as jugendamt_id','j.name as jugendamt_name', 'j.address as jugendamt_address', 'j.postcode as jugendamt_postcode', 'j.town as jugendamt_town');
+				$QueryJudMonth->select('j.id as jugendamt_id','j.name as jugendamt_name', 'j.address as jugendamt_address', 'j.postcode as jugendamt_postcode', 'j.town as jugendamt_town','j.km_judge as jugendamt_km_judge','j.satz as jugendamt_satz');
 				if ($case_data[$i]->jugendamt_id > 0)	$QueryJudMonth->where('cm.judgement_id',$case_data[$i]->jugendamt_id);
 				if ($case_data[$i]->case_id > 0 )	$QueryJudMonth->where('cm.case_id',$case_data[$i]->case_id);
 				if ($month_id != '' ) $QueryJudMonth->where('cm.month_id',$month_id);
@@ -376,23 +505,30 @@ class InvoiceFunctions
 					$case_data[$i]->jugendamt_address 	= $jud_data->jugendamt_address;
 					$case_data[$i]->jugendamt_postcode 	= $jud_data->jugendamt_postcode;
 					$case_data[$i]->jugendamt_town 		= $jud_data->jugendamt_town;
+					$case_data[$i]->jugendamt_km_judge 	= $jud_data->jugendamt_km_judge;
+					$case_data[$i]->jugendamt_satz 		= $jud_data->jugendamt_satz;
 				}
-								
+					
 				$case_studen = self::get_case_stunden(array('case_id' => $case_data[$i]->case_id, 'jugendamt_id' => $case_data[$i]->jugendamt_id, 'month' => $month, 'year' => $year, "integration" => $integration ));
 
 				// Find out if kms need to be shown.
-				$show_in_km_entry = self::show_in_km_entry(array('case_id' => $case_data[$i]->case_id, 'month_id' => $month_id, 'show_in_km_entry' => $case_data[$i]->show_in_km_entry ));
-
-				// Find out the charge per km
-				$km_charge = self::get_case_km_charge(array('case_id' => $case_data[$i]->case_id, 'month_id' => $month_id, 'km_charge' => $case_data[$i]->km_charge));
+				$show_in_km_entry = self::show_in_km_entry(array('case_id' => $case_data[$i]->case_id, 'month_id' => $month_id, 'show_in_km_entry' => $case_data[$i]->show_in_km_entry, "integration" => $integration ));
 				
-               
+				// Find out the charge per km
+				$km_charge = self::get_case_km_charge(array('case_id' => $case_data[$i]->case_id, 'month_id' => $month_id, 'km_charge' => $case_data[$i]->km_charge , 'integration' => $integration , 'jugendamt_id' => $case_data[$i]->jugendamt_id, 'jugendamt_km_judge' => $case_data[$i]->jugendamt_km_judge , "month" => $month, "year" => $year ));
+		
+				
 				// get the handgeld_value
 				$handgeld = self::get_handgeld_value(array('case_id' => $case_data[$i]->case_id, 'month_id' => $month_id));
-
+				
 				// gte the variable name
 				$variable_name = self::get_variable_name( array('case_id' => $case_data[$i]->case_id,'case_variable_id' => $case_data[$i]->variable_id, 'case_mab_text' => $case_data[$i]->mab_text, "month" => $month, "year" => $year) );
-                
+                	
+				// get ignore junde address flag
+				$ignore_kunde = self::ignore_kunden(array('case_id' => $case_data[$i]->case_id,'month_id' => $month_id, 'case_ignore_kunde' => $case_data[$i]->ignore_kunde ));
+				
+				
+
 				// get the latest judgement linked to cases
 				$edDate = date("Y-m-d", mktime(0, 0, 0,$month, date("t", mktime(0, 0, 0, $month, 1, $year)), $year));
 				$QueryJudMonth = DB::table('judge_monthly_deta as m');	
@@ -401,7 +537,7 @@ class InvoiceFunctions
 				if ($case_data[$i]->case_id > 0 )	$QueryJudMonth->where('m.user_id',$case_data[$i]->case_id);
 				$QueryJudMonth->where('m.date_from','<=',$edDate);				
 				$QueryJudMonth->orderBy('m.date_from','DESC');
-				$QueryJudMonth->select('m.id',DB::raw("concat(a.first_name, ' ', a.surname) as asdName"),"m.judge","m.judgeAsd");
+				$QueryJudMonth->select('m.id',DB::raw("concat(a.first_name, ' ', a.surname) as asdName"),"m.judge","m.judgeAsd",DB::raw("DATE_FORMAT(m.date_from, '%d.%m.%Y') as date_from_formatted"));
 				$judge_monthly_data_arr = $QueryJudMonth->get();
 				$judge_monthly_data = [];
 				if ((isset($judge_monthly_data_arr)) && (is_object($judge_monthly_data_arr)) && count($judge_monthly_data_arr) ){
@@ -410,11 +546,34 @@ class InvoiceFunctions
 							$judge_monthly_data[$judge_monthly_data_arr[$j]->judge] = $judge_monthly_data_arr[$j];
 					}
 				}
-
+				
                 if ((isset($judge_monthly_data)) && (is_array($judge_monthly_data)) && count($judge_monthly_data) ){
  
 					foreach ($judge_monthly_data as $j=>$judge_monthly_data_values){
 
+						// get hourly rate for cases. Cached tables are also checked here
+						$hourly_rate = self::get_hourly_rate(["case_id" => $case_data[$i]->case_id,"judge_id" => $judge_monthly_data_values->judge, "month" => $month, "year" => $year , "integration" => $integration, "case_satz" => $case_data[$i]->stundensatz ,"jugendamt_satz" => $case_data[$i]->jugendamt_satz ] );
+
+						// case related data
+						$return_data[$case_data[$i]->case_id][$j]['case_studen'] = $case_studen;
+						$return_data[$case_data[$i]->case_id][$j]['case_km_entry'] = $case_data[$i]->km_entry; // not sure where this is actually used in older system.
+						$return_data[$case_data[$i]->case_id][$j]['show_in_km_entry'] = $show_in_km_entry;						
+						$return_data[$case_data[$i]->case_id][$j]['km_charge'] = $km_charge;	
+						$return_data[$case_data[$i]->case_id][$j]['variable_name'] = $variable_name;
+						$return_data[$case_data[$i]->case_id][$j]['case_km_hide'] = $case_data[$i]->km_hide;
+						$return_data[$case_data[$i]->case_id][$j]['case_ignore_kunde'] = $ignore_kunde;
+						$return_data[$case_data[$i]->case_id][$j]['betreuer_from_entries'] = $case_data[$i]->betreuer_from_entries;
+						$return_data[$case_data[$i]->case_id][$j]['asd_name'] = $judge_monthly_data_values->asdName;
+						$return_data[$case_data[$i]->case_id][$j]['date_from_formatted'] = $judge_monthly_data_values->date_from_formatted;
+						
+
+						// related to looped jug ID
+						$return_data[$case_data[$i]->case_id][$j]['co_worker_names'] = InvoiceFunctions::get_co_worker_names($judge_monthly_data_values->judgeAsd, array($case_data[$i]->co_worker_id , $case_data[$i]->co_worker_id2 , $case_data[$i]->co_worker_id3), array( $case_data[$i]->betreuer_from_entries_id));
+						
+						
+						$return_data[$case_data[$i]->case_id][$j]['hourly_rate'] = $hourly_rate;
+
+                        // entries 
                         $return_data[$case_data[$i]->case_id][$j]['entries'] = InvoiceFunctions::get_invoice_entries(array(
                             'case_id' => $case_data[$i]->case_id,
                             'month_id' => $month_id,
@@ -423,31 +582,13 @@ class InvoiceFunctions
 							'integration' => $integration));
 
 
-						// get hourly rate for cases. Cached tables are also checked here
-						$hourly_rate = self::get_hourly_rate(["case_id" => $case_data[$i]->case_id,"judge_id" => $judge_monthly_data_values->judge, "month" => $month, "year" => $year , "integration" => $integration, "case_satz" => $case_data[$i]->stundensatz]);
-                
-
-                        $return_data[$case_data[$i]->case_id][$j]['asd_name'] = $judge_monthly_data_values->asdName;
-                        $return_data[$case_data[$i]->case_id][$j]['betreuer_from_entries'] = $case_data[$i]->betreuer_from_entries;
-						
-                        $return_data[$case_data[$i]->case_id][$j]['co_worker_names'] = InvoiceFunctions::get_co_worker_names($judge_monthly_data_values->judgeAsd, array($case_data[$i]->co_worker_id , $case_data[$i]->co_worker_id2 , $case_data[$i]->co_worker_id3));
-
-
-                        $return_data[$case_data[$i]->case_id][$j]['hourly_rate'] = $hourly_rate;
-
                         if (($return_data[$case_data[$i]->case_id][$j]['entries']['month_hours_total'] != '') && ($hourly_rate['rate'] > 0)){							
                             $return_data[$case_data[$i]->case_id][$j]['invoice_amount_row'] = ($return_data[$case_data[$i]->case_id][$j]['entries']['month_hours_total'] * $hourly_rate['rate']);
                         }else{
                             $return_data[$case_data[$i]->case_id][$j]['invoice_amount_row'] = 0;
                         }
 
-                        // Grand total
-						//$km_entry = $case_data[$i]->km_entry; // how many kms from cases table
-						// $km_value = $km_charge ; // km_charge
-						// $total_km = $return_data[$case_data[$i]->case_id][$j]['entries']['month_km_total']
-						// $satz_value - $hourly_rate['rate']
-						// month_hours - $return_data[$case_data[$i]->case_id][$j]['entries']['month_hours_total']
-
+                        
 						if (($km_charge != '') && ($show_in_km_entry == 1) ){
 							//old system $total = (($satz_value*$month_hours)+($km_value*$total_km)+($handgeld_value));
 							// Formula total = ( total month hours * rate ) + (total kms * km_charge)
@@ -456,24 +597,65 @@ class InvoiceFunctions
 						}else{
 							$return_data[$case_data[$i]->case_id][$j]['invoice_amount_grand_total'] = ($return_data[$case_data[$i]->case_id][$j]['entries']['month_hours_total'] * $hourly_rate['rate']) + $handgeld ;
 							//$return_data[$case_data[$i]->case_id][$j]['invoice_amount_grand_total_cal'] = " (return_data[case_data[i]->case_id][j]['entries']['month_hours_total'] * hourly_rate['rate']) + handgeld ";
-						}
-                        
+						}                        
 
                         // Invoice number generation
                         $return_data[$case_data[$i]->case_id][$j]['invoice_number'] = InvoiceNumber::generate_invoice_number($params['month'],$params['year'],((isset($case_data[$i]))? $case_data[$i]->case_name : "" ),$case_data[$i]->case_id,1,$judge_monthly_data_values->judge,$return_data[$case_data[$i]->case_id][$j]['invoice_amount_grand_total'] );
-					   //$return_data[$case_data[$i]->case_id][$j]['invoice_number'] = "xx";
-
-						$return_data[$case_data[$i]->case_id][$j]['case_studen'] = $case_studen;
-						$return_data[$case_data[$i]->case_id][$j]['case_km_entry'] = $case_data[$i]->km_entry; // not sure where this is actually used in older system.
-						$return_data[$case_data[$i]->case_id][$j]['show_in_km_entry'] = $show_in_km_entry;						
-						$return_data[$case_data[$i]->case_id][$j]['km_charge'] = $km_charge;						
-						$return_data[$case_data[$i]->case_id][$j]['variable_name'] = $variable_name;
-						$return_data[$case_data[$i]->case_id][$j]['case_km_hide'] = $case_data[$i]->km_hide;
-											
-						
+					  
+						$return_data[$case_data[$i]->case_id][$j]['entry_special_vals'] = self::get_invoice_entries_for_month(array('case_id' => $case_data[$i]->case_id, 'jugendamt_id' => $judge_monthly_data_values->judge, 'month_id' => $month_id ));
                         
                     }
-                }
+                }else{
+
+					// get hourly rate for cases. Cached tables are also checked here
+					$hourly_rate = self::get_hourly_rate(["case_id" => $case_data[$i]->case_id,"judge_id" => $case_data[$i]->jugendamt_id, "month" => $month, "year" => $year , "integration" => $integration, "case_satz" => $case_data[$i]->stundensatz , "jugendamt_satz" => $case_data[$i]->jugendamt_satz ]);
+
+					// when no entries exist in the judge_monthly_deta table
+					// case related data returned
+					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['case_studen'] = $case_studen;
+					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['case_km_entry'] = $case_data[$i]->km_entry; // not sure where this is actually used in older system.
+					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['show_in_km_entry'] = $show_in_km_entry;						
+					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['km_charge'] = $km_charge;	
+					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['variable_name'] = $variable_name;
+					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['case_km_hide'] = $case_data[$i]->km_hide;
+					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['case_ignore_kunde'] = $ignore_kunde;
+					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['betreuer_from_entries'] = $case_data[$i]->betreuer_from_entries;
+					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['asd_name'] = $case_data[$i]->asd;
+
+					// related to looped jug ID
+					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['co_worker_names'] = InvoiceFunctions::get_co_worker_names($case_data[$i]->jugendamt_id, array($case_data[$i]->co_worker_id , $case_data[$i]->co_worker_id2 , $case_data[$i]->co_worker_id3) , array($case_data[$i]->betreuer_from_entries_id));
+					
+					
+					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['hourly_rate'] = $hourly_rate;
+
+					// entries
+					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['entries'] = InvoiceFunctions::get_invoice_entries(array(
+						'case_id' => $case_data[$i]->case_id,
+						'month_id' => $month_id,						
+						'join_with_tatig' => 1,
+						'integration' => $integration));
+
+					if (($return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['entries']['month_hours_total'] != '') && ($hourly_rate['rate'] > 0)){							
+						$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['invoice_amount_row'] = ($return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['entries']['month_hours_total'] * $hourly_rate['rate']);
+					}else{
+						$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['invoice_amount_row'] = 0;
+					}
+
+					if (($km_charge != '') && ($show_in_km_entry == 1) ){
+						//old system $total = (($satz_value*$month_hours)+($km_value*$total_km)+($handgeld_value));
+						// Formula total = ( total month hours * rate ) + (total kms * km_charge)
+						$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['invoice_amount_grand_total'] = ($return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['entries']['month_hours_total'] * $hourly_rate['rate']) + ( $return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['entries']['month_km_total'] * $km_charge) + $handgeld;						
+					}else{
+						$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['invoice_amount_grand_total'] = ($return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['entries']['month_hours_total'] * $hourly_rate['rate']) + $handgeld ;						
+					} 
+
+					// Invoice number generation
+					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['invoice_number'] = InvoiceNumber::generate_invoice_number($params['month'],$params['year'],((isset($case_data[$i]))? $case_data[$i]->case_name : "" ),$case_data[$i]->case_id,1, $case_data[$i]->jugendamt_id,$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['invoice_amount_grand_total'] );
+					  
+
+					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['entry_special_vals'] = self::get_invoice_entries_for_month(array('case_id' => $case_data[$i]->case_id, 'jugendamt_id' => $case_data[$i]->jugendamt_id, 'month_id' => $month_id ));
+
+				}
             }
         }
 
@@ -500,31 +682,69 @@ class InvoiceFunctions
 	}*/
 
 	/**
-	 * Function to get the charge per kms
+	 * Kilometergeld: This is different from hourly rate for user
+	 * Function to get the charge per kms. This is used by integration module. For Mobam invoices special case is added and it queries diff table
 	 * This is older system function
 	 * case_id - Case ID
 	 * month_id - MM-YYYY selected in the UI form
 	 * km_charge - this is fetched from cases table
+	 * integration = 0, 1
+	 * jugendamt_id - jugendamt Id
+	 * jugendamt_km_judge - youth office charge
 	 */	
 	static function get_case_km_charge($params){
+		$integration = ((isset($params['integration'])) && ($params['integration'] == 1)) ? $params['integration'] : 0;
 
-		// Lets first get the km charge saved for a given case + month
-		$Query = DB::table('monthly_case_km')->where('case_id',$params['case_id'])->where('month_id',$params['month_id']);
-		$Query->select('km_charge');
-		$monthly_case_km = $Query->first();
-		$km_charge = null;
-		if ($monthly_case_km && $monthly_case_km->km_charge !=''){
-			$km_charge = $monthly_case_km->km_charge;
-		}else if ($params['km_charge'] >= 0){
-			$kmval[0]= 0.35;
-			$kmval[1]= 0.25;
-			$kmval[2]= 0.30;
-			$km_charge =  $kmval[$params['km_charge']];
+		$edDate = date("Y-m-d", mktime(0, 0, 0, $params['month'], date("t", mktime(0, 0, 0, $params['month'], 1, $params['year'])), $params['year']));
+
+		$km_charge = 0;
+		if ($integration == 1){
+			// Lets first get the km charge saved for a given case + month
+			$Query = DB::table('monthly_case_km')->where('case_id',$params['case_id'])->where('month_id',$params['month_id']);
+			$Query->select('km_charge');
+			$monthly_case_km = $Query->first();
+			
+			if ($monthly_case_km && $monthly_case_km->km_charge !=''){
+				$km_charge = $monthly_case_km->km_charge;
+			}else if ($params['km_charge'] >= 0){
+				$kmval[0]= 0.35;
+				$kmval[1]= 0.25;
+				$kmval[2]= 0.30;
+				$km_charge =  $kmval[$params['km_charge']];
+			}
+			
+		}else{
+			$Query = Db::table('rates_km');
+			$Query->where('main_id',$params['jugendamt_id']);
+			$Query->where('rate_for',1); // 1 - Jugement
+			$Query->whereRaw(' (valid_from <= ?)',[$edDate]);
+			$Query->orderBy('valid_from','DESC');
+			$Query->select("rate_val");
+			$km_rate = $Query->first();
+
+			if ((is_object($km_rate)) && ($km_rate->rate_val != '')){
+				$km_charge = $km_rate->rate_val;
+			}else{
+				// now lets check rate for the jug in cached table
+				$Query = Db::table('monthly_km_judge');
+				$Query->where('judg_id',$params['jugendamt_id']);
+				$Query->where('month_id',$params['month']."-".$params['year']);
+				$Query->select('km');
+				$km_rate = $Query->first();
+				if ((is_object($km_rate)) && ($km_rate->km != '') && ((float) $km_charge > 0 )){
+					$km_charge = $km_rate->km;
+				}else if (isset($params['jugendamt_km_judge']) && ($params['jugendamt_km_judge'] != '') ){
+					$km_charge = $params['jugendamt_km_judge'];
+				}
+			}
+			
 		}
 		return (float) str_replace(",", ".", $km_charge);
 		
+		
 	}
 
+	
 
 	/**
 	 * Function to get the handgeld per case. This money value is used when storing the total for invoices
@@ -570,7 +790,7 @@ class InvoiceFunctions
 		$Query->where('user_id',$params['case_id']);
 		$Query->whereRaw("(? between date_from and date_till or (date_from <= ? and ( date_till = ? or date_till IS NULL ) )) ", [$edDateStart,$edDate,'0000-00-00']);		
 		$Query->orderBy('c.date_from','DESC');
-		$Query->select('c.month_hours_user as hours', 'c.case_studen',DB::raw("DATE_FORMAT(c.date_from, '%d.%m.%Y') as from_date"),"c.date_from as raw_from_date","s.stand_der");
+		$Query->select('c.month_hours_user as hours', 'c.case_studen',DB::raw("DATE_FORMAT(c.date_from, '%d.%m.%Y') as from_date"),"c.date_from as raw_from_date","s.stand_der",DB::raw("DATE_FORMAT(c.date_till, '%d.%m.%Y') as db_date_till"));
 		$data = $Query->first();
 		
 		if ((is_object($data)) && ($data->case_studen)){
@@ -579,6 +799,7 @@ class InvoiceFunctions
 			$return_data['from_date'] = $data->from_date;
 			$return_data['stand_der'] = $data->stand_der;
 			$return_data['till_date'] = $edDate;
+			$return_data['db_date_till'] = $data->db_date_till;
 
 			// lets find the total hrs between the from_date in case_monthely date table and end date will be the selected month/year
 			if ($data->from_date != ''){
@@ -633,6 +854,122 @@ class InvoiceFunctions
 		}
 		return '';
 	}
+
+
+	/**
+	 * This function will return a flag whether to show the office address in invoce
+	 * case_id - Casee ID
+	 * month_id - MM-YYYY
+	 * case_ignore_kunde -> this is ignore_kunde from stammdaten table
+	 */
+	static function ignore_kunden($params)
+	{
+		$ignore_kunde = 0;
+
+		// lets check in the cached table
+		$Query = DB::table('monthly_case_ignorekunde');
+		$Query->where('case_id',$params['case_id']);
+		$Query->where('month_id',$params['month_id']);
+		$Query->select('ignore_kunde');
+		$data = $Query->first();
+		if ((is_object($data)) && ($data->ignore_kunde == 1)) {
+			$ignore_kunde = 1;
+		}else if ( (isset($params['case_ignore_kunde'])) && ($params['case_ignore_kunde'] == 1)){
+			$ignore_kunde = 1;
+		}
+		
+		return $ignore_kunde;
+	}
+
+	/**
+	 * This function is used to determine if otehr hrs are to be shown on page 2 instead of teh entries table
+	 * jud_id - Youth office ID
+	 * variable_name - variable name
+	 */
+	static function second_page_other_hours($params)
+	{
+
+		if ( isset($params['jud_id']) && ($params['jud_id'] == 2) && ($params['variable_name'] == 'Betreutes Wohnen') )  {
+			return 1;
+		}
+		return 0;
+	}
+
+	static function variable_name_check_image($str,$variable_name)
+	{
+		$filename = "empty_check.jpg"; 
+		if ($str == $variable_name){
+			$filename = "filled_check.jpg"; 
+		}
+		$image_name = AdminHelper::public_path()."/images/".$filename;  
+		return $image_name;
+	}
+
+	/**
+	 * integration = 0 , 1
+	 * betreuer - user name
+	 */
+	static function betreuer_name($params)
+	{
+		$betreuer_name = '';
+		if ($params['integration'] == 1)
+		{
+			if ( ( (isset($params['betreuer'])) && ($params['betreuer'] != '') ) || ($params['hourly_rate_username'] != ''))
+			{
+				$betreuer_name = ($params['hourly_rate_username'] != '') ? utf8_decode($params['hourly_rate_username']) :  utf8_decode($params['betreuer']);
+			}
+		}else{
+			if (isset($params['betreuer_from_entries'])) $betreuer_name = $params['betreuer_from_entries'];
+		}
+		return $betreuer_name;
+
+	}
+
+	/**
+	 * This is used in Page 2 for some cases
+	 * case_studen
+	 */
+	static function sutdenValue($params)
+	{
+		$studenValue = "";
+		$flsValue = "";
+		$caseGesamt = 0;
+		$flsVal = "";
+		$befristetBisVal = "";
+
+		if ( (isset($params['case_studen'])) && ($params['case_studen']['case_studen'] != '')){
+
+			$befristetBisVal = $params['case_studen']['db_date_till'];
+			
+			if($params['case_studen']['case_studen'] == "Gesamtstunden" || $params['case_studen']['case_studen'] == "Monatsstunden"){
+				$flsVal = $params['case_studen']['studen']." ".$params['case_studen']['case_studen'];
+			}else{
+				$j_hours = (float) $params['case_studen']['studen'] * 4.33;
+				$flsVal = $this->format_number($j_hours)." Monatsstunden";
+			}
+
+			if ($params['case_studen']['case_studen'] == "Monatsstunden"){
+				$studenValue = "Monatsstunden";
+				$flsValue = $params['case_studen']['case_studen'];				
+			}else if ($params['case_studen']['case_studen'] == "Wochenstunden"){
+				$studenValue = "Monatsstunden";				
+				$flsValue = (float) $params['case_studen']['studen'];
+			}else if ($params['case_studen']['case_studen'] == "Gesamtstunden"){
+				$studenValue = "";
+				$flsValue = $params['case_studen']['case_studen'];
+				$caseGesamt = $params['case_studen']['studen'] - $params['case_studen']['hours'];				
+			}
+
+
+		}
+		return array($studenValue, $flsValue, $flsVal, $caseGesamt, $befristetBisVal);
+	}
+
+	static function format_number($number){
+		return number_format((float) $number, 2, ',', '.');
+	}
+
+	
 
 }
 
