@@ -303,10 +303,13 @@ class GenerateInvoicePdf extends Fpdf
         // here we define whats different for Integration and Mobam invoices
         if ($params['integration'] == 1){
             $asd_label = "Ansprechpartner";
+            $page_2_first_heading = "Anlage zur Abrechnung";
             $integration = 1;
+
         }else{
             // Mobam invoices
             $asd_label = "ASD";
+            $page_2_first_heading = "Anlage zur Abrechnung Betreuung SPFH / EB";
             $integration = 0;
         }
 
@@ -647,8 +650,9 @@ class GenerateInvoicePdf extends Fpdf
                         }else if ($params['invoice_type'] == 2) {
                             $this->AddPage();
 
-                            $this->setStyle("black", "white", '', 9,'B');                        
-                            $this->printSmallBoxes("Anlage zur Abrechnung", $this->x-20, $this->y, 180, "L", 0);
+                            $this->setStyle("black", "white", '', 9,'B');   
+                                           
+                            $this->printSmallBoxes($page_2_first_heading, $this->x-20, $this->y, 180, "L", 0);
                             $this->setStyle("black", "white", '', 9,'');       
                             $this->printSmallBoxes(utf8_decode(__('months.format_1.'.Str::padLeft($params['month'], 2,"0")))." ".$params['year']." ".utf8_decode($params['case_data']->case_name), $this->x-20, $this->y, 180, "L", 0);
                             $this->setStyle("black", "white", '', 9,'B');
