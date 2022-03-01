@@ -379,7 +379,7 @@ class InvoiceController extends Controller
 			$filename = "invoices/invoice_".time().'.pdf';
 			Storage::disk('local')->put($filename, $generated_file);
 			//Storage::putFileAs('invs', $generated_file ,"invoice_".time().'.pdf');
-		   	return response(['message' => 'SUCCESS', 'path' => $filename ], 200);
+		   	return response(['message' => 'SUCCESS', 'path' => $filename, 'invoice_number' => $params['invoice_number'] , 'month_id' => $month_id ], 200);
 			
 		}else{
 			return response(['message' => 'FAILURE', 'reason' =>'Empty case data'  ], 201);
@@ -393,7 +393,7 @@ class InvoiceController extends Controller
 	public function download_invoice(Request $request)
 	{
 		if (!$request->file) return null;
-		return Storage::download($request->file, 'invoice-downloaded-'.time().'.pdf');
+		return Storage::download($request->file, 'rechnungen-'.((isset($request->invoice_number)) ? $request->invoice_number : 'mobam').((isset($request->month_id)) ? "-".$request->month_id : '').'.pdf');
 	}
 	
 	
