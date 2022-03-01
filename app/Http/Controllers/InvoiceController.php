@@ -296,7 +296,7 @@ class InvoiceController extends Controller
 		
 		// We first run swls to fetch data and generate the invoice number. This function also returns 
 		// required data of entries so we do not run sqls again. In next step we will left join with this create invoice number
-		 $invoice_data = InvoiceFunctions::generate_and_save_invoice_number_db_entry(["month_id" => $month_id, 'integration' => $integration, 'case_id' => $case_id, 'the_judge_id' => $the_judge_id , "month" => $month , "year" => $year]);
+		$invoice_data = InvoiceFunctions::generate_and_save_invoice_number_db_entry(["month_id" => $month_id, 'integration' => $integration, 'case_id' => $case_id, 'the_judge_id' => $the_judge_id , "month" => $month , "year" => $year]);
 
 	 	//$show_only_second_page = 0; // to be checked again for 19.. one more button needs to id PENDING
 
