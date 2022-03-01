@@ -807,32 +807,25 @@ class GenerateInvoicePdf extends Fpdf
                                             $this->Row(array("Datum","Beginn","Ende","Zeit/km","Ort",utf8_decode("Tätigkeit / Inhalt / Methode"),"Ziel gem HP/Ziffer XY","Tagesziel erreicht J/N/TW"));
                                             
                                             $this->setStyle("black", "white", '', 9,'');
-                                            $particular = $prognose = $motivation = '';
+                                           
                                             foreach ($params['entries']['entry_array'] as $key=>$entry_values){
                                                 $this->SetXY($this->x-20, $this->y);
                                                 $this->Row(array($entry_values['date'],$this->format_number($entry_values['hrs_from']),$this->format_number($entry_values['hrs_to']),$this->format_number($entry_values['hours'])." ".$this->format_number($entry_values['km']),$entry_values['ort_option_text'],utf8_decode($entry_values['tatigmeth']),utf8_decode($entry_values['ziel']),utf8_decode($entry_values['erreicht_label'])));
 
-                                                if ($entry_values['motivation'] != ''){
-                                                    $motivation = $entry_values['motivation'];
-                                                }
-                                                if ($entry_values['prognose'] != ''){
-                                                    $prognose = $entry_values['prognose'];
-                                                }
-                                                if ($entry_values['particular'] != ''){
-                                                    $particular = $entry_values['particular'];
-                                                }
-                                                
                                             }
 
-                                            $this->SetTableBorder(false);
-                                            $this->SetWidths(array(270));
-                                            $this->SetAligns(array('L'));                                        
-                                            $this->setStyle("black", "white", '', 9,'B');
-                                            $this->SetXY($this->x-20, $this->y);
-                                            $this->Row(array(utf8_decode("Fachliche Einschätzung im Abrechnungsmonat")),array('LR'));
-                                            $this->setStyle("black", "white", '', 9,'');
-                                            $this->SetXY($this->x-20, $this->y);
-                                            $this->Row(array(utf8_decode("Motivation / Mitwirkungsbereitschaft: ".$motivation."\nPrognose / Einschätzung zur Erreichung der Hilfeziele: ".$prognose."\nBesonderheiten: ".$particular."\n ")),array('LBR'));
+                                            if (isset($params['entry_special_vals'])){
+                                                $this->SetTableBorder(false);
+                                                $this->SetWidths(array(270));
+                                                $this->SetAligns(array('L'));                                        
+                                                $this->setStyle("black", "white", '', 9,'B');
+                                                $this->SetXY($this->x-20, $this->y);
+                                                $this->Row(array(utf8_decode("Fachliche Einschätzung im Abrechnungsmonat")),array('LR'));
+                                                $this->setStyle("black", "white", '', 9,'');
+                                                $this->SetXY($this->x-20, $this->y);
+                                                $this->Row(array(utf8_decode("Motivation / Mitwirkungsbereitschaft: ".$params['entry_special_vals']['motivation']."\nPrognose / Einschätzung zur Erreichung der Hilfeziele: ".$params['entry_special_vals']['prognose']."\nBesonderheiten: ".$params['entry_special_vals']['particular']."\n ")),array('LBR'));
+                                            }
+                                            
                                            
                                         }                                       
                                        
