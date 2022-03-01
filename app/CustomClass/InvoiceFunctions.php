@@ -251,7 +251,7 @@ class InvoiceFunctions
 			$Query->whereRaw(" ( BINARY t.name in ('".implode("','",$special_tatig_array)."') or e.entry_type='-1') ");	
 		}
 		$Query->whereRaw("(REPLACE (hours, ',','.')>0 or (e.total_hours_1!='' and e.total_hours_1!='00.0'))");
-		$Query->select('e.id', DB::raw('DATE_FORMAT(e.date, "%d.%m.%Y") as date'),'e.hours','e.total_hours_1','e.km','e.sonstiges','e.entry_type','e.hrs_from','e.hrs_to','e.ort_option','e.sonstiges_val','e.method_val','e.method','e.ziel','e.erreicht','e.stunden_option','e.motivation','e.prognose','e.particular');
+		$Query->select('e.id', DB::raw('DATE_FORMAT(e.date, "%d.%m.%Y") as date'),'e.hours','e.total_hours_1','e.km','e.sonstiges','e.entry_type','e.hrs_from','e.hrs_to','e.ort_option','e.sonstiges_val','e.method_val','e.method','e.ziel','e.erreicht');
 		if ((isset($params['join_with_tatig'])) && ($params['join_with_tatig'] == 1)){
 			$Query->addSelect('t.id as tatig_id','t.name as entry_name');
 		}
@@ -322,14 +322,7 @@ class InvoiceFunctions
 				
 				if($method_val != '') $entry_array[$entry_values->id]['tatigmeth'] .= ' ('.$method_val.')';
 
-				if (($entry_values->stunden_option != '') && ($entry_values->stunden_option == '2') && ( ($entry_values->motivation != '') || ($entry_values->prognose != '') || ($entry_values->particular != '') ) ){
-					$entry_array[$entry_values->id]['motivation'] = $entry_values->motivation;
-					$entry_array[$entry_values->id]['prognose'] =  $entry_values->prognose;
-					$entry_array[$entry_values->id]['particular'] = $entry_values->particular;
-				}else{
-					$entry_array[$entry_values->id]['motivation'] = $entry_array[$entry_values->id]['prognose'] = $entry_array[$entry_values->id]['particular'] = "";
-				}
-
+				
 				$month_hours_total += (float) str_replace(",",".",$entry_array[$entry_values->id]['hours']);
 				$month_km_total += (float) str_replace(",",".",$entry_array[$entry_values->id]['km']);
 
@@ -341,6 +334,42 @@ class InvoiceFunctions
 		$return_array['month_hours_total'] 	= $month_hours_total;
 		$return_array['month_km_total'] 	= $month_km_total;
 		return $return_array;
+	}
+
+	/** This function is written to purely return all the entries for selected month
+	 * case_id
+	 * month_id
+	 * jugendamt_id
+	 * 	
+	*/
+	static function get_invoice_entries_for_month($params){
+		$Query = DB::table('entries as e');		
+		$Query->where('e.case_id',$params['case_id']);
+		if (isset($params['month_id'])){
+			$Query->where('e.month_year','=',$params['month_id']);
+		}
+		if (isset($params['jugendamt_id'])){
+			$Query->where('e.entry_judge','=',$params['jugendamt_id']);
+		}
+		$Query->select('e.id', DB::raw('DATE_FORMAT(e.date, "%d.%m.%Y") as date'),'e.hours','e.total_hours_1','e.km','e.sonstiges','e.entry_type','e.hrs_from','e.hrs_to','e.ort_option','e.sonstiges_val','e.method_val','e.method','e.ziel','e.erreicht','e.stunden_option','e.motivation','e.prognose','e.particular');
+		$Query->orderBy('e.date');
+		$entries = $Query->get();
+
+		$return_array = [];
+		
+		if ((isset($entries)) && is_object($entries) && (count($entries))){
+			$return_array['entries'] = $entries;
+
+			foreach ($entries as $key=>$entry_values){
+				if (($entry_values->stunden_option != '') && ($entry_values->stunden_option == '2') && ( ($entry_values->motivation != '') || ($entry_values->prognose != '') || ($entry_values->particular != '') ) ){
+					$return_array['motivation'] = trim($entry_values->motivation);
+					$return_array['prognose'] =  trim($entry_values->prognose);
+					$return_array['particular'] = trim($entry_values->particular);
+				}
+			}
+		}
+		return $return_array;
+		
 	}
 
 	/**
@@ -573,6 +602,7 @@ class InvoiceFunctions
                         // Invoice number generation
                         $return_data[$case_data[$i]->case_id][$j]['invoice_number'] = InvoiceNumber::generate_invoice_number($params['month'],$params['year'],((isset($case_data[$i]))? $case_data[$i]->case_name : "" ),$case_data[$i]->case_id,1,$judge_monthly_data_values->judge,$return_data[$case_data[$i]->case_id][$j]['invoice_amount_grand_total'] );
 					  
+						$return_data[$case_data[$i]->case_id][$j]['entry_special_vals'] = self::get_invoice_entries_for_month(array('case_id' => $case_data[$i]->case_id, 'jugendamt_id' => $judge_monthly_data_values->judge, 'month_id' => $month_id ));
                         
                     }
                 }else{
@@ -622,6 +652,8 @@ class InvoiceFunctions
 					// Invoice number generation
 					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['invoice_number'] = InvoiceNumber::generate_invoice_number($params['month'],$params['year'],((isset($case_data[$i]))? $case_data[$i]->case_name : "" ),$case_data[$i]->case_id,1, $case_data[$i]->jugendamt_id,$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['invoice_amount_grand_total'] );
 					  
+
+					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['entry_special_vals'] = self::get_invoice_entries_for_month(array('case_id' => $case_data[$i]->case_id, 'jugendamt_id' => $case_data[$i]->jugendamt_id, 'month_id' => $month_id ));
 
 				}
             }
@@ -936,6 +968,8 @@ class InvoiceFunctions
 	static function format_number($number){
 		return number_format((float) $number, 2, ',', '.');
 	}
+
+	
 
 }
 
