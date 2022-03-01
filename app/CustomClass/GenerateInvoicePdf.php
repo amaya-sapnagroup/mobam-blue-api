@@ -407,10 +407,10 @@ class GenerateInvoicePdf extends Fpdf
                         
                         if ($integration == 1){
                             // social worker name
-                            if ($betreuer)  $this->Row(array("Schulbegleitung:"," ", $betreuer ) );
+                            if ($betreuer)  $this->Row(array("Schulbegleitung:"," ", utf8_decode($betreuer) ) );
                         
                         }else{
-                            if ($betreuer)  $this->Row(array("Betreuer:"," ", $betreuer ) );
+                            if ($betreuer)  $this->Row(array("Betreuer:"," ", utf8_decode($betreuer) ) );
                             
                         }
                         
