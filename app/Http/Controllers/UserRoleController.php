@@ -231,7 +231,7 @@ class UserRoleController extends Controller
 							$mab = RoleModule::create($MabData_array);
 						//}
 					}
-					foreach($fixed_modules as $fKey=>$fVal){
+					/*foreach($fixed_modules as $fKey=>$fVal){
 						$fmData_array = array();
 						$fmData_array['user_role_id']=$userrole->id;
 						$fmData_array['module_id']=$fVal;
@@ -239,7 +239,7 @@ class UserRoleController extends Controller
 						$fmData_array['create_perm']=1;
 						$fmData_array['delete_perm']=1;
 						$fm = RoleModule::create($fmData_array);
-					}
+					}*/
 			    }
 				// return response()->json(['GID' => $user->id, 'message' => 'UPDATED'], 201);
 				
@@ -261,7 +261,7 @@ class UserRoleController extends Controller
 							$MabData_array['delete_perm']=$mVal['delete_perm'];
 							$mab = RoleModule::create($MabData_array);
 					}
-					foreach($fixed_modules as $fKey=>$fVal){
+					/*foreach($fixed_modules as $fKey=>$fVal){
 						$fmData_array = array();
 						$fmData_array['user_role_id']=$userrole->id;
 						$fmData_array['module_id']=$fVal;
@@ -269,7 +269,7 @@ class UserRoleController extends Controller
 						$fmData_array['create_perm']=1;
 						$fmData_array['delete_perm']=1;
 						$fm = RoleModule::create($fmData_array);
-					}
+					}*/
 			    }
 				$msg	=	'CREATED';
 			}
