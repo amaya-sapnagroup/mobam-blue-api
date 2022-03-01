@@ -67,10 +67,10 @@ class InvoiceController extends Controller
 		$Query->selectRaw("DATE_FORMAT(e.date, '%c') as month, DATE_FORMAT(e.date, '%Y') as year, SUM(REPLACE (e.hours, ',','.')) as sum_hours, SUM(REPLACE (total_hours_1, ',','.')) as sum_hours_none");
 		$Query->where('e.case_id','>',0);
 		
-		if ($integration){
-			$Query->join('stammdaten as s','s.id','=','e.case_id');
-			$Query->where('s.mod_check','=',1);
-		}		
+			
+		$Query->join('stammdaten as s','s.id','=','e.case_id');
+		$Query->where('s.mod_check','=',(($integration) ? 1 : 0));
+
 		$Query->where('e.entry_judge','>',0); // this was added else we do not get judg entries
 		if ($case_id > 0){
 			$Query->where('e.case_id','=',$case_id);
@@ -183,6 +183,8 @@ class InvoiceController extends Controller
 		$return_data = null;
 		if ($jugen && (count($jugen) >0) ){
 			foreach ($jugen as $k=>$jugen_data){
+				$jugen_data->name = str_replace('\r\n',' ',$jugen_data->name);
+				$jugen_data->name = trim($jugen_data->name);
 				$return_data[] = ['label' => $jugen_data->name, 'value' => $jugen_data->id ];
 			}
 		}else{
@@ -288,24 +290,19 @@ class InvoiceController extends Controller
 	 	
 		// Pending:
 		// after invoice generated no need to keep on server.... 
-		// ignore_kunde
-		// Invoice type =1
+		
 
 		
 		
 		// We first run swls to fetch data and generate the invoice number. This function also returns 
 		// required data of entries so we do not run sqls again. In next step we will left join with this create invoice number
-		$invoice_data = InvoiceFunctions::generate_and_save_invoice_number_db_entry(["month_id" => $month_id, 'integration' => $integration, 'case_id' => $case_id, 'the_judge_id' => $the_judge_id , "month" => $month , "year" => $year]);
+		 $invoice_data = InvoiceFunctions::generate_and_save_invoice_number_db_entry(["month_id" => $month_id, 'integration' => $integration, 'case_id' => $case_id, 'the_judge_id' => $the_judge_id , "month" => $month , "year" => $year]);
 
 	 	//$show_only_second_page = 0; // to be checked again for 19.. one more button needs to id PENDING
 
 		// Again query cases left join with this create invoice number this time since we we sort data
 		$case_data = InvoiceFunctions::case_data_main(["month_id" => $month_id, 'integration' => $integration, 'case_id' => $case_id, 'the_judge_id' => $the_judge_id, "sort_by" => $sort_by , "join_invoice_number" => 1]);
 
-
-		
-		
-		// total calculated -PENDING
 		
 		
 		//Log::info($Query->toSql());
@@ -344,23 +341,24 @@ class InvoiceController extends Controller
 						$params['year'] = $year;						
 						$params['case_data'] = $case_data[$i];
 						$params['ignore_kunde'] = 0; // this we need to fetch from monthly_case_ignorekunde
-						$params['ansprechpartner_name'] = $case_judge_entries['asd_name'];	
-						$params['hourly_rate'] = $case_judge_entries['hourly_rate'];						
-						$params['co_worker_names'] = $case_judge_entries['co_worker_names'];
-						$params['betreuer_from_entries'] = $case_data[$i]->betreuer_from_entries;
-						$params['other_hours'] = 0;
-						$params['entries'] = $case_judge_entries['entries'];
-						$params['invoice_amount_row'] = $case_judge_entries['invoice_amount_row'];
-						$params['invoice_number'] = $case_judge_entries['invoice_number'];
-						$params['invoice_amount_grand_total'] = $case_judge_entries['invoice_amount_grand_total'];
+						$params['ansprechpartner_name'] = (isset($case_judge_entries['asd_name'])) ? $case_judge_entries['asd_name'] : '';	
+						$params['hourly_rate'] = (isset($case_judge_entries['hourly_rate'])) ? $case_judge_entries['hourly_rate'] : 0;						
+						$params['co_worker_names'] = ((isset($case_judge_entries['co_worker_names'])) ? $case_judge_entries['co_worker_names'] : '');
+						$params['betreuer_from_entries'] = (isset($case_data[$i]->betreuer_from_entries)) ? $case_data[$i]->betreuer_from_entries : '';
+						$params['variable_name'] = (isset($case_judge_entries['variable_name'])) ? $case_judge_entries['variable_name'] : 0;
+						$params['other_hours'] = InvoiceFunctions::second_page_other_hours(array('jud_id' => $jud_id, 'variable_name' => $params['variable_name']));
+						$params['entries'] = (isset($case_judge_entries['entries'])) ? $case_judge_entries['entries'] : null;
+						$params['invoice_amount_row'] = (isset($case_judge_entries['invoice_amount_row'])) ? $case_judge_entries['invoice_amount_row'] : 0;
+						$params['invoice_number'] = (isset($case_judge_entries['invoice_number'])) ? $case_judge_entries['invoice_number'] : '';
+						$params['invoice_amount_grand_total'] = (isset($case_judge_entries['invoice_amount_grand_total'])) ? $case_judge_entries['invoice_amount_grand_total'] : 0;
 						$params['case_studen'] = (isset($case_judge_entries['case_studen'])) ? $case_judge_entries['case_studen'] : null;
 						$params['case_km_entry'] = (isset($case_judge_entries['case_km_entry'])) ? $case_judge_entries['case_km_entry'] : 0;
 						$params['show_in_km_entry'] = (isset($case_judge_entries['show_in_km_entry'])) ? $case_judge_entries['show_in_km_entry'] : 0;
-						$params['km_charge'] = (isset($case_judge_entries['km_charge'])) ? $case_judge_entries['km_charge'] : 0;
-						$params['variable_name'] = (isset($case_judge_entries['variable_name'])) ? $case_judge_entries['variable_name'] : 0;
+						$params['km_charge'] = (isset($case_judge_entries['km_charge'])) ? $case_judge_entries['km_charge'] : 0;						
 						$params['case_km_hide'] = (isset($case_judge_entries['case_km_hide'])) ? $case_judge_entries['case_km_hide'] : 0;
 						$params['integration'] = $integration;
 						$params['case_ignore_kunde'] = (isset($case_judge_entries['case_ignore_kunde'])) ? $case_judge_entries['case_ignore_kunde'] : 0;
+						$params['date_from_formatted'] = (isset($case_judge_entries['date_from_formatted'])) ? $case_judge_entries['date_from_formatted'] : '';
 						
 						//return $params;
 						// mark the invoice as opened
