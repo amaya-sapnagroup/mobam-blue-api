@@ -200,6 +200,7 @@ class InvoiceFunctions
 	 * date_range - array of from_date and till_date
 	 * join_with_tatig - 0,1 this is done to avoid unncessary joins
 	 * integration = 0,1
+	 * replace_hours = 0,1
 	 */
 
 	static function get_invoice_entries($params){
@@ -211,7 +212,9 @@ class InvoiceFunctions
 		where e.case_id= and e.month_year= and e.entry_judge
 		order by e.date
 		*/
-
+		
+		$params['replace_hours'] = ((isset($params['replace_hours'])) && ($params['replace_hours'] == 1))? $params['replace_hours'] : 0;
+		
 		// this was added asborken because if we corerct the names the old invoice totals do not match.
 		// for new invoices we need to start using correct names.
 		$special_tatig_array = ['Bï¿½rotermin', 'Hausbesuch mit Schwerpunkt Erziehungsberatung', 
@@ -251,7 +254,7 @@ class InvoiceFunctions
 			$Query->whereRaw(" ( BINARY t.name in ('".implode("','",$special_tatig_array)."') or e.entry_type='-1') ");	
 		}
 		$Query->whereRaw("(REPLACE (hours, ',','.')>0 or (e.total_hours_1!='' and e.total_hours_1!='00.0'))");
-		$Query->select('e.id', DB::raw('DATE_FORMAT(e.date, "%d.%m.%Y") as date'),'e.hours','e.total_hours_1','e.km','e.sonstiges','e.entry_type','e.hrs_from','e.hrs_to','e.ort_option','e.sonstiges_val','e.method_val','e.method','e.ziel','e.erreicht');
+		$Query->select('e.id', DB::raw('DATE_FORMAT(e.date, "%d.%m.%Y") as date'),'e.hours','e.total_hours_1','e.km','e.sonstiges','e.entry_type','e.hrs_from','e.mins_from','e.hrs_to','e.mins_to','e.ort_option','e.sonstiges_val','e.method_val','e.method','e.ziel','e.erreicht');
 		if ((isset($params['join_with_tatig'])) && ($params['join_with_tatig'] == 1)){
 			$Query->addSelect('t.id as tatig_id','t.name as entry_name');
 		}
@@ -263,24 +266,25 @@ class InvoiceFunctions
 		$month_hours_total = 0;
 		$month_km_total = 0;
 		if ((isset($entries)) && is_object($entries) && (count($entries))){
+			
 			foreach ($entries as $key=>$entry_values){
 				$entry_array[$entry_values->id]['date'] = $entry_values->date; 	
 				$entry_array[$entry_values->id]['hours'] = (float) str_replace(",",".", ((isset($entry_values->hours)) && ($entry_values->hours != '')) ? $entry_values->hours : ( ($entry_values->total_hours_1 != '') ? $entry_values->total_hours_1 : 0)); 
+				$entry_array[$entry_values->id]['hours'] = number_format((float) $entry_array[$entry_values->id]['hours'], 2);
 				
 				// special case foe jug=1 where some hours are replaced
 				// this code can be improved if we have a new field in tagig table with a flag
-				if ((isset($params['judge_id'])) && ($params['judge_id'] == 1) && (isset($entry_values->tatig_id)) && (in_array($entry_values->tatig_id, $special_tatig_array))){
+				if ( ((isset($params['judge_id'])) && ($params['judge_id'] == 1) && (isset($entry_values->tatig_id)) && (in_array($entry_values->tatig_id, $special_tatig_array))) || ($params['replace_hours'] == 1) ) {
 					$entry_array[$entry_values->id]['hours'] = str_replace(".15", ".25", $entry_array[$entry_values->id]['hours']);
-					$entry_array[$entry_values->id]['hours'] = str_replace(".30", ".50", $entry_array[$entry_values->id]['hours']);
+					$entry_array[$entry_values->id]['hours'] = str_replace(".30", ".50", $entry_array[$entry_values->id]['hours']);					
 					$entry_array[$entry_values->id]['hours'] = str_replace(".45", ".75", $entry_array[$entry_values->id]['hours']);
-
-					
 				}
-
+				
 				$entry_array[$entry_values->id]['km'] =  (float) str_replace(",",".",( ($entry_values->km) ? $entry_values->km : 0));
 				
-				$entry_array[$entry_values->id]['hrs_from'] = (float) str_replace(",",".",( ($entry_values->hrs_from) ? $entry_values->hrs_from : 0));
-				$entry_array[$entry_values->id]['hrs_to'] = (float) str_replace(",",".",( ($entry_values->hrs_to) ? $entry_values->hrs_to : 0));
+				$entry_array[$entry_values->id]['hrs_from'] = (float) str_replace(",",".",( ($entry_values->hrs_from) ? $entry_values->hrs_from.(($entry_values->mins_from) ? ".".$entry_values->mins_from : '') : 0));
+
+				$entry_array[$entry_values->id]['hrs_to'] = (float) str_replace(",",".",( ($entry_values->hrs_to) ? $entry_values->hrs_to.(($entry_values->mins_to) ? ".".$entry_values->mins_to : '') : 0));
 				$entry_array[$entry_values->id]['ort_option'] = $entry_values->ort_option;
 				$entry_array[$entry_values->id]['ort_option_text'] = (($entry_values->ort_option != 9) && ($entry_values->ort_option > 0))  ? self::$ortVal[$entry_values->ort_option] : $entry_values->sonstiges_val;
 				$entry_array[$entry_values->id]['sonstiges_val'] = $entry_values->sonstiges_val;
@@ -325,8 +329,6 @@ class InvoiceFunctions
 				
 				$month_hours_total += (float) str_replace(",",".",$entry_array[$entry_values->id]['hours']);
 				$month_km_total += (float) str_replace(",",".",$entry_array[$entry_values->id]['km']);
-
-				
 
 			}
 		}
@@ -579,7 +581,8 @@ class InvoiceFunctions
                             'month_id' => $month_id,
                             'judge_id' => $judge_monthly_data_values->judge,
 							'join_with_tatig' => 1,
-							'integration' => $integration));
+							'integration' => $integration,
+							'replace_hours' => 1));
 
 
                         if (($return_data[$case_data[$i]->case_id][$j]['entries']['month_hours_total'] != '') && ($hourly_rate['rate'] > 0)){							
@@ -587,6 +590,8 @@ class InvoiceFunctions
                         }else{
                             $return_data[$case_data[$i]->case_id][$j]['invoice_amount_row'] = 0;
                         }
+
+						$return_data[$case_data[$i]->case_id][$j]['handgeld'] = $handgeld;
 
                         
 						if (($km_charge != '') && ($show_in_km_entry == 1) ){
@@ -640,6 +645,7 @@ class InvoiceFunctions
 					}else{
 						$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['invoice_amount_row'] = 0;
 					}
+					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['handgeld'] = $handgeld;
 
 					if (($km_charge != '') && ($show_in_km_entry == 1) ){
 						//old system $total = (($satz_value*$month_hours)+($km_value*$total_km)+($handgeld_value));
@@ -800,22 +806,32 @@ class InvoiceFunctions
 			$return_data['stand_der'] = $data->stand_der;
 			$return_data['till_date'] = $edDate;
 			$return_data['db_date_till'] = $data->db_date_till;
+			
 
 			// lets find the total hrs between the from_date in case_monthely date table and end date will be the selected month/year
 			if ($data->from_date != ''){
 
-				$entry_hrs = self::get_invoice_entries(array('case_id' => $params['case_id'], 'date_range' => array('date_from' => $data->raw_from_date, 'date_till' => $return_data['till_date']) ,'join_with_tatig' => 0, 'integration' => $params['integration'] ));
-
-			
+				if ($data->case_studen == 'Gesamtstunden'){
+					// we get the entry hours for a range of two dates
+					$entry_hrs = self::get_invoice_entries(array('case_id' => $params['case_id'], 'date_range' => array('date_from' => $data->raw_from_date, 'date_till' => $return_data['till_date']) ,'join_with_tatig' => 0, 'integration' => $params['integration'] ));
+					$return_data['date_range_total'] = 1;
+				}else{
+					// we get the total hours for specific month
+					$entry_hrs = self::get_invoice_entries(array('case_id' => $params['case_id'], 'month_id' => $params['month']."-".$params['year'] ,'join_with_tatig' => 0, 'integration' => $params['integration'] , 'replace_hours' => 1));
+					$return_data['db_date_till'] = $data->db_date_till;
+					$return_data['date_range_total'] = 0;
+				}
+				
 
 			}
 			
 
-			if ($entries_form == 0){
+			//if ($entries_form == 0){
 				$return_data['hours'] = ((isset($entry_hrs['month_hours_total'])) && ($entry_hrs['month_hours_total'] > 0)) ? $entry_hrs['month_hours_total'] : 0;
-			}else{
+				
+			/*}else{
 				$return_data['hours'] = 0;
-			}
+			}*/
 			
 		}		
 		return $return_data;
@@ -945,7 +961,7 @@ class InvoiceFunctions
 				$flsVal = $params['case_studen']['studen']." ".$params['case_studen']['case_studen'];
 			}else{
 				$j_hours = (float) $params['case_studen']['studen'] * 4.33;
-				$flsVal = $this->format_number($j_hours)." Monatsstunden";
+				$flsVal = self::format_number($j_hours)." Monatsstunden";
 			}
 
 			if ($params['case_studen']['case_studen'] == "Monatsstunden"){
@@ -965,11 +981,15 @@ class InvoiceFunctions
 		return array($studenValue, $flsValue, $flsVal, $caseGesamt, $befristetBisVal);
 	}
 
-	static function format_number($number){
+	static function format_number($number)
+	{
 		return number_format((float) $number, 2, ',', '.');
 	}
 
-	
+	static function format_time($time)
+	{
+		return number_format((float) $time, 2, ':');
+	}
 
 }
 

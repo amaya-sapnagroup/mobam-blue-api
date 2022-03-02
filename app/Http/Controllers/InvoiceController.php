@@ -308,7 +308,7 @@ class InvoiceController extends Controller
 		//Log::info($Query->toSql());
 		if ($this->log_sqls) Log::info((DB::getQueryLog()));
 
-		//return $invoice_data ;
+		// return $invoice_data ;
 
 		if ((isset($case_data)) && (is_object($case_data)) && count($case_data) ){
 
@@ -360,6 +360,7 @@ class InvoiceController extends Controller
 						$params['case_ignore_kunde'] = (isset($case_judge_entries['case_ignore_kunde'])) ? $case_judge_entries['case_ignore_kunde'] : 0;
 						$params['date_from_formatted'] = (isset($case_judge_entries['date_from_formatted'])) ? $case_judge_entries['date_from_formatted'] : '';
 						$params['entry_special_vals'] = (isset($case_judge_entries['entry_special_vals'])) ? $case_judge_entries['entry_special_vals'] : null;
+						$params['handgeld'] = (isset($case_judge_entries['handgeld'])) ? $case_judge_entries['handgeld'] : 0;
 						
 						//return $params;
 						// mark the invoice as opened
