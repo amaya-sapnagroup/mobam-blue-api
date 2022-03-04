@@ -49,9 +49,9 @@ class CreateEntries extends Migration
             $table->tinyInteger('code_val')->nullable();
             $table->tinyInteger('erreicht')->nullable();
             $table->string('sonstiges_val')->nullable();
-            $table->string('motivation')->nullable();
-            $table->string('prognose')->nullable();
-            $table->string('particular')->nullable();
+            $table->text('motivation')->nullable();
+            $table->text('prognose')->nullable();
+            $table->text('particular')->nullable();
             $table->tinyInteger('stunden_option')->nullable();
             $table->string('method_val')->nullable();
             $table->integer('method')->nullable();
