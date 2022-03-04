@@ -674,7 +674,7 @@ class GenerateInvoicePdf extends Fpdf
                                         $this->SetXY($this->x-20, $this->y);
                                         $this->Row(array(utf8_decode("Hillfeempfänger: ".$params['case_data']->case_name),"",""),array('L','','R'));
                                         $this->SetXY($this->x-20, $this->y);
-                                        $fachkraft_trager = ((isset($betreuer))? $betreuer : '').( ($params['co_worker_names'] != '') ? (( ( isset($betreuer) && ($betreuer != '') ) ? ", " : '')).$params['co_worker_names'] : '');
+                                        $fachkraft_trager = ((isset($params['betreuer']))? $params['betreuer'] : '').( ($params['co_worker_names'] != '') ? (( ( isset($params['betreuer']) && ($params['betreuer'] != '') ) ? ", " : '')).$params['co_worker_names'] : '');
                                         $this->Row(array(utf8_decode("Fachkraft Träger: ".$fachkraft_trager),"",""),array('L','','R'));
                                         $this->SetXY($this->x-20, $this->y);
                                         $this->Row(array(utf8_decode("Beginn der Maßnahmen: ".$params['date_from_formatted']),"",""),array('L','','R'));

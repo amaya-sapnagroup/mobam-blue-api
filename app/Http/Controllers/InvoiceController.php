@@ -365,7 +365,7 @@ class InvoiceController extends Controller
 						$params['handgeld'] = (isset($case_judge_entries['handgeld'])) ? $case_judge_entries['handgeld'] : 0;
 						$params['betreuer'] = InvoiceFunctions::betreuer_name(array('integration' => $integration , 'betreuer' => $params['case_data']->betreuer , 'betreuer_from_entries' => $params['betreuer_from_entries'] ,'hourly_rate_username' => $params['hourly_rate']['user_name'] ));
 
-						//return $params;
+						// return $params;
 						// mark the invoice as opened
 						//InvoiceFunctions::set_invoice_as_opened(); -> uses invoice_copy table, but searched to see where this table is used and couldnt find
 
