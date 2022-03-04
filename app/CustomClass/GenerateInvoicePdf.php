@@ -687,18 +687,17 @@ class GenerateInvoicePdf extends Fpdf
                                             if ($studenValue){
                                                 $col22 = "";
                                                 $col23 = "Abgerechnete ".$studenValue.": ".$this->format_number($params['case_studen']['hours']);
-                                                if ($befristetBisVal != '00.00.0000'){
-                                                    $col33 .= "befristet bis: ". $befristetBisVal;
-                                                }
+                                                
                                             }else{
                                                 $col22 = "Abgerechnete Wochenstunden:";
                                                 if ($caseGesamt){
                                                     $col23 = "Reststunden: ".$this->format_number($caseGesamt);
                                                 }
-                                                if($befristetBisVal != '00.00.0000'){
-                                                    $col33 .= "befristet bis1: ". $befristetBisVal;
-                                                }                                                
+                                                                                               
                                             }
+                                            if (($befristetBisVal != '') && ($befristetBisVal != '00.00.0000')){
+                                                $col33 .= "befristet bis1: ". $befristetBisVal;
+                                            } 
                                             $this->SetXY($this->x-20, $this->y);
                                             $this->Row(array(utf8_decode("FLS/Stundenanzahl des Kontingents: ".$flsVal),$col22 ,$col23),array('L','','R'));
                                             $this->SetXY($this->x-20, $this->y);
