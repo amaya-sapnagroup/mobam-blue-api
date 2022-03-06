@@ -121,8 +121,8 @@ class ExportsController extends Controller
 			$ap_year = substr($year, 2,2);
 			$initials = '';
 			if(isset($value['u_firstname'])){
-				$u_firstname 	= trim($value['u_firstname']);
-				$u_lastname		= trim($value['u_lastname']);
+				$u_firstname 	= trim(utf8_decode($value['u_firstname']));
+				$u_lastname		= trim(utf8_decode($value['u_lastname']));
 				
 				$initials = strtoupper(Str::substr($u_firstname, 0, 1)).strtoupper(Str::substr($u_lastname, 0, 1));
 			}
@@ -137,9 +137,9 @@ class ExportsController extends Controller
 					$buchtext = $initials." ".$value['case_ref_id']." ".$month.$ap_year;
 				}else{
 					if(trim($initials) != ''){
-						$buchtext = $value['invoice_last_name']." ".$month.$ap_year." ".$initials;
+						$buchtext = utf8_decode($value['invoice_last_name'])." ".$month.$ap_year." ".$initials;
 					}else{
-						$buchtext = $value['invoice_last_name']." ".$month.$ap_year." ".$value['invoice_no'];
+						$buchtext = utf8_decode(($value['invoice_last_name'])." ".$month.$ap_year." ".$value['invoice_no'];
 					}
 				}
 			}
