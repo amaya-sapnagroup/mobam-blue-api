@@ -94,7 +94,7 @@ class ExportsController extends Controller
 		}else{
 			//for user
 			//$field_array=$this->getSageIntegrationUserInvoiceData(['month_id' => $request['month_year'], 'integration' => $integration,'user_id'=>$request['user_id'],'month'=>$request['month'],'year'=>$request['year']]);
-			$field_array=null;
+			$field_array=[];
 			
 		}
 		$month = $request['month'];
