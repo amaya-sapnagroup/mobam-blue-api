@@ -139,7 +139,7 @@ class ExportsController extends Controller
 					if(trim($initials) != ''){
 						$buchtext = utf8_decode($value['invoice_last_name'])." ".$month.$ap_year." ".$initials;
 					}else{
-						$buchtext = utf8_decode(($value['invoice_last_name'])." ".$month.$ap_year." ".$value['invoice_no'];
+						$buchtext = utf8_decode($value['invoice_last_name'])." ".$month.$ap_year." ".$value['invoice_no'];
 					}
 				}
 			}
