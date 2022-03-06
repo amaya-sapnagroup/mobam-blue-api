@@ -14,10 +14,10 @@ class CreateUsersTable extends Migration
     public function up()
     {
         Schema::create('users', function (Blueprint $table) {
-            $table->increments('id')->index();
+            $table->increments('id');
             $table->string('first_name');
             $table->string('last_name');
-            $table->string('email')->unique()->index();
+            $table->string('email')->index();
             $table->string('password');
             $table->rememberToken();
             $table->tinyInteger('status')->default(0)->comment("1:Active,0:Inactive,2-Deleted");

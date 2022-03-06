@@ -291,7 +291,6 @@ class InvoiceController extends Controller
 		// Pending:
 		// after invoice generated no need to keep on server.... 
 		
-
 		
 		
 		// We first run swls to fetch data and generate the invoice number. This function also returns 
@@ -308,7 +307,7 @@ class InvoiceController extends Controller
 		//Log::info($Query->toSql());
 		if ($this->log_sqls) Log::info((DB::getQueryLog()));
 
-		//return $invoice_data ;
+		// return $invoice_data ;
 
 		if ((isset($case_data)) && (is_object($case_data)) && count($case_data) ){
 
@@ -333,8 +332,11 @@ class InvoiceController extends Controller
 				// lets loop through entries
 				if ((isset($invoice_data[$case_data[$i]->case_id])) && (is_array($invoice_data[$case_data[$i]->case_id])) ) {
 					foreach ( $invoice_data[$case_data[$i]->case_id] as $jud_id => $case_judge_entries){
-						
-						$params['invoice_type'] = InvoiceFunctions::invoice_layout_type(array('jud_id' => $jud_id));
+						$params['current_date_judge'] = (isset($case_judge_entries['current_date_judge'])) ? $case_judge_entries['current_date_judge'] : '';
+						$params['date_march_2011'] = (isset($case_judge_entries['date_march_2011'])) ? $case_judge_entries['date_march_2011'] : '';
+						$params['date_march_2014'] = (isset($case_judge_entries['date_march_2014'])) ? $case_judge_entries['date_march_2014'] : '';
+						$params['date_2010'] = (isset($case_judge_entries['date_2010'])) ? $case_judge_entries['date_2010'] : '';
+						$params['invoice_type'] = (isset($case_judge_entries['invoice_type'])) ? $case_judge_entries['invoice_type'] : '';	
 						$params['actual_judge'] = $jud_id;// // clarissa to check for 19;
 						$params['case_id'] = $case_data[$i]->case_id;
 						$params['month'] = $month;
@@ -360,8 +362,10 @@ class InvoiceController extends Controller
 						$params['case_ignore_kunde'] = (isset($case_judge_entries['case_ignore_kunde'])) ? $case_judge_entries['case_ignore_kunde'] : 0;
 						$params['date_from_formatted'] = (isset($case_judge_entries['date_from_formatted'])) ? $case_judge_entries['date_from_formatted'] : '';
 						$params['entry_special_vals'] = (isset($case_judge_entries['entry_special_vals'])) ? $case_judge_entries['entry_special_vals'] : null;
-						
-						//return $params;
+						$params['handgeld'] = (isset($case_judge_entries['handgeld'])) ? $case_judge_entries['handgeld'] : 0;
+						$params['betreuer'] = InvoiceFunctions::betreuer_name(array('integration' => $integration , 'betreuer' => $params['case_data']->betreuer , 'betreuer_from_entries' => $params['betreuer_from_entries'] ,'hourly_rate_username' => $params['hourly_rate']['user_name'] ));
+
+						// return $params;
 						// mark the invoice as opened
 						//InvoiceFunctions::set_invoice_as_opened(); -> uses invoice_copy table, but searched to see where this table is used and couldnt find
 
