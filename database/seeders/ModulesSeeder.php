@@ -41,7 +41,7 @@ class ModulesSeeder extends Seeder
 					  'webpath' => '/settings/IntegrationVariables/List',
 					  'modulepath' => '/settings/IntegrationVariables',
 					  'icon' => 'clipboard-list',
-					  'order' => 14,
+					  'order' => 15,
 					  'parent_module_id' => 15,
 					  'apipath' => 'variable/data/list',
 					  'status'=> 1
@@ -51,7 +51,7 @@ class ModulesSeeder extends Seeder
 					  'webpath' => '/settings/IntegrationJugendamt/List',
 					  'modulepath' => '/settings/IntegrationJugendamt',
 					  'icon' => 'store',
-					  'order' => 15,
+					  'order' => 16,
 					  'parent_module_id' => 15,
 					  'apipath' => 'jugendamt/data/list',
 					  'status'=> 1
@@ -61,7 +61,7 @@ class ModulesSeeder extends Seeder
 						'webpath' => '/settings/IntegrationContactPartner/List',
 						'modulepath' => '/settings/IntegrationContactPartner',
 						'icon' => 'handshake',
-						'order' => 16,
+						'order' => 17,
 						'parent_module_id' => 15,
 						'apipath' => 'contactPartner/data/list',
 						'status'=> 1
@@ -151,7 +151,7 @@ class ModulesSeeder extends Seeder
 						'webpath' => '/Integration/MonthClosed/List',
 						'modulepath' => '/Integration/MonthClosed',
 						'icon' => 'book',
-						'order' => 12,
+						'order' => 13,
 						'parent_module_id' => 0,
 						'apipath' => 'monthclosed/data/list',
 						'status'=> 1
@@ -161,7 +161,7 @@ class ModulesSeeder extends Seeder
 						'webpath' => '/settings',
 						'modulepath' => '/settings',
 						'icon' => 'cog',
-						'order' => 13,
+						'order' => 14,
 						'parent_module_id' => 0,
 						'apipath' => '',
 						'status'=> 1
@@ -171,7 +171,7 @@ class ModulesSeeder extends Seeder
 						'webpath' => '/settings/UserRole/List',
 						'modulepath' => '/settings/UserRole',
 						'icon' => 'user-cog',
-						'order' => 17,
+						'order' => 18,
 						'parent_module_id' => 15,
 						'apipath' => 'userroles/data/list',
 						'status'=> 1
@@ -191,11 +191,21 @@ class ModulesSeeder extends Seeder
 						'webpath' => '/invoices/generate',
 						'modulepath' => '/invoices/generate',
 						'icon' => 'money-bill-alt',
-						'order' => 18,
+						'order' => 19,
 						'parent_module_id' => 0,
 						'apipath' => '',
 						'status'=> 2
-					]
+					],
+					[ 
+						'name' => 'Agenda Export',
+						'webpath' => '/Integration/exports/AgendaExport',
+						'modulepath' => 'Integration/exports/AgendaExport',
+						'icon' => 'file-csv',
+						'order' => 12,
+						'parent_module_id' => 1,
+						'apipath' => '',
+						'status'=> 1
+					],
 				];
 
 	  foreach($modules as $module)

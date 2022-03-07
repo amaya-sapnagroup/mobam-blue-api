@@ -76,8 +76,8 @@ class HolidaysController extends Controller
 		}
 		
 		$page					=	(is_numeric($request['Page']))? $request['Page'] : 1;
-		$page_limit				=	(is_numeric($request['Page_Limit']))? $request['Page_Limit'] : 100;
-		$Query->offset(($page-1) * $page_limit)->limit($page_limit);
+		//$page_limit				=	(is_numeric($request['Page_Limit']))? $request['Page_Limit'] : 100;
+		//$Query->offset(($page-1) * $page_limit)->limit($page_limit);
 		
 		// Get the results and return them.
 		// $Query->selectRaw('Holiday.*,TRIM(CONCAT(DATE_FORMAT(Holiday.holiday, "%d.%m.%Y")');

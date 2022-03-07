@@ -31,6 +31,7 @@ $router->get('/flush', function() {
 
 $router->get('/v1/stammdaten/data/download','StammdatenController@download');
 $router->get('/v1/invoice/download','InvoiceController@download_invoice');
+$router->get('/v1/download_csv','ExportsController@download_csv');
 
 $router->group(['middleware' => 'cors'], function () use ($router) {
 	
@@ -284,6 +285,15 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	$router->options('/v1/user/get_module_list', 'UsersController@get_module_list');
 	$router->get('/v1/user/get_module_list', 'UsersController@get_module_list');
 
+	$router->options('/v1/exports/data/year_drop_list','ExportsController@year_drop_list');
+	$router->post('/v1/exports/data/year_drop_list','ExportsController@year_drop_list');
+
+	$router->options('/v1/exports/data/jug_drop_list','ExportsController@jug_drop_list');
+	$router->post('/v1/exports/data/jug_drop_list','ExportsController@jug_drop_list');
+
+	$router->options('/v1/exports/data/users_drop_list','ExportsController@users_drop_list');
+	$router->post('/v1/exports/data/users_drop_list','ExportsController@users_drop_list');
+
 	$router->options('/v1/invoice_pdf_generate','InvoiceController@pdf_generate');
 	$router->post('/v1/invoice_pdf_generate','InvoiceController@pdf_generate');
 	$router->options('/v1/invoice_init','InvoiceController@invoice_init');
@@ -292,4 +302,7 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	$router->post('/v1/invoice_months','InvoiceController@month_drop_list');
 	$router->options('/v1/load_users','InvoiceController@load_users');
 	$router->post('/v1/load_users','InvoiceController@load_users');
+
+	$router->options('/v1/generate_csv','ExportsController@generate_csv');
+	$router->post('/v1/generate_csv','ExportsController@generate_csv');
 });

@@ -117,8 +117,8 @@ class FesteMitarbeiterUrlaubController extends Controller
 		}
 		
 		$page					=	(is_numeric($request['Page']))? $request['Page'] : 1;
-		$page_limit				=	(is_numeric($request['Page_Limit']))? $request['Page_Limit'] : 100;
-		$Query->offset(($page-1) * $page_limit)->limit($page_limit);
+		//$page_limit				=	(is_numeric($request['Page_Limit']))? $request['Page_Limit'] : 100;
+		//$Query->offset(($page-1) * $page_limit)->limit($page_limit);
 		
 		$Query->selectRaw('holiday_req.*,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as uname');
 		
