@@ -48,6 +48,7 @@ class PasswordResetController extends Controller
 		{
             $user->notify(
                 new PasswordResetRequest($passwordReset->token)
+                // new PasswordResetRequest($passwordReset->token, $user->first_name.' '.$user->last_name)
             );
 		}
         return response()->json([
@@ -126,7 +127,7 @@ class PasswordResetController extends Controller
 		
         $user->save();
         $passwordReset->delete();
-        $user->notify(new PasswordResetSuccess($passwordReset));
+        // $user->notify(new PasswordResetSuccess($passwordReset));
         return response()->json($user);
     }
     public function resetLoggedInUserPassword(Request $request)
