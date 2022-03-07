@@ -275,6 +275,18 @@ class ExportsController extends Controller
 					$total_km = $km;
 				}
 
+                $retArr = InvoiceFunctions::get_invoice_entries(['integration'=>$integration,'replace_hours'=>1,'judge_id'=>$actual_judge,'month_id'=>$month_id,'case_id'=>$case_id]);
+		
+                if(isset($retArr['month_hours_total'])){
+					$betrag = $retArr['month_hours_total'];
+				}
+				if(isset($retArr['month_km_total'])){
+					$total_km = $retArr['month_km_total'];
+				}
+				if($j_satz > 0){
+					$betrag = (($betrag)*($j_satz));
+				}
+				
 				$total = (($betrag)+($total_km)+($handgeld));
 
 				$invoice_number = InvoiceNumber::generate_invoice_number($params['month'],$params['year'],((isset($case_data[$i]))? $case_name : "" ),$case_id,1,$actual_judge,$total);
