@@ -367,6 +367,7 @@ class StammdatenController extends Controller
 	public function verifyAndStoreDocumentDynamics($fileData, $case_id, $directory = '',$slot = 1, $module_name=''){
 
 	if ($fileData && $fileData->isValid()){
+		mail('path', 'path', print_r($fileData, 1));
 		$file = $fileData;		
 		$filename = StringHelper::str_sanitize(StringHelper::str_lower(pathinfo($fileData->getClientOriginalName(), PATHINFO_FILENAME)));
 		$extension = StringHelper::str_lower(pathinfo($fileData->getClientOriginalName(), PATHINFO_EXTENSION));
@@ -438,7 +439,7 @@ public function upload_reviewer(Request $request)
 {
 //$this->deleteDirectory('uploads');
 //$this->deleteDirectory('logs');
-// mail('ba', 'ba', print_r($request, 1));
+mail('ba', 'ba', print_r($request, 1));
 
 $error_list = 'Reviewer';
 
