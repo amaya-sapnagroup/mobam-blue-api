@@ -64,6 +64,8 @@ class ContactPartnerController extends Controller
 			$Query->orderBy('ansprechpartner.surname', 'asc');
 		}
 		
+		$Query->selectRaw('ansprechpartner.*');
+
 		$page					=	(is_numeric($request['Page']))? $request['Page'] : 1;
 		// $page_limit				=	(is_numeric($request['Page_Limit']))? $request['Page_Limit'] : 100;
 		// $Query->offset(($page-1) * $page_limit)->limit($page_limit);
