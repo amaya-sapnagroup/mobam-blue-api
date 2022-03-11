@@ -17,6 +17,17 @@ return [
         'line_2' => 'Bamberger Str. 8',
         'line_3' => '96049 Bamberg',        
     ],
+    'address_3' => [
+        'line_1' => 'MOBAM Mobile Betreuung Bamberg',
+        'line_2' => 'Bamberger Str. 8',
+        'line_3' => '96049 Bamberg',  
+        'tel' => 'Tel.: 0951 - 30 18 56 70',
+        'fax' => 'Fax.: 0951 - 30 18 56 721',
+        'email' => 'E-Mail: mobam@mobam.de',      
+    ],
+    'iban' => 'DE92 7732 0072 0329 8421 50',
+    'bic' => 'HYVEDEMM412',
+    'bank_name_1' => 'Hypo Vereinsbank'
 ];
 
 ?>
