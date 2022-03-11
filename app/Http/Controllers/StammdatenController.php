@@ -31,9 +31,9 @@ class StammdatenController extends Controller
 	private $GridField_array	=	array('GID'=>'id', 'cName'=>'case_name', 'cAddress'=>'address', 'cPlz'=>'plz',  'cPostcode'=>'postcode','cSocialWorker'=>'social_worker_name','cAmt'=>'amt','cStartDate'=>'start_end_date','cAsd'=>'asd','Status'=>'status','oldStatus'=>'old_status');
 	private $GridTitle_array	=	array('cName'=>'Case name', 'cAddress'=>'Address', 'cPlz'=>'Plz',  'cPostcode'=>'Postcode','cSocialWorker'=>'Betreuer','cAmt'=>'Amt','cStartDate'=>'Beginn','cAsd'=>'ASD','Status'=>'Status','oldStatus'=>'old_status');
 	private $Stammdaten_Edit_array		=	array('GID'=>'id','case_name'=>'case_name', 'address'=>'address', 'plz'=>'plz', 'postcode'=>'postcode','km_entry'=>'km_entry','rech_status'=>'rech_status','variable_id'=>'variable_id','status'=>1,'km_entry_non'=>'km_entry_non','km_entry'=>'km_entry','stand_der'=>'stand_der','apply_alternate_rates'=>'apply_alternate_rates','sachkosten'=>'sachkosten','letzter'=>'letzter','nachster'=>'nachster','start_date'=>'start_date','approval_until_date'=>'approval_until_date','invoice_show_start_date'=>'invoice_show_start_date','stopped_date'=>'stopped_date','status'=>'status','km_charge'=>'km_charge','start_date'=>'start_date','show_in_km_entry'=>'show_in_km_entry','km_hide'=>'km_hide','ignore_kunde'=>'ignore_kunde','eingestellt_status'=>'eingestellt_status','old_status'=>'old_status','social_worker_id'=>'social_worker_id','admin_id'=>'admin_id','createdAt' => 'created_at', 'updatedAt' => 'updated_at','co_worker_id'=>'co_worker_id','co_worker_id2'=>'co_worker_id2','co_worker_id3'=>'co_worker_id3','sonstiges_note'=>'sonstiges_note');
-	private $upload_dbField_array		=	array('src_id'=>'src_id','src_table'=>'src_table', 'upload_type'=>'upload_type', 'dir_path'=>'dir_path', 'filename'=>'filename','file_type'=>'file_type','file_size'=>'file_size','slot_no'=>'slot_no','module_name'=>'module_name','status'=>1,'created_by'=>'created_by','created_at'=>'created_at','updated_by'=>'updated_by','file_hash_id'=>'file_hash_id','uname'=>'uname','caption'=>'caption');
-	private $upload_GridField_array	=	array('GID'=>'id','src_id'=>'src_id','src_table'=>'src_table', 'upload_type'=>'upload_type', 'dir_path'=>'dir_path', 'filename'=>'filename','file_type'=>'file_type','file_size'=>'file_size','slot_no'=>'slot_no','module_name'=>'module_name','status'=>1,'created_by'=>'created_by','created_at'=>'created_at','updated_by'=>'updated_by','file_hash_id'=>'file_hash_id','uname'=>'uname','caption'=>'caption');
-	private $upload_GridTitle_array		=	array('src_id'=>'src_id','src_table'=>'src_table', 'upload_type'=>'upload_type', 'dir_path'=>'dir_path', 'filename'=>'filename','file_type'=>'file_type','file_size'=>'file_size','slot_no'=>'slot_no','module_name'=>'module_name','status'=>1,'created_by'=>'created_by','created_at'=>'created_at','updated_by'=>'updated_by','file_hash_id'=>'file_hash_id','uname'=>'uname','caption'=>'caption');
+	private $upload_dbField_array		=	array('src_id'=>'src_id','src_table'=>'src_table', 'upload_type'=>'upload_type', 'dir_path'=>'dir_path', 'filename'=>'filename','file_type'=>'file_type','file_size'=>'file_size','slot_no'=>'slot_no','module_name'=>'module_name','status'=>1,'created_by'=>'created_by','created_at'=>'created_at','updated_by'=>'updated_by','file_hash_id'=>'file_hash_id','uname'=>'uname','caption'=>'caption','alt_text'=>'alt_text');
+	private $upload_GridField_array	=	array('GID'=>'id','src_id'=>'src_id','src_table'=>'src_table', 'upload_type'=>'upload_type', 'dir_path'=>'dir_path', 'filename'=>'filename','file_type'=>'file_type','file_size'=>'file_size','slot_no'=>'slot_no','module_name'=>'module_name','status'=>1,'created_by'=>'created_by','created_at'=>'created_at','updated_by'=>'updated_by','file_hash_id'=>'file_hash_id','uname'=>'uname','caption'=>'caption','alt_text'=>'alt_text');
+	private $upload_GridTitle_array		=	array('src_id'=>'src_id','src_table'=>'src_table', 'upload_type'=>'upload_type', 'dir_path'=>'dir_path', 'filename'=>'filename','file_type'=>'file_type','file_size'=>'file_size','slot_no'=>'slot_no','module_name'=>'module_name','status'=>1,'created_by'=>'created_by','created_at'=>'created_at','updated_by'=>'updated_by','file_hash_id'=>'file_hash_id','uname'=>'uname','caption'=>'caption','alt_text'=>'alt_text');
 
 	public function getDBFields($input)
 	{
@@ -364,10 +364,9 @@ class StammdatenController extends Controller
 	}
 
 
-	public function verifyAndStoreDocumentDynamics($fileData, $case_id, $directory = '',$slot = 1, $module_name=''){
+	public function verifyAndStoreDocumentDynamics($fileData, $case_id, $directory = '',$slot = 1, $module_name='',$alt_name=''){
 
 	if ($fileData && $fileData->isValid()){
-		mail('path', 'path', print_r($fileData, 1));
 		$file = $fileData;		
 		$filename = StringHelper::str_sanitize(StringHelper::str_lower(pathinfo($fileData->getClientOriginalName(), PATHINFO_FILENAME)));
 		$extension = StringHelper::str_lower(pathinfo($fileData->getClientOriginalName(), PATHINFO_EXTENSION));
@@ -399,7 +398,8 @@ class StammdatenController extends Controller
 				'slot_no' => $slot,
 				'module_name' => $module_name,                        
 				'status' => 1 ,
-				'caption' => $caption                    
+				'caption' => $caption, 
+				'alt_text' => $alt_name                  
 			]);
 		}
 		catch (\Exception $e) 
@@ -439,22 +439,22 @@ public function upload_reviewer(Request $request)
 {
 //$this->deleteDirectory('uploads');
 //$this->deleteDirectory('logs');
-mail('ba', 'ba', print_r($request, 1));
 
 $error_list = 'Reviewer';
-
+$i=0;
 $counter = 1;
 $file_hash = array();
 foreach ($request->file() as $fileName)
 {
-
+$alt_name = $request['altName'.$i];
 $request['case_id']	=	trim($request['case_id']);
 $case_id = $request['case_id'];
 // mail('case_id', 'case_id', print_r($case_id, 1));
 
-$uploadStatus = $this->verifyAndStoreDocumentDynamics($fileName,$case_id , '', $counter,'stammdaten');
+$uploadStatus = $this->verifyAndStoreDocumentDynamics($fileName,$case_id , '', $counter,'stammdaten', $alt_name);
 
 $counter++;
+$i++;
 $return_status;
 $response_array = array();
 
