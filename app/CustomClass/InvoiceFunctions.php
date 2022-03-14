@@ -17,6 +17,10 @@ class InvoiceFunctions
 
 	static $erreicht = array(1 => 'J' , 2 => 'N' , 3 => 'TW');
 
+	static $apply_new_invoice_layout_to = array(19);  # When its "Landratsamt Haßberge Jugendamt"
+	static $show_second_page_only_to = array(19); # When its "Landratsamt Haßberge Jugendamt" show only second page.
+
+
 	/**
 	 * This function is used to return the method text. The methoid value is passed from entries table
 	 */
@@ -340,6 +344,13 @@ class InvoiceFunctions
 		$return_array['entry_array'] 		= $entry_array;
 		$return_array['month_hours_total'] 	= $month_hours_total;
 		$return_array['month_km_total'] 	= $month_km_total;
+		$return_array['month_addi_percent'] = 0;		
+		if ( (isset($params['judge_id'])) && (isset($params['current_date_judge'])) && (isset($params['date_nov_2021']))){
+			if($params['judge_id'] == 4 && $params['current_date_judge'] > $params['date_nov_2021']){
+				$return_array['month_addi_percent'] = bcdiv( $return_array['month_hours_total'] / 10,1,2);				
+			}
+		}
+		$return_array['month_addi_percent_total'] = ($return_array['month_addi_percent'] > 0) ?  $month_hours_total + $return_array['month_addi_percent'] : 0;
 		return $return_array;
 	}
 
@@ -379,16 +390,45 @@ class InvoiceFunctions
 		
 	}
 
+	static function case_km_hide($params){
+		if (isset($params['case_km_hide'])){
+
+			// if jug is 16 do not show kms			
+			if ( (isset($params['judge_id'])) && (isset($params['current_date_judge'])) && (isset($params['date_aug_2020'])) && $params['judge_id'] == 16){
+				
+				if ($params['current_date_judge'] >= $params['date_aug_2020']){
+					return 1;
+				}
+			}
+
+			return $params['case_km_hide'];
+		}else{
+			return 0;
+		}
+	}
+
 	/**
 	 * This function returns 0,1 depending on whether to show kms or no
 	 * It also uses the cases table value
 	 * integration - 0 ,1
+	 * jugendamt_id - youth office ID
 	 */	
 	static function show_in_km_entry($params){
+		
 		// for Integration module we need to check the checkbox value. For normal Mobam cases this is not checked
 		if ((isset($params['integration'])) && ($params['integration'] == 0)){
+
+			// if jug is 16 do not show kms			
+			if ( (isset($params['jugendamt_id'])) && (isset($params['current_date_judge'])) && (isset($params['date_aug_2020'])) && $params['jugendamt_id'] == 16){
+				
+				if ($params['current_date_judge'] >= $params['date_aug_2020']){
+					return 0;
+				}
+			}
+
 			return 1;
-		}else{
+		}else{			
+			
 			$Query = DB::table('monthly_case_km as m');
 			$Query->where('case_id',$params['case_id']);
 			$Query->where('month_id',$params['month_id']);
@@ -415,7 +455,7 @@ class InvoiceFunctions
 		// show_in_km_entry is used to determine whether to show km in entry tablle pn page 1 in pdf
 		// km_hide is used to determine if we show the km column in table on page 2 in pdf
         $Query = DB::table('stammdaten as s');
-		$Query->select('s.id as case_id', 's.case_name','s.postcode as case_location', 's.km_entry','s.show_in_km_entry','s.km_hide','s.km_charge','s.stundensatz','s.co_worker_id','s.co_worker_id2','s.co_worker_id3','s.variable_id','s.mab_text','s.ignore_kunde','s.asd','j.id as jugendamt_id','j.name as jugendamt_name', 'j.address as jugendamt_address', 'j.postcode as jugendamt_postcode', 'j.town as jugendamt_town','j.km_judge as jugendamt_km_judge','j.satz as jugendamt_satz',DB::raw("SUM(REPLACE (e.hours, ',','.')) as sum_hours"), DB::raw("SUM(REPLACE (total_hours_1, ',','.')) as sum_hours_none") , DB::raw(" IF (s.user_id_text != '', s.user_id_text, concat(a.first_name,' ', a.last_name))  as betreuer"), DB::raw(" concat(b.first_name,' ', b.last_name)  as betreuer_from_entries") , "b.id as betreuer_from_entries_id" );
+		$Query->select('s.id as case_id', 's.case_name','s.address as case_address','s.plz as case_postcode','s.postcode as case_location', 's.km_entry','s.show_in_km_entry','s.km_hide','s.km_charge','s.stundensatz','s.co_worker_id','s.co_worker_id2','s.co_worker_id3','s.variable_id','s.mab_text','s.ignore_kunde','s.asd','j.id as jugendamt_id','j.name as jugendamt_name', 'j.address as jugendamt_address', 'j.postcode as jugendamt_postcode', 'j.town as jugendamt_town','j.km_judge as jugendamt_km_judge','j.satz as jugendamt_satz',DB::raw("SUM(REPLACE (e.hours, ',','.')) as sum_hours"), DB::raw("SUM(REPLACE (total_hours_1, ',','.')) as sum_hours_none") , DB::raw(" IF (s.user_id_text != '', s.user_id_text, concat(a.first_name,' ', a.last_name))  as betreuer"), DB::raw(" concat(b.first_name,' ', b.last_name)  as betreuer_from_entries") , "b.id as betreuer_from_entries_id" );
 		
 		$Query->leftJoin('entries as e','s.id','=','e.case_id');
 		$Query->leftJoin('jugendamt as j','e.entry_judge','=','j.id');
@@ -423,7 +463,8 @@ class InvoiceFunctions
 		$Query->leftJoin('users as b','e.user_id','=','b.id');
         if ($join_invoice_number == 1) {
             $Query->leftJoin('invoice_number as ins','s.id','=','ins.case_id');
-            $Query->where('ins.month_year_num', '=',  $month_id)->where('ins.invoice_amount', '>',0);
+            $Query->where('ins.month_year_num', '=',  $month_id);
+			//->where('ins.invoice_amount', '>',0) commented as we generate invoices with 0 value as well
         }
 		if ($month_id != ''){
 			$Query->where('e.month_year',$month_id);		
@@ -470,6 +511,9 @@ class InvoiceFunctions
 				$invoice_type = 3;
 			}				
 		}
+		if ( (isset($params['jud_id'])) && (in_array($params['jud_id'], self::$apply_new_invoice_layout_to) ) ){ 
+			$invoice_type = 4;
+		}		
 		
 		return $invoice_type;
 	}
@@ -502,7 +546,8 @@ class InvoiceFunctions
 		$date_march_2011 = date("Y-m-d",mktime (0,0,0,02,27,2011));   
         $date_march_2014 = date("Y-m-d",mktime (0,0,0,02,27,2014));	
         $date_2010 = date("Y-m-d",mktime (0,0,0,12,31,2010));
-
+        $date_nov_2021 = date("Y-m-d",mktime (0,0,0,10,30,2021));
+		$date_aug_2020 = date("Y-m-d",mktime (0,0,0,07,31,2020));
 
         // lets loop through the cases one by one and 
         if ((isset($case_data)) && (is_object($case_data)) && count($case_data) ){
@@ -532,7 +577,8 @@ class InvoiceFunctions
 				
 
 				// Find out if kms need to be shown.
-				$show_in_km_entry = self::show_in_km_entry(array('case_id' => $case_data[$i]->case_id, 'month_id' => $month_id, 'show_in_km_entry' => $case_data[$i]->show_in_km_entry, "integration" => $integration ));
+				$show_in_km_entry = self::show_in_km_entry(array('case_id' => $case_data[$i]->case_id, 'month_id' => $month_id, 'show_in_km_entry' => $case_data[$i]->show_in_km_entry, "integration" => $integration, 'jugendamt_id' => $case_data[$i]->jugendamt_id, 'current_date_judge' => $current_date_judge, 'date_aug_2020' => $date_aug_2020 ));
+				
 				
 				// Find out the charge per km
 				$km_charge = self::get_case_km_charge(array('case_id' => $case_data[$i]->case_id, 'month_id' => $month_id, 'km_charge' => $case_data[$i]->km_charge , 'integration' => $integration , 'jugendamt_id' => $case_data[$i]->jugendamt_id, 'jugendamt_km_judge' => $case_data[$i]->jugendamt_km_judge , "month" => $month, "year" => $year ));
@@ -579,16 +625,20 @@ class InvoiceFunctions
 						$return_data[$case_data[$i]->case_id][$j]['show_in_km_entry'] = $show_in_km_entry;						
 						$return_data[$case_data[$i]->case_id][$j]['km_charge'] = $km_charge;	
 						$return_data[$case_data[$i]->case_id][$j]['variable_name'] = $variable_name;
-						$return_data[$case_data[$i]->case_id][$j]['case_km_hide'] = $case_data[$i]->km_hide;
+						// I don't think we can rely on this field anymore
+						$return_data[$case_data[$i]->case_id][$j]['case_km_hide'] = self::case_km_hide(array("judge_id" => $judge_monthly_data_values->judge, 'case_km_hide' => $case_data[$i]->km_hide , 'current_date_judge' => $current_date_judge, 'date_aug_2020' => $date_aug_2020 ));
 						$return_data[$case_data[$i]->case_id][$j]['case_ignore_kunde'] = $ignore_kunde;
 						$return_data[$case_data[$i]->case_id][$j]['betreuer_from_entries'] = $case_data[$i]->betreuer_from_entries;
 						$return_data[$case_data[$i]->case_id][$j]['asd_name'] = $judge_monthly_data_values->asdName;
 						$return_data[$case_data[$i]->case_id][$j]['date_from_formatted'] = $judge_monthly_data_values->date_from_formatted;
-						$return_data[$case_data[$i]->case_id][$j]['invoice_type'] = self::invoice_layout_type(array('jud_id' => ( ((isset($judge_monthly_data_values->judge)) && ($judge_monthly_data_values->judge > 0) ) ? $judge_monthly_data_values->judge : 0), 'current_date_judge' => $current_date_judge, 'date_2010' => $date_2010  ) ); 
+						$return_data[$case_data[$i]->case_id][$j]['invoice_type'] = self::invoice_layout_type(array('jud_id' => ( ((isset($judge_monthly_data_values->judge)) && ($judge_monthly_data_values->judge > 0) ) ? $judge_monthly_data_values->judge : 0), 'current_date_judge' => $current_date_judge, 'date_2010' => $date_2010 , '' ) ); 
 						$return_data[$case_data[$i]->case_id][$j]['current_date_judge'] = $current_date_judge;
 						$return_data[$case_data[$i]->case_id][$j]['date_march_2011'] = $date_march_2011;
 						$return_data[$case_data[$i]->case_id][$j]['date_march_2014'] = $date_march_2014;
 						$return_data[$case_data[$i]->case_id][$j]['date_2010'] = $date_2010;
+						$return_data[$case_data[$i]->case_id][$j]['date_nov_2021'] = $date_nov_2021;
+						$return_data[$case_data[$i]->case_id][$j]['date_aug_2020'] = $date_aug_2020;
+						
 
 						$case_studen = self::get_case_stunden(array('case_id' => $case_data[$i]->case_id, 'jugendamt_id' => $judge_monthly_data_values->judge, 'month' => $month, 'year' => $year, "integration" => $integration ,'invoice_type' => $return_data[$case_data[$i]->case_id][$j]['invoice_type']));
 						
@@ -608,7 +658,9 @@ class InvoiceFunctions
 							'join_with_tatig' => 1,
 							'integration' => $integration,
 							'replace_hours' => 1,
-							'invoice_layout_type' => $return_data[$case_data[$i]->case_id][$j]['invoice_type']));
+							'invoice_layout_type' => $return_data[$case_data[$i]->case_id][$j]['invoice_type'],
+							'current_date_judge' => $current_date_judge,
+							'date_nov_2021' => $date_nov_2021));
 
 
                         if (($return_data[$case_data[$i]->case_id][$j]['entries']['month_hours_total'] != '') && ($hourly_rate['rate'] > 0)){							
@@ -648,7 +700,7 @@ class InvoiceFunctions
 					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['show_in_km_entry'] = $show_in_km_entry;						
 					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['km_charge'] = $km_charge;	
 					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['variable_name'] = $variable_name;
-					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['case_km_hide'] = $case_data[$i]->km_hide;
+					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['case_km_hide'] = self::case_km_hide(array("judge_id" => $case_data[$i]->jugendamt_id , 'case_km_hide' => $case_data[$i]->km_hide, 'current_date_judge' => $current_date_judge, 'date_aug_2020' => $date_aug_2020)); ;
 					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['case_ignore_kunde'] = $ignore_kunde;
 					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['betreuer_from_entries'] = $case_data[$i]->betreuer_from_entries;
 					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['asd_name'] = $case_data[$i]->asd;
@@ -657,8 +709,10 @@ class InvoiceFunctions
 					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['date_march_2011'] = $date_march_2011;
 					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['date_march_2014'] = $date_march_2014;
 					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['date_2010'] = $date_2010;
+					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['date_nov_2021'] = $date_nov_2021;
+					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['date_aug_2020'] = $date_aug_2020;
 					
-
+					
 					$case_studen = self::get_case_stunden(array('case_id' => $case_data[$i]->case_id, 'jugendamt_id' =>  $case_data[$i]->jugendamt_id, 'month' => $month, 'year' => $year, "integration" => $integration ,'invoice_type' => $return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['invoice_type']));
 						
 					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['case_studen'] = $case_studen;
@@ -677,7 +731,9 @@ class InvoiceFunctions
 						'integration' => $integration,
 						'judge_id' => $case_data[$i]->jugendamt_id,
 						'replace_hours' => 1,
-						'invoice_layout_type' => $return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['invoice_type']));
+						'invoice_layout_type' => $return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['invoice_type'],
+						'current_date_judge' => $current_date_judge,
+						'date_nov_2021' => $date_nov_2021));
 
 					if (($return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['entries']['month_hours_total'] != '') && ($hourly_rate['rate'] > 0)){							
 						$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['invoice_amount_row'] = ($return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['entries']['month_hours_total'] * $hourly_rate['rate']);
