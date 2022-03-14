@@ -241,7 +241,7 @@ class InvoiceFunctions
 		
 
 		$Query = DB::table('entries as e');
-		
+		$Query->leftJoin('users as a','e.user_id','=','a.id');
 		$Query->where('e.case_id',$params['case_id']);
 		if (isset($params['month_id'])){
 			$Query->where('e.month_year','=',$params['month_id']);
@@ -254,7 +254,8 @@ class InvoiceFunctions
 		}		
 		
 		$Query->whereRaw("(REPLACE (hours, ',','.')>0 or (e.total_hours_1!='' and e.total_hours_1!='00.0'))");
-		$Query->select('e.id', DB::raw('DATE_FORMAT(e.date, "%d.%m.%Y") as date'),'e.hours','e.total_hours_1','e.km','e.sonstiges','e.entry_type','e.hrs_from','e.mins_from','e.hrs_to','e.mins_to','e.ort_option','e.sonstiges_val','e.method_val','e.method','e.ziel','e.erreicht');
+		$Query->select('e.id', DB::raw('DATE_FORMAT(e.date, "%d.%m.%Y") as date'),'e.hours','e.total_hours_1','e.km','e.sonstiges','e.entry_type','e.hrs_from','e.mins_from','e.hrs_to','e.mins_to','e.ort_option','e.sonstiges_val','e.method_val','e.method','e.ziel','e.erreicht','e.user_id', DB::raw(" concat(a.first_name,' ', a.last_name)  as betreuer_name_from_entries"));
+		
 		if ((isset($params['join_with_tatig'])) && ($params['join_with_tatig'] == 1)){
 
 			$Query->leftJoin('tatig as t','e.entry_type','=','t.id');
@@ -274,6 +275,7 @@ class InvoiceFunctions
 		$return_array = [];
 		$month_hours_total = 0;
 		$month_km_total = 0;
+		$user_ids = null;
 		if ((isset($entries)) && is_object($entries) && (count($entries))){
 			
 			foreach ($entries as $key=>$entry_values){
@@ -300,6 +302,9 @@ class InvoiceFunctions
 				$entry_array[$entry_values->id]['ziel'] = $entry_values->ziel;
 				$entry_array[$entry_values->id]['erreicht_id'] = $entry_values->erreicht;
 				$entry_array[$entry_values->id]['erreicht_label'] = ($entry_values->erreicht > 0) ? self::$erreicht[$entry_values->erreicht] : '';
+				if  ($entry_values->betreuer_name_from_entries != '') {
+					$return_array['entry_user_names'][$entry_values->user_id] = $entry_values->betreuer_name_from_entries;
+				}
 				
 
 				$method_val = "";
@@ -347,10 +352,12 @@ class InvoiceFunctions
 		$return_array['month_addi_percent'] = 0;		
 		if ( (isset($params['judge_id'])) && (isset($params['current_date_judge'])) && (isset($params['date_nov_2021']))){
 			if($params['judge_id'] == 4 && $params['current_date_judge'] > $params['date_nov_2021']){
-				$return_array['month_addi_percent'] = bcdiv( $return_array['month_hours_total'] / 10,1,2);				
+				$return_array['month_addi_percent'] = bcdiv( $return_array['month_hours_total'] / 10,1,2);		
+				$return_array['month_hours_total'] 	= $return_array['month_hours_total'] + $return_array['month_addi_percent'];
 			}
 		}
 		$return_array['month_addi_percent_total'] = ($return_array['month_addi_percent'] > 0) ?  $month_hours_total + $return_array['month_addi_percent'] : 0;
+
 		return $return_array;
 	}
 
@@ -644,8 +651,6 @@ class InvoiceFunctions
 						
 						$return_data[$case_data[$i]->case_id][$j]['case_studen'] = $case_studen;
 
-						// related to looped jug ID
-						$return_data[$case_data[$i]->case_id][$j]['co_worker_names'] = InvoiceFunctions::get_co_worker_names($judge_monthly_data_values->judgeAsd, array($case_data[$i]->co_worker_id , $case_data[$i]->co_worker_id2 , $case_data[$i]->co_worker_id3), array( $case_data[$i]->betreuer_from_entries_id));
 						
 						
 						$return_data[$case_data[$i]->case_id][$j]['hourly_rate'] = $hourly_rate;
@@ -662,7 +667,16 @@ class InvoiceFunctions
 							'current_date_judge' => $current_date_judge,
 							'date_nov_2021' => $date_nov_2021));
 
+						$include_arr = array($case_data[$i]->co_worker_id , $case_data[$i]->co_worker_id2 , $case_data[$i]->co_worker_id3);
+						if (is_array($return_data[$case_data[$i]->case_id][$j]['entries']['entry_user_names'])){
+							$include_arr = array_merge(  $include_arr , array_keys($return_data[$case_data[$i]->case_id][$j]['entries']['entry_user_names']) );
+						}
 
+						// related to looped jug ID
+						$return_data[$case_data[$i]->case_id][$j]['co_worker_names'] = InvoiceFunctions::get_co_worker_names($judge_monthly_data_values->judgeAsd, $include_arr , array( $case_data[$i]->betreuer_from_entries_id));
+						
+						
+						
                         if (($return_data[$case_data[$i]->case_id][$j]['entries']['month_hours_total'] != '') && ($hourly_rate['rate'] > 0)){							
                             $return_data[$case_data[$i]->case_id][$j]['invoice_amount_row'] = ($return_data[$case_data[$i]->case_id][$j]['entries']['month_hours_total'] * $hourly_rate['rate']);
                         }else{
@@ -717,8 +731,7 @@ class InvoiceFunctions
 						
 					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['case_studen'] = $case_studen;
 
-					// related to looped jug ID
-					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['co_worker_names'] = InvoiceFunctions::get_co_worker_names($case_data[$i]->jugendamt_id, array($case_data[$i]->co_worker_id , $case_data[$i]->co_worker_id2 , $case_data[$i]->co_worker_id3) , array($case_data[$i]->betreuer_from_entries_id));
+					
 					
 					
 					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['hourly_rate'] = $hourly_rate;
@@ -734,6 +747,21 @@ class InvoiceFunctions
 						'invoice_layout_type' => $return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['invoice_type'],
 						'current_date_judge' => $current_date_judge,
 						'date_nov_2021' => $date_nov_2021));
+
+						// related to looped jug ID
+						//$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['co_worker_names'] = InvoiceFunctions::get_co_worker_names($case_data[$i]->jugendamt_id, array($case_data[$i]->co_worker_id , $case_data[$i]->co_worker_id2 , $case_data[$i]->co_worker_id3) , array($case_data[$i]->betreuer_from_entries_id));
+						
+
+					$include_arr = array($case_data[$i]->co_worker_id , $case_data[$i]->co_worker_id2 , $case_data[$i]->co_worker_id3);
+					if (is_array($return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['entries']['entry_user_names'])){
+						$include_arr = array_merge(  $include_arr , array_keys($return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['entries']['entry_user_names']) );
+					}
+
+					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['co_worker_names'] = InvoiceFunctions::get_co_worker_names($case_data[$i]->jugendamt_id, $include_arr , array($case_data[$i]->betreuer_from_entries_id));
+						
+
+						
+
 
 					if (($return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['entries']['month_hours_total'] != '') && ($hourly_rate['rate'] > 0)){							
 						$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['invoice_amount_row'] = ($return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['entries']['month_hours_total'] * $hourly_rate['rate']);

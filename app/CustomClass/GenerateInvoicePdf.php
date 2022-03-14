@@ -182,7 +182,7 @@ class GenerateInvoicePdf extends Fpdf
         $this->table_border = $flag;
     }
 
-    function Row($data,$border=null)
+    function Row($data,$border=null,$fill=false)
     {
         //Calculate the height of the row
         $nb=0;
@@ -207,9 +207,9 @@ class GenerateInvoicePdf extends Fpdf
             
             //Print the text
             if ((isset($border)) && (is_array($border)) && (isset($border[$i])) ){
-                $this->MultiCell($w,5,$data[$i],$border[$i],$a);    
+                $this->MultiCell($w,5,$data[$i],$border[$i],$a,$fill);    
             }else{
-                $this->MultiCell($w,5,$data[$i],0,$a);
+                $this->MultiCell($w,5,$data[$i],0,$a,$fill);
             }
             
             //Put the position to the right of the cell
@@ -683,8 +683,8 @@ class GenerateInvoicePdf extends Fpdf
                     }
 
                     // Abrechnung
-                    $this->SetXY($this->x, $this->y+5);
-                    $this->setStyle("black", "white", '', 9,'B');
+                   // $this->SetXY($this->x, $this->y+5);
+                    $this->setStyle("black", "white", '', 9,'');
                     $this->printSmallBoxes("Abrechnung ".utf8_decode( ((isset($params['variable_name'])) && ($params['variable_name'] != '') ) ? $params['variable_name'] : ''), $this->x, $this->y, 130, "L", 0);
 
                     $this->SetTableBorder(false);
@@ -692,9 +692,9 @@ class GenerateInvoicePdf extends Fpdf
                     $this->SetAligns(array('C','C','C','R'));     
                     $this->setStyle("black", "grey", '', 9,'B');
                     $this->SetXY($this->x-20, $this->y+5);
-                    $this->Row(array('Betreuungszeit','Fachleistungsstundensatz','Gegenstand der Betreuung','Betrag'),array('LT','LT','LT','LTR'));
+                    $this->Row(array('Betreuungszeit','Fachleistungsstundensatz','Gegenstand der Betreuung','Betrag'),array('LT','LT','LT','LTR'),true);
                     $this->SetXY($this->x-20, $this->y);
-                    $this->setStyle("black", "grey", '', 9,'');
+                    $this->setStyle("black", "white", '', 9,'');
                     $this->Row(array($this->format_number($params['entries']['month_hours_total']),$this->format_number($params['hourly_rate']['rate'])." ".$this->euro_sign(),utf8_decode($params['case_data']->case_name),$this->format_number($params['invoice_amount_grand_total'])." ".$this->euro_sign() ), array('LT','LT','LT','LTR') );
 
 
@@ -714,10 +714,11 @@ class GenerateInvoicePdf extends Fpdf
 
                     $this->Row(array(utf8_decode($rate_txt)." ".$this->euro_sign(),$this->format_number($betrag25)." ".$this->euro_sign() ), array('LTR','TR') );
                     $this->SetXY($this->x-20, $this->y+5);
-                    $this->Row(array("Betreuung",$this->format_number($betrag25_total)." ".$this->euro_sign() ), array('LTR','TR') );
+                    $this->setStyle("black", "grey", '', 9,'');
+                    $this->Row(array("Betreuung",$this->format_number($betrag25_total)." ".$this->euro_sign() ), array('LTR','LTR'), true );
                     $this->SetXY($this->x-20, $this->y+10);
-                    $this->setStyle("black", "white", '', 9,'B');
-                    $this->Row(array("Gesamtbetreuungsaufwand     ".utf8_decode(__('months.format_1.'.Str::padLeft($params['month'], 2,"0")))." ".$params['year'],$this->format_number($betrag25_total)." ".$this->euro_sign() ), array('LTR','TR') );
+                    $this->setStyle("black", "grey", '', 9,'B');
+                    $this->Row(array("Gesamtbetreuungsaufwand     ".utf8_decode(__('months.format_1.'.Str::padLeft($params['month'], 2,"0")))." ".$params['year'],$this->format_number($betrag25_total)." ".$this->euro_sign() ), array('LTR','LTR'), true );
 
                     // page1_disclaimer
                     $this->setStyle("black", "white", '', 9,'');
@@ -743,7 +744,7 @@ class GenerateInvoicePdf extends Fpdf
                 $this->SetTableBorder(true);
                 $this->SetWidths(array( 90,90));
                 $this->SetAligns(array('L','L'));   
-                $this->setStyle("black", "white", '', 9,'B');
+                $this->setStyle("black", "white", '', 9,'BI');
                 $this->SetXY($this->x-20, $this->y+10);
                 $this->Row(array(utf8_decode('Träger/Honorarkraft'),'Abrechnungsmonat'));
                 $this->SetXY($this->x-20, $this->y);
@@ -763,7 +764,7 @@ class GenerateInvoicePdf extends Fpdf
                 $this->setStyle("black", "grey", '', 9,'');
                 $this->printSmallBoxes(utf8_decode("für die ".$params['variable_name']), $this->x-20, $this->y+10, 180, "L", 1,true,10);
                 $this->setStyle("black", "white", '', 9,'');
-                $this->printSmallBoxes(utf8_decode("Hilfeempfänger ".$params['case_data']->case_name), $this->x-20, $this->y, 180, "L", 1,false,10);
+                $this->printSmallBoxes(utf8_decode("Hilfeempfänger: ".$params['case_data']->case_name), $this->x-20, $this->y, 180, "L", 1,false,10);
                 
                 $this->SetTableBorder(true);
                 $this->SetWidths(array( 45,45,45,45));
@@ -815,7 +816,9 @@ class GenerateInvoicePdf extends Fpdf
                 $this->SetXY($this->x-20, $this->y);
                 $this->Row(array(utf8_decode("Name & Addresse der Familie:"),utf8_decode($params['case_data']->case_name.", ".$params['case_data']->case_address.", ".$params['case_data']->case_postcode." ".$params['case_data']->case_location) ));
                 $this->SetXY($this->x-20, $this->y);
-                $this->Row(array(utf8_decode("Monatliche Höchststundenzahl:"), $params['case_studen']['studen'] ));
+                $this->Row(array(utf8_decode("Monatliche Höchststundenzahl:"), ((isset($params['case_studen']['studen'])) ? $params['case_studen']['studen']  : '') ) );
+                
+                
 
                 if ((isset($params['entries'])) && is_array($params['entries']) && count($params['entries'])){
                     $this->SetTableBorder(true);
@@ -828,7 +831,7 @@ class GenerateInvoicePdf extends Fpdf
                         $this->SetXY($this->x-20, $this->y);
                         $this->setStyle("black", "white", '', 9,'');
                         $this->SetAligns(array('C','C','C','C','L'));
-                        $this->Row(array($entry_values['date'],InvoiceFunctions::format_time($entry_values['hrs_from'])." - ".InvoiceFunctions::format_time($entry_values['hrs_to']),$this->format_number($entry_values['hours']),$this->format_number($entry_values['km']),utf8_decode($entry_values['entry_name'])));
+                        $this->Row(array($entry_values['date'], (($entry_values['hrs_from'] > 0) ? InvoiceFunctions::format_time($entry_values['hrs_from']) : "") ." - ". (($entry_values['hrs_to'] > 0) ? InvoiceFunctions::format_time($entry_values['hrs_to']) : "") ,$this->format_number($entry_values['hours']), ( ($entry_values['km'] > 0) ? $this->format_number($entry_values['km']) : '') ,utf8_decode($entry_values['entry_name'])));
                     }
 
                     $this->SetTableBorder(true);
