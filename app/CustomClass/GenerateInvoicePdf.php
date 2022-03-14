@@ -987,46 +987,7 @@ class GenerateInvoicePdf extends Fpdf
         }
     }
 
-    function page2_ending_totals($params)
-    {
-
-        $this->SetXY($this->x-20, $this->GetY());
-        $this->SetTableBorder(false);
-        $col1Width = $col2Width = 0;
-        $this->setStyle("black", "white", '', 9,'B');
-        $this->SetAligns(array('L','C','C'));
-        if ($params['case_km_hide'] == 1){
-            $this->SetWidths(array( (18 + 87 + 45),30));
-            $col1Width = (18 + 87 + 45);
-            $col2Width = 30;
-            $this->Row(array("Summe",$this->format_number($params['entries']['month_hours_total']) ),array('BL','BLR'));
-        }else{
-            $this->SetWidths(array( (18 + 87),30,45));
-            $col1Width = (18 + 87 + 30);
-            $col2Width = 45;
-            $this->Row(array("Summe",$this->format_number($params['entries']['month_hours_total']),  $this->format_number($params['entries']['month_km_total']) ),array('BL','BL','BLR'));	
-        }
-
-        
-        $this->SetTableBorder(false);
-        $this->SetWidths(array($col1Width,$col2Width));
-        $this->SetAligns(array('C','C'));
-        $this->setStyle("black", "white", '', 9,'B');
-        $this->SetXY($this->x-20, $this->GetY()+15);
-        $this->Row(array("Honorarstunden Gesamt",$this->format_number($params['entries']['month_hours_total']) ),array('TB','TB' ));
-        if($params['entries']['month_addi_percent'] > 0){           
-            $this->SetXY($this->x-20, $this->GetY());
-            $this->Row(array("10% Vor-/Nachbereitung",$this->format_number($params['entries']['month_addi_percent']) ),array('TB','TB' ));
-            $this->SetXY($this->x-20, $this->GetY());
-            $this->Row(array("Betreuungszeit Gesamt",$this->format_number( $params['entries']['month_addi_percent_total'] ) ),array('TB','TB' ));
-        }	
-        if ($params['case_km_hide'] == 0){
-            $this->SetXY($this->x-20, $this->GetY());
-            $this->Row(array("gefahrene Kilometer Gesamt",$this->format_number($params['entries']['month_km_total']) ),array('B','B' ));	
-        }
-        
-       
-    }
+    
 
     function page2_entries_table_type2($params)
     {
@@ -1078,9 +1039,10 @@ class GenerateInvoicePdf extends Fpdf
     
     function page2_entries_table_type3($params)
     {
+        
         $this->setStyle("black", "white", '', 9,'B');
         $this->printSmallBoxes(utf8_decode("Arbeitseinsätze innerhalb und außerhalb der Familie"), $this->x-20, $this->y+5, 180, "L", 0);
-
+        
         // table case 1
         $this->SetTableBorder(true);
         $this->SetXY($this->x-20, $this->y+5);
@@ -1130,18 +1092,66 @@ class GenerateInvoicePdf extends Fpdf
                 $c++;                                    
             }
 
-            $this->SetXY($this->x-20, $this->GetY());
-            $this->SetTableBorder(false);
-            if ($params['case_km_hide'] == 1){
-                $this->SetWidths(array( (18 + 25 + 87 + 45),30));
-            }else{
-                $this->SetWidths(array( (18 + 25 + 87),30,45));
-            }
-            
-            $this->page2_ending_totals($params);
+            $this->page2_ending_totals($params,1);
             
             
         }
+    }
+
+    function page2_ending_totals($params,$type=0)
+    {
+
+        $this->SetXY($this->x-20, $this->GetY());
+        $this->SetTableBorder(false);
+        $col1Width = $col2Width = 0;
+        $this->setStyle("black", "white", '', 9,'B');
+        $this->SetAligns(array('L','C','C'));
+       
+        if ($params['case_km_hide'] == 1){
+            if ($type == 1){
+                $this->SetWidths(array( (18 + 25 + 87 + 45),30));
+                $col1Width = (18 + 25 + 87 + 45);
+            }else{
+                $this->SetWidths(array( (18 +  87 + 45),30));
+                $col1Width = (18 +  87 + 45);
+            }
+            
+            $col2Width = 30;
+            $this->Row(array("Summe",$this->format_number($params['entries']['month_hours_total']) ),array('BL','BLR'));
+        }else{
+            if ($type == 1){
+                $this->SetWidths(array( (18 + 25 + 87),30,45));
+                $col1Width = (18 + 25 + 87 + 30);
+            }else{
+                $this->SetWidths(array( (18 +  87),30,45));
+                $col1Width = (18 +  87 + 30);
+            }
+           
+            $col2Width = 45;
+            $this->Row(array("Summe",$this->format_number($params['entries']['month_hours_total']),  $this->format_number($params['entries']['month_km_total']) ),array('BL','BL','BLR'));	
+        }
+        
+        
+
+        
+        $this->SetTableBorder(false);
+        $this->SetWidths(array($col1Width,$col2Width));
+        $this->SetAligns(array('C','C'));
+        $this->setStyle("black", "white", '', 9,'B');
+        $this->SetXY($this->x-20, $this->GetY()+15);
+        $this->Row(array("Honorarstunden Gesamt",$this->format_number($params['entries']['month_hours_total']) ),array('TB','TB' ));
+        if($params['entries']['month_addi_percent'] > 0){           
+            $this->SetXY($this->x-20, $this->GetY());
+            $this->Row(array("10% Vor-/Nachbereitung",$this->format_number($params['entries']['month_addi_percent']) ),array('TB','TB' ));
+            $this->SetXY($this->x-20, $this->GetY());
+            $this->Row(array("Betreuungszeit Gesamt",$this->format_number( $params['entries']['month_addi_percent_total'] ) ),array('TB','TB' ));
+        }	
+        if ($params['case_km_hide'] == 0){
+            $this->SetXY($this->x-20, $this->GetY());
+            $this->Row(array("gefahrene Kilometer Gesamt",$this->format_number($params['entries']['month_km_total']) ),array('B','B' ));	
+        }
+        
+       
     }
 
     function page2_entries_table_type4($params)
@@ -1311,7 +1321,7 @@ class GenerateInvoicePdf extends Fpdf
 
     function page1_disclaimer($params,$extra_params)
     {
-        $yAxisAdd = (isset($extra_params['yAxisAdd'])) ? $extra_params['yAxisAdd'] : 5;
+        $yAxisAdd = (isset($extra_params['yAxisAdd'])) ? $extra_params['yAxisAdd'] : (($params['integration'] == 1) ? 0 : 5);
         if ($params['invoice_type'] != 3){
             if($params['case_data']->jugendamt_name=="Stadtjugendamt Bamberg Beispiel"){
                 $this->printSmallBoxes("Die Stundenaufstellung entnehmen Sie bitte der Anlage der Rechnung.", $this->x-20, $this->y+5, 180, "L", 0);
