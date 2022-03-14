@@ -668,7 +668,7 @@ class InvoiceFunctions
 							'date_nov_2021' => $date_nov_2021));
 
 						$include_arr = array($case_data[$i]->co_worker_id , $case_data[$i]->co_worker_id2 , $case_data[$i]->co_worker_id3);
-						if (is_array($return_data[$case_data[$i]->case_id][$j]['entries']['entry_user_names'])){
+						if (isset($return_data[$case_data[$i]->case_id][$j]['entries']['entry_user_names'])){
 							$include_arr = array_merge(  $include_arr , array_keys($return_data[$case_data[$i]->case_id][$j]['entries']['entry_user_names']) );
 						}
 
@@ -753,7 +753,7 @@ class InvoiceFunctions
 						
 
 					$include_arr = array($case_data[$i]->co_worker_id , $case_data[$i]->co_worker_id2 , $case_data[$i]->co_worker_id3);
-					if (is_array($return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['entries']['entry_user_names'])){
+					if (isset($return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['entries']['entry_user_names'])){
 						$include_arr = array_merge(  $include_arr , array_keys($return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['entries']['entry_user_names']) );
 					}
 
