@@ -18,8 +18,8 @@ class InvoiceController extends Controller
 
 	private $fpdf;	
 	private $log_sqls = true;
-	private $apply_new_invoice_layout_to = array(19);  # When its "Landratsamt Haßberge Jugendamt"
-	private $show_second_page_only_to = array(19); # When its "Landratsamt Haßberge Jugendamt" show only second page.
+	//private $apply_new_invoice_layout_to = array(19);  # When its "Landratsamt Haßberge Jugendamt"
+	//private $show_second_page_only_to = array(19); # When its "Landratsamt Haßberge Jugendamt" show only second page.
 
 	public static $sortByOptions = [ 
 			[ 'value' => 1, 'label'=>'Fallname'] , 
@@ -320,8 +320,8 @@ class InvoiceController extends Controller
 			$this->fpdf->setShowLogo(true);
 			$this->fpdf->SetLeftMargin(33);
 			$this->fpdf->SetTopMargin(5);
-			$this->fpdf->setApplyNewInvoiceLayoutTo($this->apply_new_invoice_layout_to);
-			$this->fpdf->setShowSecondPageOnlyTo($this->show_second_page_only_to);
+			//$this->fpdf->setApplyNewInvoiceLayoutTo($this->apply_new_invoice_layout_to);
+			//$this->fpdf->setShowSecondPageOnlyTo($this->show_second_page_only_to);
 			$this->fpdf->AddPage("P", 'A4');
 	
 			// loop through each record of the case. if case ID was passed only one  record exists
@@ -336,6 +336,8 @@ class InvoiceController extends Controller
 						$params['date_march_2011'] = (isset($case_judge_entries['date_march_2011'])) ? $case_judge_entries['date_march_2011'] : '';
 						$params['date_march_2014'] = (isset($case_judge_entries['date_march_2014'])) ? $case_judge_entries['date_march_2014'] : '';
 						$params['date_2010'] = (isset($case_judge_entries['date_2010'])) ? $case_judge_entries['date_2010'] : '';
+						$params['date_nov_2021'] = (isset($case_judge_entries['date_nov_2021'])) ? $case_judge_entries['date_nov_2021'] : '';
+						$params['date_aug_2020'] = (isset($case_judge_entries['date_aug_2020'])) ? $case_judge_entries['date_aug_2020'] : '';						
 						$params['invoice_type'] = (isset($case_judge_entries['invoice_type'])) ? $case_judge_entries['invoice_type'] : '';	
 						$params['actual_judge'] = $jud_id;// // clarissa to check for 19;
 						$params['case_id'] = $case_data[$i]->case_id;
