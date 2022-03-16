@@ -1129,8 +1129,14 @@ class InvoiceFunctions
 		return number_format((float) $number, 2, ',', '.');
 	}
 
-	static function format_time($time)
+	static function format_time($time,$clock_time=false)
 	{
+		if ($clock_time){
+			$time = str_replace(".25",".15",$time);
+			$time = str_replace(".50",".30",$time);
+			$time = str_replace(".75",".45",$time);
+		}
+		
 		return number_format((float) $time, 2, ':');
 	}
 
