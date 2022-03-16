@@ -648,15 +648,15 @@ class GenerateInvoicePdf extends Fpdf
 
                                     $this->page2_entries_table_type2($params); 
                                     
-                                    
+                                    $this->SetLeftMargin(10);                                   
                                     $this->SetTableBorder(false);
                                     $this->SetWidths(array(99,80,91));
                                     $this->SetAligns(array('L'));     
                                     $this->setStyle("black", "white", '', 9,'B');
-                                    $this->SetXY($this->x-20, $this->y+15);
+                                    $this->SetXY($this->GetX(), $this->y+15);
                                     $this->Row(array(utf8_decode('Kurzbericht erstellt / Fachkraft / Träger / Datum'),"",utf8_decode("ASD MA / gelesen und zur Kenntnis genommen / Datum")));
                                     $this->setStyle("black", "white", '', 9,'');
-                                    $this->SetXY($this->x-20, $this->y+3);
+                                    $this->SetXY($this->GetX(), $this->y+3);
                                     $this->Row(array($next_month.", ".$fachkraft_trager." (MOBAM)",""," "), array('B','','B') );
                                 }
                             }else{
@@ -1359,9 +1359,10 @@ class GenerateInvoicePdf extends Fpdf
         $this->SetWidths(array(35,50,5,80,20));
         $this->SetAligns(array('C','C','C','C'));      
         $this->SetXY( (isset($extra_params['xAxis']) ? $extra_params['xAxis'] : $this->x-20) , $extra_params['yAxis']); 
+        $this->SetXY(  $this->GetX() , $extra_params['yAxis']); 
         $this->Row(array(" ",$extra_params['next_month']," "," "));
         $this->SetAligns(array('L','C','L','C'));
-        $this->SetXY((isset($extra_params['xAxis']) ? $extra_params['xAxis'] : $this->x-20), $this->y);
+        $this->SetXY((isset($extra_params['xAxis']) ? $extra_params['xAxis'] : $this->x-20), $this->y);        
         $this->Row(array(" ","Datum"," ","Unterschrift"), array(0,'T',0,'T'));
     }
     
