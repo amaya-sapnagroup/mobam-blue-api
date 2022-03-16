@@ -888,7 +888,7 @@ class GenerateInvoicePdf extends Fpdf
     function page2_block1_type2($params)
     {
         $this->setStyle("black", "white", '', 9,'B');
-        $this->printSmallBoxes("Fallname: ".utf8_decode($params['case_data']->case_name), $this->x-20, $this->y, 180, "L", 0);
+        $this->printSmallBoxes("Fallname: ".utf8_decode($params['case_data']->case_name), $this->x-20, $this->y-15, 180, "L", 0);
         $this->printSmallBoxes("Abrechnungsmonat: ".utf8_decode(__('months.format_1.'.Str::padLeft($params['month'], 2,"0")))." ".$params['year'], $this->x-20, $this->y, 180, "L", 0);
         $this->printSmallBoxes(utf8_decode("Hilfe zur Erziehung gem. §§ 27 ff SGB VIII in Form der"), $this->x-20, $this->y+5, 180, "L", 0);
 
@@ -1230,7 +1230,7 @@ class GenerateInvoicePdf extends Fpdf
                 $this->SetXY($this->x-20, $this->y);
                 $this->setStyle("black", "white", '', 9,'');     
 
-                $this->Row(array( $counter, $entry_values['date'], InvoiceFunctions::format_time($entry_values['hrs_from']) , InvoiceFunctions::format_time($entry_values['hrs_to']) ,InvoiceFunctions::format_time($entry_values['hours']),
+                $this->Row(array( $counter, $entry_values['date'], InvoiceFunctions::format_time($entry_values['hrs_from']) , InvoiceFunctions::format_time($entry_values['hrs_to']) ,InvoiceFunctions::format_time($entry_values['hours'],true),
                 ((isset($cols_total[10]))? $cols_total[10] : '' ),
                 ((isset($cols_total[11]))? $cols_total[11] : '' ),
                 ((isset($cols_total[12]))? $cols_total[12] : '' ),
@@ -1286,7 +1286,7 @@ class GenerateInvoicePdf extends Fpdf
         $this->SetTableBorder(false);
         $this->SetWidths(array(7,7,90,7,7,90)); 
         $this->SetAligns(array('L','L','L','L','L','L'));
-        $this->SetXY($this->x-20, $this->y+10);
+        $this->SetXY($this->x-20, $this->y+5);
         $this->Row(array("10","=",utf8_decode("Bürotermin"),"11","=",utf8_decode("Hausbesuch mit Schwerpunkt Erziehungsberatung")));
         $this->SetXY($this->x-20, $this->y);
         $this->Row(array("12","=","Hausbesuch mit Schwerpunkt Grundversorgung","13","=",utf8_decode("Hausbesuch - Sonstiges")));
@@ -1355,13 +1355,13 @@ class GenerateInvoicePdf extends Fpdf
 
     function page1_date_sign_row($extra_params)
     {
-        $this->SetXY($this->x-20, $extra_params['yAxis']);
         $this->SetTableBorder(false);
         $this->SetWidths(array(35,50,5,80,20));
-        $this->SetAligns(array('C','C','C','C'));
+        $this->SetAligns(array('C','C','C','C'));      
+        $this->SetXY($this->GetX(), $extra_params['yAxis']); 
         $this->Row(array(" ",$extra_params['next_month']," "," "));
         $this->SetAligns(array('L','C','L','C'));
-        $this->SetXY($this->x-20, $this->y);
+        $this->SetXY($this->GetX(), $this->y);
         $this->Row(array(" ","Datum"," ","Unterschrift"), array(0,'T',0,'T'));
     }
     
