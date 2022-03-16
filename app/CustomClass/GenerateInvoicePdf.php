@@ -573,7 +573,15 @@ class GenerateInvoicePdf extends Fpdf
 
 
                         if (strtotime($current_date_judge) <= strtotime($date_march_2011)){
-                            // this is taken case in type=3
+                            // this is simiar to page 2 of Case 3
+                            $this->page2_block1_type2($params);
+                            $this->page2_block2_type2($params);
+        
+                            if ($params['entries']['month_hours_total'] > 0 ) $this->page2_entries_table_type4($params);
+        
+                            // Date and signature row
+                            $this->page1_date_sign_row(array('next_month' => $next_month, 'yAxis' => $this->y+10));  
+
                         }else{
                             if ($params['actual_judge'] == 1){
                                 if(strtotime($current_date_judge) <= strtotime($date_march_2014)){
@@ -652,7 +660,7 @@ class GenerateInvoicePdf extends Fpdf
                                     $this->Row(array($next_month.", ".$fachkraft_trager." (MOBAM)",""," "), array('B','','B') );
                                 }
                             }else{
-                                // pending - did not find a case yet
+                                // pending - did not find a case yet with a different jug and invoice type =1
                             }
                         }
                         
