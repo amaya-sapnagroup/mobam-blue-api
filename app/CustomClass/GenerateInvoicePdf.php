@@ -580,7 +580,7 @@ class GenerateInvoicePdf extends Fpdf
                             if ($params['entries']['month_hours_total'] > 0 ) $this->page2_entries_table_type4($params);
         
                             // Date and signature row
-                            $this->page1_date_sign_row(array('next_month' => $next_month, 'yAxis' => $this->y+10));  
+                            $this->page1_date_sign_row(array('next_month' => $next_month, 'xAxis' => $this->GetX(), 'yAxis' => $this->y+10));  
 
                         }else{
                             if ($params['actual_judge'] == 1){
@@ -1358,10 +1358,10 @@ class GenerateInvoicePdf extends Fpdf
         $this->SetTableBorder(false);
         $this->SetWidths(array(35,50,5,80,20));
         $this->SetAligns(array('C','C','C','C'));      
-        $this->SetXY($this->GetX(), $extra_params['yAxis']); 
+        $this->SetXY( (isset($extra_params['xAxis']) ? $extra_params['xAxis'] : $this->x-20) , $extra_params['yAxis']); 
         $this->Row(array(" ",$extra_params['next_month']," "," "));
         $this->SetAligns(array('L','C','L','C'));
-        $this->SetXY($this->GetX(), $this->y);
+        $this->SetXY((isset($extra_params['xAxis']) ? $extra_params['xAxis'] : $this->x-20), $this->y);
         $this->Row(array(" ","Datum"," ","Unterschrift"), array(0,'T',0,'T'));
     }
     
