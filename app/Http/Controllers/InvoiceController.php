@@ -271,7 +271,7 @@ class InvoiceController extends Controller
 	 * the_judge_id
 	 * sortBy
 	 * printInvoice
-	 * show_only_second_page 
+	 * secondPage = 0 or 1 , 1 is set when jug=19 from UI
 	 */
 	public function pdf_generate(Request $request)
 	{
@@ -287,7 +287,7 @@ class InvoiceController extends Controller
 	 	$case_id = ($request->case_id == 'Alle') ? 0 : $request->case_id;
 	 	$the_judge_id = ($request->the_judge_id == 'Alle') ? 0 : $request->the_judge_id;
 	 	$sort_by = $request->sort_by;
-	 	
+	 	$second_page = ((isset($request->secondPage)) && ($request->secondPage == 1))? 1 : 0;
 		// Pending:
 		// after invoice generated no need to keep on server.... 
 		
@@ -366,6 +366,7 @@ class InvoiceController extends Controller
 						$params['entry_special_vals'] = (isset($case_judge_entries['entry_special_vals'])) ? $case_judge_entries['entry_special_vals'] : null;
 						$params['handgeld'] = (isset($case_judge_entries['handgeld'])) ? $case_judge_entries['handgeld'] : 0;
 						$params['betreuer'] = InvoiceFunctions::betreuer_name(array('integration' => $integration , 'betreuer' => $params['case_data']->betreuer , 'betreuer_from_entries' => $params['betreuer_from_entries'] ,'hourly_rate_username' => $params['hourly_rate']['user_name'] ));
+						$params['secondPage'] = $second_page;
 
 						// return $params;
 						// mark the invoice as opened
@@ -383,10 +384,11 @@ class InvoiceController extends Controller
 			
 			
 			$generated_file = $this->fpdf->Output('S');
-			$filename = "invoices/invoice_".time().'.pdf';
+			$second_page_name = ($second_page == 1)? "page2_" : "";
+			$filename = "invoices/invoice_".$second_page_name.time().'.pdf';
 			Storage::disk('local')->put($filename, $generated_file);
 			//Storage::putFileAs('invs', $generated_file ,"invoice_".time().'.pdf');
-		   	return response(['message' => 'SUCCESS', 'path' => $filename, 'invoice_number' => $params['invoice_number'] , 'month_id' => $month_id ], 200);
+		   	return response(['message' => 'SUCCESS', 'path' => $filename, 'invoice_number' => $params['invoice_number'] , 'month_id' => $month_id ,'second_page' => $second_page ], 200);
 			
 		}else{
 			return response(['message' => 'FAILURE', 'reason' =>'Empty case data'  ], 201);
