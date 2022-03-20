@@ -108,6 +108,7 @@ $app->register(App\Providers\AuthServiceProvider::class);
 
 $app->register(App\Providers\Passport\LumenPassportServiceProvider::class);
 $app->register(Illuminate\Notifications\NotificationServiceProvider::class);
+$app->register(Maatwebsite\Excel\ExcelServiceProvider::class);
 
 // 'providers' => [
     // // others
@@ -121,6 +122,7 @@ $app->register(Illuminate\Notifications\NotificationServiceProvider::class);
 
 $app->withFacades(true, [
 'Illuminate\Support\Facades\Notification' => 'Notification',
+'Maatwebsite\Excel\Facades\Excel::class' => 'Excel',
 ]);
 
 

@@ -38,6 +38,7 @@ class CreateUsersTable extends Migration
 			$table->enum('gender', ['0','1'])->default(0);
 			$table->string('satz')->nullable();
 			$table->string('satz_team')->nullable();
+			$table->integer('vendor_account')->default(0);
 			$table->enum('week_days',['0','1'])->default(0);
 			$table->date('user_unter_date_show')->nullable();
 			$table->tinyInteger('unterstunden_check')->default(0);

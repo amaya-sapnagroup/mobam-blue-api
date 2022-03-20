@@ -158,6 +158,135 @@ class ExportFunctions
 		}
 		return (float) str_replace(",", ".", $km_charge);
 	}
+
+    static function get_user_satz($params){
+        $integration = ((isset($params['integration'])) && ($params['integration'] == 1)) ? $params['integration'] : 0;
+        list($curMnt, $curYre) = explode("-", $params['month_id']);
+        $edDate = date("Y-m-d", mktime(0, 0, 0, $curMnt, date("t", mktime(0, 0, 0, $curMnt, 1, $curYre)), $curYre));
+
+		if ($integration == 1){
+			//
+			$hourly_rate_value = 0;
+			$user_name = "";
+			$Query = Db::table('rates');
+			$Query->where('main_id',$params['user_id']);
+			$Query->where('rate_for',2); // 1 - Jugement
+			$Query->whereRaw(' (valid_from <= ?)',[$edDate]);
+			$Query->orderBy('valid_from','DESC');
+			$Query->select("rate_val");
+			$hourly_rate = $Query->first();
+
+			if ((is_object($hourly_rate)) && ($hourly_rate->rate_val != '') && ( (float)  $hourly_rate->rate_val > 0) ){
+				$hourly_rate_value = $hourly_rate->rate_val;
+			}else{
+				// now lets check rate for the jug
+				$Query = Db::table('monthly_sallery');
+				$Query->where('user_id',$params['user_id']);
+				$Query->where('month_id',$params['month_id']);
+				$Query->select('satz');
+				$hourly_rate = $Query->first();
+				if ((is_object($hourly_rate)) && ($hourly_rate->satz != '') && ( (float)  $hourly_rate->satz > 0)){
+					$hourly_rate_value = $hourly_rate->satz;
+				}else if (isset($params['user_satz'])){
+					$hourly_rate_value = $params['user_satz'];
+				}
+			}
+				
+			return array("user_name" => "", "rate" => (float) str_replace(",",".",$hourly_rate_value));	
+		}else{
+			$hourly_rate_value = 0;
+		
+			$Query = Db::table('rates');
+			$Query->where('main_id',$params['user_id']);
+			$Query->where('rate_for',2); // 1 - Jugement
+			$Query->whereRaw(' (valid_from <= ?)',[$edDate]);
+			$Query->orderBy('valid_from','DESC');
+			$Query->select("rate_val");
+			$hourly_rate = $Query->first();
+
+			if ((is_object($hourly_rate)) && ($hourly_rate->rate_val != '') && ( (float)  $hourly_rate->rate_val > 0) ){
+				$hourly_rate_value = $hourly_rate->rate_val;
+			}else{
+				// now lets check rate for the jug
+				$Query = Db::table('monthly_sallery');
+				$Query->where('user_id',$params['user_id']);
+				$Query->where('month_id',$params['month_id']);
+				$Query->select('satz');
+				$hourly_rate = $Query->first();
+				if ((is_object($hourly_rate)) && ($hourly_rate->satz != '') && ( (float)  $hourly_rate->satz > 0)){
+					$hourly_rate_value = $hourly_rate->satz;
+				}else if (isset($params['user_satz'])){
+					$hourly_rate_value = $params['user_satz'];
+				}
+			}
+				
+			return array("user_name" => "", "rate" => (float) str_replace(",",".",$hourly_rate_value));	
+			
+		}
+		
+
+		// for new invoices we need to query salary table thats pending
+		// .......
+
+		return null;
+	}
+    static function get_freelancer_invoice_entries($params){
+
+		$params['replace_hours'] = ((isset($params['replace_hours'])) && ($params['replace_hours'] == 1))? $params['replace_hours'] : 0;
+		
+		
+		$integration = $params['integration'];
+		$Query = DB::table('freelancers as e');
+		$Query->where('e.user_id',$params['user_id']);
+		if (isset($params['month_id'])){
+			$Query->where('e.month_year','=',$params['month_id']);
+		}
+		$Query->whereRaw("(REPLACE (e.hours, ',','.')>0)");
+		$Query->select('e.id', DB::raw('DATE_FORMAT(e.date, "%d.%m.%Y") as date'),'e.hours','e.km','e.name as free_name','e.description','e.user_id');
+		$Query->orderBy('e.date');
+		$entries = $Query->get();
+
+		$entry_array = [];
+		$return_array = [];
+		$month_hours_total = 0;
+		$month_km_total = 0;
+		$user_ids = null;
+		if ((isset($entries)) && is_object($entries) && (count($entries))){
+			
+			foreach ($entries as $key=>$entry_values){
+				$entry_array[$entry_values->id]['date'] = $entry_values->date; 	
+				$entry_array[$entry_values->id]['hours'] = (float) str_replace(",",".", ((isset($entry_values->hours)) && ($entry_values->hours != '')) ? $entry_values->hours : 0); 
+				$entry_array[$entry_values->id]['hours'] = number_format((float) $entry_array[$entry_values->id]['hours'], 2);
+				
+				// special case foe jug=1 where some hours are replaced
+				// this code can be improved if we have a new field in tagig table with a flag
+				if ( ((isset($params['judge_id'])) && ($params['judge_id'] == 1) && (isset($entry_values->tatig_id)) && (in_array($entry_values->tatig_id, $special_tatig_array))) || ($params['replace_hours'] == 1) ) {
+					$entry_array[$entry_values->id]['hours'] = str_replace(".15", ".25", $entry_array[$entry_values->id]['hours']);
+					$entry_array[$entry_values->id]['hours'] = str_replace(".30", ".50", $entry_array[$entry_values->id]['hours']);					
+					$entry_array[$entry_values->id]['hours'] = str_replace(".45", ".75", $entry_array[$entry_values->id]['hours']);
+				}
+				
+				$entry_array[$entry_values->id]['km'] =  (float) str_replace(",",".",( ($entry_values->km) ? $entry_values->km : 0));
+				
+				$month_hours_total += (float) str_replace(",",".",$entry_array[$entry_values->id]['hours']);
+				$month_km_total += (float) str_replace(",",".",$entry_array[$entry_values->id]['km']);
+
+			}
+		}
+		$return_array['entry_array'] 		= $entry_array;
+		$return_array['month_hours_total'] 	= $month_hours_total;
+		$return_array['month_km_total'] 	= $month_km_total;
+		$return_array['month_addi_percent'] = 0;		
+		if ( (isset($params['judge_id'])) && (isset($params['current_date_judge'])) && (isset($params['date_nov_2021']))){
+			if($params['judge_id'] == 4 && $params['current_date_judge'] > $params['date_nov_2021']){
+				$return_array['month_addi_percent'] = bcdiv( $return_array['month_hours_total'] / 10,1,2);		
+				$return_array['month_hours_total'] 	= $return_array['month_hours_total'] + $return_array['month_addi_percent'];
+			}
+		}
+		$return_array['month_addi_percent_total'] = ($return_array['month_addi_percent'] > 0) ?  $month_hours_total + $return_array['month_addi_percent'] : 0;
+
+		return $return_array;
+	}
 }
 
 ?>
