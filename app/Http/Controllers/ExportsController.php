@@ -9,9 +9,19 @@ use Illuminate\Support\Facades\Storage;
 use App\CustomClass\ExportFunctions;
 use App\Models\InvoiceNumber;
 use App\CustomClass\InvoiceFunctions;
+use App\Exports\AgendaExport;
+use Maatwebsite\Excel\Facades\Excel;
+
 
 class ExportsController extends Controller
 {
+	public function generate_export() 
+    {
+		$filename = 'exports/agendaexport.xls';
+        $excel =  Excel::store(new AgendaExport, $filename);
+		return response(['message' => 'SUCCESS', 'path' => $filename ], 200);
+    }
+	
     public function year_drop_list(Request $request)
 	{
 		$integration = (isset($request['integration'])) ? $request['integration'] : false;
@@ -55,7 +65,8 @@ class ExportsController extends Controller
 
 	public function users_drop_list(Request $request)
 	{
-		$integration = (isset($request['integration'])) ? $request['integration'] : false;
+		$integration = (isset($request['integration'])) ? $request['integration'] : 0;
+		$fester = (isset($request['fester'])) ? $request['fester'] : 0;
 		$Query = DB::table('stammdaten as s');
 		$Query->select(DB::raw("distinct(a.id) as id"),DB::raw("concat(a.first_name, ' ',a.last_name) as name"));
 		$Query->join('entries as e','s.id','=','e.case_id');
@@ -64,7 +75,7 @@ class ExportsController extends Controller
             $join->on('a.id', '=', 's.social_worker_id')->orOn('a.id', '=', 's.co_worker_id')->orOn('a.id', '=', 's.co_worker_id2');
 			$join->orOn('a.id', '=', 'e.user_id');
         });
-		$Query->where('a.fester','=',1);
+		$Query->where('a.fester','=',$fester);
 		$Query->where('e.user_id','>',0);
 		$Query->where('s.mod_check','=',(($integration) ? 1 : 0));				
 		$Query->where('e.month_year','=',$request['month_year']);
@@ -89,11 +100,11 @@ class ExportsController extends Controller
 
 		$fd = fopen($csvPath, 'w');
         if($request->bill_type == 1){
-			$field_array=$this->getSageIntegrationInvoiceData(['month_id' => $request['month_year'], 'integration' => $integration,'jugId'=>$request['jugId'],'month'=>$request['month'],'year'=>$request['year']]);
+			$field_array=$this->getSageInvoiceData(['month_id' => $request['month_year'], 'integration' => $integration,'jugId'=>$request['jugId'],'month'=>$request['month'],'year'=>$request['year']]);
 			//return response()->json($field_array);
 		}else{
 			//for user
-			//$field_array=$this->getSageIntegrationUserInvoiceData(['month_id' => $request['month_year'], 'integration' => $integration,'user_id'=>$request['user_id'],'month'=>$request['month'],'year'=>$request['year']]);
+			$field_array=$this->getSageUserInvoiceData(['month_id' => $request['month_year'], 'integration' => $integration,'user_id'=>$request['user_id'],'month'=>$request['month'],'year'=>$request['year']]);
 			$field_array=[];
 			
 		}
@@ -159,289 +170,6 @@ class ExportsController extends Controller
 		//Storage::disk('local')->put($filename, $csvPath);
 		$s3->putFileAs('', $csvPath, $filename);
 		return response(['message' => 'SUCCESS', 'path' => $filename ], 200);
-	}
-
-	public function getSageIntegrationInvoiceData($params)
-	{
-		$integration = $params['integration'];
-        $month_id = $params['month_id'];
-		$jugId = $params['jugId'];
-		$month = $params['month'];
-		$year = $params['year'];
-		
-		$Query = DB::table('stammdaten as s');
-		$Query->select('s.id as case_id','s.case_name','s.asd','s.postcode', 's.km_entry', 's.co_worker_id', 's.co_worker_id2','s.case_ref_id',DB::raw("SUBSTRING_INDEX(s.case_name, ' ', -1) as case_lname"),'j.id as actual_judge','j.name', 'j.address', 'j.postcode', 'j.town', 'j.id', 'j.customer_account','j.satz', 'a.last_name', 'a.first_name',DB::raw("sum(REPLACE (e.hours, ',','.')) as sum_hours"),DB::raw("sum(REPLACE (total_hours_1, ',','.')) as sum_hours_none"),DB::raw("sum(if(REPLACE(e.hours, ',','.') > 0,e.hours,REPLACE(e.total_hours_1, ',','.'))) as month_hours"),DB::raw("sum(REPLACE(e.km, ',','.')) as month_km"));
-		$Query->join('entries as e','s.id','=','e.case_id');
-		$Query->leftJoin('users as a','a.id', '=', 's.social_worker_id');
-		$Query->leftJoin('jugendamt as j','e.entry_judge','=','j.id');
-		$Query->where('s.mod_check','=',$integration);				
-		$Query->where('e.month_year','=',$month_id);	
-		if ($jugId > 0){
-			$Query->where('e.entry_judge','=',$jugId);
-		}
-		$Query->groupBy('s.id');
-		$Query->havingRaw('(sum_hours_none>0 or sum_hours>0)');		
-		$Query->orderBy('s.case_name');
-		$case_data	= $Query->get();
-		$returnArr = null;
-		if ((isset($case_data)) && (is_object($case_data)) && count($case_data) ){
-            $total_Cases = count($case_data);
-            for ($i=0; $i  < count($case_data); $i++){
-				$case_id = $case_data[$i]->case_id;
-				$case_name = $case_data[$i]->case_name;
-				$betreuer = $case_data[$i]->last_name;
-				$u_firstname = $case_data[$i]->first_name;
-				$case_ref_id = $case_data[$i]->case_ref_id;
-				$u_lastname = $betreuer;
-				$month_hours = $case_data[$i]->month_hours;
-				$month_km = $case_data[$i]->month_km;
-
-				$judgeDetails = ExportFunctions::caseJudgement(["month_id" => $month_id, 'integration' => $integration, 'case_id' => $case_id,"month" => $month,"year" => $year]);
-				//$km_selecttick  =  $judgeDetails['km_selecttick'];
-				$mabnahme = "";
-				$booking_acc_er = "";	
-				$booking_acc_ar = "";
-				$mabhnArr = ExportFunctions::caseMabnahmeSageXML(['case_id'=>$case_id,'month_id'=>$month_id]);
-				if(isset($mabhnArr['mabnahme'])){
-					$mabnahme = $mabhnArr['mabnahme'];
-					$booking_acc_er = $mabhnArr['booking_acc_er'];	
-					$booking_acc_ar = $mabhnArr['booking_acc_ar'];
-				}
-				if((isset($judgeDetails['judgeId'])) && ($judgeDetails['judgeId'] > 0)){
-					$customer_account = $judgeDetails['customer_account'];
-					$actual_judge = $judgeDetails['judgeId'];	
-					$j_satz = ((isset($judgeDetails['satz']) && $judgeDetails['satz'] > 0) ? $judgeDetails['satz'] : 0);
-					$j_satz = str_replace(",", ".", $j_satz);
-					$j_name = $judgeDetails['name'];
-					$j_address = $judgeDetails['address'];
-					$j_postcode = $judgeDetails['postcode'];
-					$j_town = $judgeDetails['town'];	
-				}else{
-					$customer_account = $case_data[$i]->customer_account;
-					$actual_judge = $case_data[$i]->actual_judge;	
-					$j_satz = ((isset($case_data[$i]->satz) && $case_data[$i]->satz > 0)? $case_data[$i]->satz : 0);
-					$j_satz = str_replace(",", ".", $j_satz);
-					$j_name = $case_data[$i]->name;
-					$j_address = $case_data[$i]->address;
-					$j_postcode = $case_data[$i]->postcode;
-					$j_town = $case_data[$i]->town;	
-				}
-				$monthly_satz = ExportFunctions::get_judge_satz(['judge_id'=>$actual_judge,'month_id'=>$month_id,'case_id'=>$case_id]);
-				if(isset($monthly_satz)){
-                    $j_satz = str_replace(",", ".", $monthly_satz);
-                }
-				$km = ExportFunctions::get_judge_km(['judge_id'=>$actual_judge,'month_id'=>$month_id,'case_id'=>$case_id]);
-				if($actual_judge == '1'){
-					//fetching of month hours and km based on tatig
-					$special_tatig_array = ['Bï¿½rotermin', 'Hausbesuch mit Schwerpunkt Erziehungsberatung', 
-					'Hausbesuch mit Schwerpunkt Grundversorgung', 
-					'Hausbesuch - Sonstiges', 
-					'Begleitung bei ï¿½mtergï¿½ngen/Institutionen', 
-					'Begleitung bei - Sonstiges', 
-					'Ressourcenerschlieï¿½ung innerhalb/auï¿½erhalb der Familie', 
-					'Ressourcenerschlieï¿½ung - Soziale Integration', 
-					'Ressourcenerschlieï¿½ung - Sonstiges', 
-					'Freizeitangebote', 
-					'Hilfeplan / Helferkonferenz', 
-					'Ressourcenrschlieï¿½ung - soziale Integration',
-					'Geplatzter Termin'];
-					$Query = DB::table('entries as e');
-					$Query->select(DB::raw("sum(REPLACE(e.total_hours_1, ',','.')) as month_hours"),DB::raw("sum(REPLACE(e.km, ',','.')) as month_km"));
-					$Query->leftJoin('tatig as t','e.entry_type','=','t.id');		
-					$Query->where('e.month_year','=',$month_id);	
-					$Query->where('e.case_id','=',$case_id);	
-					$Query->where('e.entry_judge','=',$actual_judge);
-					$Query->whereRaw("( BINARY t.name in ('".implode("','",$special_tatig_array)."') or e.entry_type='-1') ");	
-					$ent_data =  $Query->first();
-					$month_hours = 0;	
-					$month_km = 0;
-					if((is_object($ent_data))){
-						$month_hours = $ent_data->month_hours;	
-						$month_km = $ent_data->month_km;
-					}
-					$handgeld =  0;
-				}else{
-					$handgeld = InvoiceFunctions::get_handgeld_value(array('case_id' => $case_id, 'month_id' => $month_id));
-				}
-
-				if($j_satz > 0){
-					$betrag = (($month_hours)*($j_satz));
-				}else{
-					$betrag = $month_hours;
-				}
-                if($km > 0){
-					$total_km =(($month_km)*($km));
-				}else{
-					$total_km = $km;
-				}
-
-                $retArr = InvoiceFunctions::get_invoice_entries(['integration'=>$integration,'replace_hours'=>1,'judge_id'=>$actual_judge,'month_id'=>$month_id,'case_id'=>$case_id]);
-		
-                if(isset($retArr['month_hours_total'])){
-					$betrag = $retArr['month_hours_total'];
-				}
-				if(isset($retArr['month_km_total'])){
-					$total_km = $retArr['month_km_total'];
-				}
-				if($j_satz > 0){
-					$betrag = (($betrag)*($j_satz));
-				}
-				
-				$total = (($betrag)+($total_km)+($handgeld));
-
-				$invoice_number = InvoiceNumber::generate_invoice_number($params['month'],$params['year'],((isset($case_data[$i]))? $case_name : "" ),$case_id,1,$actual_judge,$total);
-
-				$current_date = date("t.m.Y",strtotime ('01-'.$params['month'].'-'.$params['year']));	
-				$returnArr[$case_id]['invoice_months_hrs_sum'] = number_format($betrag, 2, ',', '');
-				$returnArr[$case_id]['invoice_km_dist_sum'] = number_format($total_km, 2, ',', '');
-				$returnArr[$case_id]['invoice_date'] = $current_date;
-				$returnArr[$case_id]['invoice_no'] = $invoice_number;
-				$returnArr[$case_id]['invoice_last_name'] = $case_name;
-				$returnArr[$case_id]['booking_acc_ar'] = $booking_acc_ar;
-				$returnArr[$case_id]['u_firstname'] = $u_firstname;
-				$returnArr[$case_id]['u_lastname'] = $u_lastname;
-				$returnArr[$case_id]['booking_acc_er'] = $booking_acc_er;
-				$returnArr[$case_id]['customer_account'] = $customer_account;
-				$returnArr[$case_id]['case_ref_id'] = $case_ref_id;
-				$returnArr[$case_id]['case_judge_id'] = $actual_judge;
-			}
-		}
-		return $returnArr;
-	}
-
-	public function getSageIntegrationUserInvoiceData($params)
-	{
-		$integration = $params['integration'];
-        $month_id = $params['month_id'];
-		$user_id = $params['user_id'];
-		$month = $params['month'];
-		$year = $params['year'];
-		
-		$Query = DB::table('stammdaten as s');
-		$Query->select('s.id as case_id','s.case_name','s.asd','s.postcode', 's.km_entry', 's.co_worker_id', 's.co_worker_id2','s.case_ref_id',DB::raw("SUBSTRING_INDEX(s.case_name, ' ', -1) as case_lname"),'j.id as actual_judge','j.name', 'j.address', 'j.postcode', 'j.town', 'j.id', 'j.customer_account','j.satz', 'a.last_name', 'a.first_name',DB::raw("sum(REPLACE (e.hours, ',','.')) as sum_hours"),DB::raw("sum(REPLACE (total_hours_1, ',','.')) as sum_hours_none"),DB::raw("sum(if(REPLACE(e.hours, ',','.') > 0,e.hours,REPLACE(e.total_hours_1, ',','.'))) as month_hours"),DB::raw("sum(REPLACE(e.km, ',','.')) as month_km"));
-		$Query->join('entries as e','s.id','=','e.case_id');
-		$Query->leftJoin('users as a','a.id', '=', 's.social_worker_id');
-		$Query->leftJoin('jugendamt as j','e.entry_judge','=','j.id');
-		$Query->where('s.mod_check','=',$integration);				
-		$Query->where('e.month_year','=',$month_id);	
-		if ($user_id > 0){
-			$Query->where('e.user_id','=',$user_id);
-		}
-		$Query->groupBy('s.id');
-		$Query->havingRaw('(sum_hours_none>0 or sum_hours>0)');		
-		$Query->orderBy('s.case_name');
-		$case_data	= $Query->get();
-		if ((isset($case_data)) && (is_object($case_data)) && count($case_data) ){
-            $total_Cases = count($case_data);
-            for ($i=0; $i  < count($case_data); $i++){
-				$case_id = $case_data[$i]->case_id;
-				$case_name = $case_data[$i]->case_name;
-				$betreuer = $case_data[$i]->last_name;
-				$u_firstname = $case_data[$i]->first_name;
-				$case_ref_id = $case_data[$i]->case_ref_id;
-				$u_lastname = $betreuer;
-				$month_hours = $case_data[$i]->month_hours;
-				$month_km = $case_data[$i]->month_km;
-
-				$judgeDetails = ExportFunctions::caseJudgement(["month_id" => $month_id, 'integration' => $integration, 'case_id' => $case_id,"month" => $month,"year" => $year]);
-				//$km_selecttick  =  $judgeDetails['km_selecttick'];
-				$mabnahme = "";
-				$booking_acc_er = "";	
-				$booking_acc_ar = "";
-				$mabhnArr = ExportFunctions::caseMabnahmeSageXML(['case_id'=>$case_id,'month_id'=>$month_id]);
-				if(isset($mabhnArr['mabnahme'])){
-					$mabnahme = $mabhnArr['mabnahme'];
-					$booking_acc_er = $mabhnArr['booking_acc_er'];	
-					$booking_acc_ar = $mabhnArr['booking_acc_ar'];
-				}
-				if((isset($judgeDetails['judgeId'])) && ($judgeDetails['judgeId'] > 0)){
-					$customer_account = $judgeDetails['customer_account'];
-					$actual_judge = $judgeDetails['judgeId'];	
-					$j_satz = ((isset($judgeDetails['satz']) && $judgeDetails['satz'] > 0) ? $judgeDetails['satz'] : 0);
-					$j_satz = str_replace(",", ".", $j_satz);
-					$j_name = $judgeDetails['name'];
-					$j_address = $judgeDetails['address'];
-					$j_postcode = $judgeDetails['postcode'];
-					$j_town = $judgeDetails['town'];	
-				}else{
-					$customer_account = $case_data[$i]->customer_account;
-					$actual_judge = $case_data[$i]->actual_judge;	
-					$j_satz = ((isset($case_data[$i]->satz) && $case_data[$i]->satz > 0)? $case_data[$i]->satz : 0);
-					$j_satz = str_replace(",", ".", $j_satz);
-					$j_name = $case_data[$i]->name;
-					$j_address = $case_data[$i]->address;
-					$j_postcode = $case_data[$i]->postcode;
-					$j_town = $case_data[$i]->town;	
-				}
-				$monthly_satz = ExportFunctions::get_judge_satz(['judge_id'=>$actual_judge,'month_id'=>$month_id,'case_id'=>$case_id]);
-				if(isset($monthly_satz)){
-                    $j_satz = str_replace(",", ".", $monthly_satz);
-                }
-				$km = ExportFunctions::get_judge_km(['judge_id'=>$actual_judge,'month_id'=>$month_id,'case_id'=>$case_id]);
-				if($actual_judge == '1'){
-					//fetching of month hours and km based on tatig
-					$special_tatig_array = ['Bï¿½rotermin', 'Hausbesuch mit Schwerpunkt Erziehungsberatung', 
-					'Hausbesuch mit Schwerpunkt Grundversorgung', 
-					'Hausbesuch - Sonstiges', 
-					'Begleitung bei ï¿½mtergï¿½ngen/Institutionen', 
-					'Begleitung bei - Sonstiges', 
-					'Ressourcenerschlieï¿½ung innerhalb/auï¿½erhalb der Familie', 
-					'Ressourcenerschlieï¿½ung - Soziale Integration', 
-					'Ressourcenerschlieï¿½ung - Sonstiges', 
-					'Freizeitangebote', 
-					'Hilfeplan / Helferkonferenz', 
-					'Ressourcenrschlieï¿½ung - soziale Integration',
-					'Geplatzter Termin'];
-					$Query = DB::table('entries as e');
-					$Query->select(DB::raw("sum(REPLACE(e.total_hours_1, ',','.')) as month_hours"),DB::raw("sum(REPLACE(e.km, ',','.')) as month_km"));
-					$Query->leftJoin('tatig as t','e.entry_type','=','t.id');		
-					$Query->where('e.month_year','=',$month_id);	
-					$Query->where('e.case_id','=',$case_id);	
-					$Query->where('e.entry_judge','=',$actual_judge);
-					$Query->whereRaw("( BINARY t.name in ('".implode("','",$special_tatig_array)."') or e.entry_type='-1') ");	
-					$ent_data =  $Query->first();
-					$month_hours = 0;	
-					$month_km = 0;
-					if((is_object($ent_data))){
-						$month_hours = $ent_data->month_hours;	
-						$month_km = $ent_data->month_km;
-					}
-					$handgeld =  0;
-				}else{
-					$handgeld = InvoiceFunctions::get_handgeld_value(array('case_id' => $case_id, 'month_id' => $month_id));
-				}
-
-				if($j_satz > 0){
-					$betrag = (($month_hours)*($j_satz));
-				}else{
-					$betrag = $month_hours;
-				}
-                if($km > 0){
-					$total_km =(($month_km)*($km));
-				}else{
-					$total_km = $km;
-				}
-
-				$total = (($betrag)+($total_km)+($handgeld));
-
-				$invoice_number = InvoiceNumber::generate_invoice_number($params['month'],$params['year'],((isset($case_data[$i]))? $case_name : "" ),$case_id,1,$actual_judge,$total);
-
-				$current_date = date("t.m.Y",strtotime ('01-'.$params['month'].'-'.$params['year']));	
-				$returnArr[$case_id]['invoice_months_hrs_sum'] = number_format($betrag, 2, ',', '');
-				$returnArr[$case_id]['invoice_km_dist_sum'] = number_format($total_km, 2, ',', '');
-				$returnArr[$case_id]['invoice_date'] = $current_date;
-				$returnArr[$case_id]['invoice_no'] = $invoice_number;
-				$returnArr[$case_id]['invoice_last_name'] = $case_name;
-				$returnArr[$case_id]['booking_acc_ar'] = $booking_acc_ar;
-				$returnArr[$case_id]['u_firstname'] = $u_firstname;
-				$returnArr[$case_id]['u_lastname'] = $u_lastname;
-				$returnArr[$case_id]['booking_acc_er'] = $booking_acc_er;
-				$returnArr[$case_id]['customer_account'] = $customer_account;
-				$returnArr[$case_id]['case_ref_id'] = $case_ref_id;
-				$returnArr[$case_id]['case_judge_id'] = $actual_judge;
-			}
-		}
-		return $returnArr;
 	}
 
 	public function download_csv(Request $request)
