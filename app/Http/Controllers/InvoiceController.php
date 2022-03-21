@@ -8,8 +8,9 @@ use Codedge\Fpdf\Fpdf\Fpdf;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use App\CustomClass\GenerateInvoicePdf;
+use App\CustomClass\GeneratePdfFreelancer;
 use App\CustomClass\InvoiceFunctions;
+use App\CustomClass\InvoiceFreelancerFunctions;
 use App\Models\InvoiceNumber;
 
 class InvoiceController extends Controller
@@ -75,6 +76,7 @@ class InvoiceController extends Controller
 		if ($case_id > 0){
 			$Query->where('e.case_id','=',$case_id);
 		}		
+		$Query->where('e.date','!=','0000-00-00');
 		$Query->orderBy('e.date','DESC');
 		$Query->groupBy('e.date');
 		$Query->havingRaw('(sum_hours_none > 0 or sum_hours > 0)');
@@ -116,6 +118,7 @@ class InvoiceController extends Controller
 		$Query->where('a.fester','=',1);
 		$Query->where('e.user_id','>',0);
 		$Query->where('s.mod_check','=',(($integration) ? 1 : 0));
+		$Query->where('e.date','!=','0000-00-00');
 		/*if ((isset($request['month_2_raw_label'])) && ($request['month_2_raw_label'] != '')){
 			$Query->where('e.month_year','=',$request['month_2_raw_label']);
 		}*/
@@ -195,6 +198,11 @@ class InvoiceController extends Controller
 
 	public function users_drop_list(Request $request)
 	{
+		// if the month value is empty send empty array of users
+		if ((isset($request['month_2_raw_label'])) && ($request['month_2_raw_label'] == '')){
+			$return_data[] = ['label' => "", 'value' => "" ];
+			return $return_data;
+		}
 		$integration = (isset($request['integration'])) ? $request['integration'] : false;
 		$Query = DB::table('stammdaten  as s');
 		$Query->join('entries as e','s.id','=','e.case_id');
@@ -210,6 +218,7 @@ class InvoiceController extends Controller
 			$Query->where('e.month_year','=',$request['month_2_raw_label']);
 		}
 		$Query->selectRaw("DISTINCT a.id, concat(a.first_name, ' ',a.last_name) as name");
+		$Query->orderBy('name');
 		//Log::info("-----users_drop_list----");
 		//Log::info($Query->toSql());
 
@@ -261,8 +270,6 @@ class InvoiceController extends Controller
 
 	
 
-
-
 	/**
 	 * Function to generate the pdf using FPDF library
 	 * request should take params
@@ -291,7 +298,9 @@ class InvoiceController extends Controller
 		// Pending:
 		// after invoice generated no need to keep on server.... 
 		
-		
+		if ((isset($request->position)) && ((int)$request->position == 2)){
+			return response(['message' => 'FAILURE', 'reason' =>'Wrong function called'  ], 201);
+		}
 		
 		// We first run swls to fetch data and generate the invoice number. This function also returns 
 		// required data of entries so we do not run sqls again. In next step we will left join with this create invoice number
@@ -311,9 +320,9 @@ class InvoiceController extends Controller
 
 		if ((isset($case_data)) && (is_object($case_data)) && count($case_data) ){
 
-			if (Storage::disk('local')->has('invoices')){
+			/*if (Storage::disk('local')->has('invoices')){
 				Storage::deleteDirectory('invoices');			
-			}
+			}*/
 			
 			$this->fpdf = new GenerateInvoicePdf("P","mm","A4");
 			$this->fpdf->setShowHeaderRow(true);
@@ -402,8 +411,79 @@ class InvoiceController extends Controller
 	public function download_invoice(Request $request)
 	{
 		if (!$request->file) return null;
-		return Storage::download($request->file, 'rechnungen-'.((isset($request->invoice_number)) ? $request->invoice_number : 'mobam').((isset($request->month_id)) ? "-".$request->month_id : '').'.pdf');
+		return Storage::download($request->file, 'rechnungen-'.((isset($request->invoice_number) && ($request->invoice_number != 'undefined') ) ? $request->invoice_number : 'mobam').((isset($request->month_id)) ? "-".$request->month_id : '').'.pdf');
 	}
 	
+
+	/**Freelancer pdfs
+	 * 
+	 */
+	public function freelancer_pdf_generate(Request $request)
+	{
+		$year = $month = 0;
+		$integration = (isset($request->integration)) ? $request->integration : false;
+		if (isset($request->month_2_id)){
+			$month_split = explode("-",$request->month_2_id);
+			$month_id =  $request->month_2_id;
+			$month = $month_split[0];
+			$year = $month_split[1];
+		}
+		$month_id =  $request->month_2_id;
+		$user_id = ($request->user_id == '') ? 0 : $request->user_id;
+		if (!$user_id) return response(['message' => 'FAILURE', 'reason' =>'No user selected'  ], 201);
+
+		// Pending : All users selected. Alle
+
+		// This is for a specific user 
+		// Question: how can new entries be added?
+
+		// lets loop through all the 
+		$invoice_data = InvoiceFreelancerFunctions::freelancer_invoice_data(array('user_id' => $user_id , 'month' => $month,'year' => $year,'month_id' => $month_id , 'integration' => $integration));
+
+		//return $invoice_data;
+
+		if ($this->log_sqls) Log::info((DB::getQueryLog()));
+
+		if ((isset($invoice_data)) && (isset($invoice_data['case_data']))  && count($invoice_data['case_data']) ){
+
+			if (Storage::disk('local')->has('invoices')){
+				Storage::deleteDirectory('invoices');			
+			}
+
+			$this->fpdf = new GeneratePdfFreelancer("P","mm","A4");
+			$this->fpdf->setShowHeaderRow(true);
+			$this->fpdf->setShowLogo(true);
+			$this->fpdf->SetLeftMargin(15);
+			$this->fpdf->SetTopMargin(5);
+			$this->fpdf->AddPage("P", 'A4');
+			$total_Cases = count($invoice_data['case_data']);
+					
+			for ($i=0; $i  < count($invoice_data['case_data']); $i++){
+		
+				if ($i < ($total_Cases-1)){		
+					$params['case_data'] = $invoice_data['case_data'][$i];
+					$params['month'] = $month;
+					$params['year'] = $year;
+					
+					$this->fpdf->printData($params);			
+					$this->fpdf->AddPage("P", 'A4');					
+				}
+		
+			}
+
+			$generated_file = $this->fpdf->Output('S');
+			$filename = "invoices/invoice_".time().'.pdf';
+			Storage::disk('local')->put($filename, $generated_file);			
+		   	return response(['message' => 'SUCCESS', 'path' => $filename, 'month_id' => $month_id  ], 200);
+		}else{
+			return response(['message' => 'FAILURE', 'reason' =>'Empty case data'  ], 201);
+		}
+
+		//$invoice_entries = InvoiceFreelancerFunctions::get_invoice_entries_freelancers(array('user_id' => $user_id , 'month' => $month,'year' => $year,'month_id' => $month_id , 'integration' => $integration));
+
+		return $invoice_entries;
+
+		
+	}
 	
 }

@@ -25,6 +25,11 @@ return [
         'fax' => 'Fax.: 0951 - 30 18 56 721',
         'email' => 'E-Mail: mobam@mobam.de',      
     ],
+    'address_4' => [
+        'line_1' => 'MOBAM',
+        'line_2' => 'Bamberger Str. 8',
+        'line_3' => '96049 Bamberg',
+    ],
     'iban' => 'DE92 7732 0072 0329 8421 50',
     'bic' => 'HYVEDEMM412',
     'bank_name_1' => 'Hypo Vereinsbank'

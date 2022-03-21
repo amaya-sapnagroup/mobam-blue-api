@@ -144,44 +144,78 @@ class InvoiceFunctions
 			return array("user_name" =>$user_name, "rate" => (float) str_replace(",",".",$hourly_rate_value));
 
 		}else{
-			// for normal mobam invoices the logic is different and it uses the jug ID and checks different tables
 
-			$fetch_alt_rate = 0;
-			$hourly_rate_value = 0;
+			// for freelancers we have a different method
+			if ((isset($params['freelancer_rate'])) && ($params['freelancer_rate'] == 1)){
 
-			// first check if there exists entry in the months_altrates to see if entry exists for case_id
-			$Query = Db::table('months_altrates');
-			$Query->where('case_id',$params['case_id']);
-			$Query->where('month_year',$params['month']."-".$params['year']);
-			$Query->select('id');
-			$hourly_rate_check = $Query->first();
-			if ((is_object($hourly_rate_check)) && ($hourly_rate_check->id != '')){
-				$fetch_alt_rate = 1;
-			}
-
-			$Query = Db::table('rates');
-			$Query->where('main_id',$params['judge_id']);
-			$Query->where('rate_for',1); // 1 - Jugement
-			$Query->whereRaw(' (valid_from <= ?)',[$edDate]);
-			$Query->orderBy('valid_from','DESC');
-			$Query->select( (($fetch_alt_rate == 1) ? "rate_val_alt as rate_val" : "rate_val"));
-			$hourly_rate = $Query->first();
-
-			if ((is_object($hourly_rate)) && ($hourly_rate->rate_val != '') && ( (float)  $hourly_rate->rate_val > 0) ){
-				$hourly_rate_value = $hourly_rate->rate_val;
-			}else{
-				// now lets check rate for the jug
-				$Query = Db::table('monthly_judgement');
-				$Query->where('judg_id',$params['judge_id']);
+				// check in monthly salary
+				$Query = Db::table('monthly_sallery');
+				$Query->where('user_id',$params['user_id']);
+				$Query->where('user_id','>',0);
 				$Query->where('month_id',$params['month']."-".$params['year']);
 				$Query->select('satz');
 				$hourly_rate = $Query->first();
-				if ((is_object($hourly_rate)) && ($hourly_rate->satz != '') && ( (float)  $hourly_rate->satz > 0)){
+
+				$hourly_rate_value = 0;
+				if ((is_object($hourly_rate)) && ($hourly_rate->satz != '') && ( (float)  $hourly_rate->satz > 0) ){
 					$hourly_rate_value = $hourly_rate->satz;
-				}else if (isset($params['jugendamt_satz'])){
-					$hourly_rate_value = $params['jugendamt_satz'];
+				}
+
+				$Query = Db::table('rates');
+				$Query->where('main_id',$params['user_id']);
+				$Query->where('rate_for',2); // 2 - User
+				$Query->whereRaw(' (valid_from <= ?)',[$edDate]);
+				$Query->orderBy('valid_from','DESC');
+				$Query->select("rate_val");
+				$hourly_rate = $Query->first();
+				if ((is_object($hourly_rate)) && ($hourly_rate->rate_val != '') && ( (float)  $hourly_rate->rate_val > 0) ){
+					$hourly_rate_value = $hourly_rate->rate_val;
+				}
+				
+				return array("user_name" => "", "rate" => (float) str_replace(",",".",$hourly_rate_value));	
+			}else{
+				// for normal mobam invoices the logic is different and it uses the jug ID and checks different tables
+
+				$fetch_alt_rate = 0;
+				$hourly_rate_value = 0;
+
+				// first check if there exists entry in the months_altrates to see if entry exists for case_id
+				$Query = Db::table('months_altrates');
+				$Query->where('case_id',$params['case_id']);
+				$Query->where('month_year',$params['month']."-".$params['year']);
+				$Query->select('id');
+				$hourly_rate_check = $Query->first();
+				if ((is_object($hourly_rate_check)) && ($hourly_rate_check->id != '')){
+					$fetch_alt_rate = 1;
+				}
+
+				$Query = Db::table('rates');
+				$Query->where('main_id',$params['judge_id']);
+				$Query->where('rate_for',1); // 1 - Jugement
+				$Query->whereRaw(' (valid_from <= ?)',[$edDate]);
+				$Query->orderBy('valid_from','DESC');
+				$Query->select( (($fetch_alt_rate == 1) ? "rate_val_alt as rate_val" : "rate_val"));
+				$hourly_rate = $Query->first();
+
+				if ((is_object($hourly_rate)) && ($hourly_rate->rate_val != '') && ( (float)  $hourly_rate->rate_val > 0) ){
+					$hourly_rate_value = $hourly_rate->rate_val;
+				}else{
+					// now lets check rate for the jug
+					$Query = Db::table('monthly_judgement');
+					$Query->where('judg_id',$params['judge_id']);
+					$Query->where('month_id',$params['month']."-".$params['year']);
+					$Query->select('satz');
+					$hourly_rate = $Query->first();
+					if ((is_object($hourly_rate)) && ($hourly_rate->satz != '') && ( (float)  $hourly_rate->satz > 0)){
+						$hourly_rate_value = $hourly_rate->satz;
+					}else if (isset($params['jugendamt_satz'])){
+						$hourly_rate_value = $params['jugendamt_satz'];
+					}
 				}
 			}
+
+
+			
 				
 			return array("user_name" => "", "rate" => (float) str_replace(",",".",$hourly_rate_value));	
 			
@@ -205,6 +239,8 @@ class InvoiceFunctions
 	 * join_with_tatig - 0,1 this is done to avoid unncessary joins
 	 * integration = 0,1
 	 * replace_hours = 0,1
+	 * freelancer_entries = If 1, we fetch the records for a freelancer user
+	 * freelancer_user_id
 	 */
 
 	static function get_invoice_entries($params){
@@ -249,12 +285,15 @@ class InvoiceFunctions
 		if (isset($params['judge_id'])){
 			$Query->where('e.entry_judge','=',$params['judge_id']);
 		}
+		if ( (isset($params['freelancer_entries'])) && ($params['freelancer_entries'] == 1) && (isset($params['freelancer_user_id'])) && ($params['freelancer_user_id'] > 0) ){
+			$Query->where('e.user_id','=',$params['freelancer_user_id']);
+		}
 		if ((isset($params['date_range'])) && (is_array($params['date_range']))){
 			$Query->whereRaw(" e.date >= ? and e.date <= ?", [$params['date_range']['date_from'],$params['date_range']['date_till']]);	
 		}		
 		
 		$Query->whereRaw("(REPLACE (hours, ',','.')>0 or (e.total_hours_1!='' and e.total_hours_1!='00.0'))");
-		$Query->select('e.id', DB::raw('DATE_FORMAT(e.date, "%d.%m.%Y") as date'),'e.hours','e.total_hours_1','e.km','e.sonstiges','e.entry_type','e.hrs_from','e.mins_from','e.hrs_to','e.mins_to','e.ort_option','e.sonstiges_val','e.method_val','e.method','e.ziel','e.erreicht','e.user_id', DB::raw(" concat(a.first_name,' ', a.last_name)  as betreuer_name_from_entries"));
+		$Query->select('e.id', DB::raw('DATE_FORMAT(e.date, "%d.%m.%Y") as date'),'e.hours','e.hours_non','e.total_hours_1','e.km','e.km_non','e.sonstiges','e.entry_type','e.hrs_from','e.mins_from','e.hrs_to','e.mins_to','e.ort_option','e.sonstiges_val','e.method_val','e.method','e.ziel','e.erreicht','e.user_id', DB::raw(" concat(a.first_name,' ', a.last_name)  as betreuer_name_from_entries"));
 		
 		if ((isset($params['join_with_tatig'])) && ($params['join_with_tatig'] == 1)){
 
@@ -262,7 +301,7 @@ class InvoiceFunctions
 			
 			$Query->addSelect('t.id as tatig_id','t.name as entry_name');
 
-			if ((isset($integration)) && ($integration == 0) && (in_array($params['invoice_layout_type'],array(1,3)))){
+			if ((isset($integration)) && ($integration == 0) && (isset($params['invoice_layout_type'])) && (in_array($params['invoice_layout_type'],array(1,3)))){
 				// for normal mobam invoices, we get a single entry if invoice layout type =1
 				$Query->whereRaw(" ( BINARY t.name in ('".implode("','",$special_tatig_array)."') or e.entry_type='-1') ");	
 			}
@@ -274,7 +313,9 @@ class InvoiceFunctions
 		$entry_array = [];
 		$return_array = [];
 		$month_hours_total = 0;
+		$month_hours_non_total = 0;
 		$month_km_total = 0;
+		$month_km_non_total = 0;		
 		$user_ids = null;
 		if ((isset($entries)) && is_object($entries) && (count($entries))){
 			
@@ -290,8 +331,17 @@ class InvoiceFunctions
 					$entry_array[$entry_values->id]['hours'] = str_replace(".30", ".50", $entry_array[$entry_values->id]['hours']);					
 					$entry_array[$entry_values->id]['hours'] = str_replace(".45", ".75", $entry_array[$entry_values->id]['hours']);
 				}
-				
+
+
+				$entry_array[$entry_values->id]['hours_non'] =  (float) str_replace(",",".", (($entry_values->hours_non != '') ? $entry_values->hours_non : 0) );
+				$entry_array[$entry_values->id]['hours_non'] = number_format((float) $entry_array[$entry_values->id]['hours_non'], 2);
+				$entry_array[$entry_values->id]['hours_non'] = str_replace(".15", ".25", $entry_array[$entry_values->id]['hours_non']);
+				$entry_array[$entry_values->id]['hours_non'] = str_replace(".30", ".50", $entry_array[$entry_values->id]['hours_non']);					
+				$entry_array[$entry_values->id]['hours_non'] = str_replace(".45", ".75", $entry_array[$entry_values->id]['hours_non']);
+
 				$entry_array[$entry_values->id]['km'] =  (float) str_replace(",",".",( ($entry_values->km) ? $entry_values->km : 0));
+				$entry_array[$entry_values->id]['km_non'] =  (float) str_replace(",",".",( ($entry_values->km_non) ? $entry_values->km_non : 0));
+				
 				
 				$entry_array[$entry_values->id]['hrs_from'] = (float) str_replace(",",".",( ($entry_values->hrs_from) ? $entry_values->hrs_from.(($entry_values->mins_from) ? ".".$entry_values->mins_from : '') : 0));
 
@@ -343,12 +393,17 @@ class InvoiceFunctions
 				
 				$month_hours_total += (float) str_replace(",",".",$entry_array[$entry_values->id]['hours']);
 				$month_km_total += (float) str_replace(",",".",$entry_array[$entry_values->id]['km']);
+				$month_hours_non_total += (float) str_replace(",",".",$entry_array[$entry_values->id]['hours_non']);
+				$month_km_non_total += (float) str_replace(",",".",$entry_array[$entry_values->id]['km_non']);
+				
 
 			}
 		}
 		$return_array['entry_array'] 		= $entry_array;
 		$return_array['month_hours_total'] 	= $month_hours_total;
 		$return_array['month_km_total'] 	= $month_km_total;
+		$return_array['month_hours_non_total'] 	= $month_hours_non_total;
+		$return_array['month_km_non_total'] 	= $month_km_non_total;		
 		$return_array['month_addi_percent'] = 0;		
 		if ( (isset($params['judge_id'])) && (isset($params['current_date_judge'])) && (isset($params['date_nov_2021']))){
 			if($params['judge_id'] == 4 && $params['current_date_judge'] > $params['date_nov_2021']){
@@ -1139,6 +1194,63 @@ class InvoiceFunctions
 		
 		return number_format((float) $time, 2, ':');
 	}
+
+	/*
+	not used
+	static function get_invoice_entries_freelancers($params){
+		if (!isset($params['user_id'])) return;
+		$Query = DB::table('freelancers as e');
+		$Query->leftJoin('users as a','e.user_id','=','a.id');
+		$Query->where('e.user_id','=',$params['user_id']);		
+		$Query->where('e.user_id','>',0);
+		$Query->where('e.month_year','=',$params['month_id']);
+		$Query->orderBy('e.date');
+		$Query->select('e.id', DB::raw('DATE_FORMAT(e.date, "%d.%m.%Y") as date'),'e.hours','e.km', DB::raw(" concat(a.first_name,' ', a.last_name)  as name"),"a.address","a.postcode as free_postcode","a.town","e.name as free_name","e.description","a.satz_team");
+		$entries = $Query->get();
+
+		$entry_array = [];
+		$return_array = [];
+		$month_hours_total = 0;
+		$month_km_total = 0;
+		
+		
+		$monthDate = $params['month']."-".$params['year']."-01";
+		$monthsSatz = 0;
+		if ($monthDate>="2015-01-01") {
+			$hourly_rate = self::get_hourly_rate(["case_id" => $params['user_id'], "month" => $params['month'], "year" => $params['year'] , "integration" => $params['integration'] , 'freelancer_rate' => 1 ] );
+			if(!$monthsSatz) $monthsSatz = $hourly_rate['rate'];
+		}
+
+		if ((isset($entries)) && is_object($entries) && (count($entries))){
+			
+			foreach ($entries as $key=>$entry_values){
+				$entry_array[$entry_values->id]['date'] = $entry_values->date; 	
+				$entry_array[$entry_values->id]['hours'] =  (float) str_replace(",",".", ((isset($entry_values->hours)) && ($entry_values->hours != '')) ? $entry_values->hours : 0);
+				$entry_array[$entry_values->id]['hours'] = number_format((float) $entry_array[$entry_values->id]['hours'], 2);
+				$entry_array[$entry_values->id]['hours'] = str_replace(".15", ".25", $entry_array[$entry_values->id]['hours']);
+				$entry_array[$entry_values->id]['hours'] = str_replace(".30", ".50", $entry_array[$entry_values->id]['hours']);					
+				$entry_array[$entry_values->id]['hours'] = str_replace(".45", ".75", $entry_array[$entry_values->id]['hours']);
+				$entry_array[$entry_values->id]['km'] =  (float) str_replace(",",".",( ($entry_values->km) ? $entry_values->km : 0));
+				$entry_array[$entry_values->id]['name'] =  $entry_values->name;
+				$entry_array[$entry_values->id]['freelancers_address'] =  $entry_values->address;
+				$entry_array[$entry_values->id]['freelancers_postcode'] =  $entry_values->free_postcode;
+				$entry_array[$entry_values->id]['freelancers_town'] =  $entry_values->town;
+				$entry_array[$entry_values->id]['satz'] =  ($monthsSatz>0) ? $monthsSatz : $entry_values->satz_team;
+				if ($entry_values->free_name == 'Sonstiges'){
+					$entry_array[$entry_values->id]['free_name'] = $entry_values->free_name;
+				}else{
+					$entry_array[$entry_values->id]['free_name'] = $entry_values->description;
+				}
+
+			}
+			$return_array['entry_array'] 		= $entry_array;
+			$return_array['month_hours_total'] 	= $month_hours_total;
+			$return_array['month_km_total'] 	= $month_km_total;
+
+		}
+		return $return_array;
+
+	}*/
 
 }
 

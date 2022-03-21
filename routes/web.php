@@ -296,12 +296,16 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 
 	$router->options('/v1/invoice_pdf_generate','InvoiceController@pdf_generate');
 	$router->post('/v1/invoice_pdf_generate','InvoiceController@pdf_generate');
+
 	$router->options('/v1/invoice_init','InvoiceController@invoice_init');
 	$router->post('/v1/invoice_init','InvoiceController@invoice_init');
 	$router->options('/v1/invoice_months','InvoiceController@month_drop_list');
 	$router->post('/v1/invoice_months','InvoiceController@month_drop_list');
 	$router->options('/v1/load_users','InvoiceController@load_users');
 	$router->post('/v1/load_users','InvoiceController@load_users');
+	$router->options('/v1/invoice_freelancer_pdf_generate','InvoiceController@freelancer_pdf_generate');
+	$router->post('/v1/invoice_freelancer_pdf_generate','InvoiceController@freelancer_pdf_generate');
+	
 
 	$router->options('/v1/generate_csv','ExportsController@generate_csv');
 	$router->post('/v1/generate_csv','ExportsController@generate_csv');
