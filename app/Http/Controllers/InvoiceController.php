@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use App\CustomClass\GeneratePdfFreelancer;
+use App\CustomClass\GenerateInvoicePdf;
 use App\CustomClass\InvoiceFunctions;
 use App\CustomClass\InvoiceFreelancerFunctions;
 use App\Models\InvoiceNumber;
