@@ -27,6 +27,7 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 		}else{
 			$field_array=$this->getSageUserInvoiceData(['month_id' => $request['month_year'], 'integration' => $integration,'user_id'=>$request['user_id'],'month'=>$request['month'],'year'=>$request['year'],'fester'=>$request['fester']]);
 			//$field_array=[];
+			//return $returnArr[] = $field_array;
 		}
 		$month = $request['month'];
 		$year = $request['year'];
@@ -232,6 +233,7 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 		$Query->groupBy('s.id');
 		$Query->havingRaw('(sum_hours_none>0 or sum_hours>0)');		
 		$Query->orderBy('a.id');
+		$Query->orderBy('s.case_name');
 		$case_data	= $Query->get();
 		$returnArr = null;
 		if ((isset($case_data)) && (is_object($case_data)) && count($case_data) ){
@@ -255,10 +257,8 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 				$vendor_account = $case_data[$i]->vendor_account;
 				$satz = $case_data[$i]->satz;
 				$free_id = $case_data[$i]->free_id;
-				if ($user_id > 0){
-				}else{
-					$user_id = $free_id;
-				}
+				$user_id = $free_id;
+
 				$judgeDetails = ExportFunctions::caseJudgement(["month_id" => $month_id, 'integration' => $integration, 'case_id' => $case_id,"month" => $month,"year" => $year]);
 				//$km_selecttick  =  $judgeDetails['km_selecttick'];
 				$mabnahme = "";
@@ -331,22 +331,14 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 				$returnArr[$arr_cnt]['case_judge_id'] = $actual_judge;
 				$arr_cnt++;
 				
-				if (!$freelancer_id) {
-					$freelancer_id = $user_id;
-				}
-
 				$retArr1 = ExportFunctions::get_freelancer_invoice_entries(['integration'=>$integration,'replace_hours'=>1,'month_id'=>$month_id,'user_id'=>$user_id]);
-		        if(isset($retArr1['month_hours_total']) && $retArr1['month_hours_total'] > 0 && $freelancer_id != $user_id){
+		        if((isset($retArr1['month_hours_total']) && $retArr1['month_hours_total'] > 0) && ($freelancer_id != $user_id)){
 					if(isset($retArr1['month_hours_total'])){
 						$betrag = $retArr1['month_hours_total'];
+						if($u_satz > 0){
+							$betrag = (($betrag)*($u_satz));
+						}
 					}
-					/*if(isset($retArr1['month_km_total'])){
-						$total_km = $retArr1['month_km_total'];
-					}*/
-					if($u_satz > 0){
-						$betrag = (($betrag)*($u_satz));
-					}
-
 					$current_date = date("t.m.Y",strtotime ('01-'.$params['month'].'-'.$params['year']));	
 					$returnArr[$arr_cnt]['invoice_months_hrs_sum'] = number_format($betrag, 2, ',', '');
 					$returnArr[$arr_cnt]['invoice_km_dist_sum'] = number_format($total_km, 2, ',', '');
