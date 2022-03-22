@@ -32,6 +32,7 @@ $router->get('/flush', function() {
 $router->get('/v1/stammdaten/data/download','StammdatenController@download');
 $router->get('/v1/invoice/download','InvoiceController@download_invoice');
 $router->get('/v1/download_csv','ExportsController@download_csv');
+//$router->get('/v1/store_excel','ExportsController@export');
 
 $router->group(['middleware' => 'cors'], function () use ($router) {
 	
@@ -307,6 +308,6 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	$router->post('/v1/invoice_freelancer_pdf_generate','InvoiceController@freelancer_pdf_generate');
 	
 
-	$router->options('/v1/generate_csv','ExportsController@generate_csv');
-	$router->post('/v1/generate_csv','ExportsController@generate_csv');
+	$router->options('/v1/generate_export','ExportsController@generate_export');
+	$router->post('/v1/generate_export','ExportsController@generate_export');
 });

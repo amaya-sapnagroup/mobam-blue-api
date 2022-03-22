@@ -247,7 +247,7 @@ class StammdatenController extends Controller
 		$data 	= Stammdaten::query()->leftJoin('mab_monthly_deta', 
 		'stammdaten.id', '=', 'mab_monthly_deta.user_id')->leftJoin('variables','variables.id', '=', 'mab_monthly_deta.mab')->leftJoin('case_monthly_deta','stammdaten.id', '=', 'case_monthly_deta.user_id')->leftJoin('judge_monthly_deta','stammdaten.id', '=', 'judge_monthly_deta.user_id')->leftJoin('jugendamt','jugendamt.id', '=', 'judge_monthly_deta.judge')->leftJoin('ansprechpartner','ansprechpartner.id', '=', 'judge_monthly_deta.judgeAsd')->leftJoin('users as u1','u1.id', '=', 'stammdaten.social_worker_id')->leftJoin('users as u2','u2.id', '=', 'stammdaten.admin_id')->leftJoin('users as u3','u3.id', '=', 'stammdaten.co_worker_id')->leftJoin('users as u4','u4.id', '=', 'stammdaten.co_worker_id2')
 		->leftJoin('users as u5','u5.id', '=', 'stammdaten.co_worker_id3')
-		->where("stammdaten.id",$input['GID'])->orderBy('mab_monthly_deta.date_from', 'asc')->orderBy('case_monthly_deta.date_from', 'asc')->orderBy('judge_monthly_deta.date_from', 'asc')->selectRaw('stammdaten.*,variables.name,mab_monthly_deta.mab,mab_monthly_deta.id as mab_mon_id,mab_monthly_deta.date_from as date_till_mab,case_monthly_deta.id as case_mon_id,case_monthly_deta.case_studen,case_monthly_deta.month_hours_user,case_monthly_deta.date_from as case_date_from,case_monthly_deta.date_till as case_date_till,judge_monthly_deta.id as judge_mon_id,judge_monthly_deta.judge,judge_monthly_deta.judgeAsd,judge_monthly_deta.date_from as date_till_judge,jugendamt.name as case_judge_label,TRIM(CONCAT(ansprechpartner.first_name,\' \',ansprechpartner.surname)) as case_asd_label,u1.first_name as fname_det,u1.last_name as lname_det,u2.id as auser_id,u2.first_name as faname_det,u2.last_name as laname_det,u3.first_name as fname_co,u3.last_name as lname_co,u4.first_name as fname_co2,u4.last_name as lname_co2,u5.first_name as fname_co3,u5.last_name as lname_co3')->get();
+		->where("stammdaten.id",$input['GID'])->orderBy('mab_monthly_deta.date_from', 'asc')->orderBy('case_monthly_deta.date_from', 'asc')->orderBy('judge_monthly_deta.date_from', 'asc')->selectRaw('stammdaten.*,variables.name,mab_monthly_deta.mab,mab_monthly_deta.id as mab_mon_id,mab_monthly_deta.date_from as date_from_mab,mab_monthly_deta.date_till as date_till_mab,case_monthly_deta.id as case_mon_id,case_monthly_deta.case_studen,case_monthly_deta.month_hours_user,case_monthly_deta.date_from as case_date_from,case_monthly_deta.date_till as case_date_till,judge_monthly_deta.id as judge_mon_id,judge_monthly_deta.judge,judge_monthly_deta.judgeAsd,judge_monthly_deta.date_from as date_till_judge,jugendamt.name as case_judge_label,TRIM(CONCAT(ansprechpartner.first_name,\' \',ansprechpartner.surname)) as case_asd_label,u1.first_name as fname_det,u1.last_name as lname_det,u2.id as auser_id,u2.first_name as faname_det,u2.last_name as laname_det,u3.first_name as fname_co,u3.last_name as lname_co,u4.first_name as fname_co2,u4.last_name as lname_co2,u5.first_name as fname_co3,u5.last_name as lname_co3')->get();
 		$view_data				=	NULL;
 		if($data)
 		{
@@ -264,8 +264,8 @@ class StammdatenController extends Controller
 				$view_data['admin_id']	=	$data1['auser_id'];
 				$view_data['admin_id_label']	=	$data1['faname_det']." ".$data1['laname_det'];
 				if(!empty($data1['mab'])){
-					$view_data['mab_details'][$data1['date_till_mab']]	=	array('case_mahan_id'=>$data1['mab'],
-					'case_mahan'=>$data1['name'],'date_till_mab'=>$data1['date_till_mab']);
+					$view_data['mab_details'][$data1['date_from_mab']]	=	array('case_mahan_id'=>$data1['mab'],
+					'case_mahan'=>$data1['name'],'date_from_mab'=>$data1['date_from_mab'],'date_till_mab'=>$data1['date_till_mab']);
 				}
 				if(!empty($data1['case_studen'])){
 					$view_data['case_details'][$data1['case_date_from']]	=	array('case_studen'=>$data1['case_studen'],
@@ -562,10 +562,11 @@ public function save(Request $request)
 				$mabDel = MabMonthlyData::where('user_id', $cases->id);
 				$mabDel->delete();
 				foreach($mab_details as $mKey=>$mVal){
-					if(!empty($mVal['date_till_mab_p'])){
+					if(!empty($mVal['date_from_mab_p'])){
 						$MabData_array = array();
 						$MabData_array['user_id']=$cases->id;
-						$MabData_array['date_from']=$mVal['date_till_mab_p'];
+						$MabData_array['date_from']=$mVal['date_from_mab_p'];
+						$MabData_array['date_till']=(!empty($mVal['date_till_mab_p']) && $mVal['date_till_mab_p'] != 'Invalid date') ? $mVal['date_till_mab_p']:null;
 						$MabData_array['mab']=$mVal['case_mahan'];
 						$MabData_array['admin_id']=$input['user_id'];
 						$mab = MabMonthlyData::create($MabData_array);
@@ -649,10 +650,11 @@ public function save(Request $request)
 			if (is_array($mab_details) || is_object($mab_details))
 			{
 				foreach($mab_details as $mKey=>$mVal){
-					if(!empty($mVal['date_till_mab_p'])){
-						$MabData_array = array();
+					if(!empty($mVal['date_from_mab_p'])){
+						$MabData_array = array(); 
 						$MabData_array['user_id']=$cases->id;
-						$MabData_array['date_from']=$mVal['date_till_mab_p'];
+						$MabData_array['date_from']=$mVal['date_from_mab_p'];
+						$MabData_array['date_till']=(!empty($mVal['date_till_mab_p']) && $mVal['date_till_mab_p'] != 'Invalid date') ? $mVal['date_till_mab_p']:null;
 						$MabData_array['mab']=$mVal['case_mahan'];
 						$MabData_array['admin_id']=$input['user_id'];
 						$mab = MabMonthlyData::create($MabData_array);

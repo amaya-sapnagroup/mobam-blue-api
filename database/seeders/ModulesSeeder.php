@@ -194,15 +194,25 @@ class ModulesSeeder extends Seeder
 						'order' => 19,
 						'parent_module_id' => 0,
 						'apipath' => '',
-						'status'=> 2
+						'status'=> 1
 					],
 					[ 
 						'name' => 'Agenda Export',
 						'webpath' => '/Integration/exports/AgendaExport',
 						'modulepath' => 'Integration/exports/AgendaExport',
-						'icon' => 'file-csv',
+						'icon' => 'file-excel',
 						'order' => 12,
 						'parent_module_id' => 1,
+						'apipath' => '',
+						'status'=> 1
+					],
+					[ 
+						'name' => 'Agenda Export',
+						'webpath' => '/exports/AgendaExport',
+						'modulepath' => '/exports/AgendaExport',
+						'icon' => 'file-excel',
+						'order' => 20,
+						'parent_module_id' => 0,
 						'apipath' => '',
 						'status'=> 1
 					],

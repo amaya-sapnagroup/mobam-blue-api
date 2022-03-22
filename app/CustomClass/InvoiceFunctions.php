@@ -300,8 +300,8 @@ class InvoiceFunctions
 			$Query->leftJoin('tatig as t','e.entry_type','=','t.id');
 			
 			$Query->addSelect('t.id as tatig_id','t.name as entry_name');
-
-			if ((isset($integration)) && ($integration == 0) && (isset($params['invoice_layout_type'])) && (in_array($params['invoice_layout_type'],array(1,3)))){
+			
+				if (((isset($integration)) && ($integration == 0) && (isset($params['invoice_layout_type']) && in_array($params['invoice_layout_type'],array(1,3)))) || ((isset($integration)) && ($integration == 0) && ($params['agenda_export'] == 1))){
 				// for normal mobam invoices, we get a single entry if invoice layout type =1
 				$Query->whereRaw(" ( BINARY t.name in ('".implode("','",$special_tatig_array)."') or e.entry_type='-1') ");	
 			}
