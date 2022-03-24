@@ -436,6 +436,7 @@ class InvoiceController extends Controller
 		
 		// lets gets all the invoice data for freelancers. Entries for this user in diff cases is fetched.
 		$invoice_data = InvoiceFreelancerFunctions::freelancer_invoice_data(array('user_id' => $user_id , 'month' => $month,'year' => $year,'month_id' => $month_id , 'integration' => $integration));
+		if ($this->log_sqls) Log::info((DB::getQueryLog()));
 
 		//return $invoice_data;
 
