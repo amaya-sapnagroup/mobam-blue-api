@@ -104,8 +104,6 @@ class GeneratePdfFreelancer extends GeneratePdf
             foreach ($params['case_data']->entries['entry_array'] as $key=>$entry_values){
                 $this->Row(array($entry_values['date'], utf8_decode($entry_values['entry_name']), $this->format_number($entry_values['hours']) , $this->format_number($entry_values['km'])));
             }
-            
-            
             $this->SetTableBorder(false);
             $this->SetWidths(array( 25,80,30,45));
             $this->SetAligns(array('L','L','C','C'));   
@@ -131,6 +129,45 @@ class GeneratePdfFreelancer extends GeneratePdf
         }
         
 
+   }
+
+   function printEntries($params)
+   {
+        if ((isset($params['entries'])) && is_array($params['entries']) && count($params['entries'])){
+
+            $this->SetXY($this->x, $this->y +1);
+            $this->setStyle("black", "white", '', 9,'');
+            $this->printSmallBoxes(utf8_decode($params['case_data']->freelancer_name), $this->x+120, $this->y, 70, "L", 0);
+            $this->printSmallBoxes(utf8_decode($params['case_data']->freelancer_address), $this->x+120, $this->y, 70, "L", 0);
+            $this->printSmallBoxes(utf8_decode($params['case_data']->freelancer_postcode.(($params['case_data']->freelancer_town != '') ? " ".$params['case_data']->freelancer_town : '')), $this->x+120, $this->y, 70, "L", 0);
+
+            $this->printSmallBoxes(utf8_decode(__('company_address.address_4.line_1')."\n".__('company_address.address_4.line_2')."\n".__('company_address.address_4.line_3')), $this->x, $this->y+1, 150, "L", 0);
+            
+            $this->setStyle("black", "white", '', 9,'B');
+            $this->printSmallBoxes(utf8_decode("Abrechung Teamsitzung/en ".__('months.format_1.'.Str::padLeft($params['month'], 2,"0"))." ".$params['year']), $this->x, $this->y+15, 150, "L", 0);
+
+
+            $this->SetTableBorder(true);
+            $this->SetWidths(array( 25,80,20,30,25));
+            $this->SetAligns(array('L','L','C','C','C'));   
+            $this->setStyle("black", "white", '', 9,'B');
+            $this->SetXY($this->x, $this->y+5);
+            $this->Row(array("Datum", utf8_decode("Art der Teamsitzung"), "Stunden" , "Stundensatz" , "Gesamt"));
+            
+            $this->setStyle("black", "white", '', 9,'');
+            $total = 0;
+            foreach ($params['entries']['entry_array'] as $key=>$entry_values){
+                
+                $this->Row(array($entry_values['date'], utf8_decode($entry_values['free_name']), $this->format_number($entry_values['hours']) , $this->format_number($entry_values['satz']) ." ".$this->euro_sign(), $this->format_number($entry_values['hours'] * $entry_values['satz'])." ".$this->euro_sign() ));
+                $total += $entry_values['hours'] * $entry_values['satz'];
+            }
+            $this->SetTableBorder(true);
+            $this->setStyle("black", "white", '', 9,'B');
+            $this->SetAligns(array('L','C','C','C'));   
+            $this->SetWidths(array( (25+80),20,30,25));
+            $this->Row(array("Summe", $this->format_number($params['entries']['month_hours_total']) , "" , $this->format_number($total)." ".$this->euro_sign()));
+
+        }
    }
 
     
