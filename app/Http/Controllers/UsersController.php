@@ -156,7 +156,7 @@ class UsersController extends Controller
 					}
 				}
 				if($input['user_type'] == 1){
-					$input['user_role'] = 0;
+					$user->user_role = 0;
 				}
 				$user->updated_by = Auth::id();
 				$user->save();
