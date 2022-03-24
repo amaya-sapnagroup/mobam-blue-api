@@ -107,7 +107,8 @@ class PasswordResetController extends Controller
 		
         $passwordReset = PasswordReset::where([
             ['token', $request->token],
-            ['email', $request->email]
+            ['email', $request->email],
+            ['status','1'],
         ])->first();
         if (!$passwordReset)
             return response()->json([
