@@ -104,7 +104,8 @@ class InvoiceFreelancerFunctions
 		if ($user_id > 0) $Query->where('e.user_id',$user_id);	
 		$Query->select('s.id as case_id', 's.case_name','s.case_ref_id','s.postcode','s.variable_id','s.mab_text','s.start_date','s.invoice_show_start_date','s.km_charge as case_km_charge',DB::raw(" concat(a.first_name,' ', a.last_name)  as freelancer_name"),'a.address as freelancer_address','a.postcode as freelancer_postcode','a.town as freelancer_town','e.user_id as freelancer_id','j.id as judge_id' );	
 		$Query->groupBy('s.id');
-		$Query->orderBy('s.case_ref_id');
+		$Query->orderBy('a.id','asc');
+		$Query->orderBy('s.case_ref_id','asc');
 
 		return $Query->get();
 	}
@@ -120,6 +121,7 @@ class InvoiceFreelancerFunctions
 		$case_data = self::case_data_main($params);
 		if (!$case_data) return null;
 
+		
 		$return_data['case_data'] = $case_data;
 		if ((isset($case_data)) && (isset($case_data))  && count($case_data) ){
 			$total_Cases = count($case_data);

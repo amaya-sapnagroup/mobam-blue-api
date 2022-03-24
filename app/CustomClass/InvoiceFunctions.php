@@ -6,7 +6,6 @@ use App\Helpers\AdminHelper;
 use App\Models\InvoiceNumber;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
-use Log;
 
 class InvoiceFunctions
 {
@@ -261,9 +260,9 @@ class InvoiceFunctions
 		}		
 		
 		if ( (isset($params['freelancer_entries'])) && ($params['freelancer_entries'] == 1)  ){
-			$Query->whereRaw("(REPLACE (hours, ',','.')>0 or (e.hours_non != ''))");	
+			$Query->whereRaw(" (REPLACE (hours, ',','.')>0 or (e.total_hours_1 !='' and e.total_hours_1 != '00.0') or (e.km != '') or (e.km_non != '')  or (e.hours_non != ''))");	
 		}else{
-			$Query->whereRaw("(REPLACE (hours, ',','.')>0 or (e.total_hours_1 !='' and e.total_hours_1!='00.0'))");
+			$Query->whereRaw("(REPLACE (hours, ',','.')>0 or (e.total_hours_1 !='' and e.total_hours_1!='00.0') )");
 		}
 		
 
