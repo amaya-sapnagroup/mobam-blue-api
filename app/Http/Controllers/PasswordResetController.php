@@ -113,7 +113,10 @@ class PasswordResetController extends Controller
             return response()->json([
                 'message' => 'Incorrect details!'
             ], 200);
-        $user = User::where(['status'=>'1','email', $passwordReset->email])->first();
+        $user = User::where([
+            ['status','1'],
+            ['email', $passwordReset->email]
+        ])->first();
         if (!$user)
             return response()->json([
                 'message' => 'Incorrect details!'
