@@ -155,6 +155,9 @@ class UsersController extends Controller
 						$user->{$this->User_DbField_array[$key]} 	=	$val;
 					}
 				}
+				if($input['user_type'] == 1){
+					$input['user_role'] = 0;
+				}
 				$user->updated_by = Auth::id();
 				$user->save();
 				$msg	=	'UPDATED';
