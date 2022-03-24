@@ -260,7 +260,13 @@ class InvoiceFunctions
 			$Query->whereRaw(" e.date >= ? and e.date <= ?", [$params['date_range']['date_from'],$params['date_range']['date_till']]);	
 		}		
 		
-		$Query->whereRaw("(REPLACE (hours, ',','.')>0 or (e.total_hours_1!='' and e.total_hours_1!='00.0'))");
+		if ( (isset($params['freelancer_entries'])) && ($params['freelancer_entries'] == 1)  ){
+			$Query->whereRaw("(REPLACE (hours, ',','.')>0 or (e.hours_non != ''))");	
+		}else{
+			$Query->whereRaw("(REPLACE (hours, ',','.')>0 or (e.total_hours_1 !='' and e.total_hours_1!='00.0'))");
+		}
+		
+
 		$Query->select('e.id', DB::raw('DATE_FORMAT(e.date, "%d.%m.%Y") as date'),'e.hours','e.hours_non','e.total_hours_1','e.km','e.km_non','e.sonstiges','e.entry_type','e.hrs_from','e.mins_from','e.hrs_to','e.mins_to','e.ort_option','e.sonstiges_val','e.method_val','e.method','e.ziel','e.erreicht','e.user_id', DB::raw(" concat(a.first_name,' ', a.last_name)  as betreuer_name_from_entries"));
 		
 		if ((isset($params['join_with_tatig'])) && ($params['join_with_tatig'] == 1)){
