@@ -43,7 +43,8 @@ class UsersController extends Controller
 		
 		$Query				=	User::query()->leftJoin('user_roles','users.user_role', '=', 'user_roles.id');//->whereIn('status',(0,1));
 		
-		
+		$Query->whereIn('users.status', array(0,1));
+
 		$request['UName']	=	trim($request['UName']);
 		if($request['UName'])
 		{
