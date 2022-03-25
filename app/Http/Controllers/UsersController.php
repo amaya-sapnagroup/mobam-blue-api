@@ -128,6 +128,25 @@ class UsersController extends Controller
 		
 	}
 
+	public function checkEmail(Request $request){
+		$userEml = 	User::where('email', $request['email'])->where('status',1);
+		if(isset($request['user_id']) && $request['user_id'] > 0)
+		{
+			$userEml->where('id','<>',$request['user_id']);
+		}
+		$userData = $userEml->first();
+        if (isset($userData) && ($userData->email != '')) 
+		{
+            return response()->json([
+                'message' => 'success','email_present'=> 1
+            ], 200);
+        }else{
+			return response()->json([
+                'message' => 'success','email_present'=> 0
+            ], 200);
+		}
+	}
+
     public function save(Request $request){
 		$input 					= 	$request->all();
 		$validfields_array		=	[
@@ -143,7 +162,18 @@ class UsersController extends Controller
 		$field_array			=	$this->getDBFields($input);
 		try 
 		{
-			
+			//deactivate the existing user 
+			if(isset($input['del_existing_email']) && $input['del_existing_email'] == 1){
+				$Query = DB::table('users');
+				$Query->where('email', $input['email']);  // find your user by their email
+				if(array_key_exists('GID', $input) && $input['GID'])
+				{
+					$Query->where('id','<>' ,$input['GID']);
+				}
+				$Query->limit(1);  // optional - to ensure only one record is updated.
+				$Query->update(array('status' => '0')); 
+		    }
+
 			if(array_key_exists('GID', $input) && $input['GID'])
 			{
 				$user 				= 	User::find($input['GID']);

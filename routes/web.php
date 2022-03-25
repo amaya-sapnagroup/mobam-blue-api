@@ -98,6 +98,9 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	$router->options('/v1/user/data/delete/{GID}','UsersController@delete');
 	$router->get('/v1/user/data/delete/{GID}','UsersController@delete');
 
+	$router->options('/v1/user/data/checkEmail', 'UsersController@checkEmail');
+	$router->get('/v1/user/data/checkEmail', 'UsersController@checkEmail');
+	
 	$router->options('/v1/stammdaten/data/save','StammdatenController@save');
 	$router->post('/v1/stammdaten/data/save','StammdatenController@save');
 	
