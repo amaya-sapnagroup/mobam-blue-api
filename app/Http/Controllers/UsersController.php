@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Models\PasswordReset;
 use App\Models\SalleryData;
 use App\Models\UnbkmData;
+use App\Models\UserMonthlyData;
 use App\Models\Module;
 use Validator;
 use Illuminate\Support\Str;
@@ -16,16 +17,17 @@ use App\Notifications\PasswordSetRequest;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use App\Helpers\AdminHelper;
+use Carbon\Carbon;
 use App\Notifications\PasswordResetRequest;
 
 class UsersController extends Controller
 {
 	
-	private $User_DbField_array		=	array('first_name'=>'first_name', 'last_name'=>'last_name', 'address'=>'address','postcode'=>'postcode','password'=>'password','tel_private'=>'tel_private','town'=>'town','tel_office'=>'tel_office','mobile'=>'mobile','fax'=>'fax','email'=>'email','sallery'=>'sallery','satz_team'=>'satz_team','status'=>'status','gender'=>'gender','week_days'=>'week_days','user_type'=>'user_type','case_accompany'=>'case_accompany','fester'=>'fester','user_role'=>'user_role','mod_check'=>'mod_check');
+	private $User_DbField_array		=	array('first_name'=>'first_name', 'last_name'=>'last_name', 'address'=>'address','postcode'=>'postcode','password'=>'password','tel_private'=>'tel_private','town'=>'town','tel_office'=>'tel_office','mobile'=>'mobile','fax'=>'fax','email'=>'email','sallery'=>'sallery','satz'=>'satz','satz_team'=>'satz_team','status'=>'status','gender'=>'gender','vendor_account'=>'vendor_account','week_days'=>'week_days','user_type'=>'user_type','case_accompany'=>'case_accompany','fester'=>'fester','user_role'=>'user_role','mod_check'=>'mod_check','bic'=>'bic','iban'=>'iban','orange_login_type'=>'orange_login_type');
 	
 	private $User_GridField_array	=	array('GID'=>'id', 'FName'=>'uname','last_name'=>'last_name','UName'=>'email','RoleName'=>'role_name','Status'=>'status','fester'=>'fester');
 	private $User_GridTitle_array	=	array('FName'=>'First name','last_name'=>'last_name','UName'=>'Email','RoleName'=>'Role Name','Status'=>'Status','fester'=>'fester');
-	private $User_Edit_array		=	array('GID'=>'id','first_name'=>'first_name', 'last_name'=>'last_name', 'address'=>'address','postcode'=>'postcode','password'=>'password','tel_private'=>'tel_private','town'=>'town','tel_office'=>'tel_office','mobile'=>'mobile','fax'=>'fax','email'=>'email','sallery'=>'sallery','satz_team'=>'satz_team','status'=>'status','gender'=>'gender','week_days'=>'week_days','user_type'=>'user_type','case_accompany'=>'case_accompany','createdAt' => 'created_at', 'updatedAt' => 'updated_at','fester'=>'fester','user_role'=>'user_role');
+	private $User_Edit_array		=	array('GID'=>'id','first_name'=>'first_name', 'last_name'=>'last_name', 'address'=>'address','postcode'=>'postcode','password'=>'password','tel_private'=>'tel_private','town'=>'town','tel_office'=>'tel_office','mobile'=>'mobile','fax'=>'fax','email'=>'email','sallery'=>'sallery','satz'=>'satz','satz_team'=>'satz_team','status'=>'status','gender'=>'gender','vendor_account'=>'vendor_account','week_days'=>'week_days','user_type'=>'user_type','case_accompany'=>'case_accompany','createdAt' => 'created_at', 'updatedAt' => 'updated_at','fester'=>'fester','user_role'=>'user_role','bic'=>'bic','iban'=>'iban','orange_login_type'=>'orange_login_type');
 
 	public function getDBFields($input)
 	{
@@ -204,6 +206,36 @@ class UsersController extends Controller
 						}
 					}
 			    }
+				$Wochenstd_details = $input['Wochenstd_details'];
+				$Wochenstd_details = json_decode($Wochenstd_details, true);
+				if (is_array($Wochenstd_details) || is_object($Wochenstd_details))
+				{
+					foreach($Wochenstd_details as $mKey=>$mVal){
+						if(!empty($mVal['date_till_hours_p'])){
+							$Wochenstd_array = array();
+							$Wochenstd_array['user_id']=$cases->id;
+							$Wochenstd_array['week_hours_user']=$mVal['week_hours_user'];
+							$Wochenstd_array['date_till']=$mVal['date_till_hours_p'];
+							$Wochenstd_array['for_task']=1;
+							$mab = UserMonthlyData::create($Wochenstd_array);
+						}
+					}
+			    }
+				$Urlaubstage_details = $input['Urlaubstage_details'];
+				$Urlaubstage_details = json_decode($Urlaubstage_details, true);
+				if (is_array($Urlaubstage_details) || is_object($Urlaubstage_details))
+				{
+					foreach($Urlaubstage_details as $mKey=>$mVal){
+						if(!empty($mVal['date_till_year_p'])){
+							$Urlaubstage_array = array();
+							$Urlaubstage_array['user_id']=$cases->id;
+							$Urlaubstage_array['year_holiday_user']=$mVal['year_holiday_user'];
+							$Urlaubstage_array['date_till']=$mVal['date_till_year_p'];
+							$Urlaubstage_array['for_task']=2;
+							$mab = UserMonthlyData::create($Urlaubstage_array);
+						}
+					}
+			    }
 			}
 			else
 			{
@@ -254,6 +286,38 @@ class UsersController extends Controller
 							$UnbData_array['unb_km']=$mVal['unb_km'];
 							$UnbData_array['admin_id']=Auth::id();
 							$mab = UnbkmData::create($UnbData_array);
+						}
+					}
+			    }
+				$Wochenstd_details = $input['Wochenstd_details'];
+				$Wochenstd_details = json_decode($Wochenstd_details, true);
+				if (is_array($Wochenstd_details) || is_object($Wochenstd_details))
+				{
+					foreach($Wochenstd_details as $mKey=>$mVal){
+						if(!empty($mVal['date_till_hours_p'])){
+							$Wochenstd_array = array();
+							$Wochenstd_array['user_id']=$cases->id;
+							$Wochenstd_array['week_hours_user']=$mVal['week_hours_user'];
+							// $Wochenstd_array['year_holiday_user']=$mVal['year_holiday_user'];
+							$Wochenstd_array['date_till']=$mVal['date_till_hours_p'];
+							$Wochenstd_array['for_task']=1;
+							$mab = UserMonthlyData::create($Wochenstd_array);
+						}
+					}
+			    }
+				$Urlaubstage_details = $input['Urlaubstage_details'];
+				$Urlaubstage_details = json_decode($Urlaubstage_details, true);
+				if (is_array($Urlaubstage_details) || is_object($Urlaubstage_details))
+				{
+					foreach($Urlaubstage_details as $mKey=>$mVal){
+						if(!empty($mVal['date_till_year_p'])){
+							$Urlaubstage_array = array();
+							$Urlaubstage_array['user_id']=$cases->id;
+							// $Urlaubstage_array['week_hours_user']=$mVal['week_hours_user'];
+							$Urlaubstage_array['year_holiday_user']=$mVal['year_holiday_user'];
+							$Urlaubstage_array['date_till']=$mVal['date_till_year_p'];
+							$Urlaubstage_array['for_task']=2;
+							$mab = UserMonthlyData::create($Urlaubstage_array);
 						}
 					}
 			    }
