@@ -34,6 +34,44 @@ class InvoiceFreelancerFunctions
 		
 	}
 
+	/**
+	 * This function will be used for getting the hourly rate for calculation
+	 * params user_id -> Freelancer User ID (users table)
+	 * month - MM
+	 * year - YYYY
+	 */
+	static function get_hourly_rate($params)
+	{
+		$edDate = date("Y-m-d", mktime(0, 0, 0, $params['month'], date("t", mktime(0, 0, 0, $params['month'], 1, $params['year'])), $params['year']));
+
+		
+		// check in monthly salary
+		$Query = Db::table('monthly_sallery');
+		$Query->where('user_id',$params['user_id']);
+		$Query->where('user_id','>',0);
+		$Query->where('month_id',$params['month']."-".$params['year']);
+		$Query->select('satz');
+		$hourly_rate = $Query->first();
+
+		$hourly_rate_value = 0;
+		if ((is_object($hourly_rate)) && ($hourly_rate->satz != '') && ( (float)  $hourly_rate->satz > 0) ){
+			$hourly_rate_value = $hourly_rate->satz;
+		}
+
+		$Query = Db::table('rates');
+		$Query->where('main_id',$params['user_id']);
+		$Query->where('rate_for',2); // 2 - User
+		$Query->whereRaw(' (valid_from <= ?)',[$edDate]);
+		$Query->orderBy('valid_from','DESC');
+		$Query->select("rate_val");
+		$hourly_rate = $Query->first();
+		if ((is_object($hourly_rate)) && ($hourly_rate->rate_val != '') && ( (float)  $hourly_rate->rate_val > 0) ){
+			$hourly_rate_value = $hourly_rate->rate_val;
+		}
+
+		return array("user_name" => "", "rate" => (float) str_replace(",",".",$hourly_rate_value));	
+	}
+
 	static function get_handgeld_value($params){
 		// Lets first get the km charge saved for a given case + month
 		$Query = DB::table('handgeld_meter')->where('case_id',$params['case_id'])->where('month_id',$params['month_id']);
@@ -66,7 +104,8 @@ class InvoiceFreelancerFunctions
 		if ($user_id > 0) $Query->where('e.user_id',$user_id);	
 		$Query->select('s.id as case_id', 's.case_name','s.case_ref_id','s.postcode','s.variable_id','s.mab_text','s.start_date','s.invoice_show_start_date','s.km_charge as case_km_charge',DB::raw(" concat(a.first_name,' ', a.last_name)  as freelancer_name"),'a.address as freelancer_address','a.postcode as freelancer_postcode','a.town as freelancer_town','e.user_id as freelancer_id','j.id as judge_id' );	
 		$Query->groupBy('s.id');
-		$Query->orderBy('s.case_ref_id');
+		$Query->orderBy('a.id','asc');
+		$Query->orderBy('s.case_ref_id','asc');
 
 		return $Query->get();
 	}
@@ -82,6 +121,7 @@ class InvoiceFreelancerFunctions
 		$case_data = self::case_data_main($params);
 		if (!$case_data) return null;
 
+		
 		$return_data['case_data'] = $case_data;
 		if ((isset($case_data)) && (isset($case_data))  && count($case_data) ){
 			$total_Cases = count($case_data);
@@ -98,7 +138,7 @@ class InvoiceFreelancerFunctions
 					'freelancer_user_id' => $case_data[$i]->freelancer_id
 					));
 
-				$return_data['case_data'][$i]->hourly_rate =  InvoiceFunctions::get_hourly_rate(["user_id" => $case_data[$i]->freelancer_id, "month" => $month, "year" => $year , "integration" => $integration, "freelancer_rate" => 1 ] );
+				$return_data['case_data'][$i]->hourly_rate =  self::get_hourly_rate(["user_id" => $case_data[$i]->freelancer_id, "month" => $month, "year" => $year  ] );
 
 
 				$return_data['case_data'][$i]->show_in_km_entry =  self::show_in_km_entry(array( 'month_id' => $month_id,   "integration" => $integration,"month" => $month, "year" => $year  ));
@@ -112,6 +152,68 @@ class InvoiceFreelancerFunctions
 		}
 		
 		return $return_data;
+	}
+
+	/**
+	 * This function is written to get entries added in freelancer table. 
+	 * There are also other entries whare fetched from get_invoice_entries function in Invoice Function
+	 * user_id
+	 * month_id
+	 * month
+	 * year
+	 */
+	static function get_invoice_entries_freelancers($params){
+		if (!isset($params['user_id'])) return;
+		$Query = DB::table('freelancers as e');
+		$Query->leftJoin('users as a','e.user_id','=','a.id');
+		$Query->where('e.user_id','=',$params['user_id']);		
+		$Query->where('e.user_id','>',0);
+		$Query->where('e.month_year','=',$params['month_id']);
+		$Query->orderBy('e.date');
+		$Query->select('e.id', DB::raw('DATE_FORMAT(e.date, "%d.%m.%Y") as date'),'e.hours','e.km', DB::raw(" concat(a.first_name,' ', a.last_name)  as name"),"a.address","a.postcode as free_postcode","a.town","e.name as free_name","e.description","a.satz_team");
+		$entries = $Query->get();
+
+		$entry_array = [];
+		$return_array = [];
+		$month_hours_total = 0;
+		$month_km_total = 0;
+		
+		
+		$monthDate = date("Y-m-d",mktime (0,0,0,$params['month']  ,1,$params['year'])) ;
+		$compareWithDate = date("Y-m-d",mktime (0,0,0, 01  ,01, 2015));
+
+		$monthsSatz = 0;
+		if ( strtotime($monthDate) >= strtotime($compareWithDate)) {			
+			$hourly_rate = self::get_hourly_rate(["user_id" => $params['user_id'], "month" => $params['month'], "year" => $params['year']  ] );
+			if(!$monthsSatz) $monthsSatz = $hourly_rate['rate'];
+		}
+
+		if ((isset($entries)) && is_object($entries) && (count($entries))){
+			
+			foreach ($entries as $key=>$entry_values){
+				$entry_array[$entry_values->id]['date'] = $entry_values->date; 	
+				$entry_array[$entry_values->id]['hours'] =  (float) str_replace(",",".", ((isset($entry_values->hours)) && ($entry_values->hours != '')) ? $entry_values->hours : 0);
+				$entry_array[$entry_values->id]['hours'] = number_format((float) $entry_array[$entry_values->id]['hours'], 2);
+				$entry_array[$entry_values->id]['hours'] = str_replace(".15", ".25", $entry_array[$entry_values->id]['hours']);
+				$entry_array[$entry_values->id]['hours'] = str_replace(".30", ".50", $entry_array[$entry_values->id]['hours']);					
+				$entry_array[$entry_values->id]['hours'] = str_replace(".45", ".75", $entry_array[$entry_values->id]['hours']);
+				$entry_array[$entry_values->id]['km'] =  (float) str_replace(",",".",( ($entry_values->km) ? $entry_values->km : 0));
+				$entry_array[$entry_values->id]['name'] =  $entry_values->name;
+				$entry_array[$entry_values->id]['freelancers_address'] =  $entry_values->address;
+				$entry_array[$entry_values->id]['freelancers_postcode'] =  $entry_values->free_postcode;
+				$entry_array[$entry_values->id]['freelancers_town'] =  $entry_values->town;								
+				$entry_array[$entry_values->id]['free_name'] =  ($entry_values->free_name != "Sonstiges")? $entry_values->free_name : 	$entry_values->description;				
+				$entry_array[$entry_values->id]['satz'] = (float) str_replace(",",".", ($monthsSatz>0) ? $monthsSatz : $entry_values->satz_team);
+				
+				$month_hours_total += $entry_array[$entry_values->id]['hours'];
+			}
+			$return_array['entry_array'] 		= $entry_array;
+			$return_array['month_hours_total'] 	= $month_hours_total;
+			$return_array['month_km_total'] 	= $month_km_total;
+
+		}
+		return $return_array;
+
 	}
 
 }

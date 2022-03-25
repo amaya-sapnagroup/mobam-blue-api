@@ -207,11 +207,12 @@ class InvoiceController extends Controller
 		$integration = (isset($request['integration'])) ? $request['integration'] : false;
 		$Query = DB::table('stammdaten  as s');
 		$Query->join('entries as e','s.id','=','e.case_id');
-		$Query->leftJoin('users as a', function($join)
+		/*$Query->leftJoin('users as a', function($join)
         {
             $join->on('a.id', '=', 's.social_worker_id')->orOn('a.id', '=', 's.co_worker_id')->orOn('a.id', '=', 's.co_worker_id2');
 			$join->orOn('a.id', '=', 'e.user_id');
-        });
+        });*/
+		$Query->leftJoin('users as a','a.id','=','e.user_id');
 		$Query->where('a.fester','=',1);
 		$Query->where('e.user_id','>',0);
 		$Query->where('s.mod_check','=',(($integration) ? 1 : 0));
@@ -431,15 +432,11 @@ class InvoiceController extends Controller
 		}
 		$month_id =  $request->month_2_id;
 		$user_id = ($request->user_id == '') ? 0 : $request->user_id;
-		if (!$user_id) return response(['message' => 'FAILURE', 'reason' =>'No user selected'  ], 201);
-
-		// Pending : All users selected. Alle
-
-		// This is for a specific user 
-		// Question: how can new entries be added?
-
-		// lets loop through all the 
+		$user_id = ($request->user_id != 'Alle')? $user_id : 0;
+		
+		// lets gets all the invoice data for freelancers. Entries for this user in diff cases is fetched.
 		$invoice_data = InvoiceFreelancerFunctions::freelancer_invoice_data(array('user_id' => $user_id , 'month' => $month,'year' => $year,'month_id' => $month_id , 'integration' => $integration));
+		if ($this->log_sqls) Log::info((DB::getQueryLog()));
 
 		//return $invoice_data;
 
@@ -458,17 +455,30 @@ class InvoiceController extends Controller
 			$this->fpdf->SetTopMargin(5);
 			$this->fpdf->AddPage("P", 'A4');
 			$total_Cases = count($invoice_data['case_data']);
-					
+				
+			
 			for ($i=0; $i  < count($invoice_data['case_data']); $i++){
 		
-				if ($i < ($total_Cases-1)){		
-					$params['case_data'] = $invoice_data['case_data'][$i];
-					$params['month'] = $month;
-					$params['year'] = $year;
-					
-					$this->fpdf->printData($params);			
+				$params['case_data'] = $invoice_data['case_data'][$i];
+				$params['month'] = $month;
+				$params['year'] = $year;
+				$this->fpdf->printData($params);	
+
+				// check if any entry exists in the freelancer table
+				if ( ($i == ($total_Cases-1)) || ((isset($invoice_data['case_data'][$i+1]->freelancer_id)) && ($invoice_data['case_data'][$i]->freelancer_id != $invoice_data['case_data'][$i+1]->freelancer_id)) ) {
+					$entries = InvoiceFreelancerFunctions::get_invoice_entries_freelancers(array('user_id' => $invoice_data['case_data'][$i]->freelancer_id, 'month' => $month,'year' => $year, 'month_id' => $month_id));
+					if ((isset($entries)) && is_array($entries) && count($entries) ){
+						$this->fpdf->AddPage("P", 'A4');
+						$params['entries'] = $entries; 
+						$this->fpdf->printEntries($params);
+					}
+				}
+				
+
+				if ($i < ($total_Cases-1)){
 					$this->fpdf->AddPage("P", 'A4');					
 				}
+
 		
 			}
 
@@ -479,8 +489,6 @@ class InvoiceController extends Controller
 		}else{
 			return response(['message' => 'FAILURE', 'reason' =>'Empty case data'  ], 201);
 		}
-
-		//$invoice_entries = InvoiceFreelancerFunctions::get_invoice_entries_freelancers(array('user_id' => $user_id , 'month' => $month,'year' => $year,'month_id' => $month_id , 'integration' => $integration));
 
 		return $invoice_entries;
 

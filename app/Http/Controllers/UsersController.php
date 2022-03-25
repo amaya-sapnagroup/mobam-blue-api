@@ -45,7 +45,8 @@ class UsersController extends Controller
 		
 		$Query				=	User::query()->leftJoin('user_roles','users.user_role', '=', 'user_roles.id');//->whereIn('status',(0,1));
 		
-		
+		$Query->whereIn('users.status', array(0,1));
+
 		$request['UName']	=	trim($request['UName']);
 		if($request['UName'])
 		{
@@ -91,7 +92,8 @@ class UsersController extends Controller
 		// $page_limit				=	(is_numeric($request['Page_Limit']))? $request['Page_Limit'] : 100;
 		// $Query->offset(($page-1) * $page_limit)->limit($page_limit);
 		
-		$Query->selectRaw('users.*,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as uname,IFNULL(user_roles.role_name,\'Admin\') as role_name');
+		$Query->selectRaw('users.*,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as uname,
+		if(users.user_type=1,\'Admin\',IFNULL(user_roles.role_name,\'Benutzer\')) as role_name');
 		// Get the results and return them.
 		$data_array									=	$Query->get();
 		
@@ -154,6 +156,9 @@ class UsersController extends Controller
 					{
 						$user->{$this->User_DbField_array[$key]} 	=	$val;
 					}
+				}
+				if($input['user_type'] == 1){
+					$user->user_role = 0;
 				}
 				$user->updated_by = Auth::id();
 				$user->save();
