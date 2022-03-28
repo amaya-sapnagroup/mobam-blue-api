@@ -27,7 +27,7 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
      * @var array
      */
     protected $fillable = [
-		'first_name','last_name', 'status','gender','week_days','user_type','password','address','postcode','town','tel_private','tel_office','mobile','fax','email','sallery','satz_team','case_accompany','created_by','updated_by','fester','user_role','mod_check'
+		'first_name','last_name', 'status','gender','week_days','vendor_account','user_type','password','address','postcode','town','tel_private','tel_office','mobile','fax','email','sallery','satz','satz_team','case_accompany','created_by','updated_by','fester','user_role','mod_check','bic','iban','orange_login_type'
         
     ];
 
