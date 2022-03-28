@@ -511,6 +511,7 @@ class InvoiceFunctions
 		if ($the_judge_id > 0){
 			$Query->where('e.entry_judge',$the_judge_id);		
 		}
+		$Query->where('e.entry_judge','>',0);
 		$Query->groupBy('s.id');		
 		$Query->havingRaw('(sum_hours_none > 0 or sum_hours > 0)');
         if ($join_invoice_number){

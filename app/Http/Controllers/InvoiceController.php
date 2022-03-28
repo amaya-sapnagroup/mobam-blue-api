@@ -329,7 +329,7 @@ class InvoiceController extends Controller
 			$this->fpdf = new GenerateInvoicePdf("P","mm","A4");
 			$this->fpdf->setShowHeaderRow(true);
 			$this->fpdf->setShowLogo(true);
-			$this->fpdf->SetLeftMargin(33);
+			$this->fpdf->SetLeftMargin(15);
 			$this->fpdf->SetTopMargin(5);
 			//$this->fpdf->setApplyNewInvoiceLayoutTo($this->apply_new_invoice_layout_to);
 			//$this->fpdf->setShowSecondPageOnlyTo($this->show_second_page_only_to);
