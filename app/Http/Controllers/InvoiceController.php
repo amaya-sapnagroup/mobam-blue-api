@@ -13,6 +13,7 @@ use App\CustomClass\GenerateInvoicePdf;
 use App\CustomClass\InvoiceFunctions;
 use App\CustomClass\InvoiceFreelancerFunctions;
 use App\Models\InvoiceNumber;
+use Illuminate\Http\File;
 
 class InvoiceController extends Controller
 {
@@ -297,6 +298,8 @@ class InvoiceController extends Controller
 	 	$the_judge_id = ($request->the_judge_id == 'Alle') ? 0 : $request->the_judge_id;
 	 	$sort_by = $request->sort_by;
 	 	$second_page = ((isset($request->secondPage)) && ($request->secondPage == 1))? 1 : 0;
+	 	$glacier_store = ((isset($request->glacier_store)) && ($request->glacier_store == 1))? 1 : 0;
+
 		// Pending:
 		// after invoice generated no need to keep on server.... 
 		
@@ -322,18 +325,21 @@ class InvoiceController extends Controller
 
 		if ((isset($case_data)) && (is_object($case_data)) && count($case_data) ){
 
-			/*if (Storage::disk('local')->has('invoices')){
+			if (Storage::disk('local')->has('invoices')){
 				Storage::deleteDirectory('invoices');			
-			}*/
+			}
 			
-			$this->fpdf = new GenerateInvoicePdf("P","mm","A4");
-			$this->fpdf->setShowHeaderRow(true);
-			$this->fpdf->setShowLogo(true);
-			$this->fpdf->SetLeftMargin(15);
-			$this->fpdf->SetTopMargin(5);
-			//$this->fpdf->setApplyNewInvoiceLayoutTo($this->apply_new_invoice_layout_to);
-			//$this->fpdf->setShowSecondPageOnlyTo($this->show_second_page_only_to);
-			$this->fpdf->AddPage("P", 'A4');
+			if ($glacier_store == 0)
+			{		
+				$this->fpdf = new GenerateInvoicePdf("P","mm","A4");
+				$this->fpdf->setShowHeaderRow(true);
+				$this->fpdf->setShowLogo(true);
+				$this->fpdf->SetLeftMargin(15);
+				$this->fpdf->SetTopMargin(5);		
+				// we create a single pdf with all cases when we are generating on the fly.
+				$this->fpdf->AddPage("P", 'A4');
+			}
+			
 	
 			// loop through each record of the case. if case ID was passed only one  record exists
 			$total_Cases = count($case_data);
@@ -343,6 +349,17 @@ class InvoiceController extends Controller
 				// lets loop through entries
 				if ((isset($invoice_data[$case_data[$i]->case_id])) && (is_array($invoice_data[$case_data[$i]->case_id])) ) {
 					foreach ( $invoice_data[$case_data[$i]->case_id] as $jud_id => $case_judge_entries){
+
+						if ($glacier_store == 1){
+							// we create a new pdf for every invoice when storing in zip	
+							$this->fpdf = new GenerateInvoicePdf("P","mm","A4");
+							$this->fpdf->setShowHeaderRow(true);
+							$this->fpdf->setShowLogo(true);
+							$this->fpdf->SetLeftMargin(15);
+							$this->fpdf->SetTopMargin(5);															
+							$this->fpdf->AddPage("P", 'A4');
+						}
+
 						$params['current_date_judge'] = (isset($case_judge_entries['current_date_judge'])) ? $case_judge_entries['current_date_judge'] : '';
 						$params['date_march_2011'] = (isset($case_judge_entries['date_march_2011'])) ? $case_judge_entries['date_march_2011'] : '';
 						$params['date_march_2014'] = (isset($case_judge_entries['date_march_2014'])) ? $case_judge_entries['date_march_2014'] : '';
@@ -379,28 +396,37 @@ class InvoiceController extends Controller
 						$params['betreuer'] = InvoiceFunctions::betreuer_name(array('integration' => $integration , 'betreuer' => $params['case_data']->betreuer , 'betreuer_from_entries' => $params['betreuer_from_entries'] ,'hourly_rate_username' => $params['hourly_rate']['user_name'] ));
 						$params['secondPage'] = $second_page;
 
-						// return $params;
+						
 						// mark the invoice as opened
 						//InvoiceFunctions::set_invoice_as_opened(); -> uses invoice_copy table, but searched to see where this table is used and couldnt find
 
 						$this->fpdf->printData($params);
+
+						if ($glacier_store == 1){
+							$generated_file = $this->fpdf->Output('S');
+							$second_page_name = ($second_page == 1)? "page2_" : "";
+							$filename = "jugendamtrechnungen/Mobam-Mobile-Betreuung-Bamberg-".$params['year']."-".$params['month']."/jugendamtrechnungen ".$params['invoice_number']."-".InvoiceFunctions::replace_chars($case_data[$i]->case_name)."-".$month_id.'.pdf';
+							Storage::disk('invoice_zip_path')->put($filename, $generated_file);
+						}
 					}
 				}
 				
-
-				if ($i < ($total_Cases-1)){					
-					$this->fpdf->AddPage("P", 'A4');					
+				if ($glacier_store == 0)
+				{
+					if ($i < ($total_Cases-1)){					
+						$this->fpdf->AddPage("P", 'A4');					
+					}
 				}
 			}			
 			
-			
-			$generated_file = $this->fpdf->Output('S');
-			$second_page_name = ($second_page == 1)? "page2_" : "";
-			$filename = "invoices/invoice_".$second_page_name.time().'.pdf';
-			Storage::disk('local')->put($filename, $generated_file);
-			//Storage::putFileAs('invs', $generated_file ,"invoice_".time().'.pdf');
-		   	return response(['message' => 'SUCCESS', 'path' => $filename, 'invoice_number' => $params['invoice_number'] , 'month_id' => $month_id ,'second_page' => $second_page ], 200);
-			
+			if ($glacier_store == 0){
+				$generated_file = $this->fpdf->Output('S');
+				$second_page_name = ($second_page == 1)? "page2_" : "";
+				$filename = "invoices/invoice_".$second_page_name.time().'.pdf';
+				Storage::disk('local')->put($filename, $generated_file);
+				//Storage::putFileAs('invs', $generated_file ,"invoice_".time().'.pdf');
+				return response(['message' => 'SUCCESS', 'path' => $filename, 'invoice_number' => $params['invoice_number'] , 'month_id' => $month_id ,'second_page' => $second_page ], 200);
+			}
 		}else{
 			return response(['message' => 'FAILURE', 'reason' =>'Empty case data'  ], 201);
 		}
@@ -493,6 +519,25 @@ class InvoiceController extends Controller
 		return $invoice_entries;
 
 		
+	}
+
+	/** storing of Normal Integration invoices */
+	public function store_glacier()
+	{
+	
+		$request = new Request([
+			'integration' => 1,
+			'month_id' => '01-2022',
+			'case_id' => 0,
+			'the_judge_id' => 0,
+			'sort_by' => 1,
+			'secondPage' => 0,
+			'position' => 1,
+			'glacier_store' => 1
+		]);
+		$response = $this->pdf_generate($request);
+		echo "Done!!";
+		//echo print_r(json_decode($response->getContent()),1);
 	}
 	
 }
