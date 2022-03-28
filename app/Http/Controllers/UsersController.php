@@ -45,7 +45,7 @@ class UsersController extends Controller
 		
 		$Query				=	User::query()->leftJoin('user_roles','users.user_role', '=', 'user_roles.id');//->whereIn('status',(0,1));
 		
-		$Query->whereIn('users.status', array(0,1));
+		$Query->whereIn('users.status', array('0','1'));
 
 		$request['UName']	=	trim($request['UName']);
 		if($request['UName'])
@@ -245,11 +245,16 @@ class UsersController extends Controller
 				$Wochenstd_details = json_decode($Wochenstd_details, true);
 				if (is_array($Wochenstd_details) || is_object($Wochenstd_details))
 				{
+
+                    $userDel = UserMonthlyData::where('user_id', $user->id);
+                    $userDel->where('for_task' , '1');
+                    $userDel->delete();
 					foreach($Wochenstd_details as $mKey=>$mVal){
 						if(!empty($mVal['date_till_hours_p'])){
 							$Wochenstd_array = array();
-							$Wochenstd_array['user_id']=$cases->id;
+							$Wochenstd_array['user_id']=$user->id;
 							$Wochenstd_array['week_hours_user']=$mVal['week_hours_user'];
+							$Wochenstd_array['year_holiday_user']= 0;
 							$Wochenstd_array['date_till']=$mVal['date_till_hours_p'];
 							$Wochenstd_array['for_task']=1;
 							$mab = UserMonthlyData::create($Wochenstd_array);
@@ -260,10 +265,14 @@ class UsersController extends Controller
 				$Urlaubstage_details = json_decode($Urlaubstage_details, true);
 				if (is_array($Urlaubstage_details) || is_object($Urlaubstage_details))
 				{
+                    $userDel = UserMonthlyData::where('user_id', $user->id);
+                    $userDel->where('for_task' , '2');
+                    $userDel->delete();
 					foreach($Urlaubstage_details as $mKey=>$mVal){
 						if(!empty($mVal['date_till_year_p'])){
 							$Urlaubstage_array = array();
-							$Urlaubstage_array['user_id']=$cases->id;
+							$Urlaubstage_array['user_id']=$user->id;
+							$Urlaubstage_array['week_hours_user']= 0;
 							$Urlaubstage_array['year_holiday_user']=$mVal['year_holiday_user'];
 							$Urlaubstage_array['date_till']=$mVal['date_till_year_p'];
 							$Urlaubstage_array['for_task']=2;
@@ -331,11 +340,11 @@ class UsersController extends Controller
 					foreach($Wochenstd_details as $mKey=>$mVal){
 						if(!empty($mVal['date_till_hours_p'])){
 							$Wochenstd_array = array();
-							$Wochenstd_array['user_id']=$cases->id;
+							$Wochenstd_array['user_id']=$user->id;
 							$Wochenstd_array['week_hours_user']=$mVal['week_hours_user'];
-							// $Wochenstd_array['year_holiday_user']=$mVal['year_holiday_user'];
+							$Wochenstd_array['year_holiday_user']= 0;
 							$Wochenstd_array['date_till']=$mVal['date_till_hours_p'];
-							$Wochenstd_array['for_task']=1;
+							$Wochenstd_array['for_task']= 1;
 							$mab = UserMonthlyData::create($Wochenstd_array);
 						}
 					}
@@ -347,11 +356,11 @@ class UsersController extends Controller
 					foreach($Urlaubstage_details as $mKey=>$mVal){
 						if(!empty($mVal['date_till_year_p'])){
 							$Urlaubstage_array = array();
-							$Urlaubstage_array['user_id']=$cases->id;
-							// $Urlaubstage_array['week_hours_user']=$mVal['week_hours_user'];
+							$Urlaubstage_array['user_id']=$user->id;
+							$Urlaubstage_array['week_hours_user']= 0;
 							$Urlaubstage_array['year_holiday_user']=$mVal['year_holiday_user'];
 							$Urlaubstage_array['date_till']=$mVal['date_till_year_p'];
-							$Urlaubstage_array['for_task']=2;
+							$Urlaubstage_array['for_task']= 2;
 							$mab = UserMonthlyData::create($Urlaubstage_array);
 						}
 					}
@@ -360,17 +369,23 @@ class UsersController extends Controller
 			return response()->json(['GID' => $user->id, 'message' => $msg], 201);
 			
         } 
+		// catch (\Exception $e) 
+		// {
+			
+		// 	if(strpos($e->errorInfo[2], 'Duplicate entry') !== false)
+		// 	{
+		// 		return response()->json(['message' => 'Error:','errors' => 'Something went wrong! E-mail already exists!!'], 409);
+		// 	}
+		// 	else
+		// 	{
+		// 		return response()->json(['message' => 'Error:','errors' => 'Something went wrong! Please try again later.','error' => print_r($e, 1)], 409);
+		// 	}
+        // }
 		catch (\Exception $e) 
 		{
 			
-			if(strpos($e->errorInfo[2], 'Duplicate entry') !== false)
-			{
-				return response()->json(['message' => 'Error:','errors' => 'Something went wrong! E-mail already exists!!'], 409);
-			}
-			else
-			{
+			
 				return response()->json(['message' => 'Error:','errors' => 'Something went wrong! Please try again later.','error' => print_r($e, 1)], 409);
-			}
         }
 	}
 	public function addnew()
@@ -422,9 +437,10 @@ class UsersController extends Controller
 		//$data 					= 	User::find($input['GID']);
 		$data 	= User::query()->leftJoin('sallery_data', 
 		'users.id', '=', 'sallery_data.user_id')->leftJoin('user_non_billable_km', 
-		'users.id', '=', 'user_non_billable_km.user_id')->leftJoin('user_roles', 
+		'users.id', '=', 'user_non_billable_km.user_id')->leftJoin('user_monthly_deta', 
+		'users.id', '=', 'user_monthly_deta.user_id')->leftJoin('user_roles', 
 		'users.user_role', '=', 'user_roles.id')
-		->where("users.id",$input['GID'])->orderBy('sallery_data.date_from', 'asc')->selectRaw('users.*,sallery_data.id as sal_data_id,sallery_data.sallery as sal_data,sallery_data.date_from as sal_date_from,sallery_data.date_till as sal_date_till,user_roles.role_name,user_non_billable_km.id as bill_data_id,user_non_billable_km.unb_km as bill_data,user_non_billable_km.unb_date_from as bill_date_from,user_non_billable_km.unb_date_till as bill_date_till')->get();
+		->where("users.id",$input['GID'])->orderBy('sallery_data.date_from', 'asc')->selectRaw('users.*,sallery_data.id as sal_data_id,sallery_data.sallery as sal_data,sallery_data.date_from as sal_date_from,sallery_data.date_till as sal_date_till,user_roles.role_name,user_non_billable_km.id as bill_data_id,user_non_billable_km.unb_km as bill_data,user_non_billable_km.unb_date_from as bill_date_from,user_non_billable_km.unb_date_till as bill_date_till,user_monthly_deta.id as umd_id,user_monthly_deta.week_hours_user as week_hours_user,user_monthly_deta.year_holiday_user as year_holiday_user,user_monthly_deta.date_till as umd_date_till')->get();
 		$view_data				=	NULL;
 		if($data)
 		{	foreach($data as $k1=>$data1)
@@ -438,6 +454,12 @@ class UsersController extends Controller
 				}
 				if(!empty($data1['bill_data'])){
 					$view_data['unb_km_details'][$data1['bill_date_from']]	=	array('unb_km'=>$data1['bill_data'],'unb_date_from'=>$data1['bill_date_from'],'unb_date_till'=>$data1['bill_date_till']);
+				}
+				if(!empty($data1['week_hours_user'])){
+					$view_data['Wochenstd_details'][$data1['umd_date_till']]	=	array('week_hours_user'=>$data1['week_hours_user'],'umd_date_till'=>$data1['umd_date_till']);
+				}
+				if(!empty($data1['year_holiday_user'])){
+					$view_data['Urlaubstage_details'][$data1['umd_date_till']]	=	array('year_holiday_user'=>$data1['year_holiday_user'],'umd_date_till'=>$data1['umd_date_till']);
 				}
 				$view_data['user_role_label']	=	$data1['role_name'];
 			}
