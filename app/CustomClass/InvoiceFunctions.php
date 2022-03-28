@@ -1169,6 +1169,24 @@ class InvoiceFunctions
 		return number_format((float) $time, 2, ':');
 	}
 
+	static function replace_chars($str){
+		$str = $str;
+		
+		$str = str_replace('Ä','Ae',$str);
+		$str = str_replace('ä','ae',$str);
+		$str = str_replace('Ö','Oe',$str);
+		$str = str_replace('ö','oe',$str);
+		$str = str_replace('Ü','Ue',$str);
+		$str = str_replace('ü','ue',$str);
+		$str = str_replace('ß','ss',$str);
+		$str = str_replace('ß','ss',$str);
+		$str = str_replace('à','a',$str);
+		$str = str_replace(' / ','-',$str);
+		$str = str_replace('/','-',$str);
+		$str = str_replace(' ','-',$str);
+		
+		return $str;
+	}
 
 }
 
