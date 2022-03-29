@@ -14,6 +14,8 @@ use App\CustomClass\InvoiceFunctions;
 use App\CustomClass\InvoiceFreelancerFunctions;
 use App\Models\InvoiceNumber;
 use Illuminate\Http\File;
+use ZipArchive;
+
 
 class InvoiceController extends Controller
 {
@@ -405,8 +407,18 @@ class InvoiceController extends Controller
 						if ($glacier_store == 1){
 							$generated_file = $this->fpdf->Output('S');
 							$second_page_name = ($second_page == 1)? "page2_" : "";
-							$filename = "jugendamtrechnungen/Mobam-Mobile-Betreuung-Bamberg-".$params['year']."-".$params['month']."/jugendamtrechnungen ".$params['invoice_number']."-".InvoiceFunctions::replace_chars($case_data[$i]->case_name)."-".$month_id.'.pdf';
-							Storage::disk('invoice_zip_path')->put($filename, $generated_file);
+							$file_name = "jugendamtrechnungen ".$params['invoice_number']."-".InvoiceFunctions::replace_chars($case_data[$i]->case_name)."-".$month_id.".pdf";
+							$file_folder = "jugendamtrechnungen/Mobam-Mobile-Betreuung-Bamberg-".$params['year']."-".$params['month'];
+							$file_path = $file_folder."/".$file_name;
+							Storage::disk('invoice_zip_path')->put($file_path, $generated_file);
+
+							$zip = new ZipArchive;
+							$Zipfilename = Storage::disk('invoice_zip_path')->path("").$file_folder.".zip";
+							if ($zip->open($Zipfilename, ZipArchive::CREATE)!==TRUE) {
+								exit("cannot open <$Zipfilename>\n");
+							}
+							$zip->addFile(Storage::disk('invoice_zip_path')->path("").$file_path, $file_name);
+
 						}
 					}
 				}
@@ -417,7 +429,13 @@ class InvoiceController extends Controller
 						$this->fpdf->AddPage("P", 'A4');					
 					}
 				}
-			}			
+			}	
+			
+			if ($glacier_store == 1){
+				$zip->close();
+				$src= Storage::disk('invoice_zip_path')->path($file_folder);
+				$dir = $this->rrmdir($src);				
+			}
 			
 			if ($glacier_store == 0){
 				$generated_file = $this->fpdf->Output('S');
@@ -521,10 +539,39 @@ class InvoiceController extends Controller
 		
 	}
 
+	function rrmdir($src) {
+		$dir = opendir($src);
+		while(false !== ( $file = readdir($dir)) ) {
+			if (( $file != '.' ) && ( $file != '..' ) && ( !strstr($file, '.zip'))) {
+				$full = $src . '/' . $file;
+				if ( is_dir($full) ) {
+					rrmdir($full);					
+				}
+				else {
+					unlink($full);					
+				}
+			}
+		}
+		closedir($dir);
+		rmdir($src);		
+	}
+
 	/** storing of Normal Integration invoices */
 	public function store_glacier()
 	{
 	
+		/*$file_folder = "jugendamtrechnungen/Mobam-Mobile-Betreuung-Bamberg-2022-01";
+		echo $src= Storage::disk('invoice_zip_path')->path($file_folder);
+		$dir = $this->rrmdir($src);
+		exit;*/
+		
+		// lets delete the file
+		//unlink(Storage::disk('invoice_zip_path')->path("")."/jugendamtrechnungen/Mobam-Mobile-Betreuung-Bamberg-2022-01.zip");
+		//rmdir(Storage::disk('invoice_zip_path')->path("")."/jugendamtrechnungen");
+		//exit;
+		
+
+
 		$request = new Request([
 			'integration' => 1,
 			'month_id' => '01-2022',
@@ -536,6 +583,9 @@ class InvoiceController extends Controller
 			'glacier_store' => 1
 		]);
 		$response = $this->pdf_generate($request);
+
+		
+
 		echo "Done!!";
 		//echo print_r(json_decode($response->getContent()),1);
 	}
