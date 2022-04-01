@@ -186,10 +186,7 @@ class JugendamtController extends Controller
 	{
 		$Query				=	Jugendamt::where('active', 1);
 		$request['mod_check']	=	trim($request['mod_check']);
-		if($request['mod_check'])
-		{
-			$Query->where('mod_check', '=', $request['mod_check']);
-		}
+		$Query->where('mod_check', '=', $request['mod_check']);
 
 		$Query->orderBy('name', 'asc');
 		// Get the results and return them.
