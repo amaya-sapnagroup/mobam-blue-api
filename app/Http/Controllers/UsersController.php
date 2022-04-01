@@ -25,9 +25,9 @@ class UsersController extends Controller
 	
 	private $User_DbField_array		=	array('first_name'=>'first_name', 'last_name'=>'last_name', 'address'=>'address','postcode'=>'postcode','password'=>'password','tel_private'=>'tel_private','town'=>'town','tel_office'=>'tel_office','mobile'=>'mobile','fax'=>'fax','email'=>'email','sallery'=>'sallery','satz'=>'satz','satz_team'=>'satz_team','status'=>'status','gender'=>'gender','vendor_account'=>'vendor_account','week_days'=>'week_days','user_type'=>'user_type','case_accompany'=>'case_accompany','fester'=>'fester','user_role'=>'user_role','mod_check'=>'mod_check','bic'=>'bic','iban'=>'iban','orange_login_type'=>'orange_login_type');
 	
-	private $User_GridField_array	=	array('GID'=>'id', 'FName'=>'uname','last_name'=>'last_name','UName'=>'email','RoleName'=>'role_name','Status'=>'status','fester'=>'fester');
-	private $User_GridTitle_array	=	array('FName'=>'First name','last_name'=>'last_name','UName'=>'Email','RoleName'=>'Role Name','Status'=>'Status','fester'=>'fester');
-	private $User_Edit_array		=	array('GID'=>'id','first_name'=>'first_name', 'last_name'=>'last_name', 'address'=>'address','postcode'=>'postcode','password'=>'password','tel_private'=>'tel_private','town'=>'town','tel_office'=>'tel_office','mobile'=>'mobile','fax'=>'fax','email'=>'email','sallery'=>'sallery','satz'=>'satz','satz_team'=>'satz_team','status'=>'status','gender'=>'gender','vendor_account'=>'vendor_account','week_days'=>'week_days','user_type'=>'user_type','case_accompany'=>'case_accompany','createdAt' => 'created_at', 'updatedAt' => 'updated_at','fester'=>'fester','user_role'=>'user_role','bic'=>'bic','iban'=>'iban','orange_login_type'=>'orange_login_type');
+	private $User_GridField_array	=	array('GID'=>'id', 'FName'=>'uname','last_name'=>'last_name','UName'=>'email','RoleName'=>'role_name','Status'=>'status','fester'=>'fester','mod_check'=>'mod_check');
+	private $User_GridTitle_array	=	array('FName'=>'First name','last_name'=>'last_name','UName'=>'Email','RoleName'=>'Role Name','Status'=>'Status','fester'=>'fester','mod_check'=>'mod_check');
+	private $User_Edit_array		=	array('GID'=>'id','first_name'=>'first_name', 'last_name'=>'last_name', 'address'=>'address','postcode'=>'postcode','password'=>'password','tel_private'=>'tel_private','town'=>'town','tel_office'=>'tel_office','mobile'=>'mobile','fax'=>'fax','email'=>'email','sallery'=>'sallery','satz'=>'satz','satz_team'=>'satz_team','status'=>'status','gender'=>'gender','vendor_account'=>'vendor_account','week_days'=>'week_days','user_type'=>'user_type','case_accompany'=>'case_accompany','createdAt' => 'created_at', 'updatedAt' => 'updated_at','fester'=>'fester','user_role'=>'user_role','bic'=>'bic','iban'=>'iban','orange_login_type'=>'orange_login_type','mod_check'=>'mod_check');
 
 	public function getDBFields($input)
 	{
@@ -68,6 +68,11 @@ class UsersController extends Controller
 		{
 			$Query->where('fester', 'LIKE', "%{$request['fester']}%");
 		}
+		$request['mod_check']	=	trim($request['mod_check']);
+		if($request['mod_check'])
+		{
+			$Query->where('mod_check', 'LIKE', "%{$request['mod_check']}%");
+		}
 		
 		
 		$total_data				=	$Query->get(DB::raw('count(users.id) as count_records'));
@@ -93,7 +98,7 @@ class UsersController extends Controller
 		// $Query->offset(($page-1) * $page_limit)->limit($page_limit);
 		
 		$Query->selectRaw('users.*,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as uname,
-		if(users.user_type=1,\'Admin\',IFNULL(user_roles.role_name,\'Benutzer\')) as role_name,if(users.fester=2,\'Fester Mitarbeiter\',\'Freier Mitarbeiter\') as fester');
+		if(users.user_type=1,\'Admin\',IFNULL(user_roles.role_name,\'Benutzer\')) as role_name,if(users.fester=2,\'Fester Mitarbeiter\',\'Freier Mitarbeiter\') as fester,if(users.mod_check=0,\'Pflege\',\'Integration\') as mod_check');
 		// Get the results and return them.
 		$data_array									=	$Query->get();
 		
