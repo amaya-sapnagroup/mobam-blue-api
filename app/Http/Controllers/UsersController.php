@@ -93,7 +93,7 @@ class UsersController extends Controller
 		// $Query->offset(($page-1) * $page_limit)->limit($page_limit);
 		
 		$Query->selectRaw('users.*,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as uname,
-		if(users.user_type=1,\'Admin\',IFNULL(user_roles.role_name,\'Benutzer\')) as role_name');
+		if(users.user_type=1,\'Admin\',IFNULL(user_roles.role_name,\'Benutzer\')) as role_name,if(users.fester=2,\'Fester Mitarbeiter\',\'Freier Mitarbeiter\') as fester');
 		// Get the results and return them.
 		$data_array									=	$Query->get();
 		
@@ -131,21 +131,51 @@ class UsersController extends Controller
 	}
 
 	public function checkEmail(Request $request){
-		$userEml = 	User::where('email', $request['email'])->where('status',1);
+		
+		$request['user_status']	=	trim($request['user_status']);
+		$userEml = 	User::where('email', $request['email'])->whereIn('status',array('0','1'));
 		if(isset($request['user_id']) && $request['user_id'] > 0)
 		{
 			$userEml->where('id','<>',$request['user_id']);
 		}
-		$userData = $userEml->first();
-        if (isset($userData) && ($userData->email != '')) 
-		{
-            return response()->json([
-                'message' => 'success','email_present'=> 1
-            ], 200);
-        }else{
+		$userEml->selectRaw('users.*');
+        $users_data = $userEml->distinct()->get();
+		$activeCount = 0;
+		$inactiveCount = 0;
+		if ($users_data && (count($users_data) >0) ){
+			foreach ($users_data as $u=>$user_val){
+				$u_status = $user_val->status;
+				if($u_status == '1'){
+                  	$activeCount++;
+				}else if($u_status == '0'){
+					$inactiveCount++;
+				}
+			}
+			if((count($users_data) == 1) && ($u_status != $request['user_status'])){
+				return response()->json([
+					'message' => 'success','email_present'=> 0
+				], 200);
+			}else if($activeCount >= 1 && $inactiveCount == 0 && $request['user_status'] == 1){
+				return response()->json([
+					'message' => 'success','email_present'=> 1
+				], 200);
+			}else if($activeCount >= 1 && $inactiveCount >= 1){
+				return response()->json([
+					'message' => 'success','email_present'=> 2
+				], 200);
+			}else if($activeCount == 0 && $inactiveCount >= 1){
+				return response()->json([
+					'message' => 'success','email_present'=> 2
+				], 200);
+			}else{
+				return response()->json([
+					'message' => 'success','email_present'=> 0
+				], 200);
+			}
+		}else{
 			return response()->json([
-                'message' => 'success','email_present'=> 0
-            ], 200);
+				'message' => 'success','email_present'=> 0
+			], 200);
 		}
 	}
 
@@ -172,7 +202,7 @@ class UsersController extends Controller
 				{
 					$Query->where('id','<>' ,$input['GID']);
 				}
-				$Query->limit(1);  // optional - to ensure only one record is updated.
+				//$Query->limit(1);  // optional - to ensure only one record is updated.
 				$Query->update(array('status' => '0')); 
 		    }
 
@@ -489,6 +519,7 @@ class UsersController extends Controller
 	
 		$user					=	$request->user();
 		$profile_data['GID']	=	$user->id;
+		$profile_data['MCheck']	=	$user->mod_check;
 		$profile_data['FName']	=	$user->first_name;
 		$profile_data['SName']	=	$user->last_name;
 		$profile_data['Email']	=	$user->email;
