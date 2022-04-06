@@ -27,13 +27,16 @@ class MonthClosed extends Model
     {
         parent::boot();
         
+        /*
+        this is commented because when the cron runs we dont have a logged in user
+        so whereever it updates please send the created by seperately
         static::creating(function($model){
             $model->created_by = auth()->id();
         });
 
         static::saving(function ($model){
             $model->updated_by = auth()->id();
-        });
+        });*/
 
     }
 
@@ -68,6 +71,21 @@ class MonthClosed extends Model
         }else{
             return array('Could not find variable.');
         }
+    }
+
+    public static function get_month_closed_for_invoice_zip(){
+        $Query = self::query();
+		$Query->select('id', 'month_id');
+		$Query->where('month_locked',1);		
+		$Query->where('pdf_generated',0);	
+		return $Query->get();
+    }
+
+    public static function update_month_closed_for_invoice_zip($id){
+        $data  = 	self::find($id);
+        $data->pdf_generated	=	1;
+        $data->updated_by = 1;
+        $data->save();
     }
 
 }
