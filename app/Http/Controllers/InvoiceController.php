@@ -512,18 +512,26 @@ class InvoiceController extends Controller
 			$previous_free_id = 0;
 			$file_folder = "";
 			for ($i=0; $i  < count($invoice_data['case_data']); $i++){
-		
-				if (($glacier_store == 1) && ($previous_free_id != $invoice_data['case_data'][$i]->freelancer_id))
+				
+				if ($glacier_store == 1)
 				{
-					$this->fpdf = new GeneratePdfFreelancer("P","mm","A4");
-					$this->fpdf->setShowHeaderRow(true);
-					$this->fpdf->setShowLogo(true);
-					$this->fpdf->SetLeftMargin(15);
-					$this->fpdf->SetTopMargin(5);
-					$this->fpdf->AddPage("P", 'A4');
+					if ( ( $previous_free_id == 0 ) || ($previous_free_id !=  $invoice_data['case_data'][$i]->freelancer_id)){
+						$this->fpdf = new GeneratePdfFreelancer("P","mm","A4");
+						$this->fpdf->setShowHeaderRow(true);
+						$this->fpdf->setShowLogo(true);
+						$this->fpdf->SetLeftMargin(15);
+						$this->fpdf->SetTopMargin(5);
+						$this->fpdf->AddPage("P", 'A4');
+					}
+					
+
+					if (($previous_free_id > 0) && ($i < ($total_Cases-1))){
+						$this->fpdf->AddPage("P", 'A4');					
+					}
 				}
 
-				$previous_free_id = $invoice_data['case_data'][$i]->freelancer_id;
+				
+				
 
 				$params['case_data'] = $invoice_data['case_data'][$i];
 				$params['month'] = $month;
@@ -541,31 +549,44 @@ class InvoiceController extends Controller
 				}
 				
 
-				if (($glacier_store == 1) && ($previous_free_id != $invoice_data['case_data'][$i]->freelancer_id)){
-					$generated_file = $this->fpdf->Output('S');
-					
-					$file_name = "Rechnungen ".$invoice_data['case_data'][$i]->freelancer_id."-".InvoiceFunctions::replace_chars($invoice_data['case_data'][$i]->case_name)."-".$month_id.".pdf";
-					$file_folder = "freie_mitarbeiter_rechnungen/Mobam-Mobile-Betreuung-Bamberg-".$params['year']."-".$params['month'];
-					$file_path = $file_folder."/".$file_name;
-					Storage::disk('invoice_zip_path')->put($file_path, $generated_file);
+				if (($glacier_store == 1)  && ( (isset($invoice_data['case_data'][$i+1]->freelancer_id)) && ($invoice_data['case_data'][$i+1]->freelancer_id != $invoice_data['case_data'][$i]->freelancer_id)) ){
 
-					$zip = new ZipArchive;
-					$Zipfilename = Storage::disk('invoice_zip_path')->path("").$file_folder.".zip";
-					if ($zip->open($Zipfilename, ZipArchive::CREATE)!==TRUE) {
-						exit("cannot open <$Zipfilename>\n");
+					// if the next id exists and its same as current then we add to same pdf
+					if ((isset($invoice_data['case_data'][$i+1]->freelancer_id)) && ($invoice_data['case_data'][$i+1]->freelancer_id > 0) && ($invoice_data['case_data'][$i]->freelancer_id == $invoice_data['case_data'][$i+1]->freelancer_id)){
+						// we add to same pdf
+						if ($i < ($total_Cases-1)){
+							$this->fpdf->AddPage("P", 'A4');					
+						}
+					}else{
+						$generated_file = $this->fpdf->Output('S');
+					
+						$file_name = "Rechnungen ".$invoice_data['case_data'][$i]->freelancer_id."-".InvoiceFunctions::replace_chars($invoice_data['case_data'][$i]->case_name)."-".$month_id.".pdf";
+						$file_folder = "freie_mitarbeiter_rechnungen/Mobam-Mobile-Betreuung-Bamberg-".$params['year']."-".$params['month'];
+						$file_path = $file_folder."/".$file_name;
+						Storage::disk('invoice_zip_path')->put($file_path, $generated_file);
+	
+						$zip = new ZipArchive;
+						$Zipfilename = Storage::disk('invoice_zip_path')->path("").$file_folder.".zip";
+						if ($zip->open($Zipfilename, ZipArchive::CREATE)!==TRUE) {
+							exit("cannot open <$Zipfilename>\n");
+						}
+						$zip->addFile(Storage::disk('invoice_zip_path')->path("").$file_path, $file_name);
 					}
-					$zip->addFile(Storage::disk('invoice_zip_path')->path("").$file_path, $file_name);
+
+					
 
 				}
 
 
-				if (($glacier_store == 0) || (($glacier_store == 1) && ($previous_free_id == $invoice_data['case_data'][$i]->freelancer_id)) )
+				if (($glacier_store == 0)  )
 				{
 					if ($i < ($total_Cases-1)){
 						$this->fpdf->AddPage("P", 'A4');					
 					}
 				}
 				
+				$previous_free_id = $invoice_data['case_data'][$i]->freelancer_id;
+
 				
 		
 			}
@@ -645,8 +666,8 @@ class InvoiceController extends Controller
 
 		
 		// lets delete the file
-		//unlink(Storage::disk('invoice_zip_path')->path("")."/freie_mitarbeiter_rechnungen/Mobam-Mobile-Betreuung-Bamberg-2022-02.zip");
-		//rmdir(Storage::disk('invoice_zip_path')->path("")."/freie_mitarbeiter_rechnungen/Mobam-Mobile-Betreuung-Bamberg-2022-02");
+		//unlink(Storage::disk('invoice_zip_path')->path("")."/freie_mitarbeiter_rechnungen/Mobam-Mobile-Betreuung-Bamberg-2022-01.zip");
+		//rmdir(Storage::disk('invoice_zip_path')->path("")."/freie_mitarbeiter_rechnungen/Mobam-Mobile-Betreuung-Bamberg-2022-01");
 		//exit;
 
 		/*unlink(Storage::disk('invoice_zip_path')->path("")."freie_mitarbeiter_rechnungen/Mobam-Mobile-Betreuung-Bamberg-2022-02/Rechnungen 115-Zamzam Scharian/Kräml-02-2022.pdf");
