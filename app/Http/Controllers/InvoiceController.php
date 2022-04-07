@@ -23,7 +23,7 @@ class InvoiceController extends Controller
 	
 
 	private $fpdf;	
-	private $log_sqls = true;
+	private $log_sqls = false;
 	//private $apply_new_invoice_layout_to = array(19);  # When its "Landratsamt Haßberge Jugendamt"
 	//private $show_second_page_only_to = array(19); # When its "Landratsamt Haßberge Jugendamt" show only second page.
 
@@ -469,6 +469,7 @@ class InvoiceController extends Controller
 	 */
 	public function freelancer_pdf_generate(Request $request)
 	{
+		
 		$year = $month = 0;
 		$integration = (isset($request->integration)) ? $request->integration : false;
 		if (isset($request->month_2_id)){
@@ -481,14 +482,15 @@ class InvoiceController extends Controller
 		$user_id = ($request->user_id == '') ? 0 : $request->user_id;
 		$user_id = ($request->user_id != 'Alle')? $user_id : 0;
 		$glacier_store = ((isset($request->glacier_store)) && ($request->glacier_store == 1))? 1 : 0;
-
+		
 		// lets gets all the invoice data for freelancers. Entries for this user in diff cases is fetched.
 		$invoice_data = InvoiceFreelancerFunctions::freelancer_invoice_data(array('user_id' => $user_id , 'month' => $month,'year' => $year,'month_id' => $month_id , 'integration' => $integration));
+		
 		if ($this->log_sqls) Log::info((DB::getQueryLog()));
-
+		
 		//return $invoice_data;
 
-		if ($this->log_sqls) Log::info((DB::getQueryLog()));
+		
 
 		if ((isset($invoice_data)) && (isset($invoice_data['case_data']))  && count($invoice_data['case_data']) ){
 
@@ -539,7 +541,7 @@ class InvoiceController extends Controller
 				if ($glacier_store == 1){
 					$generated_file = $this->fpdf->Output('S');
 					
-					$file_name = "Rechnungen ".$invoice_data['case_data'][$i]->freelancer_id."-username-".$month_id.".pdf";
+					$file_name = "Rechnungen ".$invoice_data['case_data'][$i]->freelancer_id."-".$invoice_data['case_data'][$i]->freelancer_name."-".$month_id.".pdf";
 					$file_folder = "freie_mitarbeiter_rechnungen/Mobam-Mobile-Betreuung-Bamberg-".$params['year']."-".$params['month'];
 					$file_path = $file_folder."/".$file_name;
 					Storage::disk('invoice_zip_path')->put($file_path, $generated_file);
@@ -638,7 +640,7 @@ class InvoiceController extends Controller
 
 		
 		// lets delete the file
-		/*unlink(Storage::disk('invoice_zip_path')->path("")."/freie_mitarbeiter_rechnungen/Mobam-Mobile-Betreuung-Bamberg-2022-01.zip");
+		/*unlink(Storage::disk('invoice_zip_path')->path("")."/freie_mitarbeiter_rechnungen/Mobam-Mobile-Betreuung-Bamberg-2022-02.zip");
 		
 		rmdir(Storage::disk('invoice_zip_path')->path("")."/freie_mitarbeiter_rechnungen");
 		exit;*/
@@ -665,6 +667,7 @@ class InvoiceController extends Controller
 					]);
 					$response = $this->pdf_generate($request);
 				}else{
+					
 					$request = new Request([
 						'integration' => $params['integration'],
 						'month_2_id' => $month_closed[$i]->month_id,
