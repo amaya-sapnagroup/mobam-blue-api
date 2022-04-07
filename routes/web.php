@@ -33,7 +33,10 @@ $router->get('/v1/stammdaten/data/download','StammdatenController@download');
 $router->get('/v1/invoice/download','InvoiceController@download_invoice');
 $router->get('/v1/download_csv','ExportsController@download_csv');
 //$router->get('/v1/store_excel','ExportsController@export');
-$router->get('/v1/invoice/store_glacier','InvoiceController@store_glacier');
+$router->get('/v1/invoice/store_glacier_integration_normal','InvoiceController@store_glacier_integration_normal');
+$router->get('/v1/invoice/store_glacier_integration_freelancer','InvoiceController@store_glacier_integration_freelancer');
+$router->get('/v1/invoice/store_glacier_mobam_normal','InvoiceController@store_glacier_mobam_normal');
+$router->get('/v1/invoice/store_glacier_mobam_freelancer','InvoiceController@store_glacier_mobam_freelancer');
 
 
 $router->group(['middleware' => 'cors'], function () use ($router) {
