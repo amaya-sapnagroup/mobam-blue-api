@@ -69,9 +69,12 @@ class UsersController extends Controller
 			$Query->where('fester', 'LIKE', "%{$request['fester']}%");
 		}
 		$request['mod_check']	=	trim($request['mod_check']);
-		if($request['mod_check'])
+		if($request['mod_check'] == "all")
 		{
-			$Query->where('mod_check', 'LIKE', "%{$request['mod_check']}%");
+			$Query->whereIn('mod_check',array('0','1'));
+		}else {
+			$Query->where('mod_check', "{$request['mod_check']}");
+
 		}
 		
 		
@@ -529,7 +532,7 @@ class UsersController extends Controller
 		$profile_data['SName']	=	$user->last_name;
 		$profile_data['Email']	=	$user->email;
 		$profile_data['PwdSet']	=	$user->pwd_set;
-		// $profile_data['Utype']	=	$user->user_type;
+		$profile_data['Utype']	=	$user->user_type;
 		
 		
 		$module_links			=	array();
@@ -541,6 +544,7 @@ class UsersController extends Controller
 			$user_type = $user->user_type;
 			$role_id = $user->user_role;
             $module_links = $this->get_module_list($request, $role_id, $user_type);
+		//    mail('module_links', 'module_links', print_r($module_links, 1));
 			$profile_data['Modules']		=	$module_links;
 		}
 		else	#front end user

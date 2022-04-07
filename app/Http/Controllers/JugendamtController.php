@@ -16,8 +16,8 @@ class JugendamtController extends Controller
 {
 	
 	private $dbField_array		=	array('name'=>'name', 'address'=>'address', 'postcode'=>'postcode', 'town'=>'town','tel_office'=>'tel_office','fax'=>'fax','comments'=>'comments','satz'=>'satz','km_judge'=>'km_judge','customer_account'=>'customer_account','name1'=>'name1','mod_check'=>'mod_check','km_selecttick'=>'km_selecttick','active'=>'active');
-	private $GridField_array	=	array('GID'=>'id', 'name'=>'name', 'address'=>'address', 'postcode'=>'postcode','Active'=>'active');
-	private $GridTitle_array	=	array('name'=>'Jugendamt', 'address'=>'Adresse', 'postcode'=>'Postleitzahl','Active'=>'Active');
+	private $GridField_array	=	array('GID'=>'id', 'name'=>'name', 'address'=>'address', 'postcode'=>'postcode','Active'=>'active','mod_check'=>'mod_check');
+	private $GridTitle_array	=	array('name'=>'Jugendamt', 'address'=>'Adresse', 'postcode'=>'Postleitzahl','Active'=>'Active','mod_check'=>'mod_check');
 	//private $Va_Edit_array = =	array('GID'=>'id','name'=>'name', 'address'=>'address', 'postcode'=>'postcode', 'town'=>'town','tel_office'=>'tel_office','fax'=>'fax','comments'=>'comments','satz'=>'satz','km_judge'=>'km_judge','customer_account'=>'customer_account','name1'=>'name1','mod_check'=>'mod_check','km_selecttick'=>'km_selecttick','active'=>'active','createdAt' => 'created_at', 'updatedAt' => 'updated_at');
 	private $Jugendamt_Edit_array =	array('GID'=>'id', 'name'=>'name', 'address'=>'address', 'postcode'=>'postcode', 'town'=>'town','tel_office'=>'tel_office','fax'=>'fax','comments'=>'comments','satz'=>'satz','km_judge'=>'km_judge','customer_account'=>'customer_account','name1'=>'name1','mod_check'=>'mod_check','km_selecttick'=>'km_selecttick','active'=>'active','createdAt' => 'created_at', 'updatedAt' => 'updated_at');
 	public function getDBFields($input) 
@@ -34,6 +34,14 @@ class JugendamtController extends Controller
 	{
 		$Query				=	Jugendamt::query()->whereIn('active',array(1, 0));//->where('deleted_at', NULL);
 		
+		$request['mod_check']	=	trim($request['mod_check']);
+		if($request['mod_check'] == "all")
+		{
+			$Query->whereIn('mod_check',array('0','1'));
+		}else {
+			$Query->where('mod_check', "{$request['mod_check']}");
+
+		}
 		$request['name']	=	trim($request['name']);
 		if($request['name'])
 		{
@@ -65,7 +73,7 @@ class JugendamtController extends Controller
 		$page					=	(is_numeric($request['Page']))? $request['Page'] : 1;
 		//$page_limit				=	(is_numeric($request['Page_Limit']))? $request['Page_Limit'] : 100;
 		//$Query->offset(($page-1) * $page_limit)->limit($page_limit);
-		
+		$Query->selectRaw('jugendamt.*,if(jugendamt.mod_check=0,\'Pflege\',\'Integration\') as mod_check');
 		// Get the results and return them.
 		$data_array									=	$Query->get();
 		
