@@ -15,8 +15,8 @@ class VariablesController extends Controller
 {
 	
 	private $dbField_array		=	array('name'=>'name', 'active'=>'active', 'booking_acc_er'=>'booking_acc_er', 'booking_acc_ar'=>'booking_acc_ar','mod_check'=>'mod_check');
-	private $GridField_array	=	array('GID'=>'id', 'cName'=>'name', 'cBookingAccER'=>'booking_acc_er', 'cBookingAccAR'=>'booking_acc_ar','Active'=>'active');
-	private $GridTitle_array	=	array('cName'=>'Name', 'cBookingAccER'=>'Booking Acc ER', 'cBookingAccAR'=>'Booking Acc AR','Active'=>'Active');
+	private $GridField_array	=	array('GID'=>'id', 'cName'=>'name', 'cBookingAccER'=>'booking_acc_er', 'cBookingAccAR'=>'booking_acc_ar','Active'=>'active','mod_check'=>'mod_check');
+	private $GridTitle_array	=	array('cName'=>'Name', 'cBookingAccER'=>'Booking Acc ER', 'cBookingAccAR'=>'Booking Acc AR','Active'=>'Active','mod_check'=>'mod_check');
 	private $Variable_Edit_array =	array('GID'=>'id', 'name'=>'name', 'active'=>'active', 'booking_acc_er'=>'booking_acc_er', 'booking_acc_ar'=>'booking_acc_ar','mod_check'=>'mod_check','createdAt' => 'created_at', 'updatedAt' => 'updated_at');
 
 	public function getDBFields($input)
@@ -34,6 +34,14 @@ class VariablesController extends Controller
 		
 		$Query				=	Variable::query()->whereIn('active',array(1, 0));//->where('deleted_at', NULL);
 		
+		$request['mod_check']	=	trim($request['mod_check']);
+		if($request['mod_check'] == "all")
+		{
+			$Query->whereIn('mod_check',array('0','1'));
+		}else {
+			$Query->where('mod_check', "{$request['mod_check']}");
+
+		}
 		$request['cName']	=	trim($request['cName']);
 		if($request['cName'])
 		{
@@ -72,7 +80,7 @@ class VariablesController extends Controller
 		$page					=	(is_numeric($request['Page']))? $request['Page'] : 1;
 		//$page_limit				=	(is_numeric($request['Page_Limit']))? $request['Page_Limit'] : 100;
 		//$Query->offset(($page-1) * $page_limit)->limit($page_limit);
-		
+		$Query->selectRaw('variables.*,if(variables.mod_check=0,\'Pflege\',\'Integration\') as mod_check');
 		// Get the results and return them.
 		$data_array									=	$Query->get();
 		
