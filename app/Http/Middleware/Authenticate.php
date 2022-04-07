@@ -64,6 +64,7 @@ class Authenticate
 			}
 			if($allowed==0 && $request->user()->user_type==2)	#only admin has access to modules. front end users dont have it.
 			{
+				$allowed	=	1;
 				$moduleLinks = $request->user()->get_module_list($request,$request->user()->user_role,$request->user()->user_type);
 				foreach($moduleLinks as $k=>$mod_val)
 				{

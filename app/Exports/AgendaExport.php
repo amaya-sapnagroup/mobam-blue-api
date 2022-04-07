@@ -25,7 +25,7 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 			$field_array=$this->getSageInvoiceData(['month_id' => $request['month_year'], 'integration' => $integration,'jugId'=>$request['jugId'],'month'=>$request['month'],'year'=>$request['year']]);
 			//return response()->json($field_array);
 		}else{
-			$field_array=$this->getSageUserInvoiceData(['month_id' => $request['month_year'], 'integration' => $integration,'user_id'=>$request['user_id'],'month'=>$request['month'],'year'=>$request['year'],'fester'=>$request['fester']]);
+			$field_array=self::getSageUserInvoiceData(['month_id' => $request['month_year'], 'integration' => $integration,'user_id'=>$request['user_id'],'month'=>$request['month'],'year'=>$request['year'],'fester'=>$request['fester']]);
 			//$field_array=[];
 			//return $returnArr[] = $field_array;
 		}
@@ -209,7 +209,7 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 		return $returnArr;
 	}
 
-	public function getSageUserInvoiceData($params)
+	static function getSageUserInvoiceData($params)
 	{
 		$integration = $params['integration'];
         $month_id = $params['month_id'];
@@ -296,10 +296,10 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 				$km_charge = InvoiceFunctions::get_case_km_charge(['jugendamt_id'=>$actual_judge,'month_id'=>$month_id,'month'=>$month,'year'=>$year,'case_id'=>$case_id,'integration'=>$integration,'jugendamt_km_judge'=>$j_km_judge,'km_charge' => $km_charge]);
 
 				$handgeld = 0;
-				$retArr = InvoiceFunctions::get_invoice_entries(['integration'=>$integration,'replace_hours'=>1,'judge_id'=>$actual_judge,'month_id'=>$month_id,'case_id'=>$case_id]);
+				$retArr = InvoiceFunctions::get_invoice_entries(['integration'=>$integration,'replace_hours'=>1,'month_id'=>$month_id,'case_id'=>$case_id,'join_with_tatig' => 1,'freelancer_entries' => 1,'freelancer_user_id' => $user_id]);
 		
                 if(isset($retArr['month_hours_total'])){
-					$betrag = $retArr['month_hours_total'];
+					$betrag = ($retArr['month_hours_total'] + $retArr['month_hours_non_total']);
 				}
 				if($u_satz > 0){
 					$betrag = (($betrag)*($u_satz));
@@ -329,6 +329,7 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 				$returnArr[$arr_cnt]['customer_account'] = $vendor_account;
 				$returnArr[$arr_cnt]['case_ref_id'] = $case_ref_id;
 				$returnArr[$arr_cnt]['case_judge_id'] = $actual_judge;
+				$returnArr[$arr_cnt]['u_free_id'] = $user_id;
 				$arr_cnt++;
 				
 				$retArr1 = ExportFunctions::get_freelancer_invoice_entries(['integration'=>$integration,'replace_hours'=>1,'month_id'=>$month_id,'user_id'=>$user_id]);
@@ -354,6 +355,7 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 					$returnArr[$arr_cnt]['case_judge_id'] = $actual_judge;
 					$returnArr[$arr_cnt]['freelancer_total'] = number_format($betrag, 2, ',', '');
 					$returnArr[$arr_cnt]['freelancer_entry'] = 1;
+					$returnArr[$arr_cnt]['u_free_id'] = $user_id;
 					$arr_cnt++;
 					$freelancer_id = $user_id;
 				}

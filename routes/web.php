@@ -315,4 +315,7 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 
 	$router->options('/v1/generate_export','ExportsController@generate_export');
 	$router->post('/v1/generate_export','ExportsController@generate_export');
+
+	$router->options('/v1/freelancerlist','ExportsController@freelancerlist');
+	$router->post('/v1/freelancerlist','ExportsController@freelancerlist');
 });
