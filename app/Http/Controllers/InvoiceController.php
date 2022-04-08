@@ -668,7 +668,7 @@ class InvoiceController extends Controller
 		// lets delete the file
 		//unlink(Storage::disk('invoice_zip_path')->path("")."/jugendamtrechnungen/Mobam-Mobile-Betreuung-Bamberg-2022-01.zip");
 		//$this->rrmdir(Storage::disk('invoice_zip_path')->path("")."/jugendamtrechnungen/Mobam-Mobile-Betreuung-Bamberg-2022-01");
-		//$this->rrmdir(Storage::disk('invoice_zip_path')->path("")."/jugendamtrechnungen/");
+		///$this->rrmdir(Storage::disk('invoice_zip_path')->path("")."/jugendamtrechnungen/");
 		//exit;
 
 		/*unlink(Storage::disk('invoice_zip_path')->path("")."freie_mitarbeiter_rechnungen/Mobam-Mobile-Betreuung-Bamberg-2022-02/Rechnungen 115-Zamzam Scharian/Kräml-02-2022.pdf");
