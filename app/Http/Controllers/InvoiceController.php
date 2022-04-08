@@ -621,7 +621,7 @@ class InvoiceController extends Controller
 			if (( $file != '.' ) && ( $file != '..' ) && ( !strstr($file, '.zip'))) {
 				$full = $src . '/' . $file;
 				if ( is_dir($full) ) {
-					rrmdir($full);					
+					$this->rrmdir($full);					
 				}
 				else {
 					unlink($full);					
@@ -666,8 +666,9 @@ class InvoiceController extends Controller
 
 		
 		// lets delete the file
-		//unlink(Storage::disk('invoice_zip_path')->path("")."/freie_mitarbeiter_rechnungen/Mobam-Mobile-Betreuung-Bamberg-2022-01.zip");
-		//rmdir(Storage::disk('invoice_zip_path')->path("")."/freie_mitarbeiter_rechnungen/Mobam-Mobile-Betreuung-Bamberg-2022-01");
+		//unlink(Storage::disk('invoice_zip_path')->path("")."/jugendamtrechnungen/Mobam-Mobile-Betreuung-Bamberg-2022-01.zip");
+		//$this->rrmdir(Storage::disk('invoice_zip_path')->path("")."/jugendamtrechnungen/Mobam-Mobile-Betreuung-Bamberg-2022-01");
+		//$this->rrmdir(Storage::disk('invoice_zip_path')->path("")."/jugendamtrechnungen/");
 		//exit;
 
 		/*unlink(Storage::disk('invoice_zip_path')->path("")."freie_mitarbeiter_rechnungen/Mobam-Mobile-Betreuung-Bamberg-2022-02/Rechnungen 115-Zamzam Scharian/Kräml-02-2022.pdf");
