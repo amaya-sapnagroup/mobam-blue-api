@@ -675,7 +675,7 @@ class InvoiceController extends Controller
 		//rmdir(Storage::disk('invoice_zip_path')->path("")."/freie_mitarbeiter_rechnungen");
 		exit;*/
 
-		$month_closed = MonthClosed::get_month_closed_for_invoice_zip();
+		$month_closed = MonthClosed::get_month_closed_for_invoice_zip($params);
 		/*echo "<pre>";
 		print_r($month_closed);
 
