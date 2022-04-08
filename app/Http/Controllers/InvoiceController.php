@@ -621,7 +621,7 @@ class InvoiceController extends Controller
 			if (( $file != '.' ) && ( $file != '..' ) && ( !strstr($file, '.zip'))) {
 				$full = $src . '/' . $file;
 				if ( is_dir($full) ) {
-					rrmdir($full);					
+					$this->rrmdir($full);					
 				}
 				else {
 					unlink($full);					
@@ -666,8 +666,9 @@ class InvoiceController extends Controller
 
 		
 		// lets delete the file
-		//unlink(Storage::disk('invoice_zip_path')->path("")."/freie_mitarbeiter_rechnungen/Mobam-Mobile-Betreuung-Bamberg-2022-01.zip");
-		//rmdir(Storage::disk('invoice_zip_path')->path("")."/freie_mitarbeiter_rechnungen/Mobam-Mobile-Betreuung-Bamberg-2022-01");
+		//unlink(Storage::disk('invoice_zip_path')->path("")."/jugendamtrechnungen/Mobam-Mobile-Betreuung-Bamberg-2022-01.zip");
+		//$this->rrmdir(Storage::disk('invoice_zip_path')->path("")."/jugendamtrechnungen/Mobam-Mobile-Betreuung-Bamberg-2022-01");
+		///$this->rrmdir(Storage::disk('invoice_zip_path')->path("")."/jugendamtrechnungen/");
 		//exit;
 
 		/*unlink(Storage::disk('invoice_zip_path')->path("")."freie_mitarbeiter_rechnungen/Mobam-Mobile-Betreuung-Bamberg-2022-02/Rechnungen 115-Zamzam Scharian/Kräml-02-2022.pdf");
@@ -675,7 +676,7 @@ class InvoiceController extends Controller
 		//rmdir(Storage::disk('invoice_zip_path')->path("")."/freie_mitarbeiter_rechnungen");
 		exit;*/
 
-		$month_closed = MonthClosed::get_month_closed_for_invoice_zip();
+		$month_closed = MonthClosed::get_month_closed_for_invoice_zip($params);
 		/*echo "<pre>";
 		print_r($month_closed);
 
@@ -712,7 +713,7 @@ class InvoiceController extends Controller
 					$json_res_decode = json_decode($response->getContent());
 				
 					if ($json_res_decode->message == 'SUCCESS'){
-						MonthClosed::update_month_closed_for_invoice_zip($month_closed[$i]->id);
+						MonthClosed::update_month_closed_for_invoice_zip($month_closed[$i]->id, $params['position']);
 						echo "<br/>PDF generated for the month of ".$month_closed[$i]->month_id;
 					}else{
 						echo "<br/>PDF generation failed for the month of ".$month_closed[$i]->month_id.". Reason: ".$json_res_decode->reason;
