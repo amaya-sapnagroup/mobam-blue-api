@@ -712,7 +712,7 @@ class InvoiceController extends Controller
 					$json_res_decode = json_decode($response->getContent());
 				
 					if ($json_res_decode->message == 'SUCCESS'){
-						MonthClosed::update_month_closed_for_invoice_zip($month_closed[$i]->id);
+						MonthClosed::update_month_closed_for_invoice_zip($month_closed[$i]->id, $params['position']);
 						echo "<br/>PDF generated for the month of ".$month_closed[$i]->month_id;
 					}else{
 						echo "<br/>PDF generation failed for the month of ".$month_closed[$i]->month_id.". Reason: ".$json_res_decode->reason;
