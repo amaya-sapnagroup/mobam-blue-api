@@ -219,7 +219,7 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 		$fester = $params['fester'];
 		
 		$Query = DB::table('stammdaten as s');
-		$Query->select('s.id as case_id','s.case_name','s.asd','s.postcode', 's.km_entry', 's.co_worker_id', 's.co_worker_id2','s.case_ref_id','s.stundensatz','s.km_charge',DB::raw("SUBSTRING_INDEX(s.case_name, ' ', -1) as case_lname"),'j.id as actual_judge','j.name', 'j.address', 'j.postcode', 'j.town', 'j.id', 'j.customer_account','j.km_judge', 'a1.last_name', 'a1.first_name','a.last_name as freelname','a.id as free_id','a.first_name as freefname','a.vendor_account','a.satz',DB::raw("sum(REPLACE (e.hours, ',','.')) as sum_hours"),DB::raw("sum(REPLACE (total_hours_1, ',','.')) as sum_hours_none"),DB::raw("sum(if(REPLACE(e.hours, ',','.') > 0,e.hours,REPLACE(e.total_hours_1, ',','.'))) as month_hours"),DB::raw("sum(REPLACE(e.km, ',','.')) as month_km"));
+		$Query->select('s.id as case_id','s.case_name','s.asd','s.postcode', 's.km_entry', 's.co_worker_id', 's.co_worker_id2','s.case_ref_id','s.stundensatz','s.km_charge',DB::raw("SUBSTRING_INDEX(s.case_name, ' ', -1) as case_lname"),'j.id as actual_judge','j.name', 'j.address', 'j.postcode', 'j.town', 'j.id', 'j.customer_account','j.km_judge', 'a1.last_name', 'a1.first_name','a.bic','a.iban','a.last_name as freelname','a.id as free_id','a.first_name as freefname','a.vendor_account','a.satz',DB::raw("sum(REPLACE (e.hours, ',','.')) as sum_hours"),DB::raw("sum(REPLACE (total_hours_1, ',','.')) as sum_hours_none"),DB::raw("sum(if(REPLACE(e.hours, ',','.') > 0,e.hours,REPLACE(e.total_hours_1, ',','.'))) as month_hours"),DB::raw("sum(REPLACE(e.km, ',','.')) as month_km"));
 		$Query->join('entries as e','s.id','=','e.case_id');
 		$Query->leftJoin('users as a','a.id', '=', 'e.user_id');
 		$Query->leftJoin('users as a1','a1.id', '=', 's.social_worker_id');
@@ -255,6 +255,8 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 				$freefname = $case_data[$i]->freefname;
 				$freelname = $case_data[$i]->freelname;
 				$vendor_account = $case_data[$i]->vendor_account;
+				$bic = $case_data[$i]->bic;
+				$iban = $case_data[$i]->iban;
 				$satz = $case_data[$i]->satz;
 				$free_id = $case_data[$i]->free_id;
 				$user_id = $free_id;
@@ -330,6 +332,8 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 				$returnArr[$arr_cnt]['case_ref_id'] = $case_ref_id;
 				$returnArr[$arr_cnt]['case_judge_id'] = $actual_judge;
 				$returnArr[$arr_cnt]['u_free_id'] = $user_id;
+				$returnArr[$arr_cnt]['bic'] = $bic;
+				$returnArr[$arr_cnt]['iban'] = $iban;
 				$arr_cnt++;
 				
 				$retArr1 = ExportFunctions::get_freelancer_invoice_entries(['integration'=>$integration,'replace_hours'=>1,'month_id'=>$month_id,'user_id'=>$user_id]);
@@ -356,6 +360,8 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 					$returnArr[$arr_cnt]['freelancer_total'] = number_format($betrag, 2, ',', '');
 					$returnArr[$arr_cnt]['freelancer_entry'] = 1;
 					$returnArr[$arr_cnt]['u_free_id'] = $user_id;
+					$returnArr[$arr_cnt]['bic'] = $bic;
+					$returnArr[$arr_cnt]['iban'] = $iban;
 					$arr_cnt++;
 					$freelancer_id = $user_id;
 				}

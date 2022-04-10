@@ -11,6 +11,8 @@ use App\Models\InvoiceNumber;
 use App\CustomClass\InvoiceFunctions;
 use App\Exports\AgendaExport;
 use Maatwebsite\Excel\Facades\Excel;
+use Carbon\Carbon;
+use ZipArchive;
 
 
 class ExportsController extends Controller
@@ -172,7 +174,7 @@ class ExportsController extends Controller
 		return response(['message' => 'SUCCESS', 'path' => $filename ], 200);
 	}
 
-	public function download_csv(Request $request)
+	public function download_file(Request $request)
 	{
 		if (!$request->file) return null;
 
@@ -202,6 +204,225 @@ class ExportsController extends Controller
 			);
 		}
 		return response()->json($user_field_array);
+	}
+
+	public function generateXML(Request $request){
+
+		$filename = "exports/export.xml";
+		$integration = (isset($request['integration'])) ? $request['integration'] : 0;
+		list($curMnt, $curYre) = explode("-", $request['month_year']);
+		$field_array = AgendaExport::getSageUserInvoiceData(['month_id' => $request['month_year'], 'integration' => $integration,'user_id'=>$request['user_id'],'month'=>$curMnt,'year'=>$curYre,'fester'=>1]);
+		
+		$controlSum= 0;
+		$totTransactions= 0;
+		foreach($field_array as $f=>$value){
+			
+			$controlSum += ((float) str_replace(",",".",$value['invoice_months_hrs_sum']) + (float) str_replace(",",".",$value['invoice_km_dist_sum']));
+			$totTransactions += 1;
+		}
+
+
+		$xml = new \DOMDocument('1.0','UTF-8');
+		$xml_main = $xml->createElement("Document");
+		$xml_main->setAttribute( "xmlns", "urn:iso:std:iso:20022:tech:xsd:pain.001.003.03" );
+		$xml_main->setAttribute( "xmlns:xsi", "http://www.w3.org/2001/XMLSchema-instance" );
+		$xml_main->setAttribute( "xsi:schemaLocation","urn:iso:std:iso:20022:tech:xsd:pain.001.003.03 pain.001.003.03.xsd" );
+
+		$xml_main1 = $xml->createElement("CstmrCdtTrfInitn");
+		$xml_main->appendChild( $xml_main1 );
+
+		$xml_main2 = $xml->createElement("GrpHdr");
+		$xml_main1->appendChild( $xml_main2 );
+
+		$xml_main3 = $xml->createElement( "MsgId" );
+		$xml_main3->appendChild($xml->createTextNode( time() ));
+		$xml_main2->appendChild($xml_main3);
+
+		$startDateText = Carbon::now();
+		
+		$xml_main4 = $xml->createElement( "CreDtTm" );
+		$xml_main4->appendChild($xml->createTextNode( $startDateText ));
+		$xml_main2->appendChild($xml_main4);
+
+		$xml_main5 = $xml->createElement( "NbOfTxs" );
+		$xml_main5->appendChild($xml->createTextNode( $totTransactions ));
+		$xml_main2->appendChild($xml_main5);
+
+		$xml_main6 = $xml->createElement( "CtrlSum" );
+		$xml_main6->appendChild($xml->createTextNode( InvoiceFunctions::format_number($controlSum) ));
+		$xml_main2->appendChild($xml_main6);
+
+		$xml_main6 = $xml->createElement( "InitgPty" );
+		$xml_main2->appendChild($xml_main6);
+
+		$xml_main7 = $xml->createElement( "Nm" );
+		$xml_main7->appendChild($xml->createTextNode( "MOBAM MOBILE BETREU." ));
+		$xml_main6->appendChild($xml_main7);
+
+		$xml_main8 = $xml->createElement( "PmtInf" );
+		$xml_main1->appendChild($xml_main8);
+
+		$xml_main9 = $xml->createElement( "PmtInfId" );
+		$xml_main9->appendChild($xml->createTextNode( "609180502" ));
+		$xml_main8->appendChild($xml_main9);
+
+		$xml_main10 = $xml->createElement( "PmtMtd" );
+		$xml_main10->appendChild($xml->createTextNode( "TRF" ));
+		$xml_main8->appendChild($xml_main10);
+
+		// $xml_main11 = $xml->createElement( "PmtMtd" );
+		// $xml_main11->appendChild($xml->createTextNode( "TRF" ));
+		// $xml_main8->appendChild($xml_main11);
+
+		$xml_main12 = $xml->createElement( "BtchBookg" );
+		$xml_main12->appendChild($xml->createTextNode( "true" ));
+		$xml_main8->appendChild($xml_main12);
+
+		$xml_main13 = $xml->createElement( "NbOfTxs" );
+		$xml_main13->appendChild($xml->createTextNode( $totTransactions ));
+		$xml_main8->appendChild($xml_main13);
+
+		$xml_main14 = $xml->createElement( "CtrlSum" );
+		$xml_main14->appendChild($xml->createTextNode( $controlSum ));
+		$xml_main8->appendChild($xml_main14);
+
+		$xml_main15 = $xml->createElement( "PmtTpInf" );
+		$xml_main8->appendChild($xml_main15);
+
+		$xml_main16 = $xml->createElement( "InstrPrty" );
+		$xml_main16->appendChild($xml->createTextNode( "NORM" ));
+		$xml_main15->appendChild($xml_main16);
+
+		$xml_main17 = $xml->createElement( "SvcLvl" );
+		$xml_main15->appendChild($xml_main17);
+
+		$xml_main18 = $xml->createElement( "Cd" );
+		$xml_main18->appendChild($xml->createTextNode( "SEPA" ));
+		$xml_main17->appendChild($xml_main18);
+
+		$xml_main19 = $xml->createElement( "ReqdExctnDt" );
+		$xml_main19->appendChild($xml->createTextNode( "1999-01-01" ));
+		$xml_main8->appendChild($xml_main19);
+
+		$xml_main20 = $xml->createElement( "Dbtr" );
+		$xml_main8->appendChild($xml_main20);
+
+		$xml_main21 = $xml->createElement( "Nm" );
+		$xml_main21->appendChild($xml->createTextNode( "MOBAM MOBILE BETREU." ));
+		$xml_main20->appendChild($xml_main21);
+
+		$xml_main22 = $xml->createElement( "PstlAdr" );
+		$xml_main20->appendChild($xml_main22);
+
+		$xml_main23 = $xml->createElement( "AdrLine" );
+		$xml_main23->appendChild($xml->createTextNode( "BAMBERGER STR 8" ));
+		$xml_main22->appendChild($xml_main23);
+
+		$xml_main24 = $xml->createElement( "AdrLine" );
+		$xml_main24->appendChild($xml->createTextNode( "BAMBERG 96049" ));
+		$xml_main22->appendChild($xml_main24);
+
+		$xml_main25 = $xml->createElement( "DbtrAcct" );
+		$xml_main8->appendChild($xml_main25);
+
+		$xml_main26 = $xml->createElement( "Id" );
+		$xml_main25->appendChild($xml_main26);
+
+		$xml_main27 = $xml->createElement( "IBAN" );
+		$xml_main27->appendChild($xml->createTextNode( "DE92773200720329842150" ));
+		$xml_main26->appendChild($xml_main27);
+
+		$xml_main28 = $xml->createElement( "DbtrAgt" );
+		$xml_main8->appendChild($xml_main28);
+
+		$xml_main29 = $xml->createElement( "FinInstnId" );
+		$xml_main28->appendChild($xml_main29);
+
+		$xml_main30 = $xml->createElement( "BIC" );
+		$xml_main30->appendChild($xml->createTextNode( "HYVEDEMM412" ));
+		$xml_main29->appendChild($xml_main30);	
+		$controlSum = 0;
+		foreach($field_array as $f=>$value){
+			$controlSum = ((float) str_replace(",",".",$value['invoice_months_hrs_sum']) + (float) str_replace(",",".",$value['invoice_km_dist_sum']));
+			$freelancer_entry = (isset($value['freelancer_entry']))?$value['freelancer_entry']:0;
+
+			if($freelancer_entry == 1){
+				$case_ref = "Verwendung: Team ".$curMnt.$curYre;
+			}else{
+				$case_ref = "Verwendung: ".$value['case_ref_id']." ".$curMnt.$curYre;
+			}
+
+			if($controlSum != 0)
+			{
+				$xml_main31 = $xml->createElement( "CdtTrfTxInf" );
+				$xml_main8->appendChild($xml_main31);
+
+				$xml_main32 = $xml->createElement( "PmtId" );
+				$xml_main31->appendChild($xml_main32);
+
+				$xml_main33 = $xml->createElement( "EndToEndId" );
+				$xml_main33->appendChild($xml->createTextNode( "NOTPROVIDED" ));
+				$xml_main32->appendChild($xml_main33);
+
+				$xml_main34 = $xml->createElement( "Amt" );
+				$xml_main31->appendChild($xml_main34);
+
+				$xml_main35 = $xml->createElement( "InstdAmt" );
+				$xml_main35->setAttribute( "Ccy", "EUR" );
+				$xml_main35->appendChild($xml->createTextNode( InvoiceFunctions::format_number($controlSum)));
+				$xml_main34->appendChild($xml_main35);
+
+				$xml_main36 = $xml->createElement( "CdtrAgt" );
+				$xml_main31->appendChild($xml_main36);
+
+				$xml_main37 = $xml->createElement( "FinInstnId" );
+				$xml_main36->appendChild($xml_main37);
+
+				$xml_main38 = $xml->createElement( "BIC" );
+				$xml_main38->appendChild($xml->createTextNode( $value['bic'] ));
+				$xml_main37->appendChild($xml_main38);
+				
+				$xml_main39 = $xml->createElement( "Cdtr" );
+				$xml_main31->appendChild($xml_main39);
+
+				$xml_main40 = $xml->createElement( "Nm" );
+				$xml_main40->appendChild($xml->createTextNode( $value['u_firstname']." ".$value['u_lastname']) );
+				$xml_main39->appendChild($xml_main40);
+
+				$xml_main41 = $xml->createElement( "CdtrAcct" );
+				$xml_main31->appendChild($xml_main41);
+
+				$xml_main42 = $xml->createElement( "Id" );
+				$xml_main41->appendChild($xml_main42);
+			
+				$xml_main43 = $xml->createElement( "IBAN" );
+				$xml_main43->appendChild($xml->createTextNode( $value['iban'] ));
+				$xml_main42->appendChild($xml_main43);
+		
+				$xml_main44 = $xml->createElement( "RmtInf" );
+				$xml_main31->appendChild($xml_main44);
+				
+				$xml_main45 = $xml->createElement( "Ustrd" );
+				$xml_main45->appendChild($xml->createTextNode( $case_ref ));
+				$xml_main44->appendChild($xml_main45);
+			}
+		}
+		$xml->appendChild( $xml_main );
+
+
+		$filepath = storage_path().'/app/';
+
+		$xml->save($filepath.$filename);
+
+		$zip = new ZipArchive;
+        $fileName = $filepath.'bankingexport.zip';
+		if ($zip->open($fileName, ZipArchive::CREATE) === TRUE)
+        {
+            $relativeNameInZipFile = basename($filepath.$filename);
+            $zip->addFile($filepath.$filename, $relativeNameInZipFile);
+        }
+		$zip->close();
+		return response(['message' => 'SUCCESS', 'path' => 'bankingexport.zip' ], 200);
 	}
 
 }   

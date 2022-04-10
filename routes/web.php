@@ -315,10 +315,12 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	$router->options('/v1/invoice_freelancer_pdf_generate','InvoiceController@freelancer_pdf_generate');
 	$router->post('/v1/invoice_freelancer_pdf_generate','InvoiceController@freelancer_pdf_generate');
 	
-
 	$router->options('/v1/generate_export','ExportsController@generate_export');
 	$router->post('/v1/generate_export','ExportsController@generate_export');
 
 	$router->options('/v1/freelancerlist','ExportsController@freelancerlist');
 	$router->post('/v1/freelancerlist','ExportsController@freelancerlist');
+
+	$router->options('/v1/generateXML','ExportsController@generateXML');
+	$router->post('/v1/generateXML','ExportsController@generateXML');
 });
