@@ -28,7 +28,7 @@ class CreateMonthClosed extends Migration
             $table->string('archive_name_freelencer');
             $table->dateTime('dateTime_freelencer')->nullable();
             $table->tinyInteger('team_meeting_closed');
-
+            $table->string('month_id')->nullable()->index();
             $table->softDeletes();
             $table->tinyInteger('status')->default(1)->comment('1-Active,0-Inactive,2-Deleted');
             $table->bigInteger('created_by')->default(0)->index();

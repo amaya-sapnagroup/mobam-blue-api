@@ -13,14 +13,17 @@ use App\CustomClass\GenerateInvoicePdf;
 use App\CustomClass\InvoiceFunctions;
 use App\CustomClass\InvoiceFreelancerFunctions;
 use App\Models\InvoiceNumber;
+use App\Models\MonthClosed;
 use Illuminate\Http\File;
+use ZipArchive;
+
 
 class InvoiceController extends Controller
 {
 	
 
 	private $fpdf;	
-	private $log_sqls = true;
+	private $log_sqls = false;
 	//private $apply_new_invoice_layout_to = array(19);  # When its "Landratsamt Haßberge Jugendamt"
 	//private $show_second_page_only_to = array(19); # When its "Landratsamt Haßberge Jugendamt" show only second page.
 
@@ -405,8 +408,18 @@ class InvoiceController extends Controller
 						if ($glacier_store == 1){
 							$generated_file = $this->fpdf->Output('S');
 							$second_page_name = ($second_page == 1)? "page2_" : "";
-							$filename = "jugendamtrechnungen/Mobam-Mobile-Betreuung-Bamberg-".$params['year']."-".$params['month']."/jugendamtrechnungen ".$params['invoice_number']."-".InvoiceFunctions::replace_chars($case_data[$i]->case_name)."-".$month_id.'.pdf';
-							Storage::disk('invoice_zip_path')->put($filename, $generated_file);
+							$file_name = "jugendamtrechnungen ".$params['invoice_number']."-".InvoiceFunctions::replace_chars($case_data[$i]->case_name)."-".$month_id.".pdf";
+							$file_folder = "jugendamtrechnungen/Mobam-Mobile-Betreuung-Bamberg-".$params['year']."-".$params['month'];
+							$file_path = $file_folder."/".$file_name;
+							Storage::disk('invoice_zip_path')->put($file_path, $generated_file);
+
+							$zip = new ZipArchive;
+							$Zipfilename = Storage::disk('invoice_zip_path')->path("").$file_folder.".zip";
+							if ($zip->open($Zipfilename, ZipArchive::CREATE)!==TRUE) {
+								exit("cannot open <$Zipfilename>\n");
+							}
+							$zip->addFile(Storage::disk('invoice_zip_path')->path("").$file_path, $file_name);
+
 						}
 					}
 				}
@@ -417,7 +430,13 @@ class InvoiceController extends Controller
 						$this->fpdf->AddPage("P", 'A4');					
 					}
 				}
-			}			
+			}	
+			
+			if ($glacier_store == 1){
+				$zip->close();
+				$src= Storage::disk('invoice_zip_path')->path($file_folder);
+				$dir = $this->rrmdir($src);				
+			}
 			
 			if ($glacier_store == 0){
 				$generated_file = $this->fpdf->Output('S');
@@ -426,6 +445,8 @@ class InvoiceController extends Controller
 				Storage::disk('local')->put($filename, $generated_file);
 				//Storage::putFileAs('invs', $generated_file ,"invoice_".time().'.pdf');
 				return response(['message' => 'SUCCESS', 'path' => $filename, 'invoice_number' => $params['invoice_number'] , 'month_id' => $month_id ,'second_page' => $second_page ], 200);
+			}else{
+				return response(['message' => 'SUCCESS', 'path' => $file_folder], 200);
 			}
 		}else{
 			return response(['message' => 'FAILURE', 'reason' =>'Empty case data'  ], 201);
@@ -448,6 +469,7 @@ class InvoiceController extends Controller
 	 */
 	public function freelancer_pdf_generate(Request $request)
 	{
+		
 		$year = $month = 0;
 		$integration = (isset($request->integration)) ? $request->integration : false;
 		if (isset($request->month_2_id)){
@@ -459,14 +481,16 @@ class InvoiceController extends Controller
 		$month_id =  $request->month_2_id;
 		$user_id = ($request->user_id == '') ? 0 : $request->user_id;
 		$user_id = ($request->user_id != 'Alle')? $user_id : 0;
+		$glacier_store = ((isset($request->glacier_store)) && ($request->glacier_store == 1))? 1 : 0;
 		
 		// lets gets all the invoice data for freelancers. Entries for this user in diff cases is fetched.
 		$invoice_data = InvoiceFreelancerFunctions::freelancer_invoice_data(array('user_id' => $user_id , 'month' => $month,'year' => $year,'month_id' => $month_id , 'integration' => $integration));
+		
 		if ($this->log_sqls) Log::info((DB::getQueryLog()));
-
+		
 		//return $invoice_data;
 
-		if ($this->log_sqls) Log::info((DB::getQueryLog()));
+		
 
 		if ((isset($invoice_data)) && (isset($invoice_data['case_data']))  && count($invoice_data['case_data']) ){
 
@@ -474,17 +498,41 @@ class InvoiceController extends Controller
 				Storage::deleteDirectory('invoices');			
 			}
 
-			$this->fpdf = new GeneratePdfFreelancer("P","mm","A4");
-			$this->fpdf->setShowHeaderRow(true);
-			$this->fpdf->setShowLogo(true);
-			$this->fpdf->SetLeftMargin(15);
-			$this->fpdf->SetTopMargin(5);
-			$this->fpdf->AddPage("P", 'A4');
+			if ($glacier_store == 0)
+			{
+				$this->fpdf = new GeneratePdfFreelancer("P","mm","A4");
+				$this->fpdf->setShowHeaderRow(true);
+				$this->fpdf->setShowLogo(true);
+				$this->fpdf->SetLeftMargin(15);
+				$this->fpdf->SetTopMargin(5);
+				$this->fpdf->AddPage("P", 'A4');
+			}
 			$total_Cases = count($invoice_data['case_data']);
 				
-			
+			$previous_free_id = 0;
+			$file_folder = "";
 			for ($i=0; $i  < count($invoice_data['case_data']); $i++){
-		
+				
+				if ($glacier_store == 1)
+				{
+					if ( ( $previous_free_id == 0 ) || ($previous_free_id !=  $invoice_data['case_data'][$i]->freelancer_id)){
+						$this->fpdf = new GeneratePdfFreelancer("P","mm","A4");
+						$this->fpdf->setShowHeaderRow(true);
+						$this->fpdf->setShowLogo(true);
+						$this->fpdf->SetLeftMargin(15);
+						$this->fpdf->SetTopMargin(5);
+						$this->fpdf->AddPage("P", 'A4');
+					}
+					
+
+					if (($previous_free_id > 0) && ($i < ($total_Cases-1))){
+						$this->fpdf->AddPage("P", 'A4');					
+					}
+				}
+
+				
+				
+
 				$params['case_data'] = $invoice_data['case_data'][$i];
 				$params['month'] = $month;
 				$params['year'] = $year;
@@ -501,43 +549,187 @@ class InvoiceController extends Controller
 				}
 				
 
-				if ($i < ($total_Cases-1)){
-					$this->fpdf->AddPage("P", 'A4');					
+				if (($glacier_store == 1)  && ( (isset($invoice_data['case_data'][$i+1]->freelancer_id)) && ($invoice_data['case_data'][$i+1]->freelancer_id != $invoice_data['case_data'][$i]->freelancer_id)) ){
+
+					// if the next id exists and its same as current then we add to same pdf
+					if ((isset($invoice_data['case_data'][$i+1]->freelancer_id)) && ($invoice_data['case_data'][$i+1]->freelancer_id > 0) && ($invoice_data['case_data'][$i]->freelancer_id == $invoice_data['case_data'][$i+1]->freelancer_id)){
+						// we add to same pdf
+						if ($i < ($total_Cases-1)){
+							$this->fpdf->AddPage("P", 'A4');					
+						}
+					}else{
+						$generated_file = $this->fpdf->Output('S');
+					
+						$file_name = "Rechnungen ".$invoice_data['case_data'][$i]->freelancer_id."-".InvoiceFunctions::replace_chars($invoice_data['case_data'][$i]->case_name)."-".$month_id.".pdf";
+						$file_folder = "freie_mitarbeiter_rechnungen/Mobam-Mobile-Betreuung-Bamberg-".$params['year']."-".$params['month'];
+						$file_path = $file_folder."/".$file_name;
+						Storage::disk('invoice_zip_path')->put($file_path, $generated_file);
+	
+						$zip = new ZipArchive;
+						$Zipfilename = Storage::disk('invoice_zip_path')->path("").$file_folder.".zip";
+						if ($zip->open($Zipfilename, ZipArchive::CREATE)!==TRUE) {
+							exit("cannot open <$Zipfilename>\n");
+						}
+						$zip->addFile(Storage::disk('invoice_zip_path')->path("").$file_path, $file_name);
+					}
+
+					
+
 				}
 
+
+				if (($glacier_store == 0)  )
+				{
+					if ($i < ($total_Cases-1)){
+						$this->fpdf->AddPage("P", 'A4');					
+					}
+				}
+				
+				$previous_free_id = $invoice_data['case_data'][$i]->freelancer_id;
+
+				
 		
 			}
 
-			$generated_file = $this->fpdf->Output('S');
-			$filename = "invoices/invoice_".time().'.pdf';
-			Storage::disk('local')->put($filename, $generated_file);			
-		   	return response(['message' => 'SUCCESS', 'path' => $filename, 'month_id' => $month_id  ], 200);
+			if (($glacier_store == 1) && (isset($zip))){
+				$zip->close();
+				$src= Storage::disk('invoice_zip_path')->path($file_folder);
+				$dir = $this->rrmdir($src);				
+			}
+
+
+			if ($glacier_store == 0){
+				$generated_file = $this->fpdf->Output('S');
+				$filename = "invoices/invoice_".time().'.pdf';
+				Storage::disk('local')->put($filename, $generated_file);			
+				return response(['message' => 'SUCCESS', 'path' => $filename, 'month_id' => $month_id  ], 200);
+			}else{
+				return response(['message' => 'SUCCESS', 'path' => $file_folder], 200);
+			}
 		}else{
 			return response(['message' => 'FAILURE', 'reason' =>'Empty case data'  ], 201);
 		}
 
-		return $invoice_entries;
+		//return $invoice_entries;
 
 		
 	}
 
-	/** storing of Normal Integration invoices */
-	public function store_glacier()
+	function rrmdir($src) {
+		$dir = opendir($src);
+		while(false !== ( $file = readdir($dir)) ) {
+			if (( $file != '.' ) && ( $file != '..' ) && ( !strstr($file, '.zip'))) {
+				$full = $src . '/' . $file;
+				if ( is_dir($full) ) {
+					$this->rrmdir($full);					
+				}
+				else {
+					unlink($full);					
+				}
+			}
+		}
+		closedir($dir);
+		rmdir($src);		
+	}
+
+	public function store_glacier_integration_normal()
 	{
-	
-		$request = new Request([
-			'integration' => 1,
-			'month_id' => '01-2022',
-			'case_id' => 0,
-			'the_judge_id' => 0,
-			'sort_by' => 1,
-			'secondPage' => 0,
-			'position' => 1,
-			'glacier_store' => 1
-		]);
-		$response = $this->pdf_generate($request);
-		echo "Done!!";
-		//echo print_r(json_decode($response->getContent()),1);
+		$this->store_glacier(array('integration' => 1 , 'position' => 1));
+	}
+
+	public function store_glacier_integration_freelancer()
+	{
+		$this->store_glacier(array('integration' => 1 , 'position' => 2));
+	}
+
+	public function store_glacier_mobam_normal()
+	{
+		$this->store_glacier(array('integration' => 0 , 'position' => 1));
+	}
+
+	public function store_glacier_mobam_freelancer()
+	{
+		$this->store_glacier(array('integration' => 0 , 'position' => 2));
+	}
+
+	/** storing of Normal Integration invoices */
+	public function store_glacier($params)
+	{
+
+
+
+		/*$file_folder = "freie_mitarbeiter_rechnungen/Mobam-Mobile-Betreuung-Bamberg-2022-01";
+		echo $src= Storage::disk('invoice_zip_path')->path($file_folder);
+		$dir = $this->rrmdir($src);
+		exit;*/
+
+
+		
+		// lets delete the file
+		//unlink(Storage::disk('invoice_zip_path')->path("")."/jugendamtrechnungen/Mobam-Mobile-Betreuung-Bamberg-2022-01.zip");
+		//$this->rrmdir(Storage::disk('invoice_zip_path')->path("")."/jugendamtrechnungen/Mobam-Mobile-Betreuung-Bamberg-2022-01");
+		///$this->rrmdir(Storage::disk('invoice_zip_path')->path("")."/jugendamtrechnungen/");
+		//exit;
+
+		/*unlink(Storage::disk('invoice_zip_path')->path("")."freie_mitarbeiter_rechnungen/Mobam-Mobile-Betreuung-Bamberg-2022-02/Rechnungen 115-Zamzam Scharian/Kräml-02-2022.pdf");
+		//rmdir(Storage::disk('invoice_zip_path')->path("")."/freie_mitarbeiter_rechnungen/Mobam-Mobile-Betreuung-Bamberg-2022-02/Rechnungen 115-Zamzam Scharian");
+		//rmdir(Storage::disk('invoice_zip_path')->path("")."/freie_mitarbeiter_rechnungen");
+		exit;*/
+
+		$month_closed = MonthClosed::get_month_closed_for_invoice_zip($params);
+		/*echo "<pre>";
+		print_r($month_closed);
+
+		exit;*/
+
+		if ((isset($month_closed)) && (is_object($month_closed)) && count($month_closed) ){
+			for ($i=0; $i  < count($month_closed); $i++){
+				
+				if ($params['position'] == 1){
+					$request = new Request([
+						'integration' => $params['integration'],
+						'month_id' => $month_closed[$i]->month_id,
+						'case_id' => 0,
+						'the_judge_id' => 0,
+						'sort_by' => 1,
+						'secondPage' => 0,
+						'position' => $params['position'], // normal invoice
+						'glacier_store' => 1
+					]);
+					$response = $this->pdf_generate($request);
+				}else{
+					
+					$request = new Request([
+						'integration' => $params['integration'],
+						'month_2_id' => $month_closed[$i]->month_id,
+						'user_id' => 0,
+						'position' => $params['position'], // normal invoice
+						'glacier_store' => 1
+					]);
+					$response = $this->freelancer_pdf_generate($request);
+				}
+				
+				if ($response){
+					$json_res_decode = json_decode($response->getContent());
+				
+					if ($json_res_decode->message == 'SUCCESS'){
+						MonthClosed::update_month_closed_for_invoice_zip($month_closed[$i]->id, $params['position']);
+						echo "<br/>PDF generated for the month of ".$month_closed[$i]->month_id;
+					}else{
+						echo "<br/>PDF generation failed for the month of ".$month_closed[$i]->month_id.". Reason: ".$json_res_decode->reason;
+					}
+				}
+
+				//echo "<pre>";
+				//print_r($response);
+				
+				
+			}
+			echo "<br/>Done!!";
+		}else{
+			echo "No months to generate invoices for.";
+		}
+
 	}
 	
 }
