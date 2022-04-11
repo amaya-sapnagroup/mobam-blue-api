@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use App\CustomClass\ExportFunctions;
 use App\Models\InvoiceNumber;
 use App\CustomClass\InvoiceFunctions;
+use App\CustomClass\InvoiceFreelancerFunctions;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\FromArray;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
@@ -289,13 +290,13 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 					$j_town = $case_data[$i]->town;	
 					$j_km_judge = $case_data[$i]->km_judge;
 				}
-				
-				$user_rate = ExportFunctions::get_user_satz(['month_id'=>$month_id,'user_id'=>$user_id,'integration'=>$integration,'user_satz' => $satz]);
+
+				$user_rate =  InvoiceFreelancerFunctions::get_hourly_rate(["user_id" => $user_id, "month" => $month, "year" => $year] );
 				if(isset($user_rate['rate'])){
                     $u_satz = str_replace(",", ".", $user_rate['rate']);
                 }
-
-				$km_charge = InvoiceFunctions::get_case_km_charge(['jugendamt_id'=>$actual_judge,'month_id'=>$month_id,'month'=>$month,'year'=>$year,'case_id'=>$case_id,'integration'=>$integration,'jugendamt_km_judge'=>$j_km_judge,'km_charge' => $km_charge]);
+			
+				$km_charge = InvoiceFreelancerFunctions::get_case_km_charge(array( 'case_km_charge' => $km_charge  ));
 
 				$handgeld = 0;
 				$retArr = InvoiceFunctions::get_invoice_entries(['integration'=>$integration,'replace_hours'=>1,'month_id'=>$month_id,'case_id'=>$case_id,'join_with_tatig' => 1,'freelancer_entries' => 1,'freelancer_user_id' => $user_id]);
@@ -308,7 +309,7 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 				}
 
 				if(isset($retArr['month_km_total'])){
-					$total_km = $retArr['month_km_total'];
+					$total_km = ($retArr['month_km_total'] + $retArr['month_km_non_total']);
 				}
 				if($km_charge > 0){
 					$total_km = (($total_km)*($km_charge));

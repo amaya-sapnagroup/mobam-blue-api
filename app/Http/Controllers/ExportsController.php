@@ -196,11 +196,17 @@ class ExportsController extends Controller
 		$total_amt= 0;
 		foreach($field_array as $f=>$value){
 			
-			$total_amt += ((float) str_replace(",",".",$value['invoice_months_hrs_sum']) + (float) str_replace(",",".",$value['invoice_km_dist_sum']));
+			$freelancer_entry = (isset($value['freelancer_entry']))?$value['freelancer_entry']:0;
+
+			if($freelancer_entry == 1){
+				$total_amt += ((float) str_replace(",",".",$value['freelancer_total']));
+			}else{
+				$total_amt += ((float) str_replace(",",".",$value['invoice_months_hrs_sum']) + (float) str_replace(",",".",$value['invoice_km_dist_sum']));
+			}
 
 			$user_field_array[$value['u_free_id']] = array(
 				"user_name"=>$value['u_firstname']." ".$value['u_lastname'],
-				"user_total"=>InvoiceFunctions::format_number($total_amt),
+				"user_total"=>InvoiceFunctions::format_number($total_amt)
 			);
 		}
 		return response()->json($user_field_array);
@@ -217,7 +223,13 @@ class ExportsController extends Controller
 		$totTransactions= 0;
 		foreach($field_array as $f=>$value){
 			
-			$controlSum += ((float) str_replace(",",".",$value['invoice_months_hrs_sum']) + (float) str_replace(",",".",$value['invoice_km_dist_sum']));
+			$freelancer_entry = (isset($value['freelancer_entry']))?$value['freelancer_entry']:0;
+
+			if($freelancer_entry == 1){
+				$controlSum += ((float) str_replace(",",".",$value['freelancer_total']));
+			}else{
+				$controlSum += ((float) str_replace(",",".",$value['invoice_months_hrs_sum']) + (float) str_replace(",",".",$value['invoice_km_dist_sum']));
+			}
 			$totTransactions += 1;
 		}
 
@@ -343,12 +355,14 @@ class ExportsController extends Controller
 		$xml_main29->appendChild($xml_main30);	
 		$controlSum = 0;
 		foreach($field_array as $f=>$value){
-			$controlSum = ((float) str_replace(",",".",$value['invoice_months_hrs_sum']) + (float) str_replace(",",".",$value['invoice_km_dist_sum']));
+			
 			$freelancer_entry = (isset($value['freelancer_entry']))?$value['freelancer_entry']:0;
 
 			if($freelancer_entry == 1){
+				$controlSum = (float) str_replace(",",".",$value['freelancer_total']);
 				$case_ref = "Verwendung: Team ".$curMnt.$curYre;
 			}else{
+				$controlSum = ((float) str_replace(",",".",$value['invoice_months_hrs_sum']) + (float) str_replace(",",".",$value['invoice_km_dist_sum']));
 				$case_ref = "Verwendung: ".$value['case_ref_id']." ".$curMnt.$curYre;
 			}
 
