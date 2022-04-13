@@ -81,15 +81,16 @@ class ExportsController extends Controller
 		$Query->where('e.user_id','>',0);
 		$Query->where('s.mod_check','=',(($integration) ? 1 : 0));				
 		$Query->where('e.month_year','=',$request['month_year']);
-		$Query->groupBy('a.id');	
-		$Query->orderBy(DB::raw("concat(a.first_name, ' ',a.last_name)"));
+		//$Query->groupBy('a.id');	
+		$Query->orderBy('name');
+		//$data_array = $Query->distinct()->get();
 		$data_array	= $Query->get();
         $dropdown_data	=	array();
-		foreach($data_array as $k1=>$data)
-		{
-			$dropdown_data[$data->id]	=	$data->name;	
+		if ($data_array && (count($data_array) >0) ){
+			foreach ($data_array as $k=>$user_data){
+				$dropdown_data[] = ['label' => $user_data->name, 'value' => $user_data->id ];
+			}
 		}
-		
 		return $dropdown_data;
     }
 
@@ -196,6 +197,9 @@ class ExportsController extends Controller
 		$total_amt= 0;
 		foreach($field_array as $f=>$value){
 			
+			if (!array_key_exists($value['u_free_id'], $user_field_array)) {
+				$total_amt= 0;
+			}
 			$freelancer_entry = (isset($value['freelancer_entry']))?$value['freelancer_entry']:0;
 
 			if($freelancer_entry == 1){

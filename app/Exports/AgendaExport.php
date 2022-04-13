@@ -98,6 +98,7 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 		$jugId = $params['jugId'];
 		$month = $params['month'];
 		$year = $params['year'];
+		$jugId = ((isset($params['jugId'])) && ($params['jugId'] > 0)) ? $params['jugId'] : 0;
 		
 		$Query = DB::table('stammdaten as s');
 		$Query->select('s.id as case_id','s.case_name','s.asd','s.postcode', 's.km_entry', 's.co_worker_id', 's.co_worker_id2','s.case_ref_id','s.stundensatz','s.km_charge',DB::raw("SUBSTRING_INDEX(s.case_name, ' ', -1) as case_lname"),'j.id as actual_judge','j.name', 'j.address', 'j.postcode', 'j.town', 'j.id', 'j.customer_account','j.satz','j.km_judge','a.last_name', 'a.first_name',DB::raw("sum(REPLACE (e.hours, ',','.')) as sum_hours"),DB::raw("sum(REPLACE (total_hours_1, ',','.')) as sum_hours_none"),DB::raw("sum(if(REPLACE(e.hours, ',','.') > 0,e.hours,REPLACE(e.total_hours_1, ',','.'))) as month_hours"),DB::raw("sum(REPLACE(e.km, ',','.')) as month_km"));
@@ -218,6 +219,7 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 		$month = $params['month'];
 		$year = $params['year'];
 		$fester = $params['fester'];
+		$user_id = ((isset($params['user_id'])) && ($params['user_id'] > 0)) ? $params['user_id'] : 0;
 		
 		$Query = DB::table('stammdaten as s');
 		$Query->select('s.id as case_id','s.case_name','s.asd','s.postcode', 's.km_entry', 's.co_worker_id', 's.co_worker_id2','s.case_ref_id','s.stundensatz','s.km_charge',DB::raw("SUBSTRING_INDEX(s.case_name, ' ', -1) as case_lname"),'j.id as actual_judge','j.name', 'j.address', 'j.postcode', 'j.town', 'j.id', 'j.customer_account','j.km_judge', 'a1.last_name', 'a1.first_name','a.bic','a.iban','a.last_name as freelname','a.id as free_id','a.first_name as freefname','a.vendor_account','a.satz',DB::raw("sum(REPLACE (e.hours, ',','.')) as sum_hours"),DB::raw("sum(REPLACE (total_hours_1, ',','.')) as sum_hours_none"),DB::raw("sum(if(REPLACE(e.hours, ',','.') > 0,e.hours,REPLACE(e.total_hours_1, ',','.'))) as month_hours"),DB::raw("sum(REPLACE(e.km, ',','.')) as month_km"));
