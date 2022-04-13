@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use App\CustomClass\ExportFunctions;
 use App\Models\InvoiceNumber;
 use App\CustomClass\InvoiceFunctions;
+use App\CustomClass\InvoiceFreelancerFunctions;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\FromArray;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
@@ -25,7 +26,7 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 			$field_array=$this->getSageInvoiceData(['month_id' => $request['month_year'], 'integration' => $integration,'jugId'=>$request['jugId'],'month'=>$request['month'],'year'=>$request['year']]);
 			//return response()->json($field_array);
 		}else{
-			$field_array=$this->getSageUserInvoiceData(['month_id' => $request['month_year'], 'integration' => $integration,'user_id'=>$request['user_id'],'month'=>$request['month'],'year'=>$request['year'],'fester'=>$request['fester']]);
+			$field_array=self::getSageUserInvoiceData(['month_id' => $request['month_year'], 'integration' => $integration,'user_id'=>$request['user_id'],'month'=>$request['month'],'year'=>$request['year'],'fester'=>$request['fester']]);
 			//$field_array=[];
 			//return $returnArr[] = $field_array;
 		}
@@ -97,6 +98,7 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 		$jugId = $params['jugId'];
 		$month = $params['month'];
 		$year = $params['year'];
+		$jugId = ((isset($params['jugId'])) && ($params['jugId'] > 0)) ? $params['jugId'] : 0;
 		
 		$Query = DB::table('stammdaten as s');
 		$Query->select('s.id as case_id','s.case_name','s.asd','s.postcode', 's.km_entry', 's.co_worker_id', 's.co_worker_id2','s.case_ref_id','s.stundensatz','s.km_charge',DB::raw("SUBSTRING_INDEX(s.case_name, ' ', -1) as case_lname"),'j.id as actual_judge','j.name', 'j.address', 'j.postcode', 'j.town', 'j.id', 'j.customer_account','j.satz','j.km_judge','a.last_name', 'a.first_name',DB::raw("sum(REPLACE (e.hours, ',','.')) as sum_hours"),DB::raw("sum(REPLACE (total_hours_1, ',','.')) as sum_hours_none"),DB::raw("sum(if(REPLACE(e.hours, ',','.') > 0,e.hours,REPLACE(e.total_hours_1, ',','.'))) as month_hours"),DB::raw("sum(REPLACE(e.km, ',','.')) as month_km"));
@@ -209,7 +211,7 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 		return $returnArr;
 	}
 
-	public function getSageUserInvoiceData($params)
+	static function getSageUserInvoiceData($params)
 	{
 		$integration = $params['integration'];
         $month_id = $params['month_id'];
@@ -217,9 +219,10 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 		$month = $params['month'];
 		$year = $params['year'];
 		$fester = $params['fester'];
+		$user_id = ((isset($params['user_id'])) && ($params['user_id'] > 0)) ? $params['user_id'] : 0;
 		
 		$Query = DB::table('stammdaten as s');
-		$Query->select('s.id as case_id','s.case_name','s.asd','s.postcode', 's.km_entry', 's.co_worker_id', 's.co_worker_id2','s.case_ref_id','s.stundensatz','s.km_charge',DB::raw("SUBSTRING_INDEX(s.case_name, ' ', -1) as case_lname"),'j.id as actual_judge','j.name', 'j.address', 'j.postcode', 'j.town', 'j.id', 'j.customer_account','j.km_judge', 'a1.last_name', 'a1.first_name','a.last_name as freelname','a.id as free_id','a.first_name as freefname','a.vendor_account','a.satz',DB::raw("sum(REPLACE (e.hours, ',','.')) as sum_hours"),DB::raw("sum(REPLACE (total_hours_1, ',','.')) as sum_hours_none"),DB::raw("sum(if(REPLACE(e.hours, ',','.') > 0,e.hours,REPLACE(e.total_hours_1, ',','.'))) as month_hours"),DB::raw("sum(REPLACE(e.km, ',','.')) as month_km"));
+		$Query->select('s.id as case_id','s.case_name','s.asd','s.postcode', 's.km_entry', 's.co_worker_id', 's.co_worker_id2','s.case_ref_id','s.stundensatz','s.km_charge',DB::raw("SUBSTRING_INDEX(s.case_name, ' ', -1) as case_lname"),'j.id as actual_judge','j.name', 'j.address', 'j.postcode', 'j.town', 'j.id', 'j.customer_account','j.km_judge', 'a1.last_name', 'a1.first_name','a.bic','a.iban','a.last_name as freelname','a.id as free_id','a.first_name as freefname','a.vendor_account','a.satz',DB::raw("sum(REPLACE (e.hours, ',','.')) as sum_hours"),DB::raw("sum(REPLACE (total_hours_1, ',','.')) as sum_hours_none"),DB::raw("sum(if(REPLACE(e.hours, ',','.') > 0,e.hours,REPLACE(e.total_hours_1, ',','.'))) as month_hours"),DB::raw("sum(REPLACE(e.km, ',','.')) as month_km"));
 		$Query->join('entries as e','s.id','=','e.case_id');
 		$Query->leftJoin('users as a','a.id', '=', 'e.user_id');
 		$Query->leftJoin('users as a1','a1.id', '=', 's.social_worker_id');
@@ -255,6 +258,8 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 				$freefname = $case_data[$i]->freefname;
 				$freelname = $case_data[$i]->freelname;
 				$vendor_account = $case_data[$i]->vendor_account;
+				$bic = $case_data[$i]->bic;
+				$iban = $case_data[$i]->iban;
 				$satz = $case_data[$i]->satz;
 				$free_id = $case_data[$i]->free_id;
 				$user_id = $free_id;
@@ -287,26 +292,26 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 					$j_town = $case_data[$i]->town;	
 					$j_km_judge = $case_data[$i]->km_judge;
 				}
-				
-				$user_rate = ExportFunctions::get_user_satz(['month_id'=>$month_id,'user_id'=>$user_id,'integration'=>$integration,'user_satz' => $satz]);
+
+				$user_rate =  InvoiceFreelancerFunctions::get_hourly_rate(["user_id" => $user_id, "month" => $month, "year" => $year] );
 				if(isset($user_rate['rate'])){
                     $u_satz = str_replace(",", ".", $user_rate['rate']);
                 }
-
-				$km_charge = InvoiceFunctions::get_case_km_charge(['jugendamt_id'=>$actual_judge,'month_id'=>$month_id,'month'=>$month,'year'=>$year,'case_id'=>$case_id,'integration'=>$integration,'jugendamt_km_judge'=>$j_km_judge,'km_charge' => $km_charge]);
+			
+				$km_charge = InvoiceFreelancerFunctions::get_case_km_charge(array( 'case_km_charge' => $km_charge  ));
 
 				$handgeld = 0;
-				$retArr = InvoiceFunctions::get_invoice_entries(['integration'=>$integration,'replace_hours'=>1,'judge_id'=>$actual_judge,'month_id'=>$month_id,'case_id'=>$case_id]);
+				$retArr = InvoiceFunctions::get_invoice_entries(['integration'=>$integration,'replace_hours'=>1,'month_id'=>$month_id,'case_id'=>$case_id,'join_with_tatig' => 1,'freelancer_entries' => 1,'freelancer_user_id' => $user_id]);
 		
                 if(isset($retArr['month_hours_total'])){
-					$betrag = $retArr['month_hours_total'];
+					$betrag = ($retArr['month_hours_total'] + $retArr['month_hours_non_total']);
 				}
 				if($u_satz > 0){
 					$betrag = (($betrag)*($u_satz));
 				}
 
 				if(isset($retArr['month_km_total'])){
-					$total_km = $retArr['month_km_total'];
+					$total_km = ($retArr['month_km_total'] + $retArr['month_km_non_total']);
 				}
 				if($km_charge > 0){
 					$total_km = (($total_km)*($km_charge));
@@ -329,6 +334,9 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 				$returnArr[$arr_cnt]['customer_account'] = $vendor_account;
 				$returnArr[$arr_cnt]['case_ref_id'] = $case_ref_id;
 				$returnArr[$arr_cnt]['case_judge_id'] = $actual_judge;
+				$returnArr[$arr_cnt]['u_free_id'] = $user_id;
+				$returnArr[$arr_cnt]['bic'] = $bic;
+				$returnArr[$arr_cnt]['iban'] = $iban;
 				$arr_cnt++;
 				
 				$retArr1 = ExportFunctions::get_freelancer_invoice_entries(['integration'=>$integration,'replace_hours'=>1,'month_id'=>$month_id,'user_id'=>$user_id]);
@@ -354,6 +362,9 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 					$returnArr[$arr_cnt]['case_judge_id'] = $actual_judge;
 					$returnArr[$arr_cnt]['freelancer_total'] = number_format($betrag, 2, ',', '');
 					$returnArr[$arr_cnt]['freelancer_entry'] = 1;
+					$returnArr[$arr_cnt]['u_free_id'] = $user_id;
+					$returnArr[$arr_cnt]['bic'] = $bic;
+					$returnArr[$arr_cnt]['iban'] = $iban;
 					$arr_cnt++;
 					$freelancer_id = $user_id;
 				}
