@@ -20,7 +20,7 @@ class CreateRatesTable extends Migration
             $table->string('rate_val');
             $table->string('rate_val_alt');
             $table->string('km_judge');
-            $table->tinyInteger('rate_for')->comment('1:Judgement; 2:User; 3:kundens');
+            $table->tinyInteger('rate_for')->comment('1:User; 3:Judgement');
             $table->integer('modified_by');
             $table->integer('created_by');
             $table->timestamps();

@@ -183,6 +183,9 @@ class StammdatenController extends Controller
 		{
 			$Query->where('src_id', '=', "{$request['case_id']}");
 		}
+		if(empty($request['case_id'])){
+			$Query->where('src_id', '=', 0);
+		}
 		
 		
 		$total_data				=	$Query->get(DB::raw('count(file_uploads.id) as count_records'));
@@ -368,7 +371,7 @@ class StammdatenController extends Controller
 	}
 
 
-	public function verifyAndStoreDocumentDynamics($fileData, $case_id = '', $directory = '',$slot = 1, $module_name='',$alt_name=''){
+	public function verifyAndStoreDocumentDynamics($fileData, $case_id , $directory = '',$slot = 1, $module_name='',$alt_name=''){
 
 	if ($fileData && $fileData->isValid()){
 		$file = $fileData;		
@@ -454,6 +457,9 @@ foreach ($request->file() as $fileName)
 $alt_name = $request['altName'.$i];
 $request['case_id']	=	trim($request['case_id']);
 $case_id = $request['case_id'];
+if(empty($request['case_id'])){
+	$case_id = 0;
+}
 // mail('case_id', 'case_id', print_r($case_id, 1));
 
 $uploadStatus = $this->verifyAndStoreDocumentDynamics($fileName,$case_id , '', $counter,'stammdaten', $alt_name);
