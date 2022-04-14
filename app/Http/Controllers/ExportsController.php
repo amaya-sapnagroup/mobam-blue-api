@@ -213,6 +213,9 @@ class ExportsController extends Controller
 				"user_total"=>InvoiceFunctions::format_number($total_amt)
 			);
 		}
+		$keys = array_column($user_field_array, 'user_name');
+		array_multisort($keys, SORT_ASC, $user_field_array);
+
 		return response()->json($user_field_array);
 	}
 
@@ -221,8 +224,9 @@ class ExportsController extends Controller
 		$filename = "exports/export.xml";
 		$integration = (isset($request['integration'])) ? $request['integration'] : 0;
 		list($curMnt, $curYre) = explode("-", $request['month_year']);
-		$field_array = AgendaExport::getSageUserInvoiceData(['month_id' => $request['month_year'], 'integration' => $integration,'user_id'=>$request['user_id'],'month'=>$curMnt,'year'=>$curYre,'fester'=>1]);
-		
+		$field_array = AgendaExport::getSageUserInvoiceData(['month_id' => $request['month_year'], 'integration' => $integration,'user_id'=>$request['user_id'],'month'=>$curMnt,'year'=>$curYre,'fester'=>1,'userArr'=>$request['userArr']]);
+		$keys = array_column($field_array, 'u_firstname');
+		array_multisort($keys, SORT_ASC, $field_array);
 		$controlSum= 0;
 		$totTransactions= 0;
 		foreach($field_array as $f=>$value){

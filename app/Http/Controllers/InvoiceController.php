@@ -484,7 +484,7 @@ class InvoiceController extends Controller
 		$glacier_store = ((isset($request->glacier_store)) && ($request->glacier_store == 1))? 1 : 0;
 		
 		// lets gets all the invoice data for freelancers. Entries for this user in diff cases is fetched.
-		$invoice_data = InvoiceFreelancerFunctions::freelancer_invoice_data(array('user_id' => $user_id , 'month' => $month,'year' => $year,'month_id' => $month_id , 'integration' => $integration));
+		$invoice_data = InvoiceFreelancerFunctions::freelancer_invoice_data(array('user_id' => $user_id , 'month' => $month,'year' => $year,'month_id' => $month_id , 'integration' => $integration, 'userArr'=>$request['userArr']));
 		
 		if ($this->log_sqls) Log::info((DB::getQueryLog()));
 		
