@@ -23,7 +23,7 @@ class InvoiceController extends Controller
 	
 
 	private $fpdf;	
-	private $log_sqls = true;
+	private $log_sqls = false;
 	//private $apply_new_invoice_layout_to = array(19);  # When its "Landratsamt Haßberge Jugendamt"
 	//private $show_second_page_only_to = array(19); # When its "Landratsamt Haßberge Jugendamt" show only second page.
 

@@ -1129,7 +1129,7 @@ class GenerateInvoicePdf extends GeneratePdf
         
         // Set company address
         $this->setStyle("black", "white", '', 7);
-        $this->printSmallBoxes(__('company_address.address_1.line_1')."ssss", $this->x+143, $this->GetY()+45, 50, "L", 0);
+        $this->printSmallBoxes(__('company_address.address_1.line_1'), $this->x+143, $this->GetY()+45, 50, "L", 0);
         $this->printSmallBoxes(utf8_decode(__('company_address.address_1.line_2')), $this->x+143, $this->GetY()+2, 50, "L", 0,false,3);	
         $this->printSmallBoxes(__('company_address.address_1.line_3'), $this->x+143, $this->GetY(), 50, "L", 0,false,3);	
         $this->printSmallBoxes(__('company_address.address_1.line_4'), $this->x+143, $this->GetY()+3, 50, "L", 0,false,3);	
