@@ -23,7 +23,7 @@ class InvoiceController extends Controller
 	
 
 	private $fpdf;	
-	private $log_sqls = false;
+	private $log_sqls = true;
 	//private $apply_new_invoice_layout_to = array(19);  # When its "Landratsamt Haßberge Jugendamt"
 	//private $show_second_page_only_to = array(19); # When its "Landratsamt Haßberge Jugendamt" show only second page.
 
@@ -368,7 +368,8 @@ class InvoiceController extends Controller
 						$params['date_march_2014'] = (isset($case_judge_entries['date_march_2014'])) ? $case_judge_entries['date_march_2014'] : '';
 						$params['date_2010'] = (isset($case_judge_entries['date_2010'])) ? $case_judge_entries['date_2010'] : '';
 						$params['date_nov_2021'] = (isset($case_judge_entries['date_nov_2021'])) ? $case_judge_entries['date_nov_2021'] : '';
-						$params['date_aug_2020'] = (isset($case_judge_entries['date_aug_2020'])) ? $case_judge_entries['date_aug_2020'] : '';						
+						$params['date_aug_2020'] = (isset($case_judge_entries['date_aug_2020'])) ? $case_judge_entries['date_aug_2020'] : '';
+						$params['amd_name'] = (isset($case_judge_entries['amd_name'])) ? $case_judge_entries['amd_name'] : '';						
 						$params['invoice_type'] = (isset($case_judge_entries['invoice_type'])) ? $case_judge_entries['invoice_type'] : '';	
 						$params['actual_judge'] = $jud_id;// // clarissa to check for 19;
 						$params['case_id'] = $case_data[$i]->case_id;
