@@ -15,7 +15,7 @@ class CreateEntries extends Migration
     {
         
         Schema::create('entries', function (Blueprint $table) {
-            $table->increments('id')->index;
+            $table->increments('id')->index();
             $table->string('name')->nullable();
             $table->string('description')->nullable();
             $table->string('km')->nullable();
@@ -61,6 +61,11 @@ class CreateEntries extends Migration
             $table->string('extra_hrs_desc')->nullable();
             $table->string('int_entry_user')->nullable();
             $table->timestamps();
+            $table->softDeletes();
+            $table->bigInteger('created_by')->default(0)->index();
+            $table->bigInteger('updated_by')->default(0)->index();
+            $table->bigInteger('deleted_by')->default(0);
+            $table->index(['case_id', 'month_year']);
         });
     }
 

@@ -14,8 +14,8 @@ class CreateRatesTable extends Migration
     public function up()
     {
         Schema::create('rates', function (Blueprint $table) {
-            $table->increments('id')->index;
-            $table->integer('main_id');
+            $table->increments('id')->index();
+            $table->integer('main_id')->index();
             $table->date('valid_from')->nullable();
             $table->string('rate_val');
             $table->string('rate_val_alt');
