@@ -116,7 +116,17 @@ class StammdatenController extends Controller
 		$grid_data									=	array();
 		$grid										=	array();
 		$row_count									=	0;
-		
+		$dropdown_data	=	array();
+
+		if($request['mod_check']=== ''){
+			foreach($data_array as $k1=>$data)
+			{
+				$dropdown_data[$data['id']]	=	$data['case_name'];	
+			}
+			
+			return $dropdown_data;
+		}else
+		{
 		foreach($data_array as $k1=>$data)
 		{
 			foreach($this->GridField_array as $grd_field=>$db_field)
@@ -132,6 +142,7 @@ class StammdatenController extends Controller
 		$grid['total_records']	=	$total_data[0]['count_records'];
 		
 		return $grid;
+	}
 		
 	}
 
