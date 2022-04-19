@@ -92,6 +92,7 @@ class InvoiceFreelancerFunctions
 		$month_id = $params['month_id'];
         $integration = $params['integration'];
         $user_id = ((isset($params['user_id'])) && ($params['user_id'] > 0)) ? $params['user_id'] : 0;
+        $userArr = isset($params['userArr']) ? array_map('intval', explode(',', $params['userArr'])) : [];
 
 		$Query = DB::table('stammdaten as s');
 		$Query->leftJoin('entries as e','s.id','=','e.case_id');
@@ -100,8 +101,12 @@ class InvoiceFreelancerFunctions
 		if ($month_id != ''){
 			$Query->where('e.month_year',$month_id);		
 		}
-		$Query->where('a.fester',1);		
-		if ($user_id > 0) $Query->where('e.user_id',$user_id);	
+		$Query->where('a.fester',1);
+		if(count($userArr) > 0)	{
+			$Query->whereIn('e.user_id',$userArr);
+		}else if ($user_id > 0){
+			$Query->where('e.user_id',$user_id);
+		}	
 		$Query->select('s.id as case_id', 's.case_name','s.case_ref_id','s.postcode','s.variable_id','s.mab_text','s.start_date','s.invoice_show_start_date','s.km_charge as case_km_charge',DB::raw(" concat(a.first_name,' ', a.last_name)  as freelancer_name"),'a.address as freelancer_address','a.postcode as freelancer_postcode','a.town as freelancer_town','e.user_id as freelancer_id','j.id as judge_id' );	
 		$Query->groupBy('s.id');
 		$Query->orderBy('a.id','asc');

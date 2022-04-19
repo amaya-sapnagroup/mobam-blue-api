@@ -31,7 +31,7 @@ $router->get('/flush', function() {
 
 $router->get('/v1/stammdaten/data/download','StammdatenController@download');
 $router->get('/v1/invoice/download','InvoiceController@download_invoice');
-$router->get('/v1/download_csv','ExportsController@download_csv');
+$router->get('/v1/download_file','ExportsController@download_file');
 //$router->get('/v1/store_excel','ExportsController@export');
 $router->get('/v1/invoice/store_glacier_integration_normal','InvoiceController@store_glacier_integration_normal');
 $router->get('/v1/invoice/store_glacier_integration_freelancer','InvoiceController@store_glacier_integration_freelancer');
@@ -315,7 +315,12 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	$router->options('/v1/invoice_freelancer_pdf_generate','InvoiceController@freelancer_pdf_generate');
 	$router->post('/v1/invoice_freelancer_pdf_generate','InvoiceController@freelancer_pdf_generate');
 	
-
 	$router->options('/v1/generate_export','ExportsController@generate_export');
 	$router->post('/v1/generate_export','ExportsController@generate_export');
+
+	$router->options('/v1/freelancerlist','ExportsController@freelancerlist');
+	$router->post('/v1/freelancerlist','ExportsController@freelancerlist');
+
+	$router->options('/v1/generateXML','ExportsController@generateXML');
+	$router->post('/v1/generateXML','ExportsController@generateXML');
 });

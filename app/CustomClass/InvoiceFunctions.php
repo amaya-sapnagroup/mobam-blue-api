@@ -584,6 +584,7 @@ class InvoiceFunctions
         $date_2010 = date("Y-m-d",mktime (0,0,0,12,31,2010));
         $date_nov_2021 = date("Y-m-d",mktime (0,0,0,10,30,2021));
 		$date_aug_2020 = date("Y-m-d",mktime (0,0,0,07,31,2020));
+		$date_check_for_amd_name = date("Y-m-d", mktime(0, 0, 0, $params['month'] , date("t", mktime(0, 0, 0, $params['month'] , 1, $params['year'])), $params['year']));
 
         // lets loop through the cases one by one and 
         if ((isset($case_data)) && (is_object($case_data)) && count($case_data) ){
@@ -674,6 +675,7 @@ class InvoiceFunctions
 						$return_data[$case_data[$i]->case_id][$j]['date_2010'] = $date_2010;
 						$return_data[$case_data[$i]->case_id][$j]['date_nov_2021'] = $date_nov_2021;
 						$return_data[$case_data[$i]->case_id][$j]['date_aug_2020'] = $date_aug_2020;
+						$return_data[$case_data[$i]->case_id][$j]['amd_name'] = self::case_amd_name($case_data[$i]->case_id,$date_check_for_amd_name );
 						
 
 						$case_studen = self::get_case_stunden(array('case_id' => $case_data[$i]->case_id, 'jugendamt_id' => $judge_monthly_data_values->judge, 'month' => $month, 'year' => $year, "integration" => $integration ,'invoice_type' => $return_data[$case_data[$i]->case_id][$j]['invoice_type']));
@@ -754,6 +756,7 @@ class InvoiceFunctions
 					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['date_2010'] = $date_2010;
 					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['date_nov_2021'] = $date_nov_2021;
 					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['date_aug_2020'] = $date_aug_2020;
+					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['amd_name'] = self::case_amd_name($case_data[$i]->case_id,$date_check_for_amd_name );
 					
 					
 					$case_studen = self::get_case_stunden(array('case_id' => $case_data[$i]->case_id, 'jugendamt_id' =>  $case_data[$i]->jugendamt_id, 'month' => $month, 'year' => $year, "integration" => $integration ,'invoice_type' => $return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['invoice_type']));
@@ -1186,6 +1189,20 @@ class InvoiceFunctions
 		$str = str_replace(' ','-',$str);
 		
 		return $str;
+	}
+
+	static function case_amd_name($case_id,$date_check_for_amd_name ){
+		$Query = DB::table('ansprechpartner as a' );
+		$Query->join('agent_monthly_deta as amd','a.id','=','amd.agentAsd');
+		$Query->where('amd.user_id',$case_id);
+		$Query->whereRaw(' (amd.date_from <= ?)',[$date_check_for_amd_name]);
+		$Query->where('amd.show_invoice',1);		
+		$Query->select(DB::raw("concat(a.first_name, ' ', a.surname) as amdName"));
+		$data = $Query->first();
+		if ((is_object($data)) && ($data->amdName != '')) {
+			return $data->amdName;
+		}
+		return null;
 	}
 
 }
