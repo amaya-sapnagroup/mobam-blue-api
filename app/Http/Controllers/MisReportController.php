@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use Log;
 use Illuminate\Http\Request;
+use App\Exports\MISExport;
+use Maatwebsite\Excel\Facades\Excel;
 /*use Codedge\Fpdf\Fpdf\Fpdf;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
@@ -170,31 +172,21 @@ class MisReportController extends Controller
 
 	
 
-	public function invoice_init(Request $request)
+	public function store_report_normal(Request $request)
 	{
-		//Log::info("dropdwn updates: ".$request['dropdown_updates']);
-		$initial_load = ((isset($request['dropdown_updates'])) && ($request['dropdown_updates'] == 1))? false : true;
-		//Log::info("initial_load: ".$initial_load);
-		if ($initial_load){
-			// this is the default
-			$return_data['sortByOptionsDefaultIndex'] = 0;
-			$return_data['sortByOptions'] = self::$sortByOptions;
-			$return_data['caseDrpOptions'] = $this->fall_drop_list($request['integration']);
-			$return_data['monthDrp2Options'] = $this->month_drop_list_2($request);
-			$return_data['userDrpOptions'] = $this->users_drop_list($request);
-		}else{
-			if ((isset($request['month_raw_label'])) && ($request['month_raw_label'] != '')){
-				$request['first_month'] = $request['month_raw_label'];
-			}else{
-				$return_data['monthDrpOptions'] = $this->month_drop_list($request);
-				if ((isset($return_data['monthDrpOptions'])) && (count($return_data['monthDrpOptions'])) && ($return_data['monthDrpOptions'][0]['raw_label'] != '') )
-				$request['first_month'] = $return_data['monthDrpOptions'][0]['raw_label'];	
-			}				
-			$return_data['jugenDrpOptions'] = $this->jugen_drop_list($request);
-		}	
 		
-		//if ($this->log_sqls) Log::info((DB::getQueryLog()));
-		return $return_data;
+		$filename = 'exports/misexport.xls';
+
+        $excel =  Excel::store(new MISExport( array(
+				'month' => 1, 
+				'year' => 2022 
+			)), $filename);
+
+		
+		
+		return response(['message' => 'SUCCESS', 'path' => $filename ], 200);
+
+		
 	}
 
 
