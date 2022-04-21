@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Storage;
 use App\Models\User;
 use App\Models\PasswordReset;
 use App\Models\SalleryData;
+use App\Models\Rate;
 use App\Models\UnbkmData;
 use App\Models\UserMonthlyData;
 use App\Models\Module;
@@ -235,7 +236,7 @@ class UsersController extends Controller
 				$sal_details = json_decode($sal_details, true);
 				if (is_array($sal_details) || is_object($sal_details))
 				{
-					$userDel = SalleryData::where('user_id', $user->id);
+					$userDel = Rate::where('main_id', $user->id);
                     $userDel->delete();
 					foreach($sal_details as $mKey=>$mVal){
 						if(!empty($mVal['date_from_p'])){
@@ -246,12 +247,15 @@ class UsersController extends Controller
 								$mVal['date_till_p'] = null;
 							}
 							$SalData_array = array();
-							$SalData_array['user_id']=$user->id;
-							$SalData_array['date_from']=$mVal['date_from_p'];
-							$SalData_array['date_till']=$mVal['date_till_p'];
-							$SalData_array['sallery']=$mVal['sallery'];
-							$SalData_array['admin_id']=Auth::id();
-							$mab = SalleryData::create($SalData_array);
+							$SalData_array['main_id']=$user->id;
+							$SalData_array['valid_from']=$mVal['date_from_p'];
+							$SalData_array['valid_till']=$mVal['date_till_p'];
+							$SalData_array['rate_val']=$mVal['sallery'];
+							$SalData_array['km_judge']= 0;
+							$SalData_array['rate_for']=1;
+							$SalData_array['modified_by']=1;
+							$SalData_array['created_by']=1;
+							$mab = Rate::create($SalData_array);
 						}
 					}
 			    }
@@ -340,12 +344,15 @@ class UsersController extends Controller
 								$mVal['date_till_p'] = null;
 							}
 							$SalData_array = array();
-							$SalData_array['user_id']=$user->id;
-							$SalData_array['date_from']=$mVal['date_from_p'];
-							$SalData_array['date_till']=$mVal['date_till_p'];
-							$SalData_array['sallery']=$mVal['sallery'];
-							$SalData_array['admin_id']=Auth::id();
-							$mab = SalleryData::create($SalData_array);
+							$SalData_array['main_id']=$user->id;
+							$SalData_array['valid_from']=$mVal['date_from_p'];
+							$SalData_array['valid_till']=$mVal['date_till_p'];
+							$SalData_array['rate_val']=$mVal['sallery'];
+							$SalData_array['km_judge']= 0;
+							$SalData_array['rate_for']=1;
+							$SalData_array['modified_by']=1;
+							$SalData_array['created_by']=1;
+							$mab = Rate::create($SalData_array);
 						}
 					}
 			    }
