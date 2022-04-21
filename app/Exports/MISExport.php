@@ -52,7 +52,7 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 		$returnArr[] = ["Gesamt Arbeitstage" , MISFunctions::working_days_of_month( array('month' => $this->month, 'year' => $this->year)) ];
 		$this->cell_with_black_border[] = array("A3:M3");
 		$this->cell_merge[] = array('B3:M3');
-		$this->cell_with_bold[] = array("L3:M3");
+		$this->cell_with_bold[] = array("A3:M3");
 
 		$returnArr[] = ["","","","","","","","","","","","Gesamtausgaben"];
 		$this->cell_with_black_border[] = array("A4:M4");
@@ -65,6 +65,7 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 		$this->cell_with_grey_fill[] = array("A5:M5");
 		$this->cell_with_center_align[] = array("A5:M6");
 		$this->cell_with_bold[] = array("A5:M5");
+		$this->cell_with_black_border[] = array("A5:M6");
 
 		$user_data = MISFunctions::user_data(array('month' => $this->month, 'year' => $this->year));		
 		
@@ -76,11 +77,12 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 				if ((isset($user_details['case_details'])) && (is_array($user_details['case_details']))){
 					$c = 1; $d=2;
 					$row = null;
-					$row[$d++] = "Arbeitstage: ".$user_details['arbeitstage'];
-					if (isset($user_details['wochenstd']))			$row[$d++] = "wochenstd: ".$user_details['wochenstd'];
-					if (isset($user_details['monatsstd'])) 			$row[$d++] = "monatsstd: ".$user_details['monatsstd'];
-					if (isset($user_details['laufender_monat']))	$row[$d++] = "laufender_monat: ".$user_details['laufender_monat'];
-					if (isset($user_details['gesamt']))				$row[$d++] = "gesamt:".$user_details['gesamt'];
+					$row[$d++] = "Arbeitstage: ".$user_details['working_days_of_user'];
+					if (isset($user_details['week_hours_of_user']))									$row[$d++] = "Wochenstd: ".$user_details['week_hours_of_user'];
+					if (isset($user_details['monatsstd'])) 											$row[$d++] = "Monatsstd: ".$user_details['monatsstd'];
+					if ((isset($user_details['kug_hrs'])) && ($user_details['kug_hrs'] != '')) 		$row[$d++] = "Stunden Kurzarbeit: ".$user_details['kug_hrs'];
+					if (isset($user_details['laufender_monat']))									$row[$d++] = "laufender_monat: ".$user_details['laufender_monat'];
+					if (isset($user_details['gesamt']))												$row[$d++] = "gesamt:".$user_details['gesamt'];
 
 					$last_row_displayed = 1;
 
@@ -88,29 +90,39 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 
 						if ($c == 1) {
 							if ((isset($case_details['other_details'])) && ($case_details['other_details'] != null)){
-								$returnArr[] = [$user_details['user_name'] ,$case_details['name'], $case_details['other_details']['beratung'], $case_details['other_details']['klient'] , "xx" , "xx" , "xx", "xx" , "xx", "xx" , "xx" , "xx" , "xx"];
+								$returnArr[] = [$user_details['user_name'] ,$case_details['name'], $case_details['other_details']['monthly_total'], $case_details['other_details']['monthly_billable'] , $case_details['other_details']['monthly_non_billable'] , $case_details['other_details']['entry_case_array_drive'] , $case_details['other_details']['freelancer_team_hrs'], "xx" , "xx", "xx" , "xx" , "xx" , "xx"];
 							}else{
 								$returnArr[] = [$user_details['user_name'] , $case_details['name']];
 							}
 							
 
 							$this->cell_with_bold[][] = "A".$next_row;
+							$this->cell_with_black_border[] = array("B".$start_row.":M".$start_row);
+
 						}else{
 							if ((isset($case_details['other_details'])) && ($case_details['other_details'] != null)){
-								$returnArr[] = [ (isset($row[$c]) ? $row[$c] : '') ,$case_details['name'], $case_details['other_details']['beratung'], $case_details['other_details']['klient'] , "xx" , "xx" , "xx", "xx" , "xx", "xx" , "xx" , "xx" , "xx"];
+								$returnArr[] = [ (isset($row[$c]) ? $row[$c] : '') ,$case_details['name'], $case_details['other_details']['monthly_total'], $case_details['other_details']['monthly_billable'] , $case_details['other_details']['monthly_non_billable'] , $case_details['other_details']['entry_case_array_drive'] , "", "xx" , "xx", "xx" , "xx" , "" , ""];
 							}else{
 								$returnArr[] = [ (isset($row[$c]) ? $row[$c] : '') , $case_details['name']];
 							}
 							$last_row_displayed = $c;
 							
 							if (isset($row[$c])) $this->cell_with_black_border[] = array("A".$next_row);
+
+
+
 						}
 							
 						$this->cell_with_bold[][] = "B".$next_row++;
-						
+						$this->cell_with_black_border[] = array("B".($start_row+1).":F".$next_row);
+						$this->cell_with_black_border[] = array("H".($start_row+1).":K".$next_row);
+						$this->cell_with_black_right_border[] = array("L".($start_row+1).":L".$next_row);
+						$this->cell_with_black_right_border[] = array("M".($start_row+1).":M".$next_row);
+
 						$c++;
 					}
-					$this->cell_with_black_border[] = array("B".$start_row.":M".($next_row-1));
+					//$this->cell_with_black_border[] = array("B".$start_row.":F".($next_row-1));
+					//$this->cell_with_black_border[] = array("B".$start_row.":F".($next_row-1));
 
 					// if any details are not displayedof the user it will get displayed here
 					if ($last_row_displayed < count($row)+1){

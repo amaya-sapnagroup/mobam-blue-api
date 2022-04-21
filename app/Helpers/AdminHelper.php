@@ -27,6 +27,11 @@ class AdminHelper{
         return env('PUBLIC_PATH', base_path('public')) . ($path ? '/' . $path : $path);
     }
     
+    static function format_number($number)
+	{
+		return number_format((float) $number, 2, ',', '.');
+	}
+    
 }
 
 ?>
