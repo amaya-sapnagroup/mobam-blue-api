@@ -108,6 +108,9 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	
 	$router->options('/v1/stammdaten/data/save','StammdatenController@save');
 	$router->post('/v1/stammdaten/data/save','StammdatenController@save');
+
+	$router->options('/v1/stammdaten/data/assignDocsCases','StammdatenController@assignDocsCases');
+	$router->post('/v1/stammdaten/data/assignDocsCases','StammdatenController@assignDocsCases');
 	
 	$router->options('/v1/stammdaten/data/list', 'StammdatenController@list');
 	$router->post('/v1/stammdaten/data/list','StammdatenController@list');
