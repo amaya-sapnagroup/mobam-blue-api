@@ -116,7 +116,17 @@ class StammdatenController extends Controller
 		$grid_data									=	array();
 		$grid										=	array();
 		$row_count									=	0;
-		
+		$dropdown_data	=	array();
+
+		if(isset($request['load_dropdown']) && $request['load_dropdown'] == '1'){
+			foreach($data_array as $k1=>$data)
+			{
+				$dropdown_data[$data['id']]	=	$data['case_name'];	
+			}
+			
+			return $dropdown_data;
+		}else
+		{
 		foreach($data_array as $k1=>$data)
 		{
 			foreach($this->GridField_array as $grd_field=>$db_field)
@@ -132,6 +142,7 @@ class StammdatenController extends Controller
 		$grid['total_records']	=	$total_data[0]['count_records'];
 		
 		return $grid;
+	}
 		
 	}
 
@@ -182,6 +193,9 @@ class StammdatenController extends Controller
 		if($request['case_id'])
 		{
 			$Query->where('src_id', '=', "{$request['case_id']}");
+		}
+		if(empty($request['case_id'])){
+			$Query->where('src_id', '=', 0);
 		}
 		
 		
@@ -368,7 +382,7 @@ class StammdatenController extends Controller
 	}
 
 
-	public function verifyAndStoreDocumentDynamics($fileData, $case_id = '', $directory = '',$slot = 1, $module_name='',$alt_name=''){
+	public function verifyAndStoreDocumentDynamics($fileData, $case_id , $directory = '',$slot = 1, $module_name='',$alt_name=''){
 
 	if ($fileData && $fileData->isValid()){
 		$file = $fileData;		
@@ -393,7 +407,7 @@ class StammdatenController extends Controller
 		{
 			$dbStore  = 	FileUpload::create([
 				'src_id' => $case_id,
-				'src_table' => 'stammdaten',
+				'src_table' => (($case_id > 0) ? 'stammdaten' : ''),
 				'upload_type' => ($fileData->getType()) ? $fileData->getType() : 'file/image',
 				'dir_path' => $path,
 				'filename' => $full_file_name,
@@ -454,6 +468,9 @@ foreach ($request->file() as $fileName)
 $alt_name = $request['altName'.$i];
 $request['case_id']	=	trim($request['case_id']);
 $case_id = $request['case_id'];
+if(empty($request['case_id'])){
+	$case_id = 0;
+}
 // mail('case_id', 'case_id', print_r($case_id, 1));
 
 $uploadStatus = $this->verifyAndStoreDocumentDynamics($fileName,$case_id , '', $counter,'stammdaten', $alt_name);
@@ -730,4 +747,54 @@ public function save(Request $request)
 		return response()->json(['message' => 'Error:'.print_r($e,1),'errors' => 'Something went wrong! Please try again later.'], 409);
 	}
 }
+
+public function assignDocsCases(Request $request){
+
+	$uploadIdArr = isset($request['uploadId_arr']) ? array_map('intval', explode(',', $request['uploadId_arr'])) : [];
+	if(count($uploadIdArr) > 0 && $request['assign_to_case_id'] > 0){
+		$Query = DB::table('file_uploads as f');
+		//$Query->select('src_table', 'src_id', 'upload_type', 'dir_path', 'filename', 'file_type', 'file_size', 'width', 'height', 'alt_text', 'caption', 'order_no', 'slot_no', 'module_name', 'status');
+		if(count($uploadIdArr) > 0)	{
+			$Query->whereIn('f.id',$uploadIdArr);
+		}
+		$Query->orderBy('f.id');
+		$upload_data	= $Query->get();
+		if ((isset($upload_data)) && (is_object($upload_data)) && count($upload_data) ){
+			for ($i=0; $i  < count($upload_data); $i++){
+				$fData_array = array();
+				$fData_array['file_hash_id']=(string) Str::uuid();
+				$fData_array['src_table']=$upload_data[$i]->src_table;
+				$fData_array['src_id']=$request['assign_to_case_id'];
+				$fData_array['upload_type']=$upload_data[$i]->upload_type;
+				$fData_array['dir_path']=$upload_data[$i]->dir_path;
+				$fData_array['filename']=$upload_data[$i]->filename;
+				$fData_array['file_type']=$upload_data[$i]->file_type;
+				$fData_array['file_size']=$upload_data[$i]->file_size;
+				$fData_array['width']=$upload_data[$i]->width;
+				$fData_array['height']=$upload_data[$i]->height;
+				$fData_array['alt_text']=$upload_data[$i]->alt_text;
+				$fData_array['caption']=$upload_data[$i]->caption;
+				$fData_array['order_no']=$upload_data[$i]->order_no;
+				$fData_array['slot_no']=$upload_data[$i]->slot_no;
+				$fData_array['module_name']=$upload_data[$i]->module_name;
+				$fData_array['status']=$upload_data[$i]->status;
+				$fileAdded = FileUpload::create($fData_array);
+			}
+		}
+		//$select	= $Query->get();
+		//DB::table('file_uploads')->insertUsing(['src_table', 'src_id', 'upload_type', 'dir_path', 'filename', 'file_type', 'file_size', 'width', 'height', 'alt_text', 'caption', 'order_no', 'slot_no', 'module_name', 'status'], $Query);
+
+		/*$affected = DB::table('file_uploads as f');
+		if(count($uploadIdArr) > 0)	{
+			$affected->whereIn('f.id',$uploadIdArr);
+		}
+		$affected->update(['src_id' => $request['assign_to_case_id'],'file_hash_id'=>(string) Str::uuid()]);*/
+
+		//return 1;
+		return response()->json(['message' => "case assigned"], 201);
+	}else{
+		return response()->json(['message' => 'Error:','errors' => 'Something went wrong! Please try again later.'], 409);
+	}
+}
+
 }
