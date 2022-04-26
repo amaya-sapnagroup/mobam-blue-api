@@ -7,7 +7,7 @@ namespace App\Exports;
 use Illuminate\Support\Str;
 //use Illuminate\Support\Facades\DB;
 //use App\CustomClass\ExportFunctions;
-//use App\Models\InvoiceNumber;
+use App\Helpers\AdminHelper;
 use App\CustomClass\MISFunctions;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\FromArray;
@@ -38,7 +38,7 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
     public function array():array
     {
 		
-		
+		list($user_data,$month_data) = MISFunctions::user_data(array('month' => $this->month, 'year' => $this->year));		
 
 		$returnArr[] = ["MIS für Feste Mitarbeiter ".__('months.format_1.'.Str::padLeft( $this->month, 2,"0"))." ". $this->year];
 		$this->cell_with_bold[] = array("A1");
@@ -49,7 +49,7 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 		$this->cell_with_black_bottom_border[] = "A2:M2";
 		$this->cell_merge[] = array('A2:M2');
 
-		$returnArr[] = ["Gesamt Arbeitstage" , MISFunctions::working_days_of_month( array('month' => $this->month, 'year' => $this->year)) ];
+		$returnArr[] = ["Gesamt Arbeitstage" , $month_data['working_days'] ];
 		$this->cell_with_black_border[] = array("A3:M3");
 		$this->cell_merge[] = array('B3:M3');
 		$this->cell_with_bold[] = array("A3:M3");
@@ -67,7 +67,7 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 		$this->cell_with_bold[] = array("A5:M5");
 		$this->cell_with_black_border[] = array("A5:M6");
 
-		$user_data = MISFunctions::user_data(array('month' => $this->month, 'year' => $this->year));		
+		
 		
 		
 		$start_col = 65; $start_row = 7; $next_row = $start_row; 
@@ -80,17 +80,21 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 					$row[$d++] = "Arbeitstage: ".$user_details['working_days_of_user'];
 					if (isset($user_details['week_hours_of_user']))									$row[$d++] = "Wochenstd: ".$user_details['week_hours_of_user'];
 					if (isset($user_details['monatsstd'])) 											$row[$d++] = "Monatsstd: ".$user_details['monatsstd'];
-					if ((isset($user_details['kug_hrs'])) && ($user_details['kug_hrs'] != '')) 		$row[$d++] = "Stunden Kurzarbeit: ".$user_details['kug_hrs'];
+					if ((isset($user_details['kug_hrs'])) && ($user_details['kug_hrs'] > 0)) 		$row[$d++] = "Stunden Kurzarbeit: ".AdminHelper::format_number($user_details['kug_hrs']);
 					if (isset($user_details['laufender_monat']))									$row[$d++] = "laufender_monat: ".$user_details['laufender_monat'];
 					if (isset($user_details['gesamt']))												$row[$d++] = "gesamt:".$user_details['gesamt'];
 
 					$last_row_displayed = 1;
 
+					$col_totals = ['C' => 0, 'D' => 0, 'E' => 0, 'F' => 0 ,'G' => 0, 'H' => 0, 'I' => 0, 'J' => 0, 'K' => 0, 'L' => 0];
 					foreach($user_details['case_details'] as $case_id=>$case_details){
-
+						
 						if ($c == 1) {
 							if ((isset($case_details['other_details'])) && ($case_details['other_details'] != null)){
-								$returnArr[] = [$user_details['user_name'] ,$case_details['name'], $case_details['other_details']['monthly_total'], $case_details['other_details']['monthly_billable'] , $case_details['other_details']['monthly_non_billable'] , $case_details['other_details']['entry_case_array_drive'] , $case_details['other_details']['freelancer_team_hrs'], "xx" , "xx", "xx" , "xx" , "xx" , "xx"];
+								$returnArr[] = [$user_details['user_name'] ,$case_details['name'], AdminHelper::format_number($case_details['other_details']['monthly_total_hrs']), AdminHelper::format_number($case_details['other_details']['monthly_billable_hrs']) , AdminHelper::format_number($case_details['other_details']['monthly_non_billable_hrs']) , AdminHelper::format_number($case_details['other_details']['entry_case_array_drive']), AdminHelper::format_number($case_details['other_details']['freelancer_team_hrs']), AdminHelper::format_number($case_details['other_details']['entry_case_array_billable_kms']), AdminHelper::format_number($case_details['other_details']['entry_case_array_nonbillable_kms']), AdminHelper::format_number($case_details['other_details']['grand_monthly_total_hrs']) , AdminHelper::format_number($case_details['other_details']['case_total']) , AdminHelper::format_number($case_details['other_details']['user_sallery']) , ""];
+
+								$col_totals['L'] =  $case_details['other_details']['user_sallery'];
+								$col_totals['G'] = $case_details['other_details']['freelancer_team_hrs'];
 							}else{
 								$returnArr[] = [$user_details['user_name'] , $case_details['name']];
 							}
@@ -99,9 +103,10 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 							$this->cell_with_bold[][] = "A".$next_row;
 							$this->cell_with_black_border[] = array("B".$start_row.":M".$start_row);
 
+							
 						}else{
 							if ((isset($case_details['other_details'])) && ($case_details['other_details'] != null)){
-								$returnArr[] = [ (isset($row[$c]) ? $row[$c] : '') ,$case_details['name'], $case_details['other_details']['monthly_total'], $case_details['other_details']['monthly_billable'] , $case_details['other_details']['monthly_non_billable'] , $case_details['other_details']['entry_case_array_drive'] , "", "xx" , "xx", "xx" , "xx" , "" , ""];
+								$returnArr[] = [ (isset($row[$c]) ? $row[$c] : '') ,$case_details['name'], AdminHelper::format_number($case_details['other_details']['monthly_total_hrs']), AdminHelper::format_number($case_details['other_details']['monthly_billable_hrs']) , AdminHelper::format_number($case_details['other_details']['monthly_non_billable_hrs']) , AdminHelper::format_number($case_details['other_details']['entry_case_array_drive']) , "", AdminHelper::format_number($case_details['other_details']['entry_case_array_billable_kms']) , AdminHelper::format_number($case_details['other_details']['entry_case_array_nonbillable_kms']), AdminHelper::format_number($case_details['other_details']['grand_monthly_total_hrs']) , AdminHelper::format_number($case_details['other_details']['case_total']) ,  "" , ""];
 							}else{
 								$returnArr[] = [ (isset($row[$c]) ? $row[$c] : '') , $case_details['name']];
 							}
@@ -119,11 +124,21 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 						$this->cell_with_black_right_border[] = array("L".($start_row+1).":L".$next_row);
 						$this->cell_with_black_right_border[] = array("M".($start_row+1).":M".$next_row);
 
+						if ((isset($case_details['other_details'])) && ($case_details['other_details'] != null)){
+							$col_totals['C'] = ((!isset($col_totals['C'])) && (array_key_exists('C',$col_totals)))  ? $case_details['other_details']['monthly_total_hrs'] : ((float) $col_totals['C'] + $case_details['other_details']['monthly_total_hrs']);
+							$col_totals['D'] = ((!isset($col_totals['D'])) && (array_key_exists('D',$col_totals)))  ? $case_details['other_details']['monthly_billable_hrs'] : ((float) $col_totals['D'] + $case_details['other_details']['monthly_billable_hrs']);
+							$col_totals['E'] = ((!isset($col_totals['E'])) && (array_key_exists('E',$col_totals)))  ? $case_details['other_details']['monthly_non_billable_hrs'] : ((float) $col_totals['E'] + $case_details['other_details']['monthly_non_billable_hrs']);
+							$col_totals['F'] = ((!isset($col_totals['F'])) && (array_key_exists('F',$col_totals)))  ? $case_details['other_details']['entry_case_array_drive'] : ((float) $col_totals['F'] + $case_details['other_details']['entry_case_array_drive']);							
+							$col_totals['H'] = ((!isset($col_totals['H'])) && (array_key_exists('H',$col_totals)))  ? $case_details['other_details']['entry_case_array_billable_kms'] : ((float) $col_totals['H'] + $case_details['other_details']['entry_case_array_billable_kms']);
+							$col_totals['I'] = ((!isset($col_totals['I'])) && (array_key_exists('I',$col_totals)))  ? $case_details['other_details']['entry_case_array_nonbillable_kms'] : ((float) $col_totals['I'] + $case_details['other_details']['entry_case_array_nonbillable_kms']);
+							$col_totals['J'] = ((!isset($col_totals['J'])) && (array_key_exists('J',$col_totals)))  ? $case_details['other_details']['grand_monthly_total_hrs'] : ((float) $col_totals['J'] + $case_details['other_details']['grand_monthly_total_hrs']);
+							$col_totals['K'] = ((!isset($col_totals['K'])) && (array_key_exists('K',$col_totals)))  ? $case_details['other_details']['case_total'] : ((float) $col_totals['K'] + $case_details['other_details']['case_total']);
+							
+						}
+
 						$c++;
 					}
-					//$this->cell_with_black_border[] = array("B".$start_row.":F".($next_row-1));
-					//$this->cell_with_black_border[] = array("B".$start_row.":F".($next_row-1));
-
+					 
 					// if any details are not displayedof the user it will get displayed here
 					if ($last_row_displayed < count($row)+1){
 						for ($i=$last_row_displayed+1; $i <= count($row)+1; $i++){
@@ -135,7 +150,7 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 				}
 
 				// sum of all columns
-				$returnArr[] = ["Summe" ,"","8,50","8,50"]; 
+				$returnArr[] = ["Summe" ,"", AdminHelper::format_number($col_totals['C']), AdminHelper::format_number($col_totals['D']),  AdminHelper::format_number($col_totals['E']),  AdminHelper::format_number($col_totals['F']),  AdminHelper::format_number($col_totals['G']),  AdminHelper::format_number($col_totals['H']) ,  AdminHelper::format_number($col_totals['I']),  AdminHelper::format_number($col_totals['J']) ,  AdminHelper::format_number($col_totals['K']),  AdminHelper::format_number($col_totals['L']) , AdminHelper::format_number($col_totals['K'] - $col_totals['L']) ]; 
 				$this->cell_with_grey_fill[] = array("A".$next_row.":M".$next_row);
 				$this->cell_with_bold[] = array("A".$next_row.":M".$next_row);
 				$next_row++;

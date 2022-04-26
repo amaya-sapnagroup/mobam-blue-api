@@ -161,7 +161,7 @@ class InvoiceFunctions
 
 			$Query = Db::table('rates');
 			$Query->where('main_id',$params['judge_id']);
-			$Query->where('rate_for',1); // 1 - Jugement
+			$Query->where('rate_for',1); // 1 - Jugement, 3- is for integration
 			$Query->whereRaw(' (valid_from <= ?)',[$edDate]);
 			$Query->orderBy('valid_from','DESC');
 			$Query->select( (($fetch_alt_rate == 1) ? "rate_val_alt as rate_val" : "rate_val"));
@@ -275,7 +275,7 @@ class InvoiceFunctions
 			$Query->whereRaw(" e.date >= ? and e.date <= ?", [$params['date_range']['date_from'],$params['date_range']['date_till']]);	
 		}		
 
-		$Query->select('e.id', DB::raw('DATE_FORMAT(e.date, "%d.%m.%Y") as date'),'e.hours','e.hours_non','e.total_hours_1','e.km','e.km_non','e.sonstiges','e.entry_type','e.hrs_from','e.mins_from','e.hrs_to','e.mins_to','e.ort_option','e.sonstiges_val','e.method_val','e.method','e.ziel','e.erreicht','e.user_id', DB::raw(" concat(a.first_name,' ', a.last_name)  as betreuer_name_from_entries"),"e.case_id","e.drive");
+		$Query->select('e.id', DB::raw('DATE_FORMAT(e.date, "%d.%m.%Y") as date'),'e.hours','e.hours_non','e.total_hours_1','e.km','e.km_non','e.sonstiges','e.entry_type','e.hrs_from','e.mins_from','e.hrs_to','e.mins_to','e.ort_option','e.sonstiges_val','e.method_val','e.method','e.ziel','e.erreicht','e.user_id', DB::raw(" concat(a.first_name,' ', a.last_name)  as betreuer_name_from_entries"),"e.case_id","e.drive","e.entry_judge");
 		
 		if ((isset($params['join_with_tatig'])) && ($params['join_with_tatig'] == 1)){
 
@@ -293,10 +293,8 @@ class InvoiceFunctions
 		$entries = $Query->get();
 
 		$entry_array = [];
-		$entry_case_array_billable = [];
-		$entry_case_array_nonbillable = [];
-		$entry_case_array_total_hrs = [];
-		$entry_case_array_drive = [];
+		$entry_case_array = [];
+		
 		$return_array = [];
 		$month_hours_total = 0;
 		$month_hours_non_total = 0;
@@ -325,27 +323,28 @@ class InvoiceFunctions
 				$entry_array[$entry_values->id]['hours_non'] = str_replace(".30", ".50", $entry_array[$entry_values->id]['hours_non']);					
 				$entry_array[$entry_values->id]['hours_non'] = str_replace(".45", ".75", $entry_array[$entry_values->id]['hours_non']);
 				
-				
-
-				// this is added specially for permanent employees where they need the total per case		
-				$entry_values->drive = (float) str_replace(",",".",	((isset($entry_values->drive)) && ($entry_values->drive != ''))	? $entry_values->drive : 0 );
-				if (!isset($entry_case_array_billable[$entry_values->case_id])){
-					$entry_case_array_billable[$entry_values->case_id] =  $entry_array[$entry_values->id]['hours'];
-					$entry_case_array_nonbillable[$entry_values->case_id] =  $entry_array[$entry_values->id]['hours_non'];
-					$entry_case_array_total_hrs[$entry_values->case_id] =  $entry_array[$entry_values->id]['hours'] + $entry_array[$entry_values->id]['hours_non'];
-					$entry_case_array_drive[$entry_values->case_id] =  $entry_values->drive;
-					
-				}else{
-					$entry_case_array_billable[$entry_values->case_id] +=  $entry_array[$entry_values->id]['hours'];
-					$entry_case_array_nonbillable[$entry_values->case_id] +=  $entry_array[$entry_values->id]['hours_non'];
-					$entry_case_array_total_hrs[$entry_values->case_id] +=  $entry_array[$entry_values->id]['hours'] + $entry_array[$entry_values->id]['hours_non'];
-					$entry_case_array_drive[$entry_values->case_id] += $entry_values->drive;
-				}
-				
-
 				$entry_array[$entry_values->id]['km'] =  (float) str_replace(",",".",( ($entry_values->km) ? $entry_values->km : 0));
 				$entry_array[$entry_values->id]['km_non'] =  (float) str_replace(",",".",( ($entry_values->km_non) ? $entry_values->km_non : 0));
-				
+
+				// this is added specially for permanent employees where they need the total per case	. Used in MIS reports
+				$entry_values->drive = (float) str_replace(",",".",	((isset($entry_values->drive)) && ($entry_values->drive != ''))	? $entry_values->drive : 0 );
+				if (!isset($entry_case_array['billable_hrs'][$entry_values->case_id])){
+					$entry_case_array['case_details'][$entry_values->case_id]['judge_id'] = $entry_values->entry_judge; 
+					$entry_case_array['billable_hrs'][$entry_values->case_id] = $entry_array[$entry_values->id]['hours'];
+					$entry_case_array['nonbillable_hrs'][$entry_values->case_id] = $entry_array[$entry_values->id]['hours_non'];
+					$entry_case_array['total_hrs'][$entry_values->case_id] = $entry_array[$entry_values->id]['hours'] + $entry_array[$entry_values->id]['hours_non'];
+					$entry_case_array['drive'][$entry_values->case_id] = $entry_values->drive;
+					$entry_case_array['billable_kms'][$entry_values->case_id] = $entry_array[$entry_values->id]['km'];
+					$entry_case_array['nonbillable_kms'][$entry_values->case_id] = $entry_array[$entry_values->id]['km_non'];
+				}else{
+					$entry_case_array['case_details'][$entry_values->case_id]['judge_id'] = $entry_values->entry_judge; 
+					$entry_case_array['billable_hrs'][$entry_values->case_id] +=  $entry_array[$entry_values->id]['hours'];
+					$entry_case_array['nonbillable_hrs'][$entry_values->case_id] +=  $entry_array[$entry_values->id]['hours_non'];
+					$entry_case_array['total_hrs'][$entry_values->case_id] +=  $entry_array[$entry_values->id]['hours'] + $entry_array[$entry_values->id]['hours_non'];
+					$entry_case_array['drive'][$entry_values->case_id] += $entry_values->drive;
+					$entry_case_array['billable_kms'][$entry_values->case_id] +=  $entry_array[$entry_values->id]['km'];
+					$entry_case_array['nonbillable_kms'][$entry_values->case_id] +=  $entry_array[$entry_values->id]['km_non'];
+				}
 				
 				$entry_array[$entry_values->id]['hrs_from'] = (float) str_replace(",",".",( ($entry_values->hrs_from) ? $entry_values->hrs_from.(($entry_values->mins_from) ? ".".$entry_values->mins_from : '') : 0));
 
@@ -405,11 +404,16 @@ class InvoiceFunctions
 
 			}
 		}
+
+		
 		$return_array['entry_array'] 		= $entry_array;
-		$return_array['entry_case_array_billable'] 	= $entry_case_array_billable;
-		$return_array['entry_case_array_nonbillable'] 	= $entry_case_array_nonbillable;
-		$return_array['entry_case_array_total_hrs'] 	= $entry_case_array_total_hrs;
-		$return_array['entry_case_array_drive'] 	= $entry_case_array_drive;		
+		$return_array['entry_case_array'] 		= $entry_case_array;
+		/*$return_array['entry_case_array_billable_hrs'] 	= $entry_case_array['billable_hrs'];
+		$return_array['entry_case_array_nonbillable_hrs'] 	= $entry_case_array['nonbillable_hrs'];
+		$return_array['entry_case_array_total_hrs'] 	= $entry_case_array['total_hrs'];
+		$return_array['entry_case_array_drive'] 	= $entry_case_array['drive'];
+		$return_array['entry_case_array_billable_kms'] 	= $entry_case_array['billable_kms'];
+		$return_array['entry_case_array_nonbillable_kms'] 	= $entry_case_array['nonbillable_kms'];*/
 		$return_array['month_hours_total'] 	= $month_hours_total;
 		$return_array['month_km_total'] 	= $month_km_total;
 		$return_array['month_hours_non_total'] 	= $month_hours_non_total;
