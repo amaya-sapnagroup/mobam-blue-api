@@ -179,8 +179,8 @@ class MisReportController extends Controller
 		$filename = 'exports/misexport.xls';
 
         $excel =  Excel::store(new MISExport( array(
-				'month' => 1, 
-				'year' => 2022 
+				'month' => (int) 6, 
+				'year' => (int) 2021 
 			)), $filename);
 
 		

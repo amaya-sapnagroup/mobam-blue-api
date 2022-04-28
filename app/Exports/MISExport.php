@@ -77,12 +77,13 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 				if ((isset($user_details['case_details'])) && (is_array($user_details['case_details']))){
 					$c = 1; $d=2;
 					$row = null;
-					$row[$d++] = "Arbeitstage: ".$user_details['working_days_of_user'];
-					if (isset($user_details['week_hours_of_user']))									$row[$d++] = "Wochenstd: ".$user_details['week_hours_of_user'];
-					if (isset($user_details['monatsstd'])) 											$row[$d++] = "Monatsstd: ".$user_details['monatsstd'];
-					if ((isset($user_details['kug_hrs'])) && ($user_details['kug_hrs'] > 0)) 		$row[$d++] = "Stunden Kurzarbeit: ".AdminHelper::format_number($user_details['kug_hrs']);
-					if (isset($user_details['laufender_monat']))									$row[$d++] = "laufender_monat: ".$user_details['laufender_monat'];
-					if (isset($user_details['gesamt']))												$row[$d++] = "gesamt:".$user_details['gesamt'];
+					$row[$d++] = "Arbeitstage:    ".$user_details['working_days_of_user'];
+					if (isset($user_details['week_hours_of_user']))									$row[$d++] = "Wochenstd:    ".AdminHelper::format_number($user_details['week_hours_of_user']);
+					if (isset($user_details['monatsstd'])) 											$row[$d++] = "Monatsstd:    ".AdminHelper::format_number($user_details['monatsstd']);
+					if ((isset($user_details['kug_hrs'])) && ($user_details['kug_hrs'] > 0)) 		$row[$d++] = "Stunden Kurzarbeit:    ".AdminHelper::format_number($user_details['kug_hrs']);
+					if (isset($user_details['laufender_monat']))									$row[$d++] = $user_details['laufender_monat_label'].":    ".AdminHelper::format_number($user_details['laufender_monat']);
+					if (isset($user_details['base_hours_minus_diff']))								$row[$d++] = $user_details['base_hours']." ".$user_details['base_hours_minus_diff_label'].":    ".AdminHelper::format_number($user_details['base_hours_minus_diff']);
+					if (isset($user_details['holidays_left']))										$row[$d++] = "Urlaubssaldo:    ".AdminHelper::format_number($user_details['holidays_left']);
 
 					$last_row_displayed = 1;
 
