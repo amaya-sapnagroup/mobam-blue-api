@@ -58,7 +58,6 @@ class EntrieController extends Controller
 		}
 		
 		
-		
 		$total_data				=	$Query->get(DB::raw('count(id) as count_records'));
 		
 		// $reorder_by			=	$request['OrderBy'];

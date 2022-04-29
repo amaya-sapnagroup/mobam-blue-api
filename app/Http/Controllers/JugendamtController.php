@@ -12,6 +12,7 @@ use Validator;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use App\Helpers\AdminHelper;
+use Illuminate\Support\Facades\Auth;
 
 class JugendamtController extends Controller
 {
@@ -117,9 +118,10 @@ class JugendamtController extends Controller
 		$data 	= Jugendamt::query()
 		->leftJoin('rates','jugendamt.id', '=', 'rates.main_id')
 		->leftJoin('tatig','jugendamt.id', '=', 'tatig.judgement_id')
+		->leftJoin('rates_km','jugendamt.id', '=', 'rates_km.main_id')
 		->where("jugendamt.id",$input['GID'])
 		->orderBy('rates.valid_from', 'asc')
-		->selectRaw('jugendamt.*,rates.valid_from,rates.rate_val,rates.id as rates_id,rates.km_judge as km_judge_rates,tatig.id as tatig_id,tatig.name as tatig_name')
+		->selectRaw('jugendamt.*,rates.valid_from,rates.rate_val,rates.id as rates_id,rates.rate_val_alt as km_rates_val,tatig.id as tatig_id,tatig.name as tatig_name,rates_km.valid_from as km_valid_from,rates_km.rate_val as rate_km_val,rates_km.id as rates_km_id,rates_km.rate_for as rate_for')
         ->get();
 		$view_data	=	NULL;
 		if($data)
@@ -133,10 +135,14 @@ class JugendamtController extends Controller
 			
 				if(!empty($data1['rate_val'])){
 					$view_data['rate_details'][$data1['valid_from']]	=	array('valid_from'=>$data1['valid_from'],
-					'rate_val'=>$data1['rate_val'],'km_judge'=>$data1['km_judge_rates']);
+					'rate_val'=>$data1['rate_val'],'rate_val_alt'=>$data1['km_rates_val']);
 				}
 				if(!empty($data1['tatig_name'])){
 					$view_data['tatig_details'][$data1['tatig_id']]	=	array('tatig_name'=>$data1['tatig_name']);
+				}
+				if(!empty($data1['rate_km_val'])){
+					$view_data['rate_km_details'][$data1['km_valid_from']]	=	array('valid_from'=>$data1['km_valid_from'],
+					'rate_val'=>$data1['rate_km_val'],'rate_for'=>$data1['rate_for']);
 				}
 				
 			}
@@ -246,8 +252,8 @@ class JugendamtController extends Controller
 				$rate_details = json_decode($rate_details, true);
 				if (is_array($rate_details) || is_object($rate_details))
 				{
-				    $rateDel = Rate::where('main_id', $workOffice->id);
-                    $rateDel->delete();
+					$rateDel = Rate::where('main_id', $workOffice->id)->where('main_id','>',0)->whereIn('rate_for',array(1,3));
+                    $rateDel->delete();	    
 					foreach($rate_details as $mKey=>$mVal){
 						if(!empty($mVal['valid_from_p'])){
 							$rateData_array = array();
@@ -255,9 +261,10 @@ class JugendamtController extends Controller
 							$rateData_array['valid_from']=$mVal['valid_from_p'];
 							$rateData_array['rate_val']=$mVal['rate_val'];
 							$rateData_array['rate_val_alt']=$mVal['rate_val_alt'];
-							$rateData_array['rate_for']=3;
-							$rateData_array['modified_by']=1;
-							$rateData_array['created_by']=1;
+							$rateData_array['rate_for']=($request['mod_check'] == 0) ? 1 : 3;
+							$rateData_array['modified_by']=Auth::id();
+							$rateData_array['created_by']=Auth::id();
+							// $rateData_array['created_at']=$mVal['created_at'];
 							$rate_id = Rate::create($rateData_array);
 						}
 					}
@@ -266,7 +273,7 @@ class JugendamtController extends Controller
 				$rate_km_details = json_decode($rate_km_details, true);
 				if (is_array($rate_km_details) || is_object($rate_km_details))
 				{
-				    $rateDel = Rate::where('main_id', $workOffice->id);
+				    $rateDel = RateKM::where('main_id', $workOffice->id)->where('main_id','>',0)->where('rate_for',1);
                     $rateDel->delete();
 					foreach($rate_km_details as $mKey=>$mVal){
 						if(!empty($mVal['valid_from_p'])){
@@ -274,10 +281,29 @@ class JugendamtController extends Controller
 							$ratekmData_array['main_id']=$workOffice->id;
 							$ratekmData_array['valid_from']=$mVal['valid_from_p'];
 							$ratekmData_array['rate_val']=$mVal['rate_val'];
-							$ratekmData_array['rate_for']=3;
-							$ratekmData_array['modified_by']=1;
-							$ratekmData_array['created_by']=1;
+							$ratekmData_array['rate_for']=1;
+							$ratekmData_array['modified_by']=Auth::id();
+							$ratekmData_array['created_by']=Auth::id();
 							$rate_km_id = RateKM::create($ratekmData_array);
+						}
+					}
+			    }
+				$rate_km_details1 = $input['rate_km_details1'];
+				$rate_km_details1 = json_decode($rate_km_details1, true);
+				if (is_array($rate_km_details1) || is_object($rate_km_details1))
+				{
+				    $rateDel = RateKM::where('main_id', $workOffice->id)->where('main_id','>',0)->where('rate_for',2);
+                    $rateDel->delete();
+					foreach($rate_km_details1 as $mKey=>$mVal){
+						if(!empty($mVal['valid_from_p'])){
+							$ratekmData_array1 = array();
+							$ratekmData_array1['main_id']=$workOffice->id;
+							$ratekmData_array1['valid_from']=$mVal['valid_from_p'];
+							$ratekmData_array1['rate_val']=$mVal['rate_val'];
+							$ratekmData_array1['rate_for']=2;
+							$ratekmData_array1['modified_by']=Auth::id();
+							$ratekmData_array1['created_by']=Auth::id();
+							$rate_km_id1 = RateKM::create($ratekmData_array1);
 						}
 					}
 			    }
@@ -313,9 +339,9 @@ class JugendamtController extends Controller
 							$rateData_array['valid_from']=$mVal['valid_from_p'];
 							$rateData_array['rate_val']=$mVal['rate_val'];
 							$rateData_array['rate_val_alt']=$mVal['rate_val_alt'];
-							$rateData_array['rate_for']=3;
-							$rateData_array['modified_by']=1;
-							$rateData_array['created_by']=1;
+							$rateData_array['rate_for']=($request['mod_check'] == 0) ? 1 : 3;
+							$rateData_array['modified_by']=Auth::id();
+							$rateData_array['created_by']=Auth::id();
 							$rate_id = Rate::create($rateData_array);
 						}
 					}
@@ -330,10 +356,27 @@ class JugendamtController extends Controller
 							$ratekmData_array['main_id']=$workOffice->id;
 							$ratekmData_array['valid_from']=$mVal['valid_from_p'];
 							$ratekmData_array['rate_val']=$mVal['rate_val'];
-							$ratekmData_array['rate_for']=3;
-							$ratekmData_array['modified_by']=1;
-							$ratekmData_array['created_by']=1;
+							$ratekmData_array['rate_for']=1;
+							$ratekmData_array['modified_by']=Auth::id();
+							$ratekmData_array['created_by']=Auth::id();
 							$rate_km_id = RateKM::create($ratekmData_array);
+						}
+					}
+			    }
+				$rate_km_details1 =$input['rate_km_details1'];
+				$rate_km_details1 = json_decode($rate_km_details1, true);
+				if (is_array($rate_km_details1) || is_object($rate_km_details1))
+				{
+					foreach($rate_km_details1 as $mKey=>$mVal){
+						if(!empty($mVal['valid_from_p'])){
+							$ratekmData_array1 = array();
+							$ratekmData_array1['main_id']=$workOffice->id;
+							$ratekmData_array1['valid_from']=$mVal['valid_from_p'];
+							$ratekmData_array1['rate_val']=$mVal['rate_val'];
+							$ratekmData_array1['rate_for']=2;
+							$ratekmData_array1['modified_by']=Auth::id();
+							$ratekmData_array1['created_by']=Auth::id();
+							$rate_km_id1 = RateKM::create($ratekmData_array1);
 						}
 					}
 			    }
