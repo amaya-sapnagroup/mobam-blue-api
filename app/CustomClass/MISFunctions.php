@@ -67,8 +67,8 @@ class MISFunctions
 				$weekdays = ($params['week_days'] == 0) ? 5 : 6;
 				$monatsstd =  ((float) $week_hours / $weekdays) * $working_days_of_user;
 
-				echo "<br/><br/>Month: ".$month_id;
-				echo "<br/>".$week_hours."==".$weekdays."==".$working_days_of_user;
+				//echo "<br/><br/>Month: ".$month_id;
+				//echo "<br/>".$week_hours."==".$weekdays."==".$working_days_of_user;
 
 				// also find the freelancer hours
 				$user_freelancer_entries = InvoiceFreelancerFunctions::get_invoice_entries_freelancers( array('user_id' => $params['user_id'], 'month_id' => $month_id, 'month' => $month, 'year' => $month));
@@ -85,9 +85,9 @@ class MISFunctions
 				// sum up all the billable hrs (hours or total_hours_1) + drive for each entry 
 				if (is_array($case_entries['entry_case_array'])){
 					foreach ($case_entries['entry_case_array']['total_hrs'] as $case_id=>$total_hrs){
-						echo "<br/>grand total: ".$total_hrs."==".$case_entries['entry_case_array']['drive'][$case_id];
+						//echo "<br/>grand total: ".$total_hrs."==".$case_entries['entry_case_array']['drive'][$case_id];
 						$grand_total += $total_hrs + $case_entries['entry_case_array']['drive'][$case_id];
-						echo "==".$grand_total;
+						//echo "==".$grand_total;
 						
 					}
 				} 
@@ -98,10 +98,10 @@ class MISFunctions
 				}else{
 					$unter += abs($difference);
 				}
-				echo "<br/>diff: ".$monatsstd."-".$grand_total."=".$difference ;
-				echo "<br/>unter: ".$unter;
+				//echo "<br/>diff: ".$monatsstd."-".$grand_total."=".$difference ;
+				//echo "<br/>unter: ".$unter;
 				//Log::info((DB::getQueryLog()));
-				echo "<hr/>";
+				//echo "<hr/>";
 			}
 			
 		}
@@ -133,7 +133,7 @@ class MISFunctions
 		$Query = DB::table('users as a');
 		$Query->select('a.id',DB::raw("concat(a.first_name, ' ', a.last_name) as user_name"),"a.week_hours","a.week_days","a.sallery");
 		$Query->where('a.fester',2);		
-		$Query->whereIn('a.id',[28]);
+		//$Query->whereIn('a.id',[28]);
 		$Query->orderBy('a.first_name');		
 		$users = $Query->get();
 		$total_users = count($users);
@@ -166,7 +166,7 @@ class MISFunctions
 
 				$base_hours = self::base_hours(array('user_id' => $users[$i]->id,'month' => $month, 'year' => $year, 'week_days' => $users[$i]->week_days, 'week_hours' => $users[$i]->week_hours ));
 				
-				exit;
+				
 					
 
 				$user_freelancer_entries = InvoiceFreelancerFunctions::get_invoice_entries_freelancers( array('user_id' => $users[$i]->id, 'month_id' => $month_id, 'month' => $month, 'year' => $year));
@@ -279,7 +279,7 @@ class MISFunctions
 					$user_data[$i+1]['summe_total'] = 'PENDING';
 				
 					/*if ($user_count == 2){
-						break;
+						return array($user_data,$month_data);
 					}*/
 				}
 				

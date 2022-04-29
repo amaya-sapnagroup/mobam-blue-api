@@ -72,6 +72,9 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 		
 		$start_col = 65; $start_row = 7; $next_row = $start_row; 
 		if ((is_array($user_data)) && count($user_data)){
+
+			$final_totals = ['C' => 0, 'D' => 0, 'E' => 0, 'F' => 0 ,'G' => 0, 'H' => 0, 'I' => 0, 'J' => 0, 'K' => 0, 'L' => 0 , 'M' => 0 ];
+
 			foreach ($user_data as $user_id => $user_details){
 				
 				if ((isset($user_details['case_details'])) && (is_array($user_details['case_details']))){
@@ -82,12 +85,13 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 					if (isset($user_details['monatsstd'])) 											$row[$d++] = "Monatsstd:    ".AdminHelper::format_number($user_details['monatsstd']);
 					if ((isset($user_details['kug_hrs'])) && ($user_details['kug_hrs'] > 0)) 		$row[$d++] = "Stunden Kurzarbeit:    ".AdminHelper::format_number($user_details['kug_hrs']);
 					if (isset($user_details['laufender_monat']))									$row[$d++] = $user_details['laufender_monat_label'].":    ".AdminHelper::format_number($user_details['laufender_monat']);
-					if (isset($user_details['base_hours_minus_diff']))								$row[$d++] = $user_details['base_hours']." ".$user_details['base_hours_minus_diff_label'].":    ".AdminHelper::format_number($user_details['base_hours_minus_diff']);
+					if (isset($user_details['base_hours_minus_diff']))								$row[$d++] =  $user_details['base_hours_minus_diff_label'].":    ".AdminHelper::format_number($user_details['base_hours_minus_diff']);
 					if (isset($user_details['holidays_left']))										$row[$d++] = "Urlaubssaldo:    ".AdminHelper::format_number($user_details['holidays_left']);
 
 					$last_row_displayed = 1;
 
 					$col_totals = ['C' => 0, 'D' => 0, 'E' => 0, 'F' => 0 ,'G' => 0, 'H' => 0, 'I' => 0, 'J' => 0, 'K' => 0, 'L' => 0];
+					
 					foreach($user_details['case_details'] as $case_id=>$case_details){
 						
 						if ($c == 1) {
@@ -134,6 +138,7 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 							$col_totals['I'] = ((!isset($col_totals['I'])) && (array_key_exists('I',$col_totals)))  ? $case_details['other_details']['entry_case_array_nonbillable_kms'] : ((float) $col_totals['I'] + $case_details['other_details']['entry_case_array_nonbillable_kms']);
 							$col_totals['J'] = ((!isset($col_totals['J'])) && (array_key_exists('J',$col_totals)))  ? $case_details['other_details']['grand_monthly_total_hrs'] : ((float) $col_totals['J'] + $case_details['other_details']['grand_monthly_total_hrs']);
 							$col_totals['K'] = ((!isset($col_totals['K'])) && (array_key_exists('K',$col_totals)))  ? $case_details['other_details']['case_total'] : ((float) $col_totals['K'] + $case_details['other_details']['case_total']);
+
 							
 						}
 
@@ -150,8 +155,22 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 					
 				}
 
+				$col_totals['M'] = $col_totals['K'] - $col_totals['L'];
+
+				$final_totals['C'] += $col_totals['C'];
+				$final_totals['D'] += $col_totals['D'];
+				$final_totals['E'] += $col_totals['E'];
+				$final_totals['F'] += $col_totals['F'];
+				$final_totals['G'] += $col_totals['G'];
+				$final_totals['H'] += $col_totals['H'];
+				$final_totals['I'] += $col_totals['I'];
+				$final_totals['J'] += $col_totals['J'];
+				$final_totals['K'] += $col_totals['K'];
+				$final_totals['L'] += $col_totals['L'];
+				$final_totals['M'] += $col_totals['M'];
+
 				// sum of all columns
-				$returnArr[] = ["Summe" ,"", AdminHelper::format_number($col_totals['C']), AdminHelper::format_number($col_totals['D']),  AdminHelper::format_number($col_totals['E']),  AdminHelper::format_number($col_totals['F']),  AdminHelper::format_number($col_totals['G']),  AdminHelper::format_number($col_totals['H']) ,  AdminHelper::format_number($col_totals['I']),  AdminHelper::format_number($col_totals['J']) ,  AdminHelper::format_number($col_totals['K']),  AdminHelper::format_number($col_totals['L']) , AdminHelper::format_number($col_totals['K'] - $col_totals['L']) ]; 
+				$returnArr[] = ["Summe" ,"", AdminHelper::format_number($col_totals['C']), AdminHelper::format_number($col_totals['D']),  AdminHelper::format_number($col_totals['E']),  AdminHelper::format_number($col_totals['F']),  AdminHelper::format_number($col_totals['G']),  AdminHelper::format_number($col_totals['H']) ,  AdminHelper::format_number($col_totals['I']),  AdminHelper::format_number($col_totals['J']) ,  AdminHelper::format_number($col_totals['K']),  AdminHelper::format_number($col_totals['L']) , AdminHelper::format_number($col_totals['M']) ]; 
 				$this->cell_with_grey_fill[] = array("A".$next_row.":M".$next_row);
 				$this->cell_with_bold[] = array("A".$next_row.":M".$next_row);
 				$next_row++;
@@ -175,7 +194,7 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 			$this->cell_merge[] = array('A'.$next_row.':M'.$next_row);
 			$next_row++;
 
-			$returnArr[] = ["Gesamt" ,"","8,50","8,50"];
+			$returnArr[] = ["Gesamt" ,"",AdminHelper::format_number($final_totals['C']),AdminHelper::format_number($final_totals['D']),AdminHelper::format_number($final_totals['E']),AdminHelper::format_number($final_totals['F']),AdminHelper::format_number($final_totals['G']),AdminHelper::format_number($final_totals['H']),AdminHelper::format_number($final_totals['I']),AdminHelper::format_number($final_totals['J']),AdminHelper::format_number($final_totals['K']),AdminHelper::format_number($final_totals['L']),AdminHelper::format_number($final_totals['M'])];
 			$this->cell_with_bold[] = array('A'.$next_row.':M'.$next_row);
 			$this->cell_with_grey_fill[] = array('A'.$next_row.':M'.$next_row);
 			
