@@ -31,6 +31,8 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
     {
         $this->month = Str::padLeft( (int) $params['month'] , 2,"0");
         $this->year = (int) $params['year'];
+        $this->user_id = (int) ((isset($params['user_id'])) ? $params['user_id'] : 0);
+		$this->jud_id = (int) (isset($params['jud_id'])) ? $params['jud_id'] : 0;
 		
     }
 
@@ -38,7 +40,7 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
     public function array():array
     {
 		
-		list($user_data,$month_data) = MISFunctions::user_data(array('month' => $this->month, 'year' => $this->year));		
+		list($user_data,$month_data) = MISFunctions::user_data(array('month' => $this->month, 'year' => $this->year, 'user_id' => $this->user_id, 'jud_id' =>$this->jud_id));		
 
 		$returnArr[] = ["MIS für Feste Mitarbeiter ".__('months.format_1.'.Str::padLeft( $this->month, 2,"0"))." ". $this->year];
 		$this->cell_with_bold[] = array("A1");

@@ -251,7 +251,7 @@ class InvoiceFunctions
 		if (isset($params['month_id'])){
 			$Query->where('e.month_year','=',$params['month_id']);
 		}
-		if (isset($params['judge_id'])){
+		if ((isset($params['judge_id'])) && ($params['judge_id'] > 0)){
 			$Query->where('e.entry_judge','=',$params['judge_id']);
 		}
 

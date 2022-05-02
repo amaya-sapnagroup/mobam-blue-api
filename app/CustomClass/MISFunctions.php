@@ -39,7 +39,10 @@ class MISFunctions
 		$Query = DB::table('entries as e');
 		$Query->where('e.user_id',$params['user_id']);
 		$Query->where('e.date','!=','0000-00-00');
-		$Query->whereRaw("e.date < ?",[$curMY]);
+		$Query->whereRaw("e.date < ?",[$curMY]);		
+		if ($params['judge_id'] > 0){
+			$Query->where('e.entry_judge','=',$params['judge_id']);
+		}
 		$Query->select(Db::raw('DISTINCT month_year'));
 		$user_months = $Query->get();
 		
@@ -55,7 +58,7 @@ class MISFunctions
 				$month = $month_year_split[0];
 				$year = $month_year_split[1];
 
-				$case_entries = InvoiceFunctions::get_invoice_entries(array('integration' => 0, 'month_id' => $month_id , 'permanent_employee_entries' => 1, 'employee_user_id' => $params['user_id'], 'join_with_tatig' => 0 ,'replace_hours' => 1));
+				$case_entries = InvoiceFunctions::get_invoice_entries(array('integration' => 0, 'month_id' => $month_id , 'permanent_employee_entries' => 1, 'employee_user_id' => $params['user_id'], 'join_with_tatig' => 0 ,'replace_hours' => 1, 'judge_id' => $params['judge_id']));
 				
 				$month_data = [];				
 				list($month_data['working_days'],$month_data['holidays']) = self::working_days_of_month( array('month' => $month, 'year' => $year));
@@ -119,7 +122,9 @@ class MISFunctions
 		$month = $params['month'];
 		$year = $params['year'];
 		$month_id = $month."-".$year;
-		
+		$user_id = (int) ((isset($params['user_id'])) && ($params['user_id'] > 0)) ? $params['user_id'] : 0 ;
+		$jud_id = (int) ((isset($params['jud_id'])) && ($params['jud_id'] > 0)) ? $params['jud_id'] : 0 ;
+
 		// only month is selected and cached values
 		//SELECT distinct(a.id) as user_id, concat(a.first_name, ' ', a.last_name) as user_name, a.address, a.postcode, a.town, a.no_mis, a.week_hours, a.week_days, a.sallery, s.id as caseId, 1 as sum_hours, 1 as sum_hours_none FROM entries e, admin a, stammdaten s where a.id=e.user_id and s.id=e.case_id and s.mod_check = 0 and a.fester='2' GROUP BY a.id HAVING (sum_hours_none>0 or sum_hours>0) order by a.first_name
 
@@ -128,11 +133,15 @@ class MISFunctions
 
 		// if jug selected
 		// and e.entry_judge='42'
-		DB::enableQueryLog();
+		//DB::enableQueryLog();
 		// get all the users
 		$Query = DB::table('users as a');
 		$Query->select('a.id',DB::raw("concat(a.first_name, ' ', a.last_name) as user_name"),"a.week_hours","a.week_days","a.sallery");
-		$Query->where('a.fester',2);		
+		$Query->where('a.fester',2);	
+		if ($user_id > 0){
+			$Query->where('a.id',$user_id);
+		}	
+		
 		//$Query->whereIn('a.id',[28]);
 		$Query->orderBy('a.first_name');		
 		$users = $Query->get();
@@ -154,17 +163,15 @@ class MISFunctions
 				$Query->where('e.user_id',$users[$i]->id);
 				$user_entries = $Query->get(); // check if we need all records or only few records*/
 
-				
-
 				//$month_id
-				$case_entries = InvoiceFunctions::get_invoice_entries(array('integration' => 0, 'month_id' => $month_id , 'permanent_employee_entries' => 1, 'employee_user_id' => $users[$i]->id, 'join_with_tatig' => 0 ,'replace_hours' => 1));
+				$case_entries = InvoiceFunctions::get_invoice_entries(array('integration' => 0, 'month_id' => $month_id , 'permanent_employee_entries' => 1, 'employee_user_id' => $users[$i]->id, 'join_with_tatig' => 0 ,'replace_hours' => 1 , 'judge_id' => $jud_id));
 				Log::info((DB::getQueryLog()));
 				$user_entries = $case_entries['entry_case_array'];
 
 				$base_hours = 0;
 				
 
-				$base_hours = self::base_hours(array('user_id' => $users[$i]->id,'month' => $month, 'year' => $year, 'week_days' => $users[$i]->week_days, 'week_hours' => $users[$i]->week_hours ));
+				$base_hours = self::base_hours(array('user_id' => $users[$i]->id,'month' => $month, 'year' => $year, 'week_days' => $users[$i]->week_days, 'week_hours' => $users[$i]->week_hours , 'judge_id' => $jud_id));
 				
 				
 					

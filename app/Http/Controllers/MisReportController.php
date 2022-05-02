@@ -6,6 +6,9 @@ use Log;
 use Illuminate\Http\Request;
 use App\Exports\MISExport;
 use Maatwebsite\Excel\Facades\Excel;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Auth;
 
 /*use Codedge\Fpdf\Fpdf\Fpdf;
 use Illuminate\Support\Facades\Storage;
@@ -36,151 +39,178 @@ class MisReportController extends Controller
 		if ($this->log_sqls) DB::enableQueryLog();
 	}
 
-	
-	// Month list
-	public function month_drop_list(Request $request)
+	public function year_drop_list($params)
 	{
-		// get months for 1st invoice
-		$case_id = (isset($request['case_id'])) && ($request['case_id'] !="Alle") && ($request['case_id'] !="" ) ? $request['case_id'] : 0;
-		$case_id = ((isset($request['case_id'])) && ($request['case_id'] == 'Alle') ) ? 0 : $case_id;
-		$integration = (isset($request['integration'])) ? $request['integration'] : false;
 
+		$year = ((isset($params['year'])) && ($params['year'] > 0)) ? $params['year'] : 0;
+
+
+		// get all the years for which there are entries
 		$Query = DB::table('entries as e');
-		$Query->selectRaw("DATE_FORMAT(e.date, '%c') as month, DATE_FORMAT(e.date, '%Y') as year, SUM(REPLACE (e.hours, ',','.')) as sum_hours, SUM(REPLACE (total_hours_1, ',','.')) as sum_hours_none");
-		$Query->where('e.case_id','>',0);
-		
-			
-		$Query->join('stammdaten as s','s.id','=','e.case_id');
-		$Query->where('s.mod_check','=',(($integration) ? 1 : 0));
-
-		$Query->where('e.entry_judge','>',0); // this was added else we do not get judg entries
-		if ($case_id > 0){
-			$Query->where('e.case_id','=',$case_id);
-		}		
+		$Query->join('users as a','e.user_id',"=","a.id");
+		$Query->where('a.fester',2);
 		$Query->where('e.date','!=','0000-00-00');
-		$Query->orderBy('e.date','DESC');
-		$Query->groupBy('e.date');
-		$Query->havingRaw('(sum_hours_none > 0 or sum_hours > 0)');
-		$dates = $Query->distinct()->get();
-		
-		//Log::info("-----month_drop_list----");
-		//Log::info($Query->toSql());
-
-		$return_data = null;
-		$tmp=null;
-		if ($dates && (count($dates) >0) ){
-			foreach ($dates as $k=>$date){
-				$label = __('months.format_1.'.Str::padLeft($date->month, 2,"0"))." ".$date->year;
-				$tmp[$label] = ['label' => $label, 'value' => $k,'raw_label' => Str::padLeft($date->month, 2,"0")."-".$date->year  ];
-			}
-			if (is_array($tmp)){
-				foreach ($tmp as $k=>$date){
-					$return_data[] = $date;
-				}
-			}			
-		}else{
-			$return_data[] = ['label' => "", 'value' => "", 'raw_label' => ""];			
+		if ($year > 0){
+			$Query->whereRaw("DATE_FORMAT(date,'%Y') = ?",[$year]);
 		}
-		return $return_data;
+		$Query->orderBy('e.date','DESC');
+		$Query->select(DB::raw("DISTINCT (DATE_FORMAT(date,'%m-%Y')) as month_year"));
+		$years = $Query->get();
+
+		$tmp_data_year = null;
+		$return_data_year = null;
+		$tmp_data_month = null;
+		$return_data_month = null;
+		if ($years && (count($years) >0) ){
+			foreach ($years as $k=>$year_data){
+
+				$year_data_split = explode("-",$year_data->month_year);
+
+				$tmp_data_year[$year_data_split[1]] = ['label' => $year_data_split[1], 'value' => $year_data_split[1] ];
+				$tmp_data_month[$year_data->month_year] = ['label' => $year_data->month_year, 'value' => $year_data->month_year ];
+			}
+		}else{
+			$tmp_data_year[] = ['label' => "", 'value' => ""];			
+			$tmp_data_month[] = ['label' => "", 'value' => ""];			
+		}
+
+		if (is_array($tmp_data_year)){
+			foreach ($tmp_data_year as $year_data){
+				$return_data_year[] = $year_data;
+			}
+		}
+		if (is_array($tmp_data_month)){
+			foreach ($tmp_data_month as $month_data){
+				$return_data_month[] = $month_data;
+			}
+		}
+
+
+		if  ((isset($params['dropdown_updates'])) && ($params['dropdown_updates'] == 1)) 
+			return $return_data_month;
+		else
+			return array($return_data_year,$return_data_month);
 	}
 
-	// Month list for second option Freie Mitarbeiter Rechnungen
-	public function month_drop_list_2(Request $request)
+
+	public function users(Request $request)
 	{
-		$integration = (isset($request['integration'])) ? $request['integration'] : false;
-		
-		$Query = DB::table('stammdaten  as s');
-		$Query->join('entries as e','s.id','=','e.case_id');
-		$Query->leftJoin('users as a', function($join)
-        {
-            $join->on('a.id', '=', 's.social_worker_id')->orOn('a.id', '=', 's.co_worker_id')->orOn('a.id', '=', 's.co_worker_id2');
-			$join->orOn('a.id', '=', 'e.user_id');
-        });
-		$Query->where('a.fester','=',1);
-		$Query->where('e.user_id','>',0);
-		$Query->where('s.mod_check','=',(($integration) ? 1 : 0));
+		$Query = DB::table('entries as e');
+		$Query->join('users as a','e.user_id',"=","a.id");
+		$Query->where('a.fester',2);
 		$Query->where('e.date','!=','0000-00-00');
-		/*if ((isset($request['month_2_raw_label'])) && ($request['month_2_raw_label'] != '')){
-			$Query->where('e.month_year','=',$request['month_2_raw_label']);
-		}*/
-		$Query->selectRaw("DATE_FORMAT(e.date, '%c') as month, DATE_FORMAT(e.date, '%Y') as year");
-		$Query->groupBy('e.date');
-		$Query->orderBy('e.date','DESC');
-		$dates = $Query->distinct()->get();
-
-		//Log::info("-----month_drop_list_2----");
-		//Log::info($Query->toSql());
-
-		$return_data = null;
-		$tmp=null;
-		if ($dates && (count($dates) >0) ){
-			foreach ($dates as $k=>$date){
-				$label = __('months.format_1.'.Str::padLeft($date->month, 2,"0"))." ".$date->year;
-				$tmp[$label] = ['label' => $label, 'value' => $k,'raw_label' => Str::padLeft($date->month, 2,"0")."-".$date->year  ];
-			}
-			if (is_array($tmp)){
-				foreach ($tmp as $k=>$date){
-					$return_data[] = $date;
-				}
-			}			
-		}else{
-			$return_data[] = ['label' => "", 'value' => "", 'raw_label' => ""];			
+		if ((isset($request->month_id)) && ($request->month_id != '') && ($request->month_id != 'Alle')){
+			$Query->where('e.month_year',$request->month_id);
 		}
-		return $return_data;
-
-	}
-
-	public function jugen_drop_list(Request $request)
-	{
-		$case_id = (isset($request['case_id'])) && ($request['case_id'] !="Alle") && ($request['case_id'] !="" ) ? $request['case_id'] : 0;
-		$case_id = ((isset($request['case_id'])) && ($request['case_id'] == 'Alle') ) ? 0 : $case_id;
-		$integration = (isset($request['integration'])) ? $request['integration'] : false;
-		
-		
-		// normal invoices
-		$Query = DB::table('stammdaten as s');
-		$Query->leftJoin('entries as e','s.id','=','e.case_id');
-		$Query->join('jugendamt as j','e.entry_judge','=','j.id');
-		$Query->where('s.mod_check',(($integration) ? 1 : 0));
-		if (isset($request['first_month'])){
-			$Query->where('e.month_year','=',$request['first_month']);
-		}
-		if ($case_id > 0){
-			$Query->where('s.id','=',$case_id);
-		}
-		$Query->groupBy('j.id');
-		$Query->havingRaw('entry_count>0 and (sum_hours_none>0 or sum_hours>0)');
-		$Query->orderBy('j.name','ASC');
-		$Query->selectRaw("distinct(j.id), j.name , COUNT(e.id) as entry_count , SUM(REPLACE (e.hours, ',','.')) as sum_hours, SUM(REPLACE (total_hours_1, ',','.')) as sum_hours_none,	s.jugendamt_id, e.month_year");
-		$jugen = $Query->get();
-
-		
-		//Log::info("-----jugen_drop_list----");
-		//Log::info($Query->toSql());
-		
-		$return_data = null;
-		if ($jugen && (count($jugen) >0) ){
-			foreach ($jugen as $k=>$jugen_data){
-				$jugen_data->name = str_replace('\r\n',' ',$jugen_data->name);
-				$jugen_data->name = trim($jugen_data->name);
-				$return_data[] = ['label' => $jugen_data->name, 'value' => $jugen_data->id ];
+		$Query->select(DB::raw("DISTINCT user_id as user_id"),DB::raw("concat(a.first_name, ' ', a.last_name) as user_name"));
+		$Query->orderBy('user_name');
+		$users = $Query->get();
+		if ($users && (count($users) >0) ){
+			foreach ($users as $k=>$user_data){
+				$return_data[] = ['label' => $user_data->user_name , 'value' => $user_data->user_id ];
 			}
 		}else{
-			$return_data[] = ['label' => "", 'value' => "" ];
+			$return_data[] = ['label' => "", 'value' => ""];		
 		}
 		return $return_data;
 	}
-
 	
+	public function youth_office(Request $request)
+	{
+		$Query = DB::table('entries as e');
+		$Query->join('users as a','e.user_id',"=","a.id");
+		$Query->join('jugendamt as j','e.entry_judge',"=","j.id");
+		$Query->where('a.fester',2);
+		$Query->where('e.date','!=','0000-00-00');
+		if ((isset($request->month_id)) && ($request->month_id != '') && ($request->month_id != 'Alle')){
+			$Query->where('e.month_year',$request->month_id);
+		}
+		if ((isset($request->user_id)) && ($request->user_id != '') && ($request->user_id != 'Alle')){
+			$Query->where('e.user_id',$request->user_id);
+		}
+		$Query->select(DB::raw("DISTINCT entry_judge as entry_judge"),"j.name");
+		$Query->orderBy('name');
+		$offices = $Query->get();
+		if ($offices && (count($offices) >0) ){
+			foreach ($offices as $k=>$office_data){
+				$return_data[] = ['label' => $office_data->name , 'value' => $office_data->entry_judge ];
+			}
+		}else{
+			$return_data[] = ['label' => "", 'value' => ""];		
+		}
+		return $return_data;
+	}
+	
+	public function mis_init(Request $request)
+	{
+		$return_data = null;
+		$initial_load = ((isset($request['dropdown_updates'])) && ($request['dropdown_updates'] >= 1))? false : true;
+		$year = ((isset($request->year)) && ($request->year > 0) && ($request->year != 'Alle')) ? $request->year : 0;
+		if ($initial_load){
+			// this is default
+			list($return_data['yearDrpOptions'],$return_data['monthDrpOptions']) = $this->year_drop_list(array('integration' =>$request->integration , 'year' => $year ));
+			$return_data['userDrpOptions'] = self::users($request);
+		}else if ($request->dropdown_updates == 1){
+			$return_data['monthDrpOptions'] = $this->year_drop_list(array('integration' => $request->integration , 'year' => $year, 'dropdown_updates' => $request->dropdown_updates  ));			
+		}else if ($request->dropdown_updates == 2){
+			$return_data['userDrpOptions'] =  self::users($request);
+		}else if ($request->dropdown_updates == 3){
+			$office[] = ['label' => "", 'value' => ""];	
+			$return_data['officeDrpOptions'] = self::youth_office($request);
+		}
+		$return_data['authId'] = Auth::id();
+		if ($this->log_sqls) Log::info((DB::getQueryLog()));
+
+		return $return_data;
+	}
 
 	public function store_report_normal(Request $request)
 	{
 		
-		$filename = 'exports/misexport.xls';
+		/*if (Storage::disk('local')->has('mis-exports')){
+			Storage::deleteDirectory('mis-exports');			
+		}*/
+
+		$filename = 'mis-exports/misexport-'.Auth::id().'.xls';
+
+		if ((isset($request->month_id)) && ($request->month_id != 'Alle')){
+			$month_id = $request->month_id;
+		}else{
+			$month_id = '';			
+		}
+
+		if ($month_id != ''){
+			$month_split = explode("-",$month_id);			
+			$month = $month_split[0];
+			$year = $month_split[1];
+		}else{
+			$month = 0;
+			$year = 0;
+		}
+
+		// If the year is passed then we take that year. Report will be generated for the entire year.
+		if ( ($year == 0) && (isset($request->year)) && ($request->year != 'Alle') ){
+			$year = $request->year;
+		}
+		
+
+		if ((isset($request->user_id)) && ($request->user_id != 'Alle')){
+			$user_id = $request->user_id;
+		}else{
+			$user_id = 0;
+		}
+
+		if ((isset($request->jud_id)) && ($request->jud_id != 'Alle')){
+			$jud_id = $request->jud_id;
+		}else{
+			$jud_id = 0;
+		}
 
         $excel =  Excel::store(new MISExport( array(
-				'month' => (int) 6, 
-				'year' => (int) 2021 
+				'month' => (int) $month, 
+				'year' => (int) $year,
+				'user_id' => (int) $user_id,
+				'jud_id' => (int) $jud_id,
 			)), $filename);
 
 		
@@ -188,6 +218,11 @@ class MisReportController extends Controller
 		return response(['message' => 'SUCCESS', 'path' => $filename ], 200);
 
 		
+	}
+
+	public function download_statistics_report_normal(Request $request){
+		if (!$request->file) return null;
+		return Storage::download($request->file, 'MIS_Feste_Mitarbeiter.xls');
 	}
 
 

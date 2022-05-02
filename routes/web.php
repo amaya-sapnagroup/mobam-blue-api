@@ -37,7 +37,7 @@ $router->get('/v1/invoice/store_glacier_integration_normal','InvoiceController@s
 $router->get('/v1/invoice/store_glacier_integration_freelancer','InvoiceController@store_glacier_integration_freelancer');
 $router->get('/v1/invoice/store_glacier_mobam_normal','InvoiceController@store_glacier_mobam_normal');
 $router->get('/v1/invoice/store_glacier_mobam_freelancer','InvoiceController@store_glacier_mobam_freelancer');
-$router->get('/v1/mis/report_normal','MisReportController@store_report_normal');
+$router->get('/v1/mis/download_statistics_report_normal','MisReportController@download_statistics_report_normal');
 
 
 $router->group(['middleware' => 'cors'], function () use ($router) {
@@ -324,4 +324,10 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 
 	$router->options('/v1/generateXML','ExportsController@generateXML');
 	$router->post('/v1/generateXML','ExportsController@generateXML');
+
+	$router->options('/v1/mis_init','MisReportController@mis_init');
+	$router->post('/v1/mis_init','MisReportController@mis_init');
+	$router->options('/v1/mis/report_normal','MisReportController@store_report_normal');
+	$router->post('/v1/mis/report_normal','MisReportController@store_report_normal');
+	
 });
