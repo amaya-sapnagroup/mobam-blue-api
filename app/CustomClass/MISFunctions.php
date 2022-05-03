@@ -121,7 +121,7 @@ class MISFunctions
 		// if no month/year is selected then we need to check which month to consider
 		$month = $params['month'];
 		$year = $params['year'];
-		$month_id = $month."-".$year;
+		$month_id = ($month > 0) ? $month."-".$year : '';
 		$user_id = (int) ((isset($params['user_id'])) && ($params['user_id'] > 0)) ? $params['user_id'] : 0 ;
 		$jud_id = (int) ((isset($params['jud_id'])) && ($params['jud_id'] > 0)) ? $params['jud_id'] : 0 ;
 
@@ -150,7 +150,7 @@ class MISFunctions
 	
 		$month_data = [];
 		list($month_data['working_days'],$month_data['holidays']) = self::working_days_of_month( array('month' => $month, 'year' => $year));
-
+		
 		//echo "<pre>";
 		//print_r($users);
 		$user_data = [];
@@ -164,17 +164,13 @@ class MISFunctions
 				$user_entries = $Query->get(); // check if we need all records or only few records*/
 
 				//$month_id
-				$case_entries = InvoiceFunctions::get_invoice_entries(array('integration' => 0, 'month_id' => $month_id , 'permanent_employee_entries' => 1, 'employee_user_id' => $users[$i]->id, 'join_with_tatig' => 0 ,'replace_hours' => 1 , 'judge_id' => $jud_id));
-				Log::info((DB::getQueryLog()));
+				$case_entries = InvoiceFunctions::get_invoice_entries(array('integration' => 0, 'month_id' => $month_id , 'permanent_employee_entries' => 1, 'employee_user_id' => $users[$i]->id, 'join_with_tatig' => 0 ,'replace_hours' => 1 , 'judge_id' => $jud_id, 'fetch_year' => $year));
+				
 				$user_entries = $case_entries['entry_case_array'];
 
 				$base_hours = 0;
-				
-
 				$base_hours = self::base_hours(array('user_id' => $users[$i]->id,'month' => $month, 'year' => $year, 'week_days' => $users[$i]->week_days, 'week_hours' => $users[$i]->week_hours , 'judge_id' => $jud_id));
 				
-				
-					
 
 				$user_freelancer_entries = InvoiceFreelancerFunctions::get_invoice_entries_freelancers( array('user_id' => $users[$i]->id, 'month_id' => $month_id, 'month' => $month, 'year' => $year));
 				$user_freelancer_entriehrs = ((isset($user_freelancer_entries['month_hours_total'])) ? $user_freelancer_entries['month_hours_total'] : 0);
@@ -192,11 +188,11 @@ class MISFunctions
 					$Query->select('s.id','s.case_name','s.stundensatz','s.km_charge');
 					$case_details = $Query->get();
 					
-					
-
 					// Pending: check get_statistics_hours_no_mis
 
 					$working_days_of_user = (float)  self::working_days_of_user(array('month' => $month, 'year' => $year, 'user_id' => $users[$i]->id, 'month_working_days' => $month_data['working_days'] , 'monthly_holidays' => $month_data['holidays'] ));
+
+					//Log::info("working_days_of_user for month ".$month.": ".$working_days_of_user);
 
 					$week_hours = self::user_week_hours(array('month' => $month, 'year' => $year, 'user_id' => $users[$i]->id , 'week_hours' => $users[$i]->week_hours));
 
@@ -300,13 +296,10 @@ class MISFunctions
 	}
 
 	/**
-	 * Function to get the number of working days for a given month
+	 * Function to calulate the working days of month
 	 */
-	static function working_days_of_month($params)
+	static function calc_working_days_of_month($params)
 	{
-		$params['month'] = (!$params['month']) ? 1 : $params['month'];
-		$params['year'] = (!$params['year']) ? date('Y') : $params['year'];
-
 		$total_days = date("t", mktime(0,0,0,$params['month'],1, $params['year']));
 		$curMY = date("Y-m", mktime(0, 0, 0, $params['month'] , 1, $params['year']));
 
@@ -345,21 +338,58 @@ class MISFunctions
 
 		// return back total number of working days
 		return array($total_days,$monthly_holidays);
+	}
+
+	/**
+	 * Function to get the number of working days for a given month
+	 */
+	static function working_days_of_month($params)
+	{
+		
+		$params['year'] = (!$params['year']) ? date('Y') : $params['year'];
+		$total_days = 0;
+		$monthly_holidays = [];
+
+		// if the month is not selected and only year is passed we need to fetch for entire year
+		if ($params['month'] == 0){
+			// lets get total for all months in the year
+			for ($i=1; $i<=12; $i++){
+				$params['month'] = Str::padLeft( (int) $i , 2,"0");
+				list($tmp_total_days,$tmp_monthly_holidays) = self::calc_working_days_of_month($params);
+				$total_days += $tmp_total_days;
+				$monthly_holidays = array_merge($monthly_holidays,$tmp_monthly_holidays);
+
+				//Log::info("total days: ".$params['month']." | ".(string) $total_days);
+				//Log::info("holidays for ".$params['month'].print_r($monthly_holidays,1));
+
+			}
+		}else{
+			$params['month'] = (!$params['month']) ? 1 : $params['month'];
+			list($total_days,$monthly_holidays) = self::calc_working_days_of_month($params);
+		}
+
+		return array($total_days,$monthly_holidays);
+		
 		
 	}
 
 	/**
-	 * Function to get the number of working days for a user in a given month
+	 * Function to calculate the working days of user for specific month
 	 */
-	static function working_days_of_user($params)
+	static function calc_working_days_of_user($params)
 	{
-		$params['month'] = (int) $params['month'];
-		$params['year'] = (int) $params['year'];
 		$curMnt = $params['month'];
 		$curYre = $params['year'];
 		$curMY = date("Y-m", mktime(0, 0, 0, $params['month'], 1, $params['year']));
 		$stDate = date("Y-m-d", mktime(0, 0, 0, $params['month'], 1, $params['year']));
 		$edDate = date("Y-m-t", mktime(0, 0, 0, $params['month'], 1, $params['year']));
+
+		//Log::info("curMnt: ".$params['month']);
+		//Log::info("curYre: ".$params['year']);
+		//Log::info("curMY: ".$curMY);
+		//Log::info("stDate: ".$stDate);
+		//Log::info("edDate: ".$edDate);
+		
 
 		$holiday_request = DB::table('holiday_req as h')->where('user_id',$params['user_id'])->whereRaw(" ( (DATE_FORMAT( from_date, '%Y-%m' ) = ?) OR (DATE_FORMAT( to_date, '%Y-%m' ) = ?) OR (cast(? as DATE) between from_date and to_date) OR (cast(? as DATE) between from_date and to_date) )  ",[$curMY , $curMY, $stDate, $edDate])->where('approved',1)->selectRaw("if (date_format(from_date,'%c')=?, from_date, ?) as frmDate, if(date_format(from_date,'%c')=?, first_half, 0) as fHalf, if(date_format(to_date,'%c')=?, last_half, 0) as lHalf, if (date_format(to_date,'%c')=?, to_date, ?) as toDate, over_days",[$curMnt , $stDate, $curMnt, $curMnt, $curMnt, $edDate]);
 		
@@ -421,12 +451,43 @@ class MISFunctions
 		}
 		
 		if (is_array($overDays)) $total_overdays = count($overDays);
+		//Log::info("total_leaves: ".$total_leaves);
+		//Log::info("total_overdays: ".$total_overdays);
+		return array($total_leaves, $total_overdays);
 		
-		$days_count = $params['month_working_days'] - $total_leaves + $total_overdays;
-		/*if ($curMY == "2020-12"){
-			
-			echo "<Br/>working_days: ".$params['month_working_days'] ."-".($total_leaves + $total_overdays);
-		}*/
+		 
+		
+	}
+
+
+	/**
+	 * Function to get the number of working days for a user in a given month / year
+	 */
+	static function working_days_of_user($params)
+	{
+		$params['month'] = (int) $params['month'];
+		$params['year'] = (int) $params['year'];
+
+		// if the month is passed as 0
+		$days_count = 0;	 
+		$total_leaves = 0; 
+		$total_overdays = 0;
+
+		if ($params['month'] == 0){
+			for ($i=1; $i<=12; $i++){
+				$params['month'] =   $i ;
+				list($tmp_total_leaves, $tmp_total_overdays) = self::calc_working_days_of_user($params);
+				$total_leaves += $tmp_total_leaves;
+				$total_overdays += $tmp_total_overdays;
+			}
+			$days_count = $params['month_working_days'] - $total_leaves + $total_overdays;
+			//Log::info("month_working_days: ". $params['month_working_days']." - ".$total_leaves . " +" . $total_overdays);
+		}else{
+			 
+			list($total_leaves, $total_overdays) = self::calc_working_days_of_user($params);
+			$days_count = $params['month_working_days'] - $total_leaves + $total_overdays;
+		}
+
 		return $days_count;
 	}
 

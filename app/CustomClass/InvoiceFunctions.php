@@ -248,8 +248,11 @@ class InvoiceFunctions
 		if (isset($params['case_id']))
 			$Query->where('e.case_id',$params['case_id']);
 
-		if (isset($params['month_id'])){
+		if ((isset($params['month_id'])) && ($params['month_id'] != '')){
 			$Query->where('e.month_year','=',$params['month_id']);
+		}
+		if (isset($params['fetch_year'])){
+			$Query->whereRaw("DATE_FORMAT(e.date,'%Y') = ? ",[$params['fetch_year']]);
 		}
 		if ((isset($params['judge_id'])) && ($params['judge_id'] > 0)){
 			$Query->where('e.entry_judge','=',$params['judge_id']);

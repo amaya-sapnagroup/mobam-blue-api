@@ -29,55 +29,70 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 
 	public function __construct(array $params)
     {
-        $this->month = Str::padLeft( (int) $params['month'] , 2,"0");
+        $this->raw_month = (($params['month'] != '') && ($params['month'] != '0')) ?  $params['month'] : 0;
+        $this->month = (($params['month'] != '') && ($params['month'] != '0')) ?  Str::padLeft( (int) $params['month'] , 2,"0") : 0;
         $this->year = (int) $params['year'];
         $this->user_id = (int) ((isset($params['user_id'])) ? $params['user_id'] : 0);
 		$this->jud_id = (int) (isset($params['jud_id'])) ? $params['jud_id'] : 0;
 		
     }
 
+	function get_excel_rows_data($params)
+	{
+		list($user_data,$month_data) = MISFunctions::user_data(array('month' => $params['month'], 'year' => $params['year'], 'user_id' => $params['user_id'], 'jud_id' => $params['jud_id']));		
 
-    public function array():array
-    {
+		$returnArr = [];
+		$start_row = $params['start_row'];
+		$next_row = $start_row; 
+
+		if ((is_array($user_data)) && count($user_data)){
+			$returnArr[] = ["MIS für Feste Mitarbeiter ". (($params['month'] != 0) ?  __('months.format_1.'.Str::padLeft( $params['month'], 2,"0"))." " : ""). $params['year']];
+			$this->cell_with_bold[] = array("A".$next_row);
+			$this->cell_with_black_bottom_border[] = "A".$next_row.":M".$next_row;
+			$this->cell_merge[] = array('A'.$next_row.':M'.$next_row);
+			$next_row++;
+			
+			$returnArr[] = [" " ," "];
+			$this->cell_with_black_bottom_border[] = "A".$next_row.":M".$next_row;
+			$this->cell_merge[] = array('A'.$next_row.':M'.$next_row);
+			$next_row++;
+
+			$returnArr[] = ["Gesamt Arbeitstage" , $month_data['working_days'] ];
+			$this->cell_with_black_border[] = array("A".$next_row.":M".$next_row);
+			$this->cell_merge[] = array('B'.$next_row.':M'.$next_row);
+			$this->cell_with_bold[] = array("A".$next_row.":M".$next_row);
+			$next_row++;
+
+			$returnArr[] = ["","","","","","","","","","","","Gesamtausgaben"];
+			$this->cell_with_black_border[] =array("A".$next_row.":M".$next_row);
+			$this->cell_merge[] = array('A'.$next_row.':K'.$next_row,'L'.$next_row.':M'.$next_row) ;
+			$this->cell_with_bold[] = array("L".$next_row.":M".$start_row);
+			$this->cell_with_center_align[] = array("A".$next_row.":M".$next_row);
+			$next_row++;
+
+			$returnArr[] = ["Betreuer" ,"Fall", "Beratung","Std. am Klient" , "Std. off Klient" , "Fahrzeit" , "Teamzeit", "km in Re. gestellt" , "nicht anrechenbaren Kilometer","Stundensaldo","Umsatz","Personalkosten","DB"];
+			$returnArr[] = ["" ,"", "h","h" , "h" , "h" , "h", "" , "", "h" ,"ohne km","",""];
+			$this->cell_with_grey_fill[] = array("A".$next_row.":M".$next_row);
+			$this->cell_with_center_align[] = array("A".$next_row.":M".($next_row+1));
+			$this->cell_with_bold[] = array("A".$next_row.":M".$next_row);
+			$this->cell_with_black_border[] = array("A".$next_row.":M".($next_row+1));
+			$next_row = $next_row + 2;
+		}
 		
-		list($user_data,$month_data) = MISFunctions::user_data(array('month' => $this->month, 'year' => $this->year, 'user_id' => $this->user_id, 'jud_id' =>$this->jud_id));		
-
-		$returnArr[] = ["MIS für Feste Mitarbeiter ".__('months.format_1.'.Str::padLeft( $this->month, 2,"0"))." ". $this->year];
-		$this->cell_with_bold[] = array("A1");
-		$this->cell_with_black_bottom_border[] = "A1:M1";
-		$this->cell_merge[] = array('A1:M1');
-
-		$returnArr[] = [" " ," "];
-		$this->cell_with_black_bottom_border[] = "A2:M2";
-		$this->cell_merge[] = array('A2:M2');
-
-		$returnArr[] = ["Gesamt Arbeitstage" , $month_data['working_days'] ];
-		$this->cell_with_black_border[] = array("A3:M3");
-		$this->cell_merge[] = array('B3:M3');
-		$this->cell_with_bold[] = array("A3:M3");
-
-		$returnArr[] = ["","","","","","","","","","","","Gesamtausgaben"];
-		$this->cell_with_black_border[] = array("A4:M4");
-		$this->cell_merge[] = array('A4:K4','L4:M4') ;
-		$this->cell_with_bold[] = array("L4:M4");
-		$this->cell_with_center_align[] = array("A4:M4");
-
-		$returnArr[] = ["Betreuer" ,"Fall", "Beratung","Std. am Klient" , "Std. off Klient" , "Fahrzeit" , "Teamzeit", "km in Re. gestellt" , "nicht anrechenbaren Kilometer","Stundensaldo","Umsatz","Personalkosten","DB"];
-		$returnArr[] = ["" ,"", "h","h" , "h" , "h" , "h", "" , "", "h" ,"ohne km","",""];
-		$this->cell_with_grey_fill[] = array("A5:M5");
-		$this->cell_with_center_align[] = array("A5:M6");
-		$this->cell_with_bold[] = array("A5:M5");
-		$this->cell_with_black_border[] = array("A5:M6");
-
 		
 		
-		
-		$start_col = 65; $start_row = 7; $next_row = $start_row; 
+		$final_totals = ['C' => 0, 'D' => 0, 'E' => 0, 'F' => 0 ,'G' => 0, 'H' => 0, 'I' => 0, 'J' => 0, 'K' => 0, 'L' => 0 , 'M' => 0 ];
+
 		if ((is_array($user_data)) && count($user_data)){
 
-			$final_totals = ['C' => 0, 'D' => 0, 'E' => 0, 'F' => 0 ,'G' => 0, 'H' => 0, 'I' => 0, 'J' => 0, 'K' => 0, 'L' => 0 , 'M' => 0 ];
+			
+			$start_col = 65; 
+			
 
 			foreach ($user_data as $user_id => $user_details){
+
+				$col_totals = ['C' => 0, 'D' => 0, 'E' => 0, 'F' => 0 ,'G' => 0, 'H' => 0, 'I' => 0, 'J' => 0, 'K' => 0, 'L' => 0 , 'M' => 0 ];
+
 				
 				if ((isset($user_details['case_details'])) && (is_array($user_details['case_details']))){
 					$c = 1; $d=2;
@@ -87,7 +102,7 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 					if (isset($user_details['monatsstd'])) 											$row[$d++] = "Monatsstd:    ".AdminHelper::format_number($user_details['monatsstd']);
 					if ((isset($user_details['kug_hrs'])) && ($user_details['kug_hrs'] > 0)) 		$row[$d++] = "Stunden Kurzarbeit:    ".AdminHelper::format_number($user_details['kug_hrs']);
 					if (isset($user_details['laufender_monat']))									$row[$d++] = $user_details['laufender_monat_label'].":    ".AdminHelper::format_number($user_details['laufender_monat']);
-					if (isset($user_details['base_hours_minus_diff']))								$row[$d++] =  $user_details['base_hours_minus_diff_label'].":    ".AdminHelper::format_number($user_details['base_hours_minus_diff']);
+					if (isset($user_details['base_hours_minus_diff']))								$row[$d++] =  $user_details['base_hours_minus_diff_label'].":    ".AdminHelper::format_number(abs($user_details['base_hours_minus_diff']));
 					if (isset($user_details['holidays_left']))										$row[$d++] = "Urlaubssaldo:    ".AdminHelper::format_number($user_details['holidays_left']);
 
 					$last_row_displayed = 1;
@@ -108,7 +123,7 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 							
 
 							$this->cell_with_bold[][] = "A".$next_row;
-							$this->cell_with_black_border[] = array("B".$start_row.":M".$start_row);
+							$this->cell_with_black_border[] = array("B".$next_row.":M".$next_row);
 
 							
 						}else{
@@ -187,7 +202,6 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 				
 			}
 
-			// final row of grand total
 			$returnArr[] = [""];
 			$this->cell_merge[] = array('A'.$next_row.':M'.$next_row);
 			$next_row++;
@@ -196,14 +210,53 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 			$this->cell_merge[] = array('A'.$next_row.':M'.$next_row);
 			$next_row++;
 
-			$returnArr[] = ["Gesamt" ,"",AdminHelper::format_number($final_totals['C']),AdminHelper::format_number($final_totals['D']),AdminHelper::format_number($final_totals['E']),AdminHelper::format_number($final_totals['F']),AdminHelper::format_number($final_totals['G']),AdminHelper::format_number($final_totals['H']),AdminHelper::format_number($final_totals['I']),AdminHelper::format_number($final_totals['J']),AdminHelper::format_number($final_totals['K']),AdminHelper::format_number($final_totals['L']),AdminHelper::format_number($final_totals['M'])];
-			$this->cell_with_bold[] = array('A'.$next_row.':M'.$next_row);
-			$this->cell_with_grey_fill[] = array('A'.$next_row.':M'.$next_row);
+			
 			
 		}
 
 
+		return array($returnArr,$next_row,$final_totals);
+	}
+
+    public function array():array
+    {
+		
+		// for yearly report when month is not selected and only year is passed.
+		$final_totals = ['C' => 0, 'D' => 0, 'E' => 0, 'F' => 0 ,'G' => 0, 'H' => 0, 'I' => 0, 'J' => 0, 'K' => 0, 'L' => 0 , 'M' => 0 ];
+		$start_row = 1;
+		
+		if ($this->raw_month == 0){
+			$returnArr = [];			
+
+			for ($i=1; $i <=12; $i++){
+				list($tmp,$next_row,$tmp_final_totals) = $this->get_excel_rows_data(array('month' => Str::padLeft( (int) $i , 2,"0"), 'year' => $this->year, 'user_id' => $this->user_id , 'jud_id' =>$this->jud_id, 'start_row' => $start_row));
+				$start_row = $next_row;
+				$returnArr = array_merge($returnArr, $tmp);
+
+				if (is_array($tmp_final_totals)){
+					foreach ($tmp_final_totals as $k=>$v){
+						$final_totals[$k] += $v; 
+					}
+				}
+			}
+
+			$returnArr[] = ["Gesamt" ,"",AdminHelper::format_number($final_totals['C']),AdminHelper::format_number($final_totals['D']),AdminHelper::format_number($final_totals['E']),AdminHelper::format_number($final_totals['F']),AdminHelper::format_number($final_totals['G']),AdminHelper::format_number($final_totals['H']),AdminHelper::format_number($final_totals['I']),AdminHelper::format_number($final_totals['J']),AdminHelper::format_number($final_totals['K']),AdminHelper::format_number($final_totals['L']),AdminHelper::format_number($final_totals['M'])];
+			$this->cell_with_bold[] = array('A'.$next_row.':M'.$next_row);
+			$this->cell_with_grey_fill[] = array('A'.$next_row.':M'.$next_row);
+
+		}else{			
+			list($returnArr, $next_row,$final_totals) = $this->get_excel_rows_data(array('month' => $this->month, 'year' => $this->year, 'user_id' => $this->user_id , 'jud_id' =>$this->jud_id, 'start_row' => $start_row));
+
+			$returnArr[] = ["Gesamt" ,"",AdminHelper::format_number($final_totals['C']),AdminHelper::format_number($final_totals['D']),AdminHelper::format_number($final_totals['E']),AdminHelper::format_number($final_totals['F']),AdminHelper::format_number($final_totals['G']),AdminHelper::format_number($final_totals['H']),AdminHelper::format_number($final_totals['I']),AdminHelper::format_number($final_totals['J']),AdminHelper::format_number($final_totals['K']),AdminHelper::format_number($final_totals['L']),AdminHelper::format_number($final_totals['M'])];
+			$this->cell_with_bold[] = array('A'.$next_row.':M'.$next_row);
+			$this->cell_with_grey_fill[] = array('A'.$next_row.':M'.$next_row);
+
+		}
+		
+
 		return $returnArr;
+
+		
       
     }
 	

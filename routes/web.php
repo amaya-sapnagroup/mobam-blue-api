@@ -38,6 +38,8 @@ $router->get('/v1/invoice/store_glacier_integration_freelancer','InvoiceControll
 $router->get('/v1/invoice/store_glacier_mobam_normal','InvoiceController@store_glacier_mobam_normal');
 $router->get('/v1/invoice/store_glacier_mobam_freelancer','InvoiceController@store_glacier_mobam_freelancer');
 $router->get('/v1/mis/download_statistics_report_normal','MisReportController@download_statistics_report_normal');
+$router->get('/v1/mis/store_report_normal_download','MisReportController@store_report_normal_download');
+
 
 
 $router->group(['middleware' => 'cors'], function () use ($router) {

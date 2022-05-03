@@ -150,12 +150,12 @@ class MisReportController extends Controller
 			// this is default
 			list($return_data['yearDrpOptions'],$return_data['monthDrpOptions']) = $this->year_drop_list(array('integration' =>$request->integration , 'year' => $year ));
 			$return_data['userDrpOptions'] = self::users($request);
+			$return_data['officeDrpOptions'] = self::youth_office($request);
 		}else if ($request->dropdown_updates == 1){
 			$return_data['monthDrpOptions'] = $this->year_drop_list(array('integration' => $request->integration , 'year' => $year, 'dropdown_updates' => $request->dropdown_updates  ));			
 		}else if ($request->dropdown_updates == 2){
 			$return_data['userDrpOptions'] =  self::users($request);
-		}else if ($request->dropdown_updates == 3){
-			$office[] = ['label' => "", 'value' => ""];	
+		}else if ($request->dropdown_updates == 3){			
 			$return_data['officeDrpOptions'] = self::youth_office($request);
 		}
 		$return_data['authId'] = Auth::id();
@@ -205,7 +205,7 @@ class MisReportController extends Controller
 		}else{
 			$jud_id = 0;
 		}
-
+		if ($this->log_sqls) Log::info("START OF EXPORT");
         $excel =  Excel::store(new MISExport( array(
 				'month' => (int) $month, 
 				'year' => (int) $year,
@@ -213,8 +213,8 @@ class MisReportController extends Controller
 				'jud_id' => (int) $jud_id,
 			)), $filename);
 
-		
-		
+			if ($this->log_sqls) Log::info((DB::getQueryLog()));
+			if ($this->log_sqls) Log::info("END OF EXPORT");
 		return response(['message' => 'SUCCESS', 'path' => $filename ], 200);
 
 		
@@ -225,7 +225,39 @@ class MisReportController extends Controller
 		return Storage::download($request->file, 'MIS_Feste_Mitarbeiter.xls');
 	}
 
+	public function store_report_normal_download(Request $request)
+	{
+				
+		$filename = 'mis-exports/misexport-'.$request->year.'.xls';
 
+		if (Storage::disk('local')->has($filename)){
+			unlink(Storage::disk('local')->path("").$filename);
+		}
+
+		
+		if (!isset($request->year)) {
+			echo "No year selected";
+			exit;
+		}
+		
+
+		
+		if ($this->log_sqls) Log::info("START OF EXPORT");
+        $excel =  Excel::store(new MISExport( array(
+				'month' => 0, 
+				'year' => $request->year,
+				'user_id' => 0,
+				'jud_id' => 0,
+			)), $filename);
+
+			if ($this->log_sqls) Log::info((DB::getQueryLog()));
+			if ($this->log_sqls) Log::info("END OF EXPORT");
+
+
+			return Storage::download($filename, 'MIS_Feste_Mitarbeiter-2022.xls');
+
+		
+	}
 
 	
 }
