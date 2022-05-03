@@ -256,6 +256,16 @@ class ModulesSeeder extends Seeder
 						'apipath' => 'file_uploads/data/uploadList',
 						'status'=> 1
 					],
+					[ 
+						'name' => 'MIS',
+						'webpath' => '/exports/misStatisticsReport',
+						'modulepath' => '/misStatisticsReport',
+						'icon' => 'file-export',
+						'order' => 19,
+						'parent_module_id' => 0,
+						'apipath' => '',
+						'status'=> 1
+					],
 				];
 
 	  foreach($modules as $module)
