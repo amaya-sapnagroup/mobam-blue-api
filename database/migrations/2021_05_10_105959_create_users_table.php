@@ -44,6 +44,7 @@ class CreateUsersTable extends Migration
 			$table->tinyInteger('unterstunden_check')->default(0);
 			$table->bigInteger('created_by')->nullable();
 			$table->bigInteger('updated_by')->nullable();
+            $table->string('week_hours')->nullable();
             //$table->bigInteger('created_by')->default(0)->index();
             //$table->bigInteger('updated_by')->default(0)->index();			
             $table->timestamps();
