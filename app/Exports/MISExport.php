@@ -57,7 +57,7 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 			$this->cell_merge[] = array('A'.$next_row.':M'.$next_row);
 			$next_row++;
 
-			$returnArr[] = ["Gesamt Arbeitstage" , $month_data['working_days'] ];
+			$returnArr[] = ["Gesamt Arbeitstage" , str_replace(".",",",$month_data['working_days']) ];
 			$this->cell_with_black_border[] = array("A".$next_row.":M".$next_row);
 			$this->cell_merge[] = array('B'.$next_row.':M'.$next_row);
 			$this->cell_with_bold[] = array("A".$next_row.":M".$next_row);
@@ -97,7 +97,7 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 				if ((isset($user_details['case_details'])) && (is_array($user_details['case_details']))){
 					$c = 1; $d=2;
 					$row = null;
-					$row[$d++] = "Arbeitstage:    ".$user_details['working_days_of_user'];
+					$row[$d++] = "Arbeitstage:    ".str_replace(".",",",$user_details['working_days_of_user']);
 					if (isset($user_details['week_hours_of_user']))									$row[$d++] = "Wochenstd:    ".AdminHelper::format_number($user_details['week_hours_of_user']);
 					if (isset($user_details['monatsstd'])) 											$row[$d++] = "Monatsstd:    ".AdminHelper::format_number($user_details['monatsstd']);
 					if ((isset($user_details['kug_hrs'])) && ($user_details['kug_hrs'] > 0)) 		$row[$d++] = "Stunden Kurzarbeit:    ".AdminHelper::format_number($user_details['kug_hrs']);
