@@ -20,6 +20,11 @@ class CreateKugTable extends Migration
             $table->string('month_year',10);
             $table->bigInteger('user_id');
             $table->string('remarks');
+            $table->tinyInteger('status')->default(1)->comment("1:Active,2-Deleted");
+            $table->bigInteger('created_by')->nullable();
+			$table->bigInteger('updated_by')->nullable();
+            $table->timestamps();
+            $table->softDeletes();
         });
     }
 
