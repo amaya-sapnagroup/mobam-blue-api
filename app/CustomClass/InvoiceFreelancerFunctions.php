@@ -168,6 +168,9 @@ class InvoiceFreelancerFunctions
 	 * year
 	 */
 	static function get_invoice_entries_freelancers($params){
+		$params['month'] = (int) $params['month'];
+		$params['year'] = (int) $params['year'];
+		
 		if (!isset($params['user_id'])) return;
 		$Query = DB::table('freelancers as e');
 		$Query->leftJoin('users as a','e.user_id','=','a.id');
