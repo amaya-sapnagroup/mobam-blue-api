@@ -270,7 +270,7 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
             AfterSheet::class => function (AfterSheet $event) {
 
 				// DEFAULT FOR ALL CELLS
-				$event->sheet->setShowGridlines(false);
+				$event->sheet->setShowGridlines(true);
 				$event->sheet->getStyle("A1:M100")->getAlignment()->setWrapText(true)->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
 				$event->sheet->freezePane('A7');
 				$event->sheet->getColumnDimension('A')->setAutoSize(false)->setWidth(40);
@@ -290,6 +290,7 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 					}
 					
 				}
+				/*
 				foreach ($this->cell_with_black_border as $cell_range_arr){
 					if (is_array($cell_range_arr)){
 						foreach ($cell_range_arr as $cell_range){
@@ -313,7 +314,7 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 							],
 						],
 					]);
-				}
+				}*/
 				foreach ($this->cell_with_grey_fill as $cell_range_arr){
 					if (is_array($cell_range_arr)){
 						foreach ($cell_range_arr as $cell_range){
@@ -331,7 +332,7 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 					}					
 				}
 
-
+				/*
 				foreach ($this->cell_with_black_right_border as $cell_range_arr){
 					if (is_array($cell_range_arr)){
 						foreach ($cell_range_arr as $cell_range){
@@ -345,7 +346,7 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 							]);
 						}
 					}					
-				}
+				}*/
 
 				foreach ($this->cell_with_center_align as $cell_range_arr){
 					if (is_array($cell_range_arr)){

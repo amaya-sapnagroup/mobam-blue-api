@@ -171,7 +171,7 @@ class MISFunctions
 				$user_entries = $case_entries['entry_case_array'];
 
 				$base_hours = 0;
-				$base_hours = self::base_hours(array('user_id' => $users[$i]->id,'month' => $month, 'year' => $year, 'week_days' => $users[$i]->week_days, 'week_hours' => $users[$i]->week_hours , 'judge_id' => $jud_id));
+				//$base_hours = self::base_hours(array('user_id' => $users[$i]->id,'month' => $month, 'year' => $year, 'week_days' => $users[$i]->week_days, 'week_hours' => $users[$i]->week_hours , 'judge_id' => $jud_id));
 				
 
 				$user_freelancer_entries = InvoiceFreelancerFunctions::get_invoice_entries_freelancers( array('user_id' => $users[$i]->id, 'month_id' => $month_id, 'month' => $month, 'year' => $year));
