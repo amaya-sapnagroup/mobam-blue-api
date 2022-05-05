@@ -57,7 +57,7 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 			$this->cell_merge[] = array('A'.$next_row.':M'.$next_row);
 			$next_row++;
 
-			$returnArr[] = ["Gesamt Arbeitstage" , $month_data['working_days'] ];
+			$returnArr[] = ["Gesamt Arbeitstage" , str_replace(".",",",$month_data['working_days']) ];
 			$this->cell_with_black_border[] = array("A".$next_row.":M".$next_row);
 			$this->cell_merge[] = array('B'.$next_row.':M'.$next_row);
 			$this->cell_with_bold[] = array("A".$next_row.":M".$next_row);
@@ -97,7 +97,7 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 				if ((isset($user_details['case_details'])) && (is_array($user_details['case_details']))){
 					$c = 1; $d=2;
 					$row = null;
-					$row[$d++] = "Arbeitstage:    ".$user_details['working_days_of_user'];
+					$row[$d++] = "Arbeitstage:    ".str_replace(".",",",$user_details['working_days_of_user']);
 					if (isset($user_details['week_hours_of_user']))									$row[$d++] = "Wochenstd:    ".AdminHelper::format_number($user_details['week_hours_of_user']);
 					if (isset($user_details['monatsstd'])) 											$row[$d++] = "Monatsstd:    ".AdminHelper::format_number($user_details['monatsstd']);
 					if ((isset($user_details['kug_hrs'])) && ($user_details['kug_hrs'] > 0)) 		$row[$d++] = "Stunden Kurzarbeit:    ".AdminHelper::format_number($user_details['kug_hrs']);
@@ -270,7 +270,7 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
             AfterSheet::class => function (AfterSheet $event) {
 
 				// DEFAULT FOR ALL CELLS
-				$event->sheet->setShowGridlines(false);
+				$event->sheet->setShowGridlines(true);
 				$event->sheet->getStyle("A1:M100")->getAlignment()->setWrapText(true)->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
 				$event->sheet->freezePane('A7');
 				$event->sheet->getColumnDimension('A')->setAutoSize(false)->setWidth(40);
@@ -290,6 +290,7 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 					}
 					
 				}
+				/*
 				foreach ($this->cell_with_black_border as $cell_range_arr){
 					if (is_array($cell_range_arr)){
 						foreach ($cell_range_arr as $cell_range){
@@ -313,7 +314,7 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 							],
 						],
 					]);
-				}
+				}*/
 				foreach ($this->cell_with_grey_fill as $cell_range_arr){
 					if (is_array($cell_range_arr)){
 						foreach ($cell_range_arr as $cell_range){
@@ -331,7 +332,7 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 					}					
 				}
 
-
+				/*
 				foreach ($this->cell_with_black_right_border as $cell_range_arr){
 					if (is_array($cell_range_arr)){
 						foreach ($cell_range_arr as $cell_range){
@@ -345,7 +346,7 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 							]);
 						}
 					}					
-				}
+				}*/
 
 				foreach ($this->cell_with_center_align as $cell_range_arr){
 					if (is_array($cell_range_arr)){
