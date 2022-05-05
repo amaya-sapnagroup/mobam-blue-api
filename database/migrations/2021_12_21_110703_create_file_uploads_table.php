@@ -21,7 +21,7 @@ class CreateFileUploadsTable extends Migration
             $table->char('upload_type',100);
             $table->char('dir_path',255);
             $table->char('filename',255);
-            $table->char('file_type',30);
+            $table->string('file_type',255);
             $table->integer('file_size');
             $table->integer('width')->nullable();
             $table->integer('height')->nullable();
