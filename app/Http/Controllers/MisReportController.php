@@ -206,6 +206,8 @@ class MisReportController extends Controller
 			$jud_id = 0;
 		}
 		if ($this->log_sqls) Log::info("START OF EXPORT");
+
+		
         $excel =  Excel::store(new MISExport( array(
 				'month' => (int) $month, 
 				'year' => (int) $year,

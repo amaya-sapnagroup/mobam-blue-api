@@ -131,6 +131,7 @@ class MISFunctions
 		// If user is selected
 		// SELECT distinct(a.id) as user_id, concat(a.first_name, ' ', a.last_name) as user_name, a.address, a.postcode, a.town, a.no_mis, a.week_hours, a.week_days, a.sallery, s.id as caseId, 1 as sum_hours, 1 as sum_hours_none FROM entries e, admin a, stammdaten s where a.id=e.user_id and s.id=e.case_id and s.mod_check = 0 and a.fester='2' and a.id='197' GROUP BY a.id HAVING (sum_hours_none>0 or sum_hours>0) order by a.first_name
 
+		
 		// if jug selected
 		// and e.entry_judge='42'
 		//DB::enableQueryLog();
@@ -142,7 +143,7 @@ class MISFunctions
 			$Query->where('a.id',$user_id);
 		}	
 		
-		//$Query->whereIn('a.id',[28]);
+		//$Query->whereIn('a.id',[194]);
 		$Query->orderBy('a.first_name');		
 		$users = $Query->get();
 		$total_users = count($users);
@@ -155,9 +156,10 @@ class MISFunctions
 		//print_r($users);
 		$user_data = [];
 		$user_count = 0;
+		DB::enableQueryLog();
 		if ((isset($users)) && (is_object($users)) && ($total_users > 0) ){
 			for ($i=0; $i  < $total_users; $i++){
-
+				
 				// only those which have entries logged will be exported
 				/*$Query = DB::table('entries as e');
 				$Query->where('e.user_id',$users[$i]->id);
@@ -278,8 +280,11 @@ class MISFunctions
 					$user_data[$i+1]['base_hours'] = $base_hours; // base hours					
 					$user_data[$i+1]['base_hours_minus_diff'] = ($base_hours - abs($difference));
 					$user_data[$i+1]['base_hours_minus_diff_label'] = ($user_data[$i+1]['base_hours_minus_diff']  > 0) ? "Überstunden gesamt" : "Unterstunden gesamt";
-					$user_data[$i+1]['holidays_left'] = 'PENDING';
-					$user_data[$i+1]['summe_total'] = 'PENDING';
+
+					// Alana user: year holidays 37.5 (28 (current) + 7 (prev) + 2.50 (prev)) - used leaves of this year 11
+					list($leaves_requested,$o) =  self::total_leaves_of_user(array('month' => $month, 'year' => $year, 'user_id' => $users[$i]->id ,'monthly_holidays' => $month_data['holidays'] ));
+					$user_data[$i+1]['holidays_left'] = self::user_yearly_holidays_available(array('user_id' => $users[$i]->id , 'month' => $month, 'year' => $year)) - $leaves_requested;					
+					
 				
 					/*if ($user_count == 2){
 						return array($user_data,$month_data);
@@ -375,14 +380,16 @@ class MISFunctions
 
 	/**
 	 * Function to calculate the working days of user for specific month
+	 * There is also an option here to ignore sickleaves. This is used in MIS when calculating holidays left of the user
 	 */
-	static function calc_working_days_of_user($params)
+	static function calc_leaves_of_user($params)
 	{
 		$curMnt = $params['month'];
 		$curYre = $params['year'];
 		$curMY = date("Y-m", mktime(0, 0, 0, $params['month'], 1, $params['year']));
 		$stDate = date("Y-m-d", mktime(0, 0, 0, $params['month'], 1, $params['year']));
 		$edDate = date("Y-m-t", mktime(0, 0, 0, $params['month'], 1, $params['year']));
+		$include_sick_leaves = ((isset($params['include_sick_leaves'])) && ($params['include_sick_leaves'] == 1))? 1 : 0;
 
 		//Log::info("curMnt: ".$params['month']);
 		//Log::info("curYre: ".$params['year']);
@@ -393,10 +400,14 @@ class MISFunctions
 
 		$holiday_request = DB::table('holiday_req as h')->where('user_id',$params['user_id'])->whereRaw(" ( (DATE_FORMAT( from_date, '%Y-%m' ) = ?) OR (DATE_FORMAT( to_date, '%Y-%m' ) = ?) OR (cast(? as DATE) between from_date and to_date) OR (cast(? as DATE) between from_date and to_date) )  ",[$curMY , $curMY, $stDate, $edDate])->where('approved',1)->selectRaw("if (date_format(from_date,'%c')=?, from_date, ?) as frmDate, if(date_format(from_date,'%c')=?, first_half, 0) as fHalf, if(date_format(to_date,'%c')=?, last_half, 0) as lHalf, if (date_format(to_date,'%c')=?, to_date, ?) as toDate, over_days",[$curMnt , $stDate, $curMnt, $curMnt, $curMnt, $edDate]);
 		
-		 
-		$sickday_req = DB::table('sickday_req as h')->where('user_id',$params['user_id'])->whereRaw(" ( (DATE_FORMAT( from_date, '%Y-%m' ) = ?) OR (DATE_FORMAT( to_date, '%Y-%m' ) = ?) OR (cast(? as DATE) between from_date and to_date) OR (cast(? as DATE) between from_date and to_date) ) ",[$curMY, $curMY, $stDate, $edDate])->where('approved',1)->selectRaw(" if (date_format(from_date,'%c')=?, from_date, ?) as frmDate, if(date_format(from_date,'%c')= ?, first_half, 0) as fHalf, if(date_format(to_date,'%c')=? , last_half, 0) as lHalf, if (date_format(to_date,'%c')=?, to_date, ?) as toDate, '0' as over_days",[ $curMnt, $stDate ,$curMnt, $curMnt, $curMnt,$edDate]);
+		if ($include_sick_leaves == 1){
+			$sickday_req = DB::table('sickday_req as h')->where('user_id',$params['user_id'])->whereRaw(" ( (DATE_FORMAT( from_date, '%Y-%m' ) = ?) OR (DATE_FORMAT( to_date, '%Y-%m' ) = ?) OR (cast(? as DATE) between from_date and to_date) OR (cast(? as DATE) between from_date and to_date) ) ",[$curMY, $curMY, $stDate, $edDate])->where('approved',1)->selectRaw(" if (date_format(from_date,'%c')=?, from_date, ?) as frmDate, if(date_format(from_date,'%c')= ?, first_half, 0) as fHalf, if(date_format(to_date,'%c')=? , last_half, 0) as lHalf, if (date_format(to_date,'%c')=?, to_date, ?) as toDate, '0' as over_days",[ $curMnt, $stDate ,$curMnt, $curMnt, $curMnt,$edDate]);
 
-		$leaves_requested = $holiday_request->union($sickday_req)->get();
+			$leaves_requested = $holiday_request->union($sickday_req)->get();
+		}else{
+			$leaves_requested = $holiday_request->get();
+		}
+		
 
 		$days_count = $total_overdays = $total_leaves = 0;
 		$leaveDays = null; $overDays = null;
@@ -421,6 +432,7 @@ class MISFunctions
 					}else{
 						$leaveDays[$leaveDate] = 1;
 					}
+					// If there is any over time added those days also add up for extra leaves.
 					if  (($leave->over_days > 0) && (!in_array(date("w", strtotime($leaveDate)), array(0,6)))) {
 						// we remove sat suns as well
 						$overDays[$leaveDate] = 1;
@@ -429,19 +441,13 @@ class MISFunctions
 				}
 			}
 		}
-		/*if ($curMY == "2020-10"){
-			echo "leaveDays:<pre>";
-			print_r($leaveDays);			
-			echo "</pre>";
-		}*/
+		
+		// we remove the overdays (overtime)
 		if (is_array($overDays)){
 			foreach ($overDays as $dt=>$v){
 				if (isset($params['monthly_holidays'][$dt]))
 					$overDays[$dt] -= $params['monthly_holidays'][$dt];
-			}
-			/*echo "<pre>";
-			print_r($overDays);			
-			echo "</pre>";*/
+			}			 
 		}
 
 		if (is_array($leaveDays)) {
@@ -467,28 +473,75 @@ class MISFunctions
 	{
 		$params['month'] = (int) $params['month'];
 		$params['year'] = (int) $params['year'];
+		$days_count = 0;
+		list($total_leaves, $total_overdays) = self::total_leaves_of_user($params);
+		$days_count = $params['month_working_days'] - $total_leaves + $total_overdays;	 
+		return $days_count;
+	}
+
+	/**
+	 * Function to get the number of working days for a user in a given month / year
+	 * user_id
+	 * month
+	 * year
+	 * monthly_holidays
+	 */
+	static function total_leaves_of_user($params)
+	{
+		$params['month'] = (int) $params['month'];
+		$params['year'] = (int) $params['year'];
 
 		// if the month is passed as 0
-		$days_count = 0;	 
+		
 		$total_leaves = 0; 
 		$total_overdays = 0;
 
 		if ($params['month'] == 0){
 			for ($i=1; $i<=12; $i++){
 				$params['month'] =   $i ;
-				list($tmp_total_leaves, $tmp_total_overdays) = self::calc_working_days_of_user($params);
+				list($tmp_total_leaves, $tmp_total_overdays) = self::calc_leaves_of_user($params);
 				$total_leaves += $tmp_total_leaves;
 				$total_overdays += $tmp_total_overdays;
 			}
-			$days_count = $params['month_working_days'] - $total_leaves + $total_overdays;
-			//Log::info("month_working_days: ". $params['month_working_days']." - ".$total_leaves . " +" . $total_overdays);
+			
 		}else{
 			 
-			list($total_leaves, $total_overdays) = self::calc_working_days_of_user($params);
-			$days_count = $params['month_working_days'] - $total_leaves + $total_overdays;
+			list($total_leaves, $total_overdays) = self::calc_leaves_of_user($params);
+			
 		}
 
-		return $days_count;
+		return array($total_leaves, $total_overdays);
+	}
+
+	/**
+	 * Function to return the yearly available holidays. Including the previous years unused holidays
+	 * user_id
+	 * year
+	 * month for which report is generated
+	 */
+	static function user_yearly_holidays_available($params){
+
+		$curMY = date("Y-m-t", mktime(0, 0, 0, $params['month'], 1, $params['year']));
+
+		$yearly_holidays_1 = DB::table('user_monthly_deta')->where('user_id',$params['user_id'])->where('for_task',2)->whereRaw("DATE_FORMAT(date_till,'%Y') <= ? and date_till <= ?",[$params['year'] , $curMY])->select('year_holiday_user AS tothol','date_till AS dt');
+
+		$yearly_holidays_2 = DB::table('users')->where('id',$params['user_id'])->whereRaw("DATE_FORMAT(user_start_date_show,'%Y') <= ? and user_start_date_show <= ?",[$params['year'] , $curMY])->select('user_start_holiday AS tothol', 'user_start_date_show AS dt');
+
+		$yearly_holidays = $yearly_holidays_1->union($yearly_holidays_2)->orderBy('dt','DESC')->first();
+
+		$tot_yearly_holidays = 0;
+		// these are assigned holidays in admin module
+		if ( (is_object($yearly_holidays)) && (isset($yearly_holidays->tothol)) ){
+			$tot_yearly_holidays += (float) $yearly_holidays->tothol;
+		}
+
+		// Now lets find out any unused holidays from previous year
+		$prev_year_holidays = DB::table('user_back_up_holidays')->where('user_id',$params['user_id'])->whereRaw("DATE_FORMAT(date,'%Y') < ? and date <= ?",[$params['year'] , $curMY])->selectRaw("SUM(holiday_left) as holiday_left")->orderBy('date','DESC')->first();
+		if ( (is_object($prev_year_holidays)) && (isset($prev_year_holidays->holiday_left)) ){
+			$tot_yearly_holidays += (float)  $prev_year_holidays->holiday_left;
+		}
+
+		return $tot_yearly_holidays;
 	}
 
 	/**
