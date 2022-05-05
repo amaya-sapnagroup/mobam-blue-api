@@ -16,6 +16,7 @@ class KugController extends Controller
 	private $dbField_array		=	array('hours'=>'hours', 'date'=>'date', 'month_year'=>'month_year', 'user_id'=>'user_id','remarks'=>'remarks');
 	private $GridField_array	=	array('GID'=>'id', 'hours'=>'hours', 'date'=>'date', 'remarks'=>'remarks','uname'=>'uname','month_year'=>'month_year');
 	private $GridTitle_array	=	array('hours'=>'hours', 'date'=>'date', 'remarks'=>'remarks','uname'=>'uname','month_year'=>'month_year');
+	private $Kug_Edit_array =	array('hours'=>'hours', 'user_id'=>'user_id','date'=>'date', 'remarks'=>'remarks','uname'=>'uname','month_year'=>'month_year','createdAt' => 'created_at', 'updatedAt' => 'updated_at');
 	
 	public function getDBFields($input)
 	{
@@ -129,19 +130,38 @@ class KugController extends Controller
 		{
 			foreach($data as $k1=>$data1)
   			{
-				foreach($this->dbField_array as $grd_field=>$db_field)
+				foreach($this->Kug_Edit_array as $grd_field=>$db_field)
 				{
 					$view_data[$grd_field]	=	$data1[$db_field];
 				}
 				$view_data['uname']	=	$data1['uname'];
 			}
-			//$view_data['createdBy'] = AdminHelper::owner_info($data->created_by_user);
-			//$view_data['updatedBy'] = AdminHelper::owner_info($data->updated_by_user);
+			$view_data['createdBy'] = AdminHelper::owner_info($data1->created_by_user);
+			$view_data['updatedBy'] = AdminHelper::owner_info($data1->updated_by_user);
 			return $view_data;
 		}
 		else
 		{
 			  return response()->json(['message' => 'Invalid request'], 404);
+		}
+	}
+
+	public function delete($GID)
+    {
+		$input['GID'] 					= 	$GID;		
+		try
+		{
+			$msg	=	"";
+			$id  	=	0; 
+			if($input['GID'])
+			{
+				list($msg,$id) = Kug::delete_model($input['GID']);
+			}
+			return response()->json(['GID' => $id, 'message' => $msg], 201);
+		}
+		catch (\Exception $e) 
+		{			
+			return response()->json(['message' => 'Something went wrong! Please try again later.','error' => print_r($e, 1)], 409);
 		}
 	}
 
@@ -159,29 +179,34 @@ class KugController extends Controller
         }
 
 		
-		$field_array =	$this->getDBFields($input);
+		
 		
 		try 
 		{
-			
-			if(array_key_exists('GID', $input) && $input['GID'])
-			{
-				$workOffice = 	kug::find($input['GID']);
-
-				foreach($input as $key=>$val)
+			$userArr = isset($input['user_id']) ? array_map('intval', explode(',', $input['user_id'])) : [];
+			//return $userArr;
+            foreach($userArr as $user_id){
+				$input['user_id'] = $user_id;
+				if(array_key_exists('GID', $input) && $input['GID'])
 				{
-					if(array_key_exists($key, $this->dbField_array) && isset($this->dbField_array[$key]))
+					$workOffice = 	Kug::find($input['GID']);
+
+					foreach($input as $key=>$val)
 					{
-						$workOffice->{$this->dbField_array[$key]} 	=	$val;
+						if(array_key_exists($key, $this->dbField_array) && isset($this->dbField_array[$key]))
+						{
+							$workOffice->{$this->dbField_array[$key]} 	=	$val;
+						}
 					}
+					$workOffice->save();
+					$msg	=	'UPDATED';
 				}
-				$workOffice->save();
-				$msg	=	'UPDATED';
-			}
-			else
-			{
-				$workOffice = kug::create($field_array);
-				$msg	=	'CREATED';
+				else
+				{
+					$field_array =	$this->getDBFields($input);
+					$workOffice = Kug::create($field_array);
+					$msg	=	'CREATED';
+				}
 			}
 			return response()->json(['GID' => $workOffice->id, 'message' => $msg], 201);
 			
