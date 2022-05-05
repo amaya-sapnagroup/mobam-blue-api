@@ -158,7 +158,7 @@ class MisReportController extends Controller
 		}else if ($request->dropdown_updates == 3){			
 			$return_data['officeDrpOptions'] = self::youth_office($request);
 		}
-		$return_data['authId'] = Auth::id();
+		
 		if ($this->log_sqls) Log::info((DB::getQueryLog()));
 
 		return $return_data;
@@ -206,6 +206,8 @@ class MisReportController extends Controller
 			$jud_id = 0;
 		}
 		if ($this->log_sqls) Log::info("START OF EXPORT");
+
+		
         $excel =  Excel::store(new MISExport( array(
 				'month' => (int) $month, 
 				'year' => (int) $year,
