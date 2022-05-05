@@ -156,7 +156,7 @@ class MISFunctions
 		//print_r($users);
 		$user_data = [];
 		$user_count = 0;
-		DB::enableQueryLog();
+		//DB::enableQueryLog();
 		if ((isset($users)) && (is_object($users)) && ($total_users > 0) ){
 			for ($i=0; $i  < $total_users; $i++){
 				
@@ -192,7 +192,7 @@ class MISFunctions
 					
 					// Pending: check get_statistics_hours_no_mis
 
-					$working_days_of_user = (float)  self::working_days_of_user(array('month' => $month, 'year' => $year, 'user_id' => $users[$i]->id, 'month_working_days' => $month_data['working_days'] , 'monthly_holidays' => $month_data['holidays'] ));
+					$working_days_of_user = (float)  self::working_days_of_user(array('month' => $month, 'year' => $year, 'user_id' => $users[$i]->id, 'month_working_days' => $month_data['working_days'] , 'monthly_holidays' => $month_data['holidays'] , 'include_sick_leaves' => 1 ));
 
 					//Log::info("working_days_of_user for month ".$month.": ".$working_days_of_user);
 
