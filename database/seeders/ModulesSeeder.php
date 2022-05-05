@@ -38,8 +38,8 @@ class ModulesSeeder extends Seeder
 					],
 					[ 
 					  'name' => 'Maßnahmen',
-					  'webpath' => '/settings/IntegrationVariables/List',
-					  'modulepath' => '/settings/IntegrationVariables',
+					  'webpath' => '/settings/variables/List',
+					  'modulepath' => '/settings/variables',
 					  'icon' => 'clipboard-list',
 					  'order' => 26,
 					  'parent_module_id' => 15,
@@ -48,8 +48,8 @@ class ModulesSeeder extends Seeder
 					],
 					[ 
 					  'name' => 'Ämter',
-					  'webpath' => '/settings/IntegrationJugendamt/List',
-					  'modulepath' => '/settings/IntegrationJugendamt',
+					  'webpath' => '/settings/jugendamt/List',
+					  'modulepath' => '/settings/jugendamt',
 					  'icon' => 'store',
 					  'order' => 27,
 					  'parent_module_id' => 15,
@@ -71,7 +71,7 @@ class ModulesSeeder extends Seeder
 						'webpath' => '/personal/Users/List',
 						'modulepath' => '/personal/Users',
 						'icon' => 'users',
-						'order' => 11,
+						'order' => 12,
 						'parent_module_id' => 7,
 						'apipath' => 'user/data/list',
 						'status'=> 1
@@ -91,7 +91,7 @@ class ModulesSeeder extends Seeder
 						'webpath' => '/personal/Holidays/List',
 						'modulepath' => '/personal/Holidays',
 						'icon' => 'mug-hot',
-						'order' => 17,
+						'order' => 18,
 						'parent_module_id' => 7,
 						'apipath' => 'holiday/data/list',
 						'status'=> 1
@@ -101,7 +101,7 @@ class ModulesSeeder extends Seeder
 						'webpath' => '/personal/HolidayCalendar/List',
 						'modulepath' => '/personal/HolidayCalendar/List',
 						'icon' => 'calendar-check',
-						'order' => 12,
+						'order' => 13,
 						'parent_module_id' => 7,
 						'apipath' => 'holiday/data/holEventList',
 						'status'=> 1
@@ -111,7 +111,7 @@ class ModulesSeeder extends Seeder
 						'webpath' => '/personal/Festemitarbeiter/List',
 						'modulepath' => '/personal/Festemitarbeiter',
 						'icon' => 'calendar',
-						'order' => 13,
+						'order' => 14,
 						'parent_module_id' => 7,
 						'apipath' => 'festemitarbeiterurlaub/data/list',
 						'status'=> 1
@@ -121,7 +121,7 @@ class ModulesSeeder extends Seeder
 						'webpath' => '/personal/Freiermitarbeiter/List',
 						'modulepath' => '/personal/Freiermitarbeiter',
 						'icon' => 'calendar-alt',
-						'order' => 14,
+						'order' => 15,
 						'parent_module_id' => 7,
 						'apipath' => 'festemitarbeiterurlaub/data/list?fester=1',
 						'status'=> 1
@@ -131,7 +131,7 @@ class ModulesSeeder extends Seeder
 						'webpath' => '/personal/SickDays/List',
 						'modulepath' => '/personal/SickDays',
 						'icon' => 'calendar-plus',
-						'order' => 15,
+						'order' => 16,
 						'parent_module_id' => 7,
 						'apipath' => 'sickday/data/list',
 						'status'=> 1
@@ -141,7 +141,7 @@ class ModulesSeeder extends Seeder
 						'webpath' => '/personal/holidayList/HolidayList',
 						'modulepath' => '/personal/holidayList/HolidayList',
 						'icon' => 'table',
-						'order' => 16,
+						'order' => 17,
 						'parent_module_id' => 7,
 						'apipath' => 'user/data/userDropDownList',
 						'status'=> 1
@@ -251,7 +251,7 @@ class ModulesSeeder extends Seeder
 						'webpath' => '/cases/Document_Upload',
 						'modulepath' => '/Document_Upload',
 						'icon' => 'upload',
-						'order' => 18,
+						'order' => 19,
 						'parent_module_id' => 0,
 						'apipath' => 'file_uploads/data/uploadList',
 						'status'=> 1
@@ -261,9 +261,19 @@ class ModulesSeeder extends Seeder
 						'webpath' => '/exports/misStatisticsReport',
 						'modulepath' => '/misStatisticsReport',
 						'icon' => 'file-export',
-						'order' => 19,
+						'order' => 20,
 						'parent_module_id' => 0,
 						'apipath' => '',
+						'status'=> 1
+					],
+					[ 
+						'name' => 'KUG',
+						'webpath' => '/kug/List',
+						'modulepath' => '/kug',
+						'icon' => 'hourglass',
+						'order' => 21,
+						'parent_module_id' => 0,
+						'apipath' => 'kug/data/list',
 						'status'=> 1
 					],
 				];

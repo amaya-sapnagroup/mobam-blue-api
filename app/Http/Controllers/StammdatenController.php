@@ -201,7 +201,7 @@ class StammdatenController extends Controller
 		
 		
 		$total_data				=	$Query->get(DB::raw('count(file_uploads.id) as count_records'));
-		$Query->groupBy('file_uploads.id');
+		//$Query->groupBy('file_uploads.id');
 		// $reorder_by			=	$request['OrderBy'];
 		$request['Order']		=	(isset($request['Order']) && $request['Order']=='DESC')?'DESC':'ASC';
 		
@@ -220,8 +220,8 @@ class StammdatenController extends Controller
 		$page					=	(is_numeric($request['Page']))? $request['Page'] : 1;
 		$page_limit				=	(is_numeric($request['Page_Limit']))? $request['Page_Limit'] : 100;
 		$Query->offset(($page-1) * $page_limit)->limit($page_limit);
-
-		$Query->selectRaw('file_uploads.*,stammdaten.case_name,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as uname');
+		$Query->groupBy('file_uploads.caption');
+		$Query->selectRaw('file_uploads.*,GROUP_CONCAT(DISTINCT(stammdaten.case_name) SEPARATOR "<br/>") as case_name,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as uname');
 	
 		// Get the results and return them.
 		// $Query->selectRaw('file_uploads.*,TRIM(CONCAT(IFNULL(DATE_FORMAT(file_uploads.start_date, "%d.%m.%Y"),\'\'),\'<br/>\',IFNULL(DATE_FORMAT(file_uploads.approval_until_date,"%d.%m.%Y"),\'\'))) as start_end_date,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as social_worker_name,GROUP_CONCAT(jugendamt.name SEPARATOR "<br/>") as amt,GROUP_CONCAT(TRIM(CONCAT(ansprechpartner.first_name,\' \',ansprechpartner.surname)) SEPARATOR "<br/>") as asd');
