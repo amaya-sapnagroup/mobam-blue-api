@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Log;
 use App\CustomClass\InvoiceFunctions;
 use App\CustomClass\InvoiceFreelancerFunctions;
+use App\Models\CachedBaseHoursV2;
 
 // pending:
 // check normal and not normal case
@@ -26,10 +27,15 @@ use App\CustomClass\InvoiceFreelancerFunctions;
 
 class MISFunctions
 {
-
+	
 	/**
 	 * base hours
+	 * month
+	 * year
+	 * judge_id
 	 * user_id
+	 * week_days
+	 * week_hours
 	 */
 	static function base_hours($params)
 	{
@@ -141,8 +147,7 @@ class MISFunctions
 		$Query->where('a.fester',2);	
 		if ($user_id > 0){
 			$Query->where('a.id',$user_id);
-		}	
-		
+		}
 		//$Query->whereIn('a.id',[194]);
 		$Query->orderBy('a.first_name');		
 		$users = $Query->get();
@@ -170,17 +175,25 @@ class MISFunctions
 				
 				$user_entries = $case_entries['entry_case_array'];
 
-				$base_hours = 0;
-				//$base_hours = self::base_hours(array('user_id' => $users[$i]->id,'month' => $month, 'year' => $year, 'week_days' => $users[$i]->week_days, 'week_hours' => $users[$i]->week_hours , 'judge_id' => $jud_id));
-				
-
-				$user_freelancer_entries = InvoiceFreelancerFunctions::get_invoice_entries_freelancers( array('user_id' => $users[$i]->id, 'month_id' => $month_id, 'month' => $month, 'year' => $year));
-				$user_freelancer_entriehrs = ((isset($user_freelancer_entries['month_hours_total'])) ? $user_freelancer_entries['month_hours_total'] : 0);
-				
-				
 				if ((isset($user_entries['billable_hrs'])) && (is_array($user_entries['billable_hrs'])) && (count($user_entries['billable_hrs']) > 0) ){
 
 					$user_count++;
+
+					$week_hours = self::user_week_hours(array('month' => $month, 'year' => $year, 'user_id' => $users[$i]->id , 'week_hours' => $users[$i]->week_hours));
+				
+					$base_hours = 0;
+					$valPresent = CachedBaseHoursV2::where('user_id',$users[$i]->id)->where('month_year',$month."-".$year)->where('judge_id',$jud_id)->select('id','base_hours')->first();
+					if ((is_object($valPresent)) && ($valPresent->id > 0)){
+						$base_hours = $valPresent->base_hours;
+					}
+
+					//$base_hours = self::base_hours(array('user_id' => $users[$i]->id,'month' => $month, 'year' => $year, 'week_days' => $users[$i]->week_days, 'week_hours' => $week_hours , 'judge_id' => $jud_id));
+					
+
+					$user_freelancer_entries = InvoiceFreelancerFunctions::get_invoice_entries_freelancers( array('user_id' => $users[$i]->id, 'month_id' => $month_id, 'month' => $month, 'year' => $year));
+					$user_freelancer_entriehrs = ((isset($user_freelancer_entries['month_hours_total'])) ? $user_freelancer_entries['month_hours_total'] : 0);
+
+					
 
 					// check if the case exists
 					$Query = DB::table('stammdaten as s');
@@ -196,8 +209,7 @@ class MISFunctions
 
 					//Log::info("working_days_of_user for month ".$month.": ".$working_days_of_user);
 
-					$week_hours = self::user_week_hours(array('month' => $month, 'year' => $year, 'user_id' => $users[$i]->id , 'week_hours' => $users[$i]->week_hours));
-
+					
 					
 
 					
@@ -606,6 +618,7 @@ class MISFunctions
 		return 0;
 	}
 
+	
 
 }
 
