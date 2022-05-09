@@ -200,8 +200,7 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
 	public function get_module_list($request,$role_id = 0,$user_type = 0){
 		if((!empty($request['role_id']) && $request['role_id'] != 'undefined') || $role_id > 0)
 		{
-			if(!empty($request['role_id']) && $request['role_id'] != 'undefined')
-			{
+			if(!empty($request['role_id']) && $request['role_id'] != 'undefined'){
 				$user_role = $request['role_id'];
 			}else{
 				$user_role = $role_id;
