@@ -117,6 +117,9 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	
 	$router->options('/v1/stammdaten/data/list', 'StammdatenController@list');
 	$router->post('/v1/stammdaten/data/list','StammdatenController@list');
+
+	$router->options('/v1/stammdaten/data/supervisorDropDown', 'StammdatenController@supervisorDropDown');
+	$router->post('/v1/stammdaten/data/supervisorDropDown','StammdatenController@supervisorDropDown');
 	
 	$router->options('/v1/stammdaten/data/view/{GID}', 'StammdatenController@view');
 	$router->get('/v1/stammdaten/data/view/{GID}','StammdatenController@view');
@@ -189,6 +192,9 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 
 	$router->options('/v1/entrie/data/list', 'EntrieController@list');
 	$router->post('/v1/entrie/data/list','EntrieController@list');
+
+	$router->options('/v1/entrie/data/monthYearDropDown', 'EntrieController@monthYearDropDown');
+	$router->post('/v1/entrie/data/monthYearDropDown','EntrieController@monthYearDropDown');
 
 	$router->options('/v1/entrie/data/view/{GID}', 'EntrieController@view');
 	$router->get('/v1/entrie/data/view/{GID}','EntrieController@view');
