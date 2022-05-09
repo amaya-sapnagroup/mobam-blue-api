@@ -87,8 +87,8 @@ class KugController extends Controller
 		{
 			$month_hours = 0;
 			foreach($value1 as $key => $value){
-				$month_field = $data['month'];
-				$year_field = $data['year'];
+				//$month_field = $data['month'];
+				//$year_field = $data['year'];
 				foreach($this->GridField_array as $grd_field=>$db_field)
 				{
 					$grid_data[$row_count][$grd_field]	=	$value[$db_field];
@@ -96,6 +96,9 @@ class KugController extends Controller
 				$month_hours += $value['chours'];
 				$row_count++;
 			}
+			$month_split = explode("-",$key1);
+			$month_field = $month_split[0];
+			$year_field = $month_split[1];
 			foreach($this->GridField_array as $grd_field1=>$db_field1)
 			{
 				if($grd_field1 == 'date'){
