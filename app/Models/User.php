@@ -203,20 +203,27 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
 			if(!empty($request['role_id']) && $request['role_id'] != 'undefined')
 			{
 				$user_role = $request['role_id'];
-				$Query = Module::leftJoin('role_module','modules.id', '=', 'role_module.module_id')->leftJoin('modules as m1','modules.id', '=', 'm1.parent_module_id')->whereIn('modules.status',array(1));
 			}else{
 				$user_role = $role_id;
-				$Query = Module::leftJoin('role_module','modules.id', '=', 'role_module.module_id')->leftJoin('modules as m1','modules.id', '=', 'm1.parent_module_id')->whereIn('modules.status',array(1));
 			}
-			
-			$Query->where('role_module.user_role_id', '=', $user_role);
+			$Query = Module::query()->leftJoin('modules as m1','modules.id', '=', 'm1.parent_module_id');
+			$Query->leftJoin('role_module as rm', function($join)
+			{
+				$join->on('rm.module_id', '=', 'modules.id');
+			});
+			$Query->where('rm.user_role_id','=',$user_role)->orWhereNull('rm.user_role_id');
+			$Query->whereIn('modules.status',array(1));
 			$Query->groupBy('modules.id');
 			$Query->orderBy('modules.order_no');
-			$Query->selectRaw('modules.*,role_module.read_perm,role_module.create_perm,role_module.delete_perm,COUNT(DISTINCT(m1.id)) as cnt');
+			$Query->selectRaw('modules.*,rm.read_perm,rm.create_perm,rm.delete_perm,COUNT(DISTINCT(m1.id)) as cnt');
 			$data_array		=	$Query->get();
 			$dropdown_data	=	array();
 			foreach($data_array as $k1=>$data)
 			{
+				$data['read_perm'] = (isset($data['read_perm']) && $data['read_perm'] != null) ? $data['read_perm'] : 0;
+				$data['create_perm'] = (isset($data['create_perm']) && $data['create_perm'] != null) ? $data['create_perm'] : 0;
+				$data['delete_perm'] = (isset($data['delete_perm']) && $data['delete_perm'] != null) ? $data['delete_perm'] : 0;
+
 				$dropdown_data[]	=	array('mainID'=>$data['id'],'name'=>$data['name'],'webpath'=>$data['webpath'],'icon'=>$data['module_icon'],'parent_module_id'=>$data['parent_module_id'],'read_perm'=>$data['read_perm'],'create_perm'=>$data['create_perm'],'delete_perm'=>$data['delete_perm'],'sub_cnt'=>$data['cnt'],'apipath'=>$data['apipath'],'module_path'=>$data['module_path']);
 			}
 		}else if(!empty($user_type) && $user_type == 1)

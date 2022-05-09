@@ -188,11 +188,11 @@ class ModulesSeeder extends Seeder
 					],
 					[ 
 						'name' => 'Rechnungen',
-						'webpath' => '/invoices/generate',
-						'modulepath' => '/invoices/generate',
+						'webpath' => '/Normal/invoices/generate',
+						'modulepath' => '/Normal/invoices/generate',
 						'icon' => 'money-bill-alt',
 						'order' => 9,
-						'parent_module_id' => 0,
+						'parent_module_id' => 27,
 						'apipath' => '',
 						'status'=> 1
 					],
@@ -208,41 +208,41 @@ class ModulesSeeder extends Seeder
 					],
 					[ 
 						'name' => 'Agenda Export',
-						'webpath' => '/exports/AgendaExport',
-						'modulepath' => '/exports/AgendaExport',
+						'webpath' => '/Normal/exports/AgendaExport',
+						'modulepath' => '/Normal/exports/AgendaExport',
 						'icon' => 'file-excel',
 						'order' => 10,
-						'parent_module_id' => 0,
+						'parent_module_id' => 27,
 						'apipath' => '',
 						'status'=> 1
 					],
 					[ 
 						'name' => 'Fälle',
-						'webpath' => '/cases/List',
+						'webpath' => '/Normal/cases/List',
 						'modulepath' => '/cases',
 						'icon' => 'university',
 						'order' => 7,
-						'parent_module_id' => 0,
+						'parent_module_id' => 27,
 						'apipath' => 'stammdaten/data/list',
 						'status'=> 1
 					],
 					[ 
 						'name' => 'Ansprechpartner',
-						'webpath' => '/contactPartner/List',
+						'webpath' => '/Normal/contactPartner/List',
 						'modulepath' => '/contactPartner',
 						'icon' => 'handshake',
 						'order' => 8,
-						'parent_module_id' => 0,
+						'parent_module_id' => 27,
 						'apipath' => 'contactPartner/data/list',
 						'status'=> 1
 					],
 					[ 
 						'name' => 'Banking Export',
-						'webpath' => '/exports/BankingExport',
-						'modulepath' => '/exports/BankingExport',
+						'webpath' => '/Normal/exports/BankingExport',
+						'modulepath' => '/Normal/exports/BankingExport',
 						'icon' => 'file-export',
 						'order' => 10,
-						'parent_module_id' => 0,
+						'parent_module_id' => 27,
 						'apipath' => '',
 						'status'=> 1
 					],
@@ -276,6 +276,16 @@ class ModulesSeeder extends Seeder
 						'apipath' => 'kug/data/list',
 						'status'=> 1
 					],
+					[ 
+						'name' => 'Pflege',
+						'webpath' => 'Normal/',
+						'modulepath'=>'/Normal_module',
+						'icon' => 'staff',
+						'order' => 7,
+						'parent_module_id' => 0,
+						'apipath' => '',
+						'status'=> 1
+					  ],
 				];
 
 	  foreach($modules as $module)
