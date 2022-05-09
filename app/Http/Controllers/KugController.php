@@ -69,43 +69,53 @@ class KugController extends Controller
 		
 		$month_year = 0;
 		$chours = 0;
+        
+		$entries = array();
 		foreach($data_array as $k1=>$data)
 		{
-			foreach($this->GridField_array as $grd_field=>$db_field)
-			{
-				$grid_data[$row_count][$grd_field]	=	$data[$db_field];
-			}
-			$chours += $data['chours'] ;
-			if($data['month_year'] != $month_year){
-				$row_count++;
-				foreach($this->GridField_array as $grd_field1=>$db_field1)
+			$entries[$data['month_year']][$data['id']]['id'] = $data['id'];
+			$entries[$data['month_year']][$data['id']]['date'] = $data['date'];
+			$entries[$data['month_year']][$data['id']]['hours'] = $data['hours'];
+			$entries[$data['month_year']][$data['id']]['remarks'] = $data['remarks'];
+			$entries[$data['month_year']][$data['id']]['uname'] = $data['uname'];
+			$entries[$data['month_year']][$data['id']]['month_year'] = $data['month_year'];
+			$entries[$data['month_year']][$data['id']]['chours'] = $data['chours'];
+			
+		}
+
+		foreach($entries as $key1=>$value1)
+		{
+			$month_hours = 0;
+			foreach($value1 as $key => $value){
+				$month_field = $data['month'];
+				$year_field = $data['year'];
+				foreach($this->GridField_array as $grd_field=>$db_field)
 				{
-					if($grd_field1 == 'date'){
-					    $label = __('months.format_1.'.Str::padLeft($data['month'], 2,"0"))." ".$data['year'];
-						$grid_data[$row_count][$grd_field1]	=	"Gesamt ".$label;
-					}else if($grd_field1 == 'hours'){
-						$grid_data[$row_count][$grd_field1]	=	number_format((float) $chours, 2, ',', '.');
-					}else if($grd_field1 == 'GID'){
-						$grid_data[$row_count][$grd_field1]	=	0;
-					}else{
-						$grid_data[$row_count][$grd_field1]	=	"";
-					}
+					$grid_data[$row_count][$grd_field]	=	$value[$db_field];
 				}
-				$grid_data[$row_count]['total'] = 1;
-				$chours = 0;
-			}else{
-				$grid_data[$row_count]['total'] = 0;
-			}	
-			$month_year = $data['month_year'];
+				$month_hours += $value['chours'];
+				$row_count++;
+			}
+			foreach($this->GridField_array as $grd_field1=>$db_field1)
+			{
+				if($grd_field1 == 'date'){
+					$label = __('months.format_1.'.Str::padLeft($month_field, 2,"0"))." ".$year_field;
+					$grid_data[$row_count][$grd_field1]	=	"Gesamt ".$label;
+				}else if($grd_field1 == 'hours'){
+					$grid_data[$row_count][$grd_field1]	=	number_format((float) $month_hours, 2, ',', '.');
+				}else if($grd_field1 == 'GID'){
+					$grid_data[$row_count][$grd_field1]	=	0;
+				}else{
+					$grid_data[$row_count][$grd_field1]	=	"";
+				}
+			}
 			$row_count++;
 		}
-		
 		$grid['title']			=	$this->GridTitle_array;
 		$grid['data']			=	$grid_data;
 		$grid['total_records']	=	$total_data[0]['count_records'];
 		
 		return $grid;
-		
 	}
 	
 	public function view($GID)
