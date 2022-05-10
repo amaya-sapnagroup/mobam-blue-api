@@ -40,6 +40,9 @@ $router->get('/v1/invoice/store_glacier_mobam_freelancer','InvoiceController@sto
 $router->get('/v1/mis/download_statistics_report_normal','MisReportController@download_statistics_report_normal');
 $router->get('/v1/mis/store_report_normal_download','MisReportController@store_report_normal_download');
 
+// crons
+$router->get('/v1/cron/cron_base_hours','MisReportController@cron_base_hours');
+
 
 
 $router->group(['middleware' => 'cors'], function () use ($router) {
