@@ -167,6 +167,9 @@ class MisReportController extends Controller
 		return $return_data;
 	}
 
+	/**
+	 * Function to generate the report.
+	 */
 	public function store_report_normal(Request $request)
 	{
 		
@@ -225,11 +228,17 @@ class MisReportController extends Controller
 		
 	}
 
+	/**
+	 * Function to download an already created report. Filepath is needed.
+	 */
 	public function download_statistics_report_normal(Request $request){
 		if (!$request->file) return null;
 		return Storage::download($request->file, 'MIS_Feste_Mitarbeiter.xls');
 	}
 
+	/**
+	 * This is executed when the report is generated for entire year from the UI
+	 */
 	public function store_report_normal_download(Request $request)
 	{
 				
@@ -249,9 +258,9 @@ class MisReportController extends Controller
 		
 		if ($this->log_sqls) Log::info("START OF EXPORT");
         $excel =  Excel::store(new MISExport( array(
-				'month' => 01, 
-				'year' => 2022,
-				'user_id' => 194,
+				'month' => 0, 
+				'year' => $request->year,
+				'user_id' => 0,
 				'jud_id' => 0,
 			)), $filename);
 
@@ -265,6 +274,9 @@ class MisReportController extends Controller
 	}
 
 
+	/**
+	 * Gives the range of dates (starting of the month) between two dates.
+	 */
 	static public function date_range($first, $last, $step = '+1 month', $output_format = 'd/m/Y' ) {
 
 		$dates = array();
