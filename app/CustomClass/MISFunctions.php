@@ -27,6 +27,101 @@ use App\Models\CachedBaseHoursV2;
 
 class MISFunctions
 {
+
+	static function base_hours_of_a_month($params)
+	{
+		
+		$month = $params['month'];
+		$year =  $params['year'];
+		$user_id =  $params['user_id'];
+		$week_hours = $params['week_hours'];
+		$week_days =  $params['week_days'];
+		$curMY = date("Y-m-d", mktime(0, 0, 0, $month , 1, $year));
+		$users_youth_offices = $params['users_youth_offices'];
+		$month_number = $params['month_number'];
+
+		// lets find the total working  days of each month in the given year
+		$monthly_days = [];
+		for ($i=1; $i <= 12; $i++){			
+			list($monthly_days[$i]['working_days'],$monthly_days[$i]['holidays']) = MISFunctions::working_days_of_month( array('month' => $i, 'year' => $year));
+		}	
+
+		$grand_total = 0;
+		$difference = 0;
+		$base_hours_final = 0;
+
+		// User - Working days
+		$working_days_of_user = (float)  MISFunctions::working_days_of_user(array('month' => $month, 'year' => $year, 'user_id' => $user_id, 'month_working_days' => $monthly_days[$month_number]['working_days'] , 'monthly_holidays' => $monthly_days[$month_number]['holidays'] ));
+
+		// User - Week hours
+		$week_hours = MISFunctions::user_week_hours(array('month' => $month, 'year' => $year, 'user_id' => $user_id , 'week_hours' => $week_hours));
+	
+		// User - week days
+		$weekdays = ($week_days) ? 5 : 6;
+
+		// user - monatsstd
+		$monatsstd =  ((float) $week_hours / $weekdays) * $working_days_of_user;
+
+		$user_freelancer_entries = InvoiceFreelancerFunctions::get_invoice_entries_freelancers( array('user_id' => $user_id, 'month_id' => $month."-".$year, 'month' => $month, 'year' => $year));
+		$grand_total += ((isset($user_freelancer_entries['month_hours_total'])) ? $user_freelancer_entries['month_hours_total'] : 0);
+
+		// find the KUG hours				
+		$grand_total += MISFunctions::freelancers_kug_hours(array('month_id' => $month."-".$year, 'user_id' => $user_id));
+
+		
+
+		// for each youth office of the user for all the years. These are offices from the begining of time.
+		foreach ($users_youth_offices[$user_id] as $k=>$youth_office){
+			if ($youth_office['value'] != ''){
+				$Query = DB::table('entries as e');
+				$Query->where('e.user_id','=',$user_id);
+				if ($youth_office['value'] > 0) $Query->where('e.entry_judge','=',$youth_office['value']);
+				$Query->whereRaw("(REPLACE (hours, ',','.')>0 or (e.total_hours_1 !='' and e.total_hours_1!='00.0') )");
+				$Query->where('e.date','!=','0000-00-00');
+				$Query->whereRaw("e.date < ?",[$curMY]);	
+				$Query->select('e.id', 'e.hours','e.hours_non','e.total_hours_1','e.km','e.km_non','e.sonstiges','e.entry_type','e.hrs_from','e.mins_from','e.hrs_to','e.mins_to','e.ort_option','e.sonstiges_val','e.method_val','e.method','e.ziel','e.erreicht','e.user_id',"e.case_id","e.drive","e.entry_judge");
+				$entries = $Query->get();
+
+				$month_hours_total = 0;
+				if ((isset($entries)) && is_object($entries) && (count($entries))){
+					foreach ($entries as $key=>$entry_values){
+						$drive = $hours_non = $hours = 0;
+						
+						$hours = (float) str_replace(",",".", ((isset($entry_values->hours)) && ($entry_values->hours != '')) ? $entry_values->hours : ( ($entry_values->total_hours_1 != '') ? $entry_values->total_hours_1 : 0)); 
+						$hours = number_format((float) $hours, 2,'.','');
+						$hours = str_replace(".15", ".25", $hours);
+						$hours = str_replace(".30", ".50", $hours);
+						$hours = str_replace(".45", ".75", $hours);
+						
+						$hours_non =  (float) str_replace(",",".", (($entry_values->hours_non != '') ? $entry_values->hours_non : 0) );
+						$hours_non = number_format((float) $hours_non, 2,'.','');
+						$hours_non = str_replace(".15", ".25", $hours_non);
+						$hours_non = str_replace(".30", ".50", $hours_non);					
+						$hours_non = str_replace(".45", ".75", $hours_non);
+
+						$drive = (float) str_replace(",",".",	((isset($entry_values->drive)) && ($entry_values->drive != ''))	? $entry_values->drive : 0 );
+						$month_hours_total += (float)  $hours + $hours_non + $drive;
+					}
+				}
+
+				$grand_total += $month_hours_total;
+
+				echo "<br/>".$grand_total ;
+
+				$difference = $monatsstd - $grand_total;
+				if ($difference > 0){
+					$base_hours_final = (0 - $difference);
+				}else{
+					$base_hours_final = abs($difference);
+				}
+
+
+			}
+		}
+		return $base_hours_final;
+
+
+	}
 	
 	/**
 	 * base hours
@@ -45,6 +140,7 @@ class MISFunctions
 		$Query = DB::table('entries as e');
 		$Query->where('e.user_id',$params['user_id']);
 		$Query->where('e.date','!=','0000-00-00');
+		$Query->where('e.date','!=','');
 		$Query->whereRaw("e.date < ?",[$curMY]);		
 		if ($params['judge_id'] > 0){
 			$Query->where('e.entry_judge','=',$params['judge_id']);
@@ -69,7 +165,7 @@ class MISFunctions
 				$month_data = [];				
 				list($month_data['working_days'],$month_data['holidays']) = self::working_days_of_month( array('month' => $month, 'year' => $year));
 
-				$working_days_of_user = (float)  self::working_days_of_user(array('month' => $month, 'year' => $year, 'user_id' => $params['user_id'], 'month_working_days' => $month_data['working_days'] , 'monthly_holidays' => $month_data['holidays'] ));
+				$working_days_of_user = (float)  self::working_days_of_user(array('month' => $month, 'year' => $year, 'user_id' => $params['user_id'], 'month_working_days' => $month_data['working_days'] , 'monthly_holidays' => $month_data['holidays'], 'include_sick_leaves' => 1 ));
 
 				$week_hours = self::user_week_hours(array('month' => $month, 'year' => $year, 'user_id' => $params['user_id'] , 'week_hours' => $params['week_hours']));
 				
@@ -77,10 +173,10 @@ class MISFunctions
 				$monatsstd =  ((float) $week_hours / $weekdays) * $working_days_of_user;
 
 				//echo "<br/><br/>Month: ".$month_id;
-				//echo "<br/>".$week_hours."==".$weekdays."==".$working_days_of_user;
+				//echo "<br/>".$week_hours."==".$weekdays."==".$working_days_of_user."==".$month_data['working_days'];
 
 				// also find the freelancer hours
-				$user_freelancer_entries = InvoiceFreelancerFunctions::get_invoice_entries_freelancers( array('user_id' => $params['user_id'], 'month_id' => $month_id, 'month' => $month, 'year' => $month));
+				$user_freelancer_entries = InvoiceFreelancerFunctions::get_invoice_entries_freelancers( array('user_id' => $params['user_id'], 'month_id' => $month_id, 'month' => $month, 'year' => $year));
 				$grand_total += ((isset($user_freelancer_entries['month_hours_total'])) ? $user_freelancer_entries['month_hours_total'] : 0);
 
 				// find the KUG hours				
@@ -96,7 +192,10 @@ class MISFunctions
 					foreach ($case_entries['entry_case_array']['total_hrs'] as $case_id=>$total_hrs){
 						//echo "<br/>grand total: ".$total_hrs."==".$case_entries['entry_case_array']['drive'][$case_id];
 						$grand_total += $total_hrs + $case_entries['entry_case_array']['drive'][$case_id];
-						//echo "==".$grand_total;
+						/*if ($month_id == '11-2021'){
+							echo "<br/>Total hrs: ".$case_id."==".$total_hrs."+".$case_entries['entry_case_array']['drive'][$case_id]."=".$grand_total;
+						}*/
+						//echo "<br/>".$case_id."==".$total_hrs + $case_entries['entry_case_array']['drive'][$case_id]."==".$grand_total;
 						
 					}
 				} 
@@ -108,12 +207,13 @@ class MISFunctions
 					$unter += abs($difference);
 				}
 				//echo "<br/>diff: ".$monatsstd."-".$grand_total."=".$difference ;
-				//echo "<br/>unter: ".$unter;
+				//echo " | unter: ".$unter;
 				//Log::info((DB::getQueryLog()));
 				//echo "<hr/>";
 			}
 			
 		}
+		//echo "<br/>".$unter;
 		return $unter;
 	}
 	
@@ -182,11 +282,13 @@ class MISFunctions
 					$week_hours = self::user_week_hours(array('month' => $month, 'year' => $year, 'user_id' => $users[$i]->id , 'week_hours' => $users[$i]->week_hours));
 				
 					$base_hours = 0;
+					// fetching of cached value
 					$valPresent = CachedBaseHoursV2::where('user_id',$users[$i]->id)->where('month_year',$month."-".$year)->where('judge_id',$jud_id)->select('id','base_hours')->first();
 					if ((is_object($valPresent)) && ($valPresent->id > 0)){
 						$base_hours = $valPresent->base_hours;
 					}
 
+					// fetching active values
 					//$base_hours = self::base_hours(array('user_id' => $users[$i]->id,'month' => $month, 'year' => $year, 'week_days' => $users[$i]->week_days, 'week_hours' => $week_hours , 'judge_id' => $jud_id));
 					
 
@@ -208,9 +310,6 @@ class MISFunctions
 					$working_days_of_user = (float)  self::working_days_of_user(array('month' => $month, 'year' => $year, 'user_id' => $users[$i]->id, 'month_working_days' => $month_data['working_days'] , 'monthly_holidays' => $month_data['holidays'] , 'include_sick_leaves' => 1 ));
 
 					//Log::info("working_days_of_user for month ".$month.": ".$working_days_of_user);
-
-					
-					
 
 					
 					$weekdays = ($users[$i]->week_days == 0) ? 5 : 6;
@@ -279,18 +378,19 @@ class MISFunctions
 
 					//echo "<br/>monatsstd: ".$monatsstd."-".$laufender_monat."=".($monatsstd - $laufender_monat);
 					
+
 					$difference = $monatsstd - $laufender_monat;
-					$unter = 0;
+					$month_unter_val_user = 0;
 					if ($difference > 0){
-						$unter += (0 - $difference);
+						$month_unter_val_user = 0 - $difference;
 					}else{
-						$unter += abs($difference);
+						$month_unter_val_user = abs($difference);
 					}
 					
 					$user_data[$i+1]['laufender_monat'] = abs($difference);
 					$user_data[$i+1]['laufender_monat_label'] = (($user_data[$i+1]['laufender_monat'] > 0) ? "Unterstunden laufender Monat" : "Überstunden laufender Monat");
 					$user_data[$i+1]['base_hours'] = $base_hours; // base hours					
-					$user_data[$i+1]['base_hours_minus_diff'] = ($base_hours - abs($difference));
+					$user_data[$i+1]['base_hours_minus_diff'] = ($base_hours + $month_unter_val_user);
 					$user_data[$i+1]['base_hours_minus_diff_label'] = ($user_data[$i+1]['base_hours_minus_diff']  > 0) ? "Überstunden gesamt" : "Unterstunden gesamt";
 
 					// Alana user: year holidays 37.5 (28 (current) + 7 (prev) + 2.50 (prev)) - used leaves of this year 11
@@ -453,6 +553,11 @@ class MISFunctions
 				}
 			}
 		}
+
+		/*if ($params['user_id'] == 194){
+			echo "<pre>";
+			print_r($leaveDays);
+		}*/
 		
 		// we remove the overdays (overtime)
 		if (is_array($overDays)){

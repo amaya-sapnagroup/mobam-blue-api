@@ -249,9 +249,9 @@ class MisReportController extends Controller
 		
 		if ($this->log_sqls) Log::info("START OF EXPORT");
         $excel =  Excel::store(new MISExport( array(
-				'month' => 0, 
-				'year' => $request->year,
-				'user_id' => 0,
+				'month' => 01, 
+				'year' => 2022,
+				'user_id' => 194,
 				'jud_id' => 0,
 			)), $filename);
 
@@ -259,15 +259,169 @@ class MisReportController extends Controller
 			if ($this->log_sqls) Log::info("END OF EXPORT");
 
 
-			return Storage::download($filename, 'MIS_Feste_Mitarbeiter-2022.xls');
+			//return Storage::download($filename, 'MIS_Feste_Mitarbeiter-2022.xls');
 
 		
+	}
+
+
+	static public function date_range($first, $last, $step = '+1 month', $output_format = 'd/m/Y' ) {
+
+		$dates = array();
+		$current = strtotime($first);
+		$last = strtotime($last);
+	
+		while( $current <= $last ) {
+	
+			$dates[] = date($output_format, $current);
+			$current = strtotime($step, $current);
+		}
+	
+		return $dates;
+	}
+
+	public function cron_base_hours(){
+		if ($this->log_sqls) Log::info("CRON started");
+
+		$Query = DB::table('users as a');
+		$Query->select('a.id',DB::raw("concat(a.first_name, ' ', a.last_name) as user_name"),"a.week_hours","a.week_days","a.sallery");
+		$Query->where('a.fester',2);
+		//$Query->whereIn('a.id',[194]);
+		$Query->orderBy('a.first_name');		
+		$users = $Query->get();
+		$total_users = count($users);
+		
+
+		//$from_year = date("Y",strtotime("-2 months"));
+		//$from_month =  date("m",strtotime("-2 months"));
+		$from_year = 2021;
+		$from_month =  11;
+		$from_dt = date("Y-m-d", mktime(0, 0, 0, $from_month , 1, $from_year));
+		//$to_month = date("m");
+		//$to_year= date("Y");
+		$to_month = 01;
+		$to_year= 2022;
+		$to_dt = date("Y-m-d", mktime(0, 0, 0, $to_month , 1, $to_year));
+		$dts = self::date_range($from_dt, $to_dt, "+1 month", "m/d/Y");
+		
+		/*
+		if (is_array($dts)){
+			foreach ($dts as $dt){
+
+				$month = substr($dt, 0, 2);
+				$year = substr($dt, 6, 4);
+
+				echo "<br/>** ".$month. " = ".$year;
+			}
+		}
+
+		exit;*/
+		
+
+		// find out for each user what are the judgments linked from the time they started adding entries
+		$users_youth_offices = [];
+		//$users_youth_offices[194][] = ['label' => '','value' => 4];
+		if ((isset($users)) && (is_object($users)) && ($total_users > 0) ){
+			for ($i=0; $i  < $total_users; $i++){
+				// lets get the judg for this user for which the entries exist
+				$request = new Request([ 					
+					'user_id' => $users[$i]->id					
+				]);
+
+				// we will be inserting values for last 3 months so we find out the offices of last 3 months in entries table.
+				$users_youth_offices[$users[$i]->id] = $this->youth_office($request);
+
+				// we also add one option for entry_judge=0
+				// so that it calculates base hours for all youth offices for that user
+				$users_youth_offices[$users[$i]->id][] = ['label' => '','value' => 0];
+			}
+		}
+
+
+		if (is_array($dts)){
+			foreach ($dts as $dt){
+
+				$month = substr($dt, 0, 2);
+				$year = substr($dt, 6, 4);
+
+				echo "<br/>** ".$month. " = ".$year;
+
+				//$month = date("m", mktime(0, 0, 0, $m , 1, $y));
+				//$year = date("Y", mktime(0, 0, 0, $m , 1, $y));
+
+				if ((isset($users)) && (is_object($users)) && ($total_users > 0) ){
+					for ($i=0; $i  < $total_users; $i++){
+						if (is_array($users_youth_offices[$users[$i]->id])){
+							
+							$week_hours = MISFunctions::user_week_hours(array('month' => $month, 'year' => $year, 'user_id' => $users[$i]->id , 'week_hours' => $users[$i]->week_hours));
+
+							foreach ($users_youth_offices[$users[$i]->id] as $k=>$youth_office){
+
+								
+								if ($youth_office['value'] != ''){
+
+									echo "<br/>IMPORTING DATA FOR USER ".$users[$i]->id." | ".$month."-".$year . " | ".$youth_office['value'];
+									if ($this->log_sqls) Log::info("IMPORTING DATA FOR USER ".$users[$i]->id." | ".$month."-".$year. " | ".$youth_office['value']);
+
+
+
+									$base_hours = MISFunctions::base_hours(array('user_id' => $users[$i]->id,'month' => $month, 'year' => $year, 'week_days' => $users[$i]->week_days, 'week_hours' => $week_hours , 'judge_id' => $youth_office['value']));
+
+									if ($this->log_sqls) Log::info("BASE HOURS ".$base_hours);
+
+									echo "<br/>base for office: ".$youth_office['value']."==".$base_hours;
+
+									// lets insert these hours into cached table
+
+									// if the entry exists we update the base hrs if different
+									$valPresent = CachedBaseHoursV2::where('user_id',$users[$i]->id)->where('month_year',$month."-".$year)->where('judge_id',$youth_office['value'])->select('id','base_hours')->first();
+
+									if ((is_object($valPresent)) && ($valPresent->id > 0)){
+										// if entry is presentwe will update only if the base hrs dont match
+										if  ((int) $base_hours != (int) $valPresent->base_hours){
+											echo "<br/>update entry ".$valPresent->id."==".$base_hours."==".$valPresent->base_hours;
+											$valPresent->base_hours = $base_hours;
+											$valPresent->save();										
+										}else{
+											echo "<br/>entry exists  ".$valPresent->id."==".$base_hours."==".$valPresent->base_hours;
+										}
+									}else{
+										// we create new record
+										$field_array['user_id'] = $users[$i]->id;
+										$field_array['month_year'] = $month."-".$year;
+										$field_array['judge_id'] = $youth_office['value'];
+										$field_array['base_hours'] = $base_hours;
+										$field_array['base_hours_type'] = "OLD";
+										CachedBaseHoursV2::create($field_array);
+										echo "<pre>";
+										print_r($field_array);
+									}
+									
+
+								}
+							}
+							
+							
+							//Log::info((DB::getQueryLog()));
+							
+
+						}
+					}
+				}
+
+			}
+		}
+
+		if ($this->log_sqls) Log::info("CRON COMPLETED");
+		
+
+
 	}
 
 	/**
 	 * This is cron is for current month when it runs
 	 */
-	public function cron_base_hours(){
+	public function cron_base_hours_old(){
 
 		if ($this->log_sqls) Log::info("CRON started");
 
