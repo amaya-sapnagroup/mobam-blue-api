@@ -281,6 +281,7 @@ class MisReportController extends Controller
 	}
 
 	public function cron_base_hours(){
+		set_time_limit(0);
 		if ($this->log_sqls) Log::info("CRON started");
 
 		$Query = DB::table('users as a');
@@ -337,7 +338,25 @@ class MisReportController extends Controller
 			}
 		}
 
+		/*// lets find the total working  days of each month in the given year
+		$monthly_days_of_year = [];
+		if (is_array($dts)){
+			foreach ($dts as $dt){
+				$year = substr($dt, 6, 4);
 
+				for ($i=1; $i <= 12; $i++){
+					if (!isset($monthly_days_of_year[$year][$i]['working_days'])){
+						list($monthly_days_of_year[$year][$i]['working_days'],$monthly_days_of_year[$year][$i]['holidays']) = MISFunctions::working_days_of_month( array('month' => $i, 'year' => $year));
+					}			
+				}	
+			}
+		}*/
+		
+		/*echo "<pre>";
+		print_r($monthly_days_of_year);
+		
+
+		exit;*/
 		if (is_array($dts)){
 			foreach ($dts as $dt){
 
@@ -364,9 +383,10 @@ class MisReportController extends Controller
 									if ($this->log_sqls) Log::info("IMPORTING DATA FOR USER ".$users[$i]->id." | ".$month."-".$year. " | ".$youth_office['value']);
 
 
+									$base_hours = 0 ;
+									$base_hours = MISFunctions::base_hours(array('user_id' => $users[$i]->id,'month' => $month, 'year' => $year, 'week_days' => $users[$i]->week_days, 'week_hours' => $week_hours , 'judge_id' => $youth_office['value'] ));
 
-									$base_hours = MISFunctions::base_hours(array('user_id' => $users[$i]->id,'month' => $month, 'year' => $year, 'week_days' => $users[$i]->week_days, 'week_hours' => $week_hours , 'judge_id' => $youth_office['value']));
-
+									
 									if ($this->log_sqls) Log::info("BASE HOURS ".$base_hours);
 
 									echo "<br/>base for office: ".$youth_office['value']."==".$base_hours;
@@ -392,6 +412,7 @@ class MisReportController extends Controller
 										$field_array['judge_id'] = $youth_office['value'];
 										$field_array['base_hours'] = $base_hours;
 										$field_array['base_hours_type'] = "OLD";
+										//DB::table('cached_base_hours_v2')->insert($field_array);
 										CachedBaseHoursV2::create($field_array);
 										echo "<pre>";
 										print_r($field_array);

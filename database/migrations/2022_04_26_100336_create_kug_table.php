@@ -18,8 +18,9 @@ class CreateKugTable extends Migration
             $table->string('hours',10)->nullable();
             $table->date('date');
             $table->string('month_year',10);
-            $table->bigInteger('user_id');
+            $table->bigInteger('user_id')->index();
             $table->string('remarks');
+            $table->index(['user_id', 'month_year']);
         });
     }
 

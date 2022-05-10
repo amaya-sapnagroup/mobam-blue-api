@@ -27,7 +27,7 @@ use App\Models\CachedBaseHoursV2;
 
 class MISFunctions
 {
-
+/*
 	static function base_hours_of_a_month($params)
 	{
 		
@@ -122,8 +122,9 @@ class MISFunctions
 
 
 	}
-	
-	/**
+	*/
+
+/* 	*
 	 * base hours
 	 * month
 	 * year
@@ -132,7 +133,7 @@ class MISFunctions
 	 * week_days
 	 * week_hours
 	 */
-	static function base_hours($params)
+	static function base_hours1($params)
 	{
 		
 		$curMY = date("Y-m-d", mktime(0, 0, 0, $params['month'] , 1, $params['year']));
@@ -162,6 +163,68 @@ class MISFunctions
 
 				$case_entries = InvoiceFunctions::get_invoice_entries(array('integration' => 0, 'month_id' => $month_id , 'permanent_employee_entries' => 1, 'employee_user_id' => $params['user_id'], 'join_with_tatig' => 0 ,'replace_hours' => 1, 'judge_id' => $params['judge_id']));
 				
+
+
+				/*echo "<pre>";
+				print_r($case_entries['entry_case_array']);
+				echo "</pre>";*/
+/*
+				echo "<hr/>";
+				$Query = DB::table('entries as e');
+				if ((isset($month_id)) && ($month_id != '')){
+					$Query->where('e.month_year','=',$month_id);
+				}
+				if ((isset($params['judge_id'])) && ($params['judge_id'] > 0)){
+					$Query->where('e.entry_judge','=',$params['judge_id']);
+				}
+				$Query->where('e.user_id','=',$params['user_id']);
+				
+				$Query->orderBy('e.case_id');
+				$Query->select('e.id', 'e.hours','e.hours_non','e.total_hours_1' ,"e.case_id","e.drive","e.entry_judge");
+				$entries = $Query->get();
+				$entry_array = [];
+				$entry_case_array = [];
+				
+				if ((isset($entries)) && is_object($entries) && (count($entries))){
+					foreach ($entries as $key=>$entry_values){
+						$entry_array[$entry_values->id]['hours'] = (float) str_replace(",",".", ((isset($entry_values->hours)) && ($entry_values->hours != '')) ? $entry_values->hours : ( ($entry_values->total_hours_1 != '') ? $entry_values->total_hours_1 : 0)); 
+						$entry_array[$entry_values->id]['hours'] = number_format((float) $entry_array[$entry_values->id]['hours'], 2,'.','');
+						
+						// special case foe jug=1 where some hours are replaced
+						// this code can be improved if we have a new field in tagig table with a flag
+						//if ( ((isset($params['judge_id'])) && ($params['judge_id'] == 1) && (isset($entry_values->tatig_id)) && (in_array($entry_values->tatig_id, $special_tatig_array))) || ($params['replace_hours'] == 1) ) {
+							$entry_array[$entry_values->id]['hours'] = str_replace(".15", ".25", $entry_array[$entry_values->id]['hours']);
+							$entry_array[$entry_values->id]['hours'] = str_replace(".3", ".50", $entry_array[$entry_values->id]['hours']);					
+							$entry_array[$entry_values->id]['hours'] = str_replace(".30", ".50", $entry_array[$entry_values->id]['hours']);					
+							$entry_array[$entry_values->id]['hours'] = str_replace(".45", ".75", $entry_array[$entry_values->id]['hours']);
+						//}
+
+						
+						$entry_array[$entry_values->id]['hours_non'] =  (float) str_replace(",",".", (($entry_values->hours_non != '') ? $entry_values->hours_non : 0) );
+						$entry_array[$entry_values->id]['hours_non'] = number_format((float) $entry_array[$entry_values->id]['hours_non'], 2,'.','');
+						$entry_array[$entry_values->id]['hours_non'] = str_replace(".15", ".25", $entry_array[$entry_values->id]['hours_non']);
+						$entry_array[$entry_values->id]['hours_non'] = str_replace(".3", ".50", $entry_array[$entry_values->id]['hours_non']);					
+						$entry_array[$entry_values->id]['hours_non'] = str_replace(".30", ".50", $entry_array[$entry_values->id]['hours_non']);					
+						$entry_array[$entry_values->id]['hours_non'] = str_replace(".45", ".75", $entry_array[$entry_values->id]['hours_non']);
+				
+						$entry_values->drive = (float) str_replace(",",".",	((isset($entry_values->drive)) && ($entry_values->drive != ''))	? $entry_values->drive : 0 );
+
+						if (!isset($entry_case_array['total_hrs'][$entry_values->case_id])){
+							$entry_case_array['total_hrs'][$entry_values->case_id] = $entry_array[$entry_values->id]['hours'] + $entry_array[$entry_values->id]['hours_non'];
+							$entry_case_array['drive'][$entry_values->case_id] = $entry_values->drive;
+						}else{
+							$entry_case_array['total_hrs'][$entry_values->case_id] +=  $entry_array[$entry_values->id]['hours'] + $entry_array[$entry_values->id]['hours_non'];
+							$entry_case_array['drive'][$entry_values->case_id] += $entry_values->drive;
+						}
+					}
+				}
+*/
+				/*echo "<pre>";
+				print_r($entries);
+				print_r($entry_case_array);
+				exit;*/
+
+
 				$month_data = [];				
 				list($month_data['working_days'],$month_data['holidays']) = self::working_days_of_month( array('month' => $month, 'year' => $year));
 
@@ -187,16 +250,13 @@ class MISFunctions
 					print_r($case_entries['entry_case_array']);
 					echo "</pre>";
 				}*/
+
+				$entry_case_array = $case_entries['entry_case_array'];
 				// sum up all the billable hrs (hours or total_hours_1) + drive for each entry 
-				if (is_array($case_entries['entry_case_array'])){
-					foreach ($case_entries['entry_case_array']['total_hrs'] as $case_id=>$total_hrs){
+				if (is_array($entry_case_array)){
+					foreach ($entry_case_array['total_hrs'] as $case_id=>$total_hrs){
 						//echo "<br/>grand total: ".$total_hrs."==".$case_entries['entry_case_array']['drive'][$case_id];
-						$grand_total += $total_hrs + $case_entries['entry_case_array']['drive'][$case_id];
-						/*if ($month_id == '11-2021'){
-							echo "<br/>Total hrs: ".$case_id."==".$total_hrs."+".$case_entries['entry_case_array']['drive'][$case_id]."=".$grand_total;
-						}*/
-						//echo "<br/>".$case_id."==".$total_hrs + $case_entries['entry_case_array']['drive'][$case_id]."==".$grand_total;
-						
+						$grand_total += $total_hrs + $entry_case_array['drive'][$case_id];						
 					}
 				} 
 
@@ -217,6 +277,95 @@ class MISFunctions
 		return $unter;
 	}
 	
+
+	
+	/**
+	 * base hours
+	 * month
+	 * year
+	 * judge_id
+	 * user_id
+	 * week_days
+	 * week_hours
+	 */
+	static function base_hours($params)
+	{
+		
+		$curMY = date("Y-m-d", mktime(0, 0, 0, $params['month'] , 1, $params['year']));
+
+		$Query = DB::table('entries as e');
+		$Query->where('e.user_id',$params['user_id']);
+		$Query->where('e.date','!=','0000-00-00');
+		$Query->where('e.date','!=','');
+		$Query->whereRaw("e.date < ?",[$curMY]);		
+		if ($params['judge_id'] > 0){
+			$Query->where('e.entry_judge','=',$params['judge_id']);
+		}
+		$Query->select(Db::raw('DISTINCT month_year'));
+		$user_months = $Query->get();
+		
+		$unter = 0;
+		
+		if (is_object($user_months)){
+			foreach ($user_months as $month_data){
+				
+				$difference = 0;
+				$grand_total = 0;
+
+				$month_id = $month_data->month_year;
+				$month_year_split = explode("-",$month_id);
+				$month = $month_year_split[0];
+				$year = $month_year_split[1];
+
+				$entry_case_array = [];
+				$case_entries = InvoiceFunctions::get_invoice_entries(array('integration' => 0, 'month_id' => $month_id , 'permanent_employee_entries' => 1, 'employee_user_id' => $params['user_id'], 'join_with_tatig' => 0 ,'replace_hours' => 1, 'judge_id' => $params['judge_id']));
+		
+					
+
+				$month_data = [];				
+				list($month_data['working_days'],$month_data['holidays']) = self::working_days_of_month( array('month' => $month, 'year' => $year));
+
+				$week_hours = self::user_week_hours(array('month' => $month, 'year' => $year, 'user_id' => $params['user_id'] , 'week_hours' => $params['week_hours']));
+				$weekdays = ($params['week_days'] == 0) ? 5 : 6;
+
+	
+				$working_days_of_user = (float)  self::working_days_of_user(array('month' => $month, 'year' => $year, 'user_id' => $params['user_id'], 'month_working_days' => $month_data['working_days'] , 'monthly_holidays' => $month_data['holidays'], 'include_sick_leaves' => 1 ));
+
+				$monatsstd =  ((float) $week_hours / $weekdays) * $working_days_of_user;
+
+				//echo "<br/><br/>Month: ".$month_id;
+				//echo "<br/>".$week_hours."==".$weekdays."==".$working_days_of_user."==".$month_data['working_days'];
+
+				// also find the freelancer hours
+				$user_freelancer_entries = InvoiceFreelancerFunctions::get_invoice_entries_freelancers( array('user_id' => $params['user_id'], 'month_id' => $month_id, 'month' => $month, 'year' => $year));
+				$grand_total += ((isset($user_freelancer_entries['month_hours_total'])) ? $user_freelancer_entries['month_hours_total'] : 0);
+
+				// find the KUG hours				
+				$grand_total += self::freelancers_kug_hours(array('month_id' => $month_id, 'user_id' => $params['user_id']));
+
+			
+				// sum up all the billable hrs (hours or total_hours_1) + drive for each entry 
+				$entry_case_array = $case_entries['entry_case_array'];
+				if ((is_array($entry_case_array)) && (isset($entry_case_array['total_hrs']))){
+					foreach ($entry_case_array['total_hrs'] as $case_id=>$total_hrs){
+						//echo "<br/>grand total: ".$total_hrs."==".$case_entries['entry_case_array']['drive'][$case_id];
+						$grand_total += $total_hrs + $entry_case_array['drive'][$case_id];						
+					}
+				} 
+
+				$difference = $monatsstd - $grand_total;
+				if ($difference > 0){
+					$unter += (0 - $difference);
+				}else{
+					$unter += abs($difference);
+				}
+				
+			}
+			
+		}
+		
+		return $unter;
+	}
  
 	/**
 	 * The data is for permanent employess (fester=2) of Mobam (mod_check=0).
@@ -511,6 +660,7 @@ class MISFunctions
 		
 
 		$holiday_request = DB::table('holiday_req as h')->where('user_id',$params['user_id'])->whereRaw(" ( (DATE_FORMAT( from_date, '%Y-%m' ) = ?) OR (DATE_FORMAT( to_date, '%Y-%m' ) = ?) OR (cast(? as DATE) between from_date and to_date) OR (cast(? as DATE) between from_date and to_date) )  ",[$curMY , $curMY, $stDate, $edDate])->where('approved',1)->selectRaw("if (date_format(from_date,'%c')=?, from_date, ?) as frmDate, if(date_format(from_date,'%c')=?, first_half, 0) as fHalf, if(date_format(to_date,'%c')=?, last_half, 0) as lHalf, if (date_format(to_date,'%c')=?, to_date, ?) as toDate, over_days",[$curMnt , $stDate, $curMnt, $curMnt, $curMnt, $edDate]);
+		
 		
 		if ($include_sick_leaves == 1){
 			$sickday_req = DB::table('sickday_req as h')->where('user_id',$params['user_id'])->whereRaw(" ( (DATE_FORMAT( from_date, '%Y-%m' ) = ?) OR (DATE_FORMAT( to_date, '%Y-%m' ) = ?) OR (cast(? as DATE) between from_date and to_date) OR (cast(? as DATE) between from_date and to_date) ) ",[$curMY, $curMY, $stDate, $edDate])->where('approved',1)->selectRaw(" if (date_format(from_date,'%c')=?, from_date, ?) as frmDate, if(date_format(from_date,'%c')= ?, first_half, 0) as fHalf, if(date_format(to_date,'%c')=? , last_half, 0) as lHalf, if (date_format(to_date,'%c')=?, to_date, ?) as toDate, '0' as over_days",[ $curMnt, $stDate ,$curMnt, $curMnt, $curMnt,$edDate]);
