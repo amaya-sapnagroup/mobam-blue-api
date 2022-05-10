@@ -68,10 +68,12 @@ class Authenticate
 				$moduleLinks = $request->user()->get_module_list($request,$request->user()->user_role,$request->user()->user_type);
 				foreach($moduleLinks as $k=>$mod_val)
 				{
-					$pth = $mod_val['apipath'];
-					if($request->is($path_version.$pth)){
-						$allowed	=	1;
-						break;
+					if($mod_val['read_perm'] == 1){
+						$pth = $mod_val['apipath'];
+						if($request->is($path_version.$pth)){
+							$allowed	=	1;
+							break;
+						}
 					}
 				}
 				/*$usermodules_arr	=	$request->user()->modules;

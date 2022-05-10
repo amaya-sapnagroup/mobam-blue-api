@@ -333,6 +333,18 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	$router->options('/v1/generateXML','ExportsController@generateXML');
 	$router->post('/v1/generateXML','ExportsController@generateXML');
 
+	$router->options('/v1/kug/data/list', 'KugController@list');
+	$router->post('/v1/kug/data/list','KugController@list');
+
+	$router->options('/v1/kug/data/save', 'KugController@save');
+	$router->post('/v1/kug/data/save','KugController@save');
+
+	$router->options('/v1/kug/data/view/{GID}', 'KugController@view');
+	$router->get('/v1/kug/data/view/{GID}','KugController@view');
+
+	$router->options('/v1/kug/data/delete/{GID}', 'KugController@delete');
+	$router->get('/v1/kug/data/delete/{GID}','KugController@delete');
+	
 	$router->options('/v1/mis_init','MisReportController@mis_init');
 	$router->post('/v1/mis_init','MisReportController@mis_init');
 	$router->options('/v1/mis/report_normal','MisReportController@store_report_normal');
