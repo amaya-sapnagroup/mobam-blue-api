@@ -202,6 +202,9 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	$router->options('/v1/entrie/data/delete/{GID}','EntrieController@delete');
 	$router->get('/v1/entrie/data/delete/{GID}','EntrieController@delete');
 	
+	$router->options('/v1/entrie/data/judgdate', 'EntrieController@judgdate');
+	$router->post('/v1/entrie/data/judgdate','EntrieController@judgdate');
+
 	$router->options('/v1/user/loggedin-password-reset', 'PasswordResetController@resetLoggedInUserPassword');
 	$router->post('/v1/user/loggedin-password-reset', 'PasswordResetController@resetLoggedInUserPassword');
 

@@ -59,7 +59,6 @@ class EntrieController extends Controller
 		
 		
 		$total_data				=	$Query->get(DB::raw('count(id) as count_records'));
-		
 		// $reorder_by			=	$request['OrderBy'];
 		$request['Order']		=	(isset($request['Order']) && $request['Order']=='DESC')?'DESC':'ASC';
 		
@@ -197,6 +196,29 @@ class EntrieController extends Controller
 		
 	}
 
+	public function judgdate(Request $request)
+	{
+		$case_id				=	(is_numeric($request['case_id']))? $request['case_id'] : 0;
+		$now = Carbon::now()->format('Y-m-d');
+		$Query = JudgeMonthlyData::query()->where('user_id',$case_id)->orderBy('judge_monthly_deta.date_from', 'DESC');
+		$total_data	= $Query->get(DB::raw('count(judge_monthly_deta.id) as count_records'));
+
+		$Query->selectRaw('judge_monthly_deta.*');
+		// Get the results and return them.
+		$data_array1		=	$Query->get();
+		
+		$dropdown_data1	=	array();
+		foreach($data_array1 as $k1=>$data)
+		{
+			if($data['date_from'] <= $now){
+				$dropdown_data1[$data['id']] = $data['date_from'];	
+			}
+		}
+		$dropdown_data1['total_records']	=	$total_data[0]['count_records'];
+		return $dropdown_data1;
+		
+	}
+
     public function save(Request $request)
     {
 		$input 					= 	$request->all();
@@ -280,6 +302,7 @@ class EntrieController extends Controller
 					$msg	=	'CREATED';
 					return response()->json(['GID' => 1,'CID' => $input['case_id'],'message' => $msg], 201);
 			    }else{
+				$d = explode('-',$input['month_year']);
 					$variable = Entrie::create($field_array);
 				
 					$data 	= JudgeMonthlyData::query()->leftJoin('jugendamt','jugendamt.id', '=', 'judge_monthly_deta.judge')->leftJoin('ansprechpartner','ansprechpartner.id', '=', 'judge_monthly_deta.judgeAsd')->where("judge_monthly_deta.user_id",$input['case_id'])->where('judge_monthly_deta.date_from', '<=', $endOfMonth)->selectRaw('jugendamt.id as entry_judge')->get();
@@ -290,6 +313,9 @@ class EntrieController extends Controller
 					}
 					$upd_entries = Entrie::find($variable->id);
 					$upd_entries->entry_judge=$entry_judge;
+					if(empty($upd_entries['date'])){
+						$upd_entries['date'] = date("Y-m-d", mktime(0, 0, 0, $d[0] , 1, $d[1]));
+					}
 					$upd_entries->save();
 				}
 				$msg	=	'CREATED';
