@@ -30,6 +30,7 @@ class CreateFreelancersTable extends Migration
             $table->string('month_year')->nullable()->index();
             $table->bigInteger('user_id')->nullable()->index();
             $table->timestamps();
+            $table->index(['user_id', 'month_year']);
         });
     }
 

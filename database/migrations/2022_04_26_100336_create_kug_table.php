@@ -18,7 +18,7 @@ class CreateKugTable extends Migration
             $table->string('hours',10)->nullable();
             $table->date('date');
             $table->string('month_year',10);
-            $table->bigInteger('user_id');
+            $table->bigInteger('user_id')->index();
             $table->string('remarks');
             $table->tinyInteger('status')->default(1)->comment("1:Active,2-Deleted");
             $table->bigInteger('created_by')->nullable();
@@ -26,6 +26,7 @@ class CreateKugTable extends Migration
             $table->bigInteger('deleted_by')->default(0);
             $table->timestamps();
             $table->softDeletes();
+            $table->index(['user_id', 'month_year']);
         });
     }
 

@@ -315,6 +315,7 @@ class InvoiceFunctions
 				// this code can be improved if we have a new field in tagig table with a flag
 				//if ( ((isset($params['judge_id'])) && ($params['judge_id'] == 1) && (isset($entry_values->tatig_id)) && (in_array($entry_values->tatig_id, $special_tatig_array))) || ($params['replace_hours'] == 1) ) {
 					$entry_array[$entry_values->id]['hours'] = str_replace(".15", ".25", $entry_array[$entry_values->id]['hours']);
+					$entry_array[$entry_values->id]['hours'] = str_replace(".3", ".50", $entry_array[$entry_values->id]['hours']);					
 					$entry_array[$entry_values->id]['hours'] = str_replace(".30", ".50", $entry_array[$entry_values->id]['hours']);					
 					$entry_array[$entry_values->id]['hours'] = str_replace(".45", ".75", $entry_array[$entry_values->id]['hours']);
 				//}
@@ -323,6 +324,7 @@ class InvoiceFunctions
 				$entry_array[$entry_values->id]['hours_non'] =  (float) str_replace(",",".", (($entry_values->hours_non != '') ? $entry_values->hours_non : 0) );
 				$entry_array[$entry_values->id]['hours_non'] = number_format((float) $entry_array[$entry_values->id]['hours_non'], 2,'.','');
 				$entry_array[$entry_values->id]['hours_non'] = str_replace(".15", ".25", $entry_array[$entry_values->id]['hours_non']);
+				$entry_array[$entry_values->id]['hours_non'] = str_replace(".3", ".50", $entry_array[$entry_values->id]['hours_non']);					
 				$entry_array[$entry_values->id]['hours_non'] = str_replace(".30", ".50", $entry_array[$entry_values->id]['hours_non']);					
 				$entry_array[$entry_values->id]['hours_non'] = str_replace(".45", ".75", $entry_array[$entry_values->id]['hours_non']);
 				
