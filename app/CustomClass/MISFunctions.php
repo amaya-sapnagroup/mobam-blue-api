@@ -368,6 +368,51 @@ class MISFunctions
 	}
  
 	/**
+	 * The data is for freelancer (fester = 1) of Mobam and (mod_check=0)
+	 */
+	static function user_data_freelancer($params)
+	{
+		$month = $params['month'];
+		$year = $params['year'];
+		$month_id = ($month > 0) ? $month."-".$year : '';
+		$user_id = (int) ((isset($params['user_id'])) && ($params['user_id'] > 0)) ? $params['user_id'] : 0 ;
+		$jud_id = (int) ((isset($params['jud_id'])) && ($params['jud_id'] > 0)) ? $params['jud_id'] : 0 ;
+
+		$Query = DB::table('users as a');
+		$Query->select('a.id',DB::raw("concat(a.first_name, ' ', a.last_name) as user_name"),"a.week_hours","a.week_days","a.sallery");
+		$Query->where('a.fester',1);	
+		if ($user_id > 0){
+			$Query->where('a.id',$user_id);
+		}
+		//$Query->whereIn('a.id',[194]);
+		$Query->orderBy('a.first_name');		
+		$users = $Query->get();
+		$total_users = count($users);
+
+
+		$user_data = [];
+		$user_count = 0;
+		if ((isset($users)) && (is_object($users)) && ($total_users > 0) ){
+			for ($i=0; $i  < $total_users; $i++){
+
+				$case_entries = InvoiceFunctions::get_invoice_entries(array('integration' => 0, 'month_id' => $month_id , 'freelancer_entries' => 1, 'freelancer_user_id' => $users[$i]->id, 'join_with_tatig' => 1 ,'replace_hours' => 1 , 'judge_id' => $jud_id));
+				
+				$user_entries = $case_entries['entry_case_array'];
+
+				echo "user : ".$users[$i]->id."<pre>";
+				print_r($case_entries);
+				echo "</pre>";
+
+				if ((isset($user_entries['billable_hrs'])) && (is_array($user_entries['billable_hrs'])) && (count($user_entries['billable_hrs']) > 0) ){
+				}
+				
+			}
+		}
+
+	}
+
+
+	/**
 	 * The data is for permanent employess (fester=2) of Mobam (mod_check=0).
 	 */
 	static function user_data($params)
@@ -379,6 +424,7 @@ class MISFunctions
 		$month_id = ($month > 0) ? $month."-".$year : '';
 		$user_id = (int) ((isset($params['user_id'])) && ($params['user_id'] > 0)) ? $params['user_id'] : 0 ;
 		$jud_id = (int) ((isset($params['jud_id'])) && ($params['jud_id'] > 0)) ? $params['jud_id'] : 0 ;
+		$fester = (int) ((isset($params['fester'])) && ($params['fester'] > 0)) ? $params['fester'] : 2 ;
 
 		// only month is selected and cached values
 		//SELECT distinct(a.id) as user_id, concat(a.first_name, ' ', a.last_name) as user_name, a.address, a.postcode, a.town, a.no_mis, a.week_hours, a.week_days, a.sallery, s.id as caseId, 1 as sum_hours, 1 as sum_hours_none FROM entries e, admin a, stammdaten s where a.id=e.user_id and s.id=e.case_id and s.mod_check = 0 and a.fester='2' GROUP BY a.id HAVING (sum_hours_none>0 or sum_hours>0) order by a.first_name
@@ -393,7 +439,7 @@ class MISFunctions
 		// get all the users
 		$Query = DB::table('users as a');
 		$Query->select('a.id',DB::raw("concat(a.first_name, ' ', a.last_name) as user_name"),"a.week_hours","a.week_days","a.sallery");
-		$Query->where('a.fester',2);	
+		$Query->where('a.fester',$fester);	
 		if ($user_id > 0){
 			$Query->where('a.id',$user_id);
 		}
@@ -470,6 +516,7 @@ class MISFunctions
 					$user_data[$i+1]['week_hours_of_user'] = $week_hours;
 					$user_data[$i+1]['monatsstd'] = $monatsstd;					
 					$user_data[$i+1]['kug_hrs'] = self::freelancers_kug_hours(array('month_id' => $month_id, 'user_id' => $users[$i]->id));
+					$user_data[$i+1]['user_freelancer_entries'] = $user_freelancer_entries;
 					
 					$laufender_monat = 0;
 					
@@ -517,6 +564,8 @@ class MISFunctions
 							$user_data[$i+1]['case_details'][$j+1]['other_details']['case_total'] = ($user_data[$i+1]['case_details'][$j+1]['other_details']['monthly_billable_hrs'] * $hourly_rate['rate']) + ($user_data[$i+1]['case_details'][$j+1]['other_details']['entry_case_array_billable_kms'] * $km_charge);
 							
 							$user_data[$i+1]['case_details'][$j+1]['other_details']['user_sallery'] = self::user_sallery(array('user_id' => $users[$i]->id,'month_id' => $month_id, 'user_sallery' =>  $users[$i]->sallery));
+							
+							$user_data[$i+1]['case_details'][$j+1]['other_details']['km_charge'] = $km_charge;
 							
 							$laufender_monat +=  $user_data[$i+1]['case_details'][$j+1]['other_details']['monthly_total_hrs'] + $user_data[$i+1]['case_details'][$j+1]['other_details']['entry_case_array_drive'];
 						}

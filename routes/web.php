@@ -39,6 +39,7 @@ $router->get('/v1/invoice/store_glacier_mobam_normal','InvoiceController@store_g
 $router->get('/v1/invoice/store_glacier_mobam_freelancer','InvoiceController@store_glacier_mobam_freelancer');
 $router->get('/v1/mis/download_statistics_report_normal','MisReportController@download_statistics_report_normal');
 $router->get('/v1/mis/store_report_normal_download','MisReportController@store_report_normal_download');
+$router->get('/v1/mis/store_report_freelancer_download','MisReportController@store_report_freelancer_download');
 
 // crons
 $router->get('/v1/cron/cron_base_hours','MisReportController@cron_base_hours');

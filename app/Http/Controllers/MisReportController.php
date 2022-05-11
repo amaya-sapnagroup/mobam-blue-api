@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Log;
 use Illuminate\Http\Request;
 use App\Exports\MISExport;
+use App\Exports\MISFreelancerExport;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -254,7 +255,6 @@ class MisReportController extends Controller
 			exit;
 		}
 		
-
 		
 		if ($this->log_sqls) Log::info("START OF EXPORT");
         $excel =  Excel::store(new MISExport( array(
@@ -262,13 +262,14 @@ class MisReportController extends Controller
 				'year' => $request->year,
 				'user_id' => 0,
 				'jud_id' => 0,
-			)), $filename);
+		)), $filename);
 
-			if ($this->log_sqls) Log::info((DB::getQueryLog()));
-			if ($this->log_sqls) Log::info("END OF EXPORT");
+		if ($this->log_sqls) Log::info((DB::getQueryLog()));
+		if ($this->log_sqls) Log::info("END OF EXPORT");
 
-
-			//return Storage::download($filename, 'MIS_Feste_Mitarbeiter-2022.xls');
+		if (Storage::disk('local')->has($filename)){
+			return Storage::download($filename, 'MIS_Feste_Mitarbeiter-2022.xls');
+		}
 
 		
 	}
@@ -555,6 +556,44 @@ class MisReportController extends Controller
 
 		if ($this->log_sqls) Log::info("CRON COMPLETED");
 
+	}
+
+
+	/**
+	 * This is executed when the report is generated for entire year from the UI
+	 */
+	public function store_report_freelancer_download(Request $request)
+	{
+				
+		$filename = 'mis-exports/freelancer-misexport-'.$request->year.'.xls';
+
+		if (Storage::disk('local')->has($filename)){
+			unlink(Storage::disk('local')->path("").$filename);
+		}
+
+		
+		if (!isset($request->year)) {
+			echo "No year selected";
+			exit;
+		}
+		
+
+		
+		if ($this->log_sqls) Log::channel('cron_mis_freelancer')->info("START OF EXPORT");
+       $excel =  Excel::store(new MISFreelancerExport( array(
+				'month' => 04, 
+				'year' => 2020,
+				'user_id' => 0,
+				'jud_id' => 0,
+			)), $filename);
+
+			if ($this->log_sqls) Log::info((DB::getQueryLog()));
+			if ($this->log_sqls) Log::channel('cron_mis_freelancer')->info("END OF EXPORT");
+
+			if (Storage::disk('local')->has($filename)){
+				return Storage::download($filename, 'MIS_Freie_Mitarbeiter-2022.xls');
+			}
+		
 	}
 
 	

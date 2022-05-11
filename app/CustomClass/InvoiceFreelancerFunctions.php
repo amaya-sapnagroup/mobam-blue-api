@@ -196,6 +196,8 @@ class InvoiceFreelancerFunctions
 			if(!$monthsSatz) $monthsSatz = $hourly_rate['rate'];
 		}
 
+		$return_array['freelancer_rate'] 	= (float) str_replace(",",".", ($monthsSatz>0) ? $monthsSatz : 0);
+
 		if ((isset($entries)) && is_object($entries) && (count($entries))){
 			
 			foreach ($entries as $key=>$entry_values){
@@ -212,12 +214,15 @@ class InvoiceFreelancerFunctions
 				$entry_array[$entry_values->id]['freelancers_town'] =  $entry_values->town;								
 				$entry_array[$entry_values->id]['free_name'] =  ($entry_values->free_name != "Sonstiges")? $entry_values->free_name : 	$entry_values->description;				
 				$entry_array[$entry_values->id]['satz'] = (float) str_replace(",",".", ($monthsSatz>0) ? $monthsSatz : $entry_values->satz_team);
+				$entry_array[$entry_values->id]['satz_total'] = $entry_array[$entry_values->id]['hours'] * $entry_array[$entry_values->id]['satz'];
 				
+
 				$month_hours_total += $entry_array[$entry_values->id]['hours'];
 			}
 			$return_array['entry_array'] 		= $entry_array;
 			$return_array['month_hours_total'] 	= $month_hours_total;
-			$return_array['month_km_total'] 	= $month_km_total;
+			$return_array['month_km_total'] 	= $month_km_total;			
+			$return_array['grand_total_with_rate'] 	= $month_hours_total * $return_array['freelancer_rate'];
 
 		}
 		return $return_array;
