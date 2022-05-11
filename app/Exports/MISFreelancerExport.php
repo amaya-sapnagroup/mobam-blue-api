@@ -90,7 +90,7 @@ class MISFreelancerExport implements FromArray,ShouldAutoSize, WithEvents
 				
 
 				
-				$returnArr[] = [$user_details['user_name'] ,"Team-Std.", AdminHelper::format_number($team_hours), AdminHelper::format_number(0),AdminHelper::format_number(0),AdminHelper::format_number(0), AdminHelper::format_number($team_hours_total)   ];
+				$returnArr[] = [$user_details['user_name'] ,"Team-Std.", AdminHelper::format_number($team_hours), AdminHelper::format_number(0),AdminHelper::format_number(0),AdminHelper::format_number(0), $team_hours ."*". $freelancer_rate."=".AdminHelper::format_number($team_hours_total)   ];
 
 				$col_totals['C'] += $team_hours;
 				$col_totals['G'] += $team_hours_total;
@@ -105,17 +105,27 @@ class MISFreelancerExport implements FromArray,ShouldAutoSize, WithEvents
 						
 						
 						$monthly_total_hrs = (isset($case_details['other_details']['monthly_total_hrs']))? $case_details['other_details']['monthly_total_hrs'] : 0;
-						$row_hours_total = ($monthly_total_hrs * $freelancer_rate) + (($case_details['other_details']['entry_case_array_nonbillable_kms'] + $case_details['other_details']['entry_case_array_billable_kms']) * $case_details['other_details']['km_charge']);
 
-						$returnArr[] = ["",$case_details['name'], AdminHelper::format_number( $monthly_total_hrs), AdminHelper::format_number((isset($case_details['other_details']['entry_case_array_billable_kms']))? $case_details['other_details']['entry_case_array_billable_kms'] : 0 ), AdminHelper::format_number((isset($case_details['other_details']['entry_case_array_nonbillable_kms']))? $case_details['other_details']['entry_case_array_nonbillable_kms'] : 0 ), AdminHelper::format_number((isset($case_details['other_details']['case_total']))? $case_details['other_details']['case_total'] : 0 ) , $monthly_total_hrs."*".$freelancer_rate." = ".AdminHelper::format_number($row_hours_total)  ];
+						
+						// Col F
+						$row_hours_total1 = ($case_details['other_details']['monthly_billable_hrs'] * $case_details['other_details']['hourly_rate_for_case']) + ($case_details['other_details']['entry_case_array_billable_kms'] * $case_details['other_details']['km_charge_for_office']) ;
+						
+						
+						// IN old system the formular is
+						// Monthly hours * hourly rate + Non billa kms * km charge from case + Billa hours * km charge for freelancer from youth office.
+						// Col G
+						$row_hours_total2 = ($monthly_total_hrs * $freelancer_rate) + (($case_details['other_details']['entry_case_array_nonbillable_kms'] + $case_details['other_details']['entry_case_array_billable_kms']) * $case_details['other_details']['km_charge']);
+						
+
+						$returnArr[] = ["",$case_details['name'], AdminHelper::format_number( $monthly_total_hrs), AdminHelper::format_number((isset($case_details['other_details']['entry_case_array_billable_kms']))? $case_details['other_details']['entry_case_array_billable_kms'] : 0 ), AdminHelper::format_number((isset($case_details['other_details']['entry_case_array_nonbillable_kms']))? $case_details['other_details']['entry_case_array_nonbillable_kms'] : 0 ),   AdminHelper::format_number($row_hours_total1)   ,  AdminHelper::format_number($row_hours_total2)  ];
 
 						$col_totals['C'] += $monthly_total_hrs ;
 						$col_totals['D'] += (isset($case_details['other_details']['entry_case_array_billable_kms']))? $case_details['other_details']['entry_case_array_billable_kms'] : 0 ;
 						$col_totals['E'] += (isset($case_details['other_details']['entry_case_array_nonbillable_kms']))? $case_details['other_details']['entry_case_array_nonbillable_kms'] : 0 ;
-						$col_totals['F'] += (isset($case_details['other_details']['case_total']))? $case_details['other_details']['case_total'] : 0 ;
+						$col_totals['F'] +=  $row_hours_total1;
 
 						
-						$col_totals['G'] += $row_hours_total;
+						$col_totals['G'] +=  $row_hours_total2;
 
 						$next_row++;
 						$c++;

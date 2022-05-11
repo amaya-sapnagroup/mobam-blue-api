@@ -370,7 +370,7 @@ class MISFunctions
 	/**
 	 * The data is for freelancer (fester = 1) of Mobam and (mod_check=0)
 	 */
-	static function user_data_freelancer($params)
+	/*static function user_data_freelancer($params)
 	{
 		$month = $params['month'];
 		$year = $params['year'];
@@ -409,7 +409,7 @@ class MISFunctions
 			}
 		}
 
-	}
+	}*/
 
 
 	/**
@@ -545,8 +545,21 @@ class MISFunctions
 							$office_details = $Query->first();
 							
 							// get hourly rate for cases. Cached tables are also checked here
-							$hourly_rate = InvoiceFunctions::get_hourly_rate(["case_id" => $case_details[$j]->id,"judge_id" => $user_entries['case_details'][$case_details[$j]->id]['judge_id'], "month" => $month, "year" => $year , "integration" => 0, "case_satz" =>  $case_details[$j]->stundensatz ,"jugendamt_satz" => (isset($office_details->jugendamt_satz) ? $office_details->jugendamt_satz : 0) ] );
+							if ($fester == 1){
+								// for freelancer
+								$hourly_rate = InvoiceFreelancerFunctions::get_hourly_rate(["month" => $month, "year" => $year , "user_id" => $users[$i]->id]);
+
+								//this rate is used for Col F in report for freelancers.
+								$hourly_rate_for_case = InvoiceFunctions::get_hourly_rate(["case_id" => $case_details[$j]->id,"judge_id" => $user_entries['case_details'][$case_details[$j]->id]['judge_id'], "month" => $month, "year" => $year , "integration" => 0, "case_satz" =>  $case_details[$j]->stundensatz ,"jugendamt_satz" => (isset($office_details->jugendamt_satz) ? $office_details->jugendamt_satz : 0) ] );
+
+							}else{
+								$hourly_rate = InvoiceFunctions::get_hourly_rate(["case_id" => $case_details[$j]->id,"judge_id" => $user_entries['case_details'][$case_details[$j]->id]['judge_id'], "month" => $month, "year" => $year , "integration" => 0, "case_satz" =>  $case_details[$j]->stundensatz ,"jugendamt_satz" => (isset($office_details->jugendamt_satz) ? $office_details->jugendamt_satz : 0) ] );
+								
+								$hourly_rate_for_case = $hourly_rate;
+							}
+							
 							$user_data[$i+1]['case_details'][$j+1]['other_details']['hourly_rate'] = $hourly_rate['rate'];
+							$user_data[$i+1]['case_details'][$j+1]['other_details']['hourly_rate_for_case'] = $hourly_rate_for_case['rate'];
 
 							/*if (($users[$i]->id== 194) && ($case_details[$j]->id == 2060) ){
 								echo $user_entries['case_details'][$case_details[$j]->id]['judge_id']."==". $case_details[$j]->stundensatz."<pre>";
@@ -554,9 +567,19 @@ class MISFunctions
 								exit;
 							}*/
 
-							// Find out the charge per km
-							$km_charge = InvoiceFunctions::get_case_km_charge(array('case_id' => $case_details[$j]->id, 'month_id' => $month_id, 'km_charge' => $case_details[$j]->km_charge , 'integration' => 0 , 'jugendamt_id' => $user_entries['case_details'][$case_details[$j]->id]['judge_id'] , 'jugendamt_km_judge' => (isset($office_details->jugendamt_km_judge) ? $office_details->jugendamt_km_judge : 0) , "month" => $month, "year" => $year ));
+							// if its for freelancers we call freelancer function
+							if ($fester == 1){
+								$km_charge = InvoiceFreelancerFunctions::get_case_km_charge(array('case_km_charge' => $case_details[$j]->km_charge)); 
 
+								$km_charge_for_office = InvoiceFunctions::get_case_km_charge(array('case_id' => $case_details[$j]->id, 'month_id' => $month_id, 'km_charge' => $case_details[$j]->km_charge , 'integration' => 0 , 'jugendamt_id' => $user_entries['case_details'][$case_details[$j]->id]['judge_id'] , 'jugendamt_km_judge' => (isset($office_details->jugendamt_km_judge) ? $office_details->jugendamt_km_judge : 0) , "month" => $month, "year" => $year ));
+
+							}else{
+								// Find out the charge per km
+								$km_charge = InvoiceFunctions::get_case_km_charge(array('case_id' => $case_details[$j]->id, 'month_id' => $month_id, 'km_charge' => $case_details[$j]->km_charge , 'integration' => 0 , 'jugendamt_id' => $user_entries['case_details'][$case_details[$j]->id]['judge_id'] , 'jugendamt_km_judge' => (isset($office_details->jugendamt_km_judge) ? $office_details->jugendamt_km_judge : 0) , "month" => $month, "year" => $year ));
+								
+								$km_charge_for_office = $km_charge;
+							}
+							
 							
 							// total monthly hrs
 							$user_data[$i+1]['case_details'][$j+1]['other_details']['case_total_kms'] = ($user_data[$i+1]['case_details'][$j+1]['other_details']['entry_case_array_billable_kms'] * $km_charge);
@@ -566,6 +589,7 @@ class MISFunctions
 							$user_data[$i+1]['case_details'][$j+1]['other_details']['user_sallery'] = self::user_sallery(array('user_id' => $users[$i]->id,'month_id' => $month_id, 'user_sallery' =>  $users[$i]->sallery));
 							
 							$user_data[$i+1]['case_details'][$j+1]['other_details']['km_charge'] = $km_charge;
+							$user_data[$i+1]['case_details'][$j+1]['other_details']['km_charge_for_office'] = $km_charge_for_office;
 							
 							$laufender_monat +=  $user_data[$i+1]['case_details'][$j+1]['other_details']['monthly_total_hrs'] + $user_data[$i+1]['case_details'][$j+1]['other_details']['entry_case_array_drive'];
 						}
