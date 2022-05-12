@@ -27,9 +27,9 @@ class MISFreelancerExport implements FromArray,ShouldAutoSize, WithEvents
 
 	public function __construct(array $params)
     {
-        $this->raw_month = (($params['month'] != '') && ($params['month'] != '0')) ?  $params['month'] : 0;
+        /*$this->raw_month = (($params['month'] != '') && ($params['month'] != '0')) ?  $params['month'] : 0;
         $this->month = (($params['month'] != '') && ($params['month'] != '0')) ?  Str::padLeft( (int) $params['month'] , 2,"0") : 0;
-        $this->year = (int) $params['year'];
+        $this->year = (int) $params['year'];*/
         $this->user_id = (int) ((isset($params['user_id'])) ? $params['user_id'] : 0);
 		$this->jud_id = (int) (isset($params['jud_id'])) ? $params['jud_id'] : 0;
 		$this->month_years =  $params['month_years'];
@@ -54,10 +54,13 @@ class MISFreelancerExport implements FromArray,ShouldAutoSize, WithEvents
 
 
 		foreach ($this->month_years as $month_year){
+
+			if ($month_year == 'Alle') continue;
+
 			list($month,$year) = explode("-",$month_year);
 			if (($month != '') && ($year != '')){
 				
-				list($user_data,$month_data) = MISFunctions::user_data(array('month' => $month, 'year' => $year, 'user_id' => $params['user_id'], 'jud_id' => $params['jud_id'] , 'fester' => 1));	
+				list($user_data,$month_data) = MISFunctions::user_data(array('month' => $month, 'year' => $year, 'user_id' => $this->user_id, 'jud_id' => $this->jud_id , 'fester' => 1));	
 
 				if ((is_array($user_data)) && count($user_data)){
 					$returnArr[] = ["MIS für Freie Mitarbeiter ". (($month != 0) ?  __('months.format_1.'.Str::padLeft( $month, 2,"0"))." " : ""). $year];
@@ -69,7 +72,7 @@ class MISFreelancerExport implements FromArray,ShouldAutoSize, WithEvents
 					$this->cell_merge[] = array('A'.$next_row.':H'.$next_row);
 					$next_row++;
 
-					$returnArr[] = ["Arbeitstage","20"];
+					$returnArr[] = ["Arbeitstage",str_replace(".",",",$month_data['working_days']) ];
 					$this->cell_merge[] = array('B'.$next_row.':H'.$next_row);
 					$this->cell_with_bold[] = array("A".$next_row.":B".$next_row);
 					$next_row++;
@@ -204,7 +207,7 @@ class MISFreelancerExport implements FromArray,ShouldAutoSize, WithEvents
 		$start_row = 1;
 		
 				
-		$returnArr = $this->get_excel_rows_data(array('month' => $this->month, 'year' => $this->year, 'user_id' => $this->user_id , 'jud_id' =>$this->jud_id, 'start_row' => $start_row));
+		$returnArr = $this->get_excel_rows_data(array( 'start_row' => $start_row));
 
 		/*echo "<pre>";
 		print_r($returnArr);
