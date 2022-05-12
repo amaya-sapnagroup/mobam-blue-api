@@ -571,20 +571,23 @@ class MisReportController extends Controller
 			unlink(Storage::disk('local')->path("").$filename);
 		}
 
+		$month_years[] = "05-2020";
+		$month_years[] = "04-2020";
+		$correction_number = (isset($request->correction_number)) ? $request->correction_number : 55; 
 		
-		if (!isset($request->year)) {
+		/*if (!isset($request->month_years)) {
 			echo "No year selected";
 			exit;
-		}
-		
+		}*/
 
-		
 		if ($this->log_sqls) Log::channel('cron_mis_freelancer')->info("START OF EXPORT");
-       $excel =  Excel::store(new MISFreelancerExport( array(
-				'month' => 04, 
+       	$excel =  Excel::store(new MISFreelancerExport( array(
+				'month' => 05, 
 				'year' => 2020,
 				'user_id' => 0,
 				'jud_id' => 0,
+				'month_years' => $month_years,
+				'correction_number' => $correction_number
 			)), $filename);
 
 			if ($this->log_sqls) Log::info((DB::getQueryLog()));
