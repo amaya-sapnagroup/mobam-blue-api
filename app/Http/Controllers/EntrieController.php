@@ -38,7 +38,7 @@ class EntrieController extends Controller
 	{
 		$case_id				=	(is_numeric($request['case_id']))? $request['case_id'] : 0;
 		$Query				=	Entrie::query()->where('case_id',$case_id);//->where('deleted_at', NULL);
-	
+	    $Query->whereNotNull('entries.date');
 		$request['cTotalhours']	=	trim($request['cTotalhours']);
 		if($request['cTotalhours'])
 		{
@@ -65,14 +65,14 @@ class EntrieController extends Controller
 		$request['Order']		=	(isset($request['Order']) && $request['Order']=='DESC')?'DESC':'ASC';
 		
 		
-		$request['OrderBy']		=	array_key_exists($request['OrderBy'], $this->dbField_array) ? $this->dbField_array[$request['OrderBy']] : 'id';
+		$request['OrderBy']		=	array_key_exists($request['OrderBy'], $this->dbField_array) ? $this->dbField_array[$request['OrderBy']] : 'entries.date';
 		if(isset($request['OrderBy']))
 		{
 			$Query->orderBy($request['OrderBy'], $request['Order']);
 		}
 		else
 		{
-			$Query->orderBy('total_hours', 'asc');
+			$Query->orderBy('entries.date', 'desc');
 			//$Query->orderBy('first_name', 'asc');
 		}
 		
@@ -81,20 +81,86 @@ class EntrieController extends Controller
 		//$Query->offset(($page-1) * $page_limit)->limit($page_limit);
 		
 		// Get the results and return them.
-		$Query->selectRaw('entries.*,TRIM(DATE_FORMAT(entries.date, "%d.%m.%Y")) as date, IF(entries.entry_type="-1","Sonstiges","Nicht abrechenbar") as entry_type');
+		$Query->selectRaw('entries.*,TRIM(DATE_FORMAT(entries.date, "%d.%m.%Y")) as date, IF(entries.entry_type="-1","Sonstiges","Nicht abrechenbar") as entry_type, REPLACE(entries.hours, ",",".") as chours, REPLACE(entries.hours_non, ",",".") as chours_non,REPLACE(entries.total_hours, ",",".") as ctotal_hours,REPLACE(entries.km, ",",".") as ckm,REPLACE(entries.km_non, ",",".") as ckm_non,REPLACE(entries.drive, ",",".") as cdrive');
 		$data_array									=	$Query->get();
 		
 		$grid_data									=	array();
 		$grid										=	array();
 		$row_count									=	0;
 		
+		$entries = array();
 		foreach($data_array as $k1=>$data)
 		{
-			foreach($this->GridField_array as $grd_field=>$db_field)
+			$entries[$data['month_year']][$data['id']]['id'] = $data['id'];
+			$entries[$data['month_year']][$data['id']]['date'] = $data['date'];
+			$entries[$data['month_year']][$data['id']]['total_hours'] = $data['total_hours'];
+			$entries[$data['month_year']][$data['id']]['drive'] = $data['drive'];
+			$entries[$data['month_year']][$data['id']]['hours_non'] = $data['hours_non'];
+			$entries[$data['month_year']][$data['id']]['km'] = $data['km'];
+			$entries[$data['month_year']][$data['id']]['km_non'] = $data['km_non'];
+			$entries[$data['month_year']][$data['id']]['entry_type'] = $data['entry_type'];
+			$entries[$data['month_year']][$data['id']]['month_year'] = $data['month_year'];
+			$entries[$data['month_year']][$data['id']]['chours'] = $data['chours'];
+			$entries[$data['month_year']][$data['id']]['chours_non'] = $data['chours_non'];
+			$entries[$data['month_year']][$data['id']]['ctotal_hours'] = $data['ctotal_hours'];
+			$entries[$data['month_year']][$data['id']]['ckm'] = $data['ckm'];
+			$entries[$data['month_year']][$data['id']]['ckm_non'] = $data['ckm_non'];
+			$entries[$data['month_year']][$data['id']]['cdrive'] = $data['cdrive'];
+			
+		}
+
+		foreach($entries as $key1=>$value1)
+		{
+			$chours = 0;
+			$chours_non = 0;
+			$ctotal_hours = 0;
+			$ckm = 0;
+			$ckm_non = 0;
+			$cdrive = 0;
+			foreach($value1 as $key => $value){
+				//$month_field = $data['month'];
+				//$year_field = $data['year'];
+				foreach($this->GridField_array as $grd_field=>$db_field)
+				{
+					$grid_data[$row_count][$grd_field]	=	$value[$db_field];
+				}
+
+				$value['ctotal_hours'] = str_replace(".15", ".25", $value['ctotal_hours']);
+				$value['ctotal_hours'] = str_replace(".30", ".50", $value['ctotal_hours']);
+				$value['ctotal_hours'] = str_replace(".45", ".75", $value['ctotal_hours']);
+
+				$chours += (isset($value['chours']) && $value['chours'] != '') ? $value['chours'] : 0 ;
+				$chours_non += (isset($value['chours_non']) && $value['chours_non'] != '') ? $value['chours_non'] : 0 ;
+				$ctotal_hours += (isset($value['ctotal_hours']) && $value['ctotal_hours'] != '') ? $value['ctotal_hours'] : 0 ;
+				$ckm += (isset($value['ckm']) && $value['ckm'] != '') ? $value['ckm'] : 0;
+				$ckm_non += (isset($value['ckm_non']) && $value['ckm_non'] != '') ? $value['ckm_non'] : 0;
+				$cdrive += (isset($value['cdrive']) && $value['cdrive'] != '') ? $value['cdrive'] : 0;
+				$row_count++;
+			}
+			$month_split = explode("-",$key1);
+			$month_field = $month_split[0];
+			$year_field = isset($month_split[1]) ? $month_split[1] : " " ;
+			foreach($this->GridField_array as $grd_field1=>$db_field1)
 			{
-				
-				$grid_data[$row_count][$grd_field]	=	$data[$db_field];
-			}		
+				if($grd_field1 == 'cDate'){
+					$label = __('months.format_1.'.Str::padLeft($month_field, 2,"0"))." ".$year_field;
+					$grid_data[$row_count][$grd_field1]	=	"Gesamt ".$label;
+				}else if($grd_field1 == 'cTotalhours'){
+					$grid_data[$row_count][$grd_field1]	=	number_format((float) $ctotal_hours, 2, ',', '.');
+				}else if($grd_field1 == 'cDrive'){
+					$grid_data[$row_count][$grd_field1]	=	number_format((float) $cdrive, 2, ',', '.');
+				}else if($grd_field1 == 'cHoursNon'){
+					$grid_data[$row_count][$grd_field1]	=	number_format((float) $chours_non, 2, ',', '.');
+				}else if($grd_field1 == 'cKm'){
+					$grid_data[$row_count][$grd_field1]	=	number_format((float) $ckm, 2, ',', '.');
+				}else if($grd_field1 == 'ckmNon'){
+					$grid_data[$row_count][$grd_field1]	=	number_format((float) $ckm_non, 2, ',', '.');
+				}else if($grd_field1 == 'GID'){
+					$grid_data[$row_count][$grd_field1]	=	0;
+				}else{
+					$grid_data[$row_count][$grd_field1]	=	"";
+				}
+			}
 			$row_count++;
 		}
 		
