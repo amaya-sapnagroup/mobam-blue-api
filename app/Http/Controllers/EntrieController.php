@@ -69,6 +69,7 @@ class EntrieController extends Controller
 		if(isset($request['OrderBy']))
 		{
 			$Query->orderBy($request['OrderBy'], $request['Order']);
+			//$Query->orderBy('entries.date', 'desc');
 		}
 		else
 		{
