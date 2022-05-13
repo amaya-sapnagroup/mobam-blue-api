@@ -332,13 +332,15 @@ class MisReportController extends Controller
 			exit;
 		}
 		
-		
+		$cached = ((isset($request->cached)) && ($request->cached == 1))? 1: 0;
+
 		if ($this->log_sqls) Log::info("START OF EXPORT");
         $excel =  Excel::store(new MISExport( array(
 				'month' => 0, 
 				'year' => $request->year,
 				'user_id' => 0,
 				'jud_id' => 0,
+				'cached' => (int) $cached
 		)), $filename);
 
 		if ($this->log_sqls) Log::info((DB::getQueryLog()));
