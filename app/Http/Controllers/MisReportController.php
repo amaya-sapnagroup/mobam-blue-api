@@ -345,10 +345,9 @@ class MisReportController extends Controller
 		if ($this->log_sqls) Log::info("END OF EXPORT");
 
 		if (Storage::disk('local')->has($filename)){
-			return Storage::download($filename, 'MIS_Feste_Mitarbeiter-2022.xls');
+			return Storage::download($filename, 'MIS_Feste_Mitarbeiter-'.$request->year.'.xls');
 		}
-
-		
+			
 	}
 
 
