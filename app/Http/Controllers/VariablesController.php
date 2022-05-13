@@ -219,7 +219,7 @@ class VariablesController extends Controller
 				$variable 						= 	Variable::create($field_array);
 				$msg	=	'CREATED';
 			}
-			return response()->json(['GID' => $variable->id, 'message' => $msg], 'smessage' => __('general_messages.SuccesMessage'), 201);
+			return response()->json(['GID' => $variable->id, 'message' => $msg, 'smessage' => __('general_messages.SuccesMessage')], 201);
 			
         } 
 		catch (\Exception $e) 
