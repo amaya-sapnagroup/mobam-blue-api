@@ -145,8 +145,15 @@ class MisReportController extends Controller
 			}
 		}elseif ((isset($request->month_id)) && ($request->month_id != '') && ($request->month_id != 'Alle')){
 			$Query->where('e.month_year',$request->month_id);
-		}		
-		if ((isset($request->user_id)) && ($request->user_id != '') && ($request->user_id != 'Alle')){
+		}	
+
+		if ((isset($request->freelancer_year)) && ($request->freelancer_year != '') && ($request->freelancer_year != 'Alle')){
+			$Query->whereRaw("DATE_FORMAT(e.date,'%Y') = ?",[$request->freelancer_year]);
+		}
+		
+		if ((isset($request->freelancer_user_id)) && ($request->freelancer_user_id != '') && ($request->freelancer_user_id != 'Alle')){
+			$Query->where('e.user_id',$request->freelancer_user_id);
+		}elseif ((isset($request->user_id)) && ($request->user_id != '') && ($request->user_id != 'Alle')){
 			$Query->where('e.user_id',$request->user_id);
 		}
 		$Query->select(DB::raw("DISTINCT entry_judge as entry_judge"),"j.name");
@@ -162,6 +169,24 @@ class MisReportController extends Controller
 		return $return_data;
 	}
 	
+	/**
+	 * Gives the range of dates (starting of the month) between two dates.
+	 */
+	static public function date_range($first, $last, $step = '+1 month', $output_format = 'd/m/Y' ) {
+
+		$dates = array();
+		$current = strtotime($first);
+		$last = strtotime($last);
+	
+		while( $current <= $last ) {
+	
+			$dates[] = date($output_format, $current);
+			$current = strtotime($step, $current);
+		}
+	
+		return $dates;
+	}
+
 	public function mis_init(Request $request)
 	{
 		$return_data = null;
@@ -186,6 +211,13 @@ class MisReportController extends Controller
 			$return_data['officeDrpOptions'] = self::youth_office($request,2);
 		}else if ($request->dropdown_updates == 4){			
 			$return_data['freelancerMonthDrpOptions'] = $this->year_drop_list(array('integration' => $request->integration , 'year' => $freelancer_year, 'dropdown_updates' => $request->dropdown_updates, 'fester' => 1  ));	
+			$months = [];
+			if (is_array($return_data['freelancerMonthDrpOptions'])){
+				foreach ($return_data['freelancerMonthDrpOptions'] as $freelancerMonthDrpOption){
+					$months[] = $freelancerMonthDrpOption['value'];
+				}
+				$request->freelancer_month_ids = implode(",",$months);
+			}
 			$return_data['freelancerUserDrpOptions'] = self::users($request,1);
 			$return_data['freelancerOfficeDrpOptions'] = self::youth_office($request,1);
 		}else if ($request->dropdown_updates == 5){		
@@ -200,6 +232,7 @@ class MisReportController extends Controller
 		return $return_data;
 	}
 
+	
 	/**
 	 * Function to generate the report.
 	 */
@@ -244,6 +277,9 @@ class MisReportController extends Controller
 		}else{
 			$jud_id = 0;
 		}
+
+		$cached = ((isset($request->cached)) && ($request->cached == 1))? 1: 0;
+
 		if ($this->log_sqls) Log::info("START OF EXPORT");
 
 		
@@ -252,6 +288,7 @@ class MisReportController extends Controller
 				'year' => (int) $year,
 				'user_id' => (int) $user_id,
 				'jud_id' => (int) $jud_id,
+				'cached' => (int) $cached
 			)), $filename);
 
 			if ($this->log_sqls) Log::info((DB::getQueryLog()));
@@ -314,24 +351,6 @@ class MisReportController extends Controller
 		
 	}
 
-
-	/**
-	 * Gives the range of dates (starting of the month) between two dates.
-	 */
-	static public function date_range($first, $last, $step = '+1 month', $output_format = 'd/m/Y' ) {
-
-		$dates = array();
-		$current = strtotime($first);
-		$last = strtotime($last);
-	
-		while( $current <= $last ) {
-	
-			$dates[] = date($output_format, $current);
-			$current = strtotime($step, $current);
-		}
-	
-		return $dates;
-	}
 
 	public function cron_base_hours(){
 		set_time_limit(0);
@@ -494,7 +513,7 @@ class MisReportController extends Controller
 
 	/**
 	 * This is cron is for current month when it runs
-	 */
+	 *//*
 	public function cron_base_hours_old(){
 
 		if ($this->log_sqls) Log::info("CRON started");
@@ -514,12 +533,7 @@ class MisReportController extends Controller
 		$to_year= date("Y");
 		//$to_dt = date("Y-m-d", mktime(0, 0, 0, $to_month , 1, $to_year));
 
-/*
-		$from_year = 2021;
-		$from_month =  12;		
-		$to_month = 12;
-		$to_year= 2021;
-		*/
+
 
 		
 		// find out for each user what are the judgments linked from the time they started adding entries
@@ -597,7 +611,7 @@ class MisReportController extends Controller
 		if ($this->log_sqls) Log::info("CRON COMPLETED");
 
 	}
-
+*/
 
 	/**
 	 * This is executed when the report is generated for entire year from the UI
@@ -611,35 +625,22 @@ class MisReportController extends Controller
 			unlink(Storage::disk('local')->path("").$filename);
 		}
 
-		 
-		$month_years =  explode(",",$request->freelancer_months);
+		$month_years = "";
+		if ((isset($request->freelancer_months)) && ($request->freelancer_months != '')){
+			$request->freelancer_months = str_replace('Alle,','',$request->freelancer_months);
+			$request->freelancer_months = str_replace('Alle','',$request->freelancer_months);
+			$month_years =  explode(",",$request->freelancer_months); 
+		}		
 		
-		/*if (is_array($month_years)){
-			foreach ($month_years as $month_year){
-				if ($month_year == 'Alle') continue;
-
-				list($month,$year) = explode("-",$month_year);
-				return response(['message' => 'SUCCESS','msg' => $month."==".$year ], 200); 
-			}
-		}*/
-		
-		
-		//return response(['message' => 'SUCCESS','msg' => $month_years ], 200);
-		
-
-		//$month_years[] = "05-2020";
-		//$month_years[] = "04-2020";
 		$correction_number = (isset($request->correction_number)) ? $request->correction_number : ''; 
-		
-		/*if (!isset($request->month_years)) {
-			echo "No year selected";
-			exit;
-		}*/
+		$freelancer_jug_id = ((isset($request->freelancer_jug_id)) && ($request->freelancer_jug_id != "Alle")) ? $request->freelancer_jug_id : 0; 
+		$freelancer_user_id = ((isset($request->freelancer_user_id)) && ($request->freelancer_user_id != "Alle")) ? $request->freelancer_user_id : 0; 
+ 
 
 		if ($this->log_sqls) Log::channel('cron_mis_freelancer')->info("START OF EXPORT new");
        	$excel =  Excel::store(new MISFreelancerExport( array(
-				'user_id' => 0,
-				'jud_id' => 0,
+				'user_id' => $freelancer_user_id,
+				'jud_id' => $freelancer_jug_id,
 				'month_years' => $month_years,
 				'correction_number' => $correction_number
 			)), $filename);
@@ -648,10 +649,7 @@ class MisReportController extends Controller
 			if ($this->log_sqls) Log::channel('cron_mis_freelancer')->info("END OF EXPORT new");
 
 			return response(['message' => 'SUCCESS', 'path' => $filename ], 200);
-
-			/*if (Storage::disk('local')->has($filename)){
-				return Storage::download($filename, 'MIS_Freie_Mitarbeiter-2022.xls');
-			}*/
+ 
 		
 	}
 

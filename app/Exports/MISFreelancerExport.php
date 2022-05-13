@@ -168,7 +168,6 @@ class MISFreelancerExport implements FromArray,ShouldAutoSize, WithEvents
 						
 					}
 					
-					
 
 				}
 				

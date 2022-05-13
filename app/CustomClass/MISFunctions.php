@@ -425,6 +425,7 @@ class MISFunctions
 		$user_id = (int) ((isset($params['user_id'])) && ($params['user_id'] > 0)) ? $params['user_id'] : 0 ;
 		$jud_id = (int) ((isset($params['jud_id'])) && ($params['jud_id'] > 0)) ? $params['jud_id'] : 0 ;
 		$fester = (int) ((isset($params['fester'])) && ($params['fester'] > 0)) ? $params['fester'] : 2 ;
+		$cached = (int) ((isset($params['cached'])) && ($params['cached'] > 0)) ? $params['cached'] : 0 ;
 
 		// only month is selected and cached values
 		//SELECT distinct(a.id) as user_id, concat(a.first_name, ' ', a.last_name) as user_name, a.address, a.postcode, a.town, a.no_mis, a.week_hours, a.week_days, a.sallery, s.id as caseId, 1 as sum_hours, 1 as sum_hours_none FROM entries e, admin a, stammdaten s where a.id=e.user_id and s.id=e.case_id and s.mod_check = 0 and a.fester='2' GROUP BY a.id HAVING (sum_hours_none>0 or sum_hours>0) order by a.first_name
@@ -477,10 +478,18 @@ class MISFunctions
 					$week_hours = self::user_week_hours(array('month' => $month, 'year' => $year, 'user_id' => $users[$i]->id , 'week_hours' => $users[$i]->week_hours));
 				
 					$base_hours = 0;
-					// fetching of cached value
-					$valPresent = CachedBaseHoursV2::where('user_id',$users[$i]->id)->where('month_year',$month."-".$year)->where('judge_id',$jud_id)->select('id','base_hours')->first();
-					if ((is_object($valPresent)) && ($valPresent->id > 0)){
-						$base_hours = $valPresent->base_hours;
+					if ($fester == 2) {
+						if ($cached == 1){
+							// fetching of cached value
+							$valPresent = CachedBaseHoursV2::where('user_id',$users[$i]->id)->where('month_year',$month."-".$year)->where('judge_id',$jud_id)->select('id','base_hours')->first();
+							if ((is_object($valPresent)) && ($valPresent->id > 0)){
+								$base_hours = $valPresent->base_hours;
+							}
+						}else{
+							// fetching active live values
+							$base_hours =  self::base_hours(array('user_id' => $users[$i]->id,'month' => $month, 'year' => $year, 'week_days' => $users[$i]->week_days, 'week_hours' => $week_hours , 'judge_id' => $jud_id));
+						}
+						
 					}
 
 					// fetching active values
