@@ -48,11 +48,17 @@ class StammdatenController extends Controller
 	
 	public function list(Request $request)
 	{
-		
+		$Query				=	Stammdaten::query()->leftJoin('users','users.id', '=', 'stammdaten.social_worker_id');
 
+		//$Query->leftJoin('judge_monthly_deta','stammdaten.id', '=', 'judge_monthly_deta.user_id');
 
+		$Query->leftJoin('judge_monthly_deta', function($query) {
+			$query->on('judge_monthly_deta.user_id','=','stammdaten.id')
+				->whereRaw('judge_monthly_deta.id IN (select MAX(a2.id) from judge_monthly_deta as a2 join stammdaten as u2 on u2.id = a2.user_id group by u2.id)');
+		});
 
-		$Query				=	Stammdaten::query()->leftJoin('users','users.id', '=', 'stammdaten.social_worker_id')->leftJoin('judge_monthly_deta','stammdaten.id', '=', 'judge_monthly_deta.user_id')->leftJoin('jugendamt','jugendamt.id', '=', 'judge_monthly_deta.judge')->leftJoin('ansprechpartner','ansprechpartner.id', '=', 'judge_monthly_deta.judgeAsd')->leftJoin('cases_eingestellt_status','cases_eingestellt_status.id', '=', 'stammdaten.eingestellt_status')->leftJoin('cases_old_status','cases_old_status.id', '=', 'stammdaten.old_status')->where('stammdaten.status',1)->orderBy('stammdaten.old_status','asc');//->orderBy('cases_old_status.old_status_title','asc' ); //->where('cases_old_status.id',1 );//->where('deleted_at', NULL);
+		$Query->leftJoin('jugendamt','jugendamt.id', '=', 'judge_monthly_deta.judge');
+		$Query->leftJoin('ansprechpartner','ansprechpartner.id', '=', 'judge_monthly_deta.judgeAsd')->leftJoin('cases_eingestellt_status','cases_eingestellt_status.id', '=', 'stammdaten.eingestellt_status')->leftJoin('cases_old_status','cases_old_status.id', '=', 'stammdaten.old_status')->where('stammdaten.status',1)->orderBy('stammdaten.old_status','asc');//->orderBy('cases_old_status.old_status_title','asc' ); //->where('cases_old_status.id',1 );//->where('deleted_at', NULL);
 		$request['mod_check']	=	trim($request['mod_check']);
 		if($request['mod_check'])
 		{
