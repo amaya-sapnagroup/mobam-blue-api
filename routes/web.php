@@ -352,5 +352,7 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	$router->post('/v1/mis/report_normal','MisReportController@store_report_normal');
 	$router->options('/v1/mis/report_freelancer','MisReportController@report_freelancer');
 	$router->post('/v1/mis/report_freelancer','MisReportController@report_freelancer');
+	$router->options('/v1/mis/report_freelancer_pdf','MisReportController@report_freelancer_pdf');
+	$router->post('/v1/mis/report_freelancer_pdf','MisReportController@report_freelancer_pdf');
 	
 });

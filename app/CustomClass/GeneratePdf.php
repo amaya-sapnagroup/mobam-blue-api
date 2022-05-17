@@ -182,7 +182,7 @@ class GeneratePdf extends Fpdf
         $this->table_border = $flag;
     }
 
-    function Row($data,$border=null,$fill=false)
+    function Row($data,$border=null,$fill=false,$height=5)
     {
         //Calculate the height of the row
         $nb=0;
@@ -207,9 +207,9 @@ class GeneratePdf extends Fpdf
             
             //Print the text
             if ((isset($border)) && (is_array($border)) && (isset($border[$i])) ){
-                $this->MultiCell($w,5,$data[$i],$border[$i],$a,$fill);    
+                $this->MultiCell($w,$height,$data[$i],$border[$i],$a,$fill);    
             }else{
-                $this->MultiCell($w,5,$data[$i],0,$a,$fill);
+                $this->MultiCell($w,$height,$data[$i],0,$a,$fill);
             }
             
             //Put the position to the right of the cell

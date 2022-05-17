@@ -35,6 +35,7 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
         $this->user_id = (int) ((isset($params['user_id'])) ? $params['user_id'] : 0);
 		$this->jud_id = (int) (isset($params['jud_id'])) ? $params['jud_id'] : 0;
 		$this->cached = (int) (isset($params['cached'])) ? $params['cached'] : 0;
+		$this->pdf_generate = (int) (isset($params['pdf_generate'])) ? $params['pdf_generate'] : 0;
 		
     }
 
