@@ -35,6 +35,75 @@ class InvoiceFreelancerFunctions
 	}
 
 	/**
+	 * Kilometergeld: This is different from hourly rate for user
+	 * Function to get the charge per kms. This is used by integration module. For Mobam invoices special case is added and it queries diff table
+	 * This is older system function
+	 * case_id - Case ID
+	 * month_id - MM-YYYY selected in the UI form
+	 * km_charge - this is fetched from cases table
+	 * integration = 0, 1
+	 * jugendamt_id - jugendamt Id
+	 * jugendamt_km_judge - youth office charge
+	 * freelancer = 0,1
+	 */	
+	static function get_youthoffice_km_charge($params){
+		$integration = ((isset($params['integration'])) && ($params['integration'] == 1)) ? $params['integration'] : 0;
+
+		$edDate = date("Y-m-d", mktime(0, 0, 0, $params['month'], date("t", mktime(0, 0, 0, $params['month'], 1, $params['year'])), $params['year']));
+
+		$km_charge = 0;
+		if ($integration == 1){
+			// Lets first get the km charge saved for a given case + month
+			$Query = DB::table('monthly_case_km')->where('case_id',$params['case_id'])->where('month_id',$params['month_id']);
+			$Query->select('km_charge');
+			$monthly_case_km = $Query->first();
+			
+			if ($monthly_case_km && $monthly_case_km->km_charge !=''){
+				$km_charge = $monthly_case_km->km_charge;
+			}else if ($params['km_charge'] >= 0){
+				$kmval[0]= 0.35;
+				$kmval[1]= 0.25;
+				$kmval[2]= 0.30;
+				$km_charge =  $kmval[$params['km_charge']];
+			}
+			
+		}else{
+			$Query = Db::table('rates_km');
+			$Query->where('main_id',$params['jugendamt_id']);			
+			if ((isset($params['freelancer'])) && ($params['freelancer'] == 1)){
+				$Query->where('rate_for',2); // 2 - User
+			}else{
+				$Query->where('rate_for',1); // 1 - Jugement
+			}			
+			$Query->whereRaw(' (valid_from <= ?)',[$edDate]);
+			$Query->orderBy('valid_from','DESC');
+			$Query->select("rate_val");
+			$km_rate = $Query->first();
+
+			if ((is_object($km_rate)) && ($km_rate->rate_val != '')){
+				$km_charge = $km_rate->rate_val;
+			}else{
+				// now lets check rate for the jug in cached table
+				$Query = Db::table('monthly_km_judge');
+				$Query->where('judg_id',$params['jugendamt_id']);
+				$Query->where('month_id',$params['month']."-".$params['year']);
+				$Query->select('km');
+				$km_rate = $Query->first();
+				if ((is_object($km_rate)) && ($km_rate->km != '') && ((float) $km_charge > 0 )){
+					$km_charge = $km_rate->km;
+				}else if (isset($params['jugendamt_km_judge']) && ($params['jugendamt_km_judge'] != '') ){
+					$km_charge = $params['jugendamt_km_judge'];
+				}
+			}
+			
+		}
+		return (float) str_replace(",", ".", $km_charge);
+		
+		
+	}
+
+
+	/**
 	 * This function will be used for getting the hourly rate for calculation
 	 * params user_id -> Freelancer User ID (users table)
 	 * month - MM
