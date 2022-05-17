@@ -708,8 +708,8 @@ class MisReportController extends Controller
 		$params['taxable_taxable_travel_expenses_reimbursed_red'] = ($final_totals['D'] + $final_totals['E']) * 0.05;
 		$params['taxable_taxable_travel_expenses_reimbursed_pink'] = ($final_totals['D'] + $final_totals['E']) * 0.3;
 		
-		//$params['taxable_taxable_travel_expenses_reimbursed_blue'] = ($params['grand_total_mobam_to_invoice'] - $params['taxable_taxable_travel_expenses_reimbursed_red'] - $params['taxable_taxable_travel_expenses_reimbursed_pink']) + (float) (str_replace(',', '.', str_replace('.', '', $correction_number)));
-		$params['taxable_taxable_travel_expenses_reimbursed_blue'] = $params['grand_total_mobam_to_invoice'];
+		$params['taxable_taxable_travel_expenses_reimbursed_blue'] = ($params['grand_total_mobam_to_invoice'] - $params['taxable_taxable_travel_expenses_reimbursed_red'] - $params['taxable_taxable_travel_expenses_reimbursed_pink']) + (float) (str_replace(',', '.', str_replace('.', '', $correction_number)));
+		//$params['taxable_taxable_travel_expenses_reimbursed_blue'] = $params['grand_total_mobam_to_invoice'];
 
 		$this->fpdf->printData($params);
 

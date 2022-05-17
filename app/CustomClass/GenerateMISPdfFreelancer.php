@@ -69,7 +69,8 @@ class GenerateMISPdfFreelancer extends GeneratePdf
         
 
         $this->setStyle("black", "white", '', 11,'');
-        $this->printSmallBoxes(utf8_decode("Falls Unklarheiten bestehen, erbitten wir umgehende Rückmeldung."), $this->x, $this->y+10, 180, "L", 0);
+        $this->SetXY(  $this->GetX() , $this->GetY()+15);
+        $this->printSmallBoxes(utf8_decode("Falls Unklarheiten bestehen, erbitten wir umgehende Rückmeldung."), $this->x, $this->y, 180, "L", 0);
         $this->printSmallBoxes(utf8_decode("Mit freundlichen Grüßen"), $this->x, $this->y+5, 180, "L", 0);
 
         
