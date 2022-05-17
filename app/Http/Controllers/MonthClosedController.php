@@ -222,12 +222,12 @@ class MonthClosedController extends Controller
 				$variable 						= 	Variable::create($field_array);
 				$msg	=	'CREATED';
 			}
-			return response()->json(['GID' => $variable->id, 'message' => $msg], 201);
+			return response()->json(['GID' => $variable->id, 'message' => $msg, 'smessage' => __('general_messages.SuccesMessage')], 201);
 			
         } 
 		catch (\Exception $e) 
 		{			
-			return response()->json(['message' => 'Error:','errors' => 'Something went wrong! Please try again later.'], 409);
+			return response()->json(['message' => __('general_messages.ErrMessage'),'emessage' => 'Error:'.print_r($e,1),'errors' => 'Something went wrong! Please try again later.'], 409);
 		}
     }
 }

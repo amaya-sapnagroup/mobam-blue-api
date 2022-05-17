@@ -19,9 +19,9 @@ class EntrieController extends Controller
 	private $dbField_array		=	array('total_hours'=>'total_hours', 'name'=>'name', 'drive'=>'drive', 'km'=>'km','km_non'=>'km_non', 'hours_non'=>'hours_non', 'description'=>'description', 'date'=>'date', 'entry_type'=>'entry_type', 'hrs_from'=>'hrs_from', 'mins_from'=>'mins_from', 'hrs_to'=>'hrs_to', 'mins_to'=>'mins_to','case_id'=>'case_id','month_year'=>'month_year','user_id'=>'user_id','hours'=>'hours','total_hours_1'=>'total_hours_1','bamberg_date'=>'bamberg_date','entry_judge'=>'entry_judge','motivation'=>'motivation','prognose'=>'prognose','particular'=>'particular','stunden_option' => 'stunden_option');
 
 	
-	private $GridField_array	=	array('GID'=>'id', 'cTotalhours'=>'total_hours','cDate'=>'date','cDrive'=>'drive','cHoursNon'=>'hours_non','cKm'=>'km','ckmNon'=>'km_non','cEntryType'=>'entry_type','cEntryJudge'=>'entry_judge');
+	private $GridField_array	=	array('GID'=>'id', 'cTotalhours'=>'total_hours','cDate'=>'date','cDrive'=>'drive','cHoursNon'=>'hours_non','cKm'=>'km','ckmNon'=>'km_non','cEntryType'=>'entry_type','cInitial'=>'initial');
 	
-	private $GridTitle_array	=	array('cTotalhours'=>'Hrs','cDate'=>'Datum','cDrive'=>'Fahrtzeit','cHoursNon'=>'Nicht abrechb. Hrs','cKm'=>'KM','ckmNon'=>'Nicht abrechb.','cEntryType'=>'Tätigkeit','cEntryJudge'=>'entry_judge');
+	private $GridTitle_array	=	array('cTotalhours'=>'Hrs','cDate'=>'Datum','cDrive'=>'Fahrtzeit','cHoursNon'=>'Nicht abrechb. Hrs','cKm'=>'KM','ckmNon'=>'Nicht abrechb.','cEntryType'=>'Tätigkeit','cInitial'=>'MA');
 	private $Entrie_Edit_array		=	array('GID'=>'id','total_hours'=>'total_hours', 'name'=>'name', 'drive'=>'drive', 'km'=>'km','km_non'=>'km_non', 'hours_non'=>'hours_non', 'description'=>'description', 'date'=>'date', 'entry_type'=>'entry_type', 'hrs_from'=>'hrs_from', 'mins_from'=>'mins_from', 'hrs_to'=>'hrs_to', 'mins_to'=>'mins_to','case_id'=>'case_id','month_year'=>'month_year','user_id'=>'user_id','hours'=>'hours','total_hours_1'=>'total_hours_1','bamberg_date'=>'bamberg_date','entry_judge'=>'entry_judge','createdAt' => 'created_at', 'updatedAt' => 'updated_at');
 
 	public function getDBFields($input)
@@ -38,7 +38,10 @@ class EntrieController extends Controller
 	{
 		$case_id				=	(is_numeric($request['case_id']))? $request['case_id'] : 0;
 		$Query				=	Entrie::query()->where('case_id',$case_id);//->where('deleted_at', NULL);
-	    $Query->whereNotNull('entries.date');
+		$Query->leftJoin('stammdaten as s','s.id', '=', 'entries.case_id');
+		$Query->leftJoin('users as a','a.id', '=', 's.social_worker_id');
+		$Query->leftJoin('users as a1','a1.id', '=', 'entries.user_id');
+		$Query->whereNotNull('entries.date');
 		$request['cTotalhours']	=	trim($request['cTotalhours']);
 		if($request['cTotalhours'])
 		{
@@ -58,7 +61,9 @@ class EntrieController extends Controller
 		}
 		
 		
-		$total_data				=	$Query->get(DB::raw('count(id) as count_records'));
+		
+		$total_data				=	$Query->get(DB::raw('count(entries.id) as count_records'));
+		
 		// $reorder_by			=	$request['OrderBy'];
 		$request['Order']		=	(isset($request['Order']) && $request['Order']=='DESC')?'DESC':'ASC';
 		
@@ -80,7 +85,9 @@ class EntrieController extends Controller
 		//$Query->offset(($page-1) * $page_limit)->limit($page_limit);
 		
 		// Get the results and return them.
-		$Query->selectRaw('entries.*,TRIM(DATE_FORMAT(entries.date, "%d.%m.%Y")) as date, IF(entries.entry_type="-1","Sonstiges","Nicht abrechenbar") as entry_type, REPLACE(entries.hours, ",",".") as chours, REPLACE(entries.hours_non, ",",".") as chours_non,REPLACE(entries.total_hours, ",",".") as ctotal_hours,REPLACE(entries.km, ",",".") as ckm,REPLACE(entries.km_non, ",",".") as ckm_non,REPLACE(entries.drive, ",",".") as cdrive');
+		$Query->selectRaw('entries.*,TRIM(DATE_FORMAT(entries.date, "%d.%m.%Y")) as date, IF(entries.entry_type="-1","Sonstiges","Nicht abrechenbar") as entry_type, REPLACE(entries.hours, ",",".") as chours, REPLACE(entries.hours_non, ",",".") as chours_non,REPLACE(entries.total_hours, ",",".") as ctotal_hours,REPLACE(entries.km, ",",".") as ckm,REPLACE(entries.km_non, ",",".") as ckm_non,REPLACE(entries.drive, ",",".") as cdrive,SUBSTRING(a.first_name,1, 1) as stam_fname, SUBSTRING(a.last_name,1, 1) as stam_lname,    
+		SUBSTRING(a1.first_name,1, 1) as entry_fname, SUBSTRING(a1.last_name,1, 1) as entry_lname');
+		
 		$data_array									=	$Query->get();
 		
 		$grid_data									=	array();
@@ -105,6 +112,15 @@ class EntrieController extends Controller
 			$entries[$data['month_year']][$data['id']]['ckm'] = $data['ckm'];
 			$entries[$data['month_year']][$data['id']]['ckm_non'] = $data['ckm_non'];
 			$entries[$data['month_year']][$data['id']]['cdrive'] = $data['cdrive'];
+			if($data['user_id'] != 38){
+				if($data['user_id']){
+					$entries[$data['month_year']][$data['id']]['initial'] = $data['entry_fname'].$data['entry_lname'];	
+				}else{
+					$entries[$data['month_year']][$data['id']]['initial'] = $data['stam_fname'].$data['stam_lname'];
+				}
+			}else{
+				$entries[$data['month_year']][$data['id']]['initial'] = "SW";		
+			}
 			
 		}
 
@@ -387,13 +403,13 @@ class EntrieController extends Controller
 				}
 				$msg	=	'CREATED';
 			}
-			return response()->json(['GID' => $variable->id,'CID' => $variable->case_id,'message' => $msg], 201);
+			return response()->json(['GID' => $variable->id,'CID' => $variable->case_id,'message' => $msg,'smessage' => __('general_messages.SuccesMessage')], 201);
 			//return response()->json(['GID' => $variable->id, 'message' => $msg], 201);
         } 
 		catch (\Exception $e) 
 		{			
 			//return response()->json(['message' => 'Error:','errors' => 'Something is wrong!'], 409);
-			return response()->json(['message' => 'Something went wrong! Please try again later.','error' => print_r($e, 1)], 409);
+			return response()->json(['message' => __('general_messages.ErrMessage'),'emessage' => 'Error:'.print_r($e,1),'errors' => 'Something went wrong! Please try again later.'], 409);
 
 		}
     }
