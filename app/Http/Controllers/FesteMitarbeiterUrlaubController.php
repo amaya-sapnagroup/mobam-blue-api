@@ -355,7 +355,7 @@ class FesteMitarbeiterUrlaubController extends Controller
 				$holiday 						= 	FesteMitarbeiterUrlaub::create($field_array);
 				$msg	=	'CREATED';
 			}
-			return response()->json(['GID' => $holiday->id, 'message' => $msg], 201);
+			return response()->json(['GID' => $holiday->id, 'message' => $msg, 'smessage' => __('general_messages.SuccesMessage')], 201);
 			
         } 
 		catch (\Exception $e) 
@@ -366,9 +366,10 @@ class FesteMitarbeiterUrlaubController extends Controller
 			}
 			else
 			{ */
-				//return response()->json(['message' => 'Something went wrong! Please try again later.'], 409);
+				//return response()->json(['message' => __('general_messages.ErrMessage'),'errors' => 'Something went wrong! Please try again later.'], 409);
 			//}
-		 return response()->json(print_r($e, 1));
+				return response()->json(['message' => __('general_messages.ErrMessage'),'emessage' => 'Error:'.print_r($e,1),'errors' => 'Something went wrong! Please try again later.'], 409);
+		//  return response()->json(print_r($e, 1));
             // return response()->json(['message' => 'Something went wrong! Ensure this E-mail is unique'], 409);
         }
     }

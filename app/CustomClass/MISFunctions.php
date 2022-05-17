@@ -368,6 +368,51 @@ class MISFunctions
 	}
  
 	/**
+	 * The data is for freelancer (fester = 1) of Mobam and (mod_check=0)
+	 */
+	/*static function user_data_freelancer($params)
+	{
+		$month = $params['month'];
+		$year = $params['year'];
+		$month_id = ($month > 0) ? $month."-".$year : '';
+		$user_id = (int) ((isset($params['user_id'])) && ($params['user_id'] > 0)) ? $params['user_id'] : 0 ;
+		$jud_id = (int) ((isset($params['jud_id'])) && ($params['jud_id'] > 0)) ? $params['jud_id'] : 0 ;
+
+		$Query = DB::table('users as a');
+		$Query->select('a.id',DB::raw("concat(a.first_name, ' ', a.last_name) as user_name"),"a.week_hours","a.week_days","a.sallery");
+		$Query->where('a.fester',1);	
+		if ($user_id > 0){
+			$Query->where('a.id',$user_id);
+		}
+		//$Query->whereIn('a.id',[194]);
+		$Query->orderBy('a.first_name');		
+		$users = $Query->get();
+		$total_users = count($users);
+
+
+		$user_data = [];
+		$user_count = 0;
+		if ((isset($users)) && (is_object($users)) && ($total_users > 0) ){
+			for ($i=0; $i  < $total_users; $i++){
+
+				$case_entries = InvoiceFunctions::get_invoice_entries(array('integration' => 0, 'month_id' => $month_id , 'freelancer_entries' => 1, 'freelancer_user_id' => $users[$i]->id, 'join_with_tatig' => 1 ,'replace_hours' => 1 , 'judge_id' => $jud_id));
+				
+				$user_entries = $case_entries['entry_case_array'];
+
+				echo "user : ".$users[$i]->id."<pre>";
+				print_r($case_entries);
+				echo "</pre>";
+
+				if ((isset($user_entries['billable_hrs'])) && (is_array($user_entries['billable_hrs'])) && (count($user_entries['billable_hrs']) > 0) ){
+				}
+				
+			}
+		}
+
+	}*/
+
+
+	/**
 	 * The data is for permanent employess (fester=2) of Mobam (mod_check=0).
 	 */
 	static function user_data($params)
@@ -379,6 +424,8 @@ class MISFunctions
 		$month_id = ($month > 0) ? $month."-".$year : '';
 		$user_id = (int) ((isset($params['user_id'])) && ($params['user_id'] > 0)) ? $params['user_id'] : 0 ;
 		$jud_id = (int) ((isset($params['jud_id'])) && ($params['jud_id'] > 0)) ? $params['jud_id'] : 0 ;
+		$fester = (int) ((isset($params['fester'])) && ($params['fester'] > 0)) ? $params['fester'] : 2 ;
+		$cached = (int) ((isset($params['cached'])) && ($params['cached'] > 0)) ? $params['cached'] : 0 ;
 
 		// only month is selected and cached values
 		//SELECT distinct(a.id) as user_id, concat(a.first_name, ' ', a.last_name) as user_name, a.address, a.postcode, a.town, a.no_mis, a.week_hours, a.week_days, a.sallery, s.id as caseId, 1 as sum_hours, 1 as sum_hours_none FROM entries e, admin a, stammdaten s where a.id=e.user_id and s.id=e.case_id and s.mod_check = 0 and a.fester='2' GROUP BY a.id HAVING (sum_hours_none>0 or sum_hours>0) order by a.first_name
@@ -393,7 +440,7 @@ class MISFunctions
 		// get all the users
 		$Query = DB::table('users as a');
 		$Query->select('a.id',DB::raw("concat(a.first_name, ' ', a.last_name) as user_name"),"a.week_hours","a.week_days","a.sallery");
-		$Query->where('a.fester',2);	
+		$Query->where('a.fester',$fester);	
 		if ($user_id > 0){
 			$Query->where('a.id',$user_id);
 		}
@@ -431,10 +478,18 @@ class MISFunctions
 					$week_hours = self::user_week_hours(array('month' => $month, 'year' => $year, 'user_id' => $users[$i]->id , 'week_hours' => $users[$i]->week_hours));
 				
 					$base_hours = 0;
-					// fetching of cached value
-					$valPresent = CachedBaseHoursV2::where('user_id',$users[$i]->id)->where('month_year',$month."-".$year)->where('judge_id',$jud_id)->select('id','base_hours')->first();
-					if ((is_object($valPresent)) && ($valPresent->id > 0)){
-						$base_hours = $valPresent->base_hours;
+					if ($fester == 2) {
+						if ($cached == 1){
+							// fetching of cached value
+							$valPresent = CachedBaseHoursV2::where('user_id',$users[$i]->id)->where('month_year',$month."-".$year)->where('judge_id',$jud_id)->select('id','base_hours')->first();
+							if ((is_object($valPresent)) && ($valPresent->id > 0)){
+								$base_hours = $valPresent->base_hours;
+							}
+						}else{
+							// fetching active live values
+							$base_hours =  self::base_hours(array('user_id' => $users[$i]->id,'month' => $month, 'year' => $year, 'week_days' => $users[$i]->week_days, 'week_hours' => $week_hours , 'judge_id' => $jud_id));
+						}
+						
 					}
 
 					// fetching active values
@@ -470,6 +525,7 @@ class MISFunctions
 					$user_data[$i+1]['week_hours_of_user'] = $week_hours;
 					$user_data[$i+1]['monatsstd'] = $monatsstd;					
 					$user_data[$i+1]['kug_hrs'] = self::freelancers_kug_hours(array('month_id' => $month_id, 'user_id' => $users[$i]->id));
+					$user_data[$i+1]['user_freelancer_entries'] = $user_freelancer_entries;
 					
 					$laufender_monat = 0;
 					
@@ -498,8 +554,21 @@ class MISFunctions
 							$office_details = $Query->first();
 							
 							// get hourly rate for cases. Cached tables are also checked here
-							$hourly_rate = InvoiceFunctions::get_hourly_rate(["case_id" => $case_details[$j]->id,"judge_id" => $user_entries['case_details'][$case_details[$j]->id]['judge_id'], "month" => $month, "year" => $year , "integration" => 0, "case_satz" =>  $case_details[$j]->stundensatz ,"jugendamt_satz" => (isset($office_details->jugendamt_satz) ? $office_details->jugendamt_satz : 0) ] );
+							if ($fester == 1){
+								// for freelancer
+								$hourly_rate = InvoiceFreelancerFunctions::get_hourly_rate(["month" => $month, "year" => $year , "user_id" => $users[$i]->id]);
+
+								//this rate is used for Col F in report for freelancers.
+								$hourly_rate_for_case = InvoiceFunctions::get_hourly_rate(["case_id" => $case_details[$j]->id,"judge_id" => $user_entries['case_details'][$case_details[$j]->id]['judge_id'], "month" => $month, "year" => $year , "integration" => 0, "case_satz" =>  $case_details[$j]->stundensatz ,"jugendamt_satz" => (isset($office_details->jugendamt_satz) ? $office_details->jugendamt_satz : 0) ] );
+
+							}else{
+								$hourly_rate = InvoiceFunctions::get_hourly_rate(["case_id" => $case_details[$j]->id,"judge_id" => $user_entries['case_details'][$case_details[$j]->id]['judge_id'], "month" => $month, "year" => $year , "integration" => 0, "case_satz" =>  $case_details[$j]->stundensatz ,"jugendamt_satz" => (isset($office_details->jugendamt_satz) ? $office_details->jugendamt_satz : 0) ] );
+								
+								$hourly_rate_for_case = $hourly_rate;
+							}
+							
 							$user_data[$i+1]['case_details'][$j+1]['other_details']['hourly_rate'] = $hourly_rate['rate'];
+							$user_data[$i+1]['case_details'][$j+1]['other_details']['hourly_rate_for_case'] = $hourly_rate_for_case['rate'];
 
 							/*if (($users[$i]->id== 194) && ($case_details[$j]->id == 2060) ){
 								echo $user_entries['case_details'][$case_details[$j]->id]['judge_id']."==". $case_details[$j]->stundensatz."<pre>";
@@ -507,9 +576,19 @@ class MISFunctions
 								exit;
 							}*/
 
-							// Find out the charge per km
-							$km_charge = InvoiceFunctions::get_case_km_charge(array('case_id' => $case_details[$j]->id, 'month_id' => $month_id, 'km_charge' => $case_details[$j]->km_charge , 'integration' => 0 , 'jugendamt_id' => $user_entries['case_details'][$case_details[$j]->id]['judge_id'] , 'jugendamt_km_judge' => (isset($office_details->jugendamt_km_judge) ? $office_details->jugendamt_km_judge : 0) , "month" => $month, "year" => $year ));
+							// if its for freelancers we call freelancer function
+							if ($fester == 1){
+								$km_charge = InvoiceFreelancerFunctions::get_case_km_charge(array('case_km_charge' => $case_details[$j]->km_charge)); 
 
+								$km_charge_for_office = InvoiceFunctions::get_case_km_charge(array('case_id' => $case_details[$j]->id, 'month_id' => $month_id, 'km_charge' => $case_details[$j]->km_charge , 'integration' => 0 , 'jugendamt_id' => $user_entries['case_details'][$case_details[$j]->id]['judge_id'] , 'jugendamt_km_judge' => (isset($office_details->jugendamt_km_judge) ? $office_details->jugendamt_km_judge : 0) , "month" => $month, "year" => $year ));
+
+							}else{
+								// Find out the charge per km
+								$km_charge = InvoiceFunctions::get_case_km_charge(array('case_id' => $case_details[$j]->id, 'month_id' => $month_id, 'km_charge' => $case_details[$j]->km_charge , 'integration' => 0 , 'jugendamt_id' => $user_entries['case_details'][$case_details[$j]->id]['judge_id'] , 'jugendamt_km_judge' => (isset($office_details->jugendamt_km_judge) ? $office_details->jugendamt_km_judge : 0) , "month" => $month, "year" => $year ));
+								
+								$km_charge_for_office = $km_charge;
+							}
+							
 							
 							// total monthly hrs
 							$user_data[$i+1]['case_details'][$j+1]['other_details']['case_total_kms'] = ($user_data[$i+1]['case_details'][$j+1]['other_details']['entry_case_array_billable_kms'] * $km_charge);
@@ -517,6 +596,9 @@ class MISFunctions
 							$user_data[$i+1]['case_details'][$j+1]['other_details']['case_total'] = ($user_data[$i+1]['case_details'][$j+1]['other_details']['monthly_billable_hrs'] * $hourly_rate['rate']) + ($user_data[$i+1]['case_details'][$j+1]['other_details']['entry_case_array_billable_kms'] * $km_charge);
 							
 							$user_data[$i+1]['case_details'][$j+1]['other_details']['user_sallery'] = self::user_sallery(array('user_id' => $users[$i]->id,'month_id' => $month_id, 'user_sallery' =>  $users[$i]->sallery));
+							
+							$user_data[$i+1]['case_details'][$j+1]['other_details']['km_charge'] = $km_charge;
+							$user_data[$i+1]['case_details'][$j+1]['other_details']['km_charge_for_office'] = $km_charge_for_office;
 							
 							$laufender_monat +=  $user_data[$i+1]['case_details'][$j+1]['other_details']['monthly_total_hrs'] + $user_data[$i+1]['case_details'][$j+1]['other_details']['entry_case_array_drive'];
 						}
