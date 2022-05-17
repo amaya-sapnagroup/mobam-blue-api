@@ -925,7 +925,7 @@ class InvoiceFunctions
 			
 		}else{
 			$Query = Db::table('rates_km');
-			$Query->where('main_id',$params['jugendamt_id']);
+			$Query->where('main_id',$params['jugendamt_id']);			
 			$Query->where('rate_for',1); // 1 - Jugement
 			$Query->whereRaw(' (valid_from <= ?)',[$edDate]);
 			$Query->orderBy('valid_from','DESC');
