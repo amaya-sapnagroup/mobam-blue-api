@@ -580,7 +580,8 @@ class MISFunctions
 							if ($fester == 1){
 								$km_charge = InvoiceFreelancerFunctions::get_case_km_charge(array('case_km_charge' => $case_details[$j]->km_charge)); 
 
-								$km_charge_for_office = InvoiceFunctions::get_case_km_charge(array('case_id' => $case_details[$j]->id, 'month_id' => $month_id, 'km_charge' => $case_details[$j]->km_charge , 'integration' => 0 , 'jugendamt_id' => $user_entries['case_details'][$case_details[$j]->id]['judge_id'] , 'jugendamt_km_judge' => (isset($office_details->jugendamt_km_judge) ? $office_details->jugendamt_km_judge : 0) , "month" => $month, "year" => $year ));
+								$km_charge_for_office = $km_charge;
+								$km_charge_for_office_as_per_normal = InvoiceFunctions::get_case_km_charge(array('case_id' => $case_details[$j]->id, 'month_id' => $month_id, 'km_charge' => $case_details[$j]->km_charge , 'integration' => 0 , 'jugendamt_id' => $user_entries['case_details'][$case_details[$j]->id]['judge_id'] , 'jugendamt_km_judge' => (isset($office_details->jugendamt_km_judge) ? $office_details->jugendamt_km_judge : 0) , "month" => $month, "year" => $year ));
 
 							}else{
 								// Find out the charge per km
@@ -591,6 +592,9 @@ class MISFunctions
 							
 							
 							// total monthly hrs
+							
+							$user_data[$i+1]['case_details'][$j+1]['other_details']['judge_id'] = $user_entries['case_details'][$case_details[$j]->id]['judge_id'];
+
 							$user_data[$i+1]['case_details'][$j+1]['other_details']['case_total_kms'] = ($user_data[$i+1]['case_details'][$j+1]['other_details']['entry_case_array_billable_kms'] * $km_charge);
 
 							$user_data[$i+1]['case_details'][$j+1]['other_details']['case_total'] = ($user_data[$i+1]['case_details'][$j+1]['other_details']['monthly_billable_hrs'] * $hourly_rate['rate']) + ($user_data[$i+1]['case_details'][$j+1]['other_details']['entry_case_array_billable_kms'] * $km_charge);
@@ -599,6 +603,7 @@ class MISFunctions
 							
 							$user_data[$i+1]['case_details'][$j+1]['other_details']['km_charge'] = $km_charge;
 							$user_data[$i+1]['case_details'][$j+1]['other_details']['km_charge_for_office'] = $km_charge_for_office;
+							$user_data[$i+1]['case_details'][$j+1]['other_details']['km_charge_for_office_as_per_normal'] = $km_charge_for_office_as_per_normal;
 							
 							$laufender_monat +=  $user_data[$i+1]['case_details'][$j+1]['other_details']['monthly_total_hrs'] + $user_data[$i+1]['case_details'][$j+1]['other_details']['entry_case_array_drive'];
 						}
