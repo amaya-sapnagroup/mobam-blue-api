@@ -50,13 +50,16 @@ class MisReportController extends Controller
 
 		$year = ((isset($params['year'])) && ($params['year'] > 0)) ? $params['year'] : 0;
 		$fester = ((isset($params['fester'])) && ($params['fester'] > 0)) ? $params['fester'] : 2; 
+		$integration = ((isset($params['integration'])) && ($params['integration'] == 1)) ? $params['integration'] : 0; 
 
 		// get all the years for which there are entries
 		$Query = DB::table('entries as e');
 		$Query->join('users as a','e.user_id',"=","a.id");
+		$Query->join('stammdaten as s','e.case_id',"=","s.id");
 		$Query->where('a.fester',$fester);
 		$Query->where('e.date','!=','0000-00-00');
 		$Query->where('e.month_year','!=','');
+		$Query->where('s.mod_check',$integration);
 		if ($year > 0){
 			$Query->whereRaw("DATE_FORMAT(date,'%Y') = ?",[$year]);
 		}
@@ -108,9 +111,12 @@ class MisReportController extends Controller
 	public function users(Request $request,$fester=2)
 	{
 		
+		$integration = ((isset($request->integration)) && ($request->integration == 1)) ? $request->integration : 0; 
+
 		$Query = DB::table('entries as e');
 		$Query->join('users as a','e.user_id',"=","a.id");
 		$Query->where('a.fester', $fester);
+		$Query->where('a.mod_check', $integration);
 		$Query->where('e.date','!=','0000-00-00');
 		if ((isset($request->freelancer_month_ids)) && ($request->freelancer_month_ids != '') && ($request->freelancer_month_ids != 'Alle')){
 			$months = explode(",",$request->freelancer_month_ids);
