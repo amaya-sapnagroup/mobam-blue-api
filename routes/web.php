@@ -354,5 +354,8 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	$router->post('/v1/mis/report_freelancer','MisReportController@report_freelancer');
 	$router->options('/v1/mis/report_freelancer_pdf','MisReportController@report_freelancer_pdf');
 	$router->post('/v1/mis/report_freelancer_pdf','MisReportController@report_freelancer_pdf');
+
+	$router->options('/v1/holiday/data/duplicate_holidays','HolidaysController@duplicate_holidays');
+	$router->post('/v1/holiday/data/duplicate_holidays','HolidaysController@duplicate_holidays');
 	
 });
