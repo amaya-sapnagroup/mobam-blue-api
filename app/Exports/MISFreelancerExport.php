@@ -35,7 +35,7 @@ class MISFreelancerExport implements FromArray,ShouldAutoSize, WithEvents
 		$this->month_years =  $params['month_years'];
 		$this->correction_number = (isset($params['correction_number'])) ? $params['correction_number'] : '';
 		$this->pdf_generate = (isset($params['pdf_generate'])) ? $params['pdf_generate'] : 0;
-		
+		$this->integration = (int) (isset($params['integration'])) ? $params['integration'] : 0;
     }
 	
 	function get_excel_rows_data($params)
@@ -61,7 +61,7 @@ class MISFreelancerExport implements FromArray,ShouldAutoSize, WithEvents
 			list($month,$year) = explode("-",$month_year);
 			if (($month != '') && ($year != '')){
 				
-				list($user_data,$month_data) = MISFunctions::user_data(array('month' => $month, 'year' => $year, 'user_id' => $this->user_id, 'jud_id' => $this->jud_id , 'fester' => 1));	
+				list($user_data,$month_data) = MISFunctions::user_data(array('month' => $month, 'year' => $year, 'user_id' => $this->user_id, 'jud_id' => $this->jud_id , 'fester' => 1, 'integration' => $this->integration));	
 
 				if ((is_array($user_data)) && count($user_data)){
 					$returnArr[] = ["MIS für Freie Mitarbeiter ". (($month != 0) ?  __('months.format_1.'.Str::padLeft( $month, 2,"0"))." " : ""). $year];

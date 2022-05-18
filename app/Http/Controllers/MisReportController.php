@@ -60,6 +60,7 @@ class MisReportController extends Controller
 		$Query->where('e.date','!=','0000-00-00');
 		$Query->where('e.month_year','!=','');
 		$Query->where('s.mod_check',$integration);
+		$Query->where('a.mod_check',$integration);
 		if ($year > 0){
 			$Query->whereRaw("DATE_FORMAT(date,'%Y') = ?",[$year]);
 		}
@@ -115,7 +116,9 @@ class MisReportController extends Controller
 
 		$Query = DB::table('entries as e');
 		$Query->join('users as a','e.user_id',"=","a.id");
+		$Query->join('stammdaten as s','e.case_id',"=","s.id");
 		$Query->where('a.fester', $fester);
+		$Query->where('s.mod_check', $integration);
 		$Query->where('a.mod_check', $integration);
 		$Query->where('e.date','!=','0000-00-00');
 		if ((isset($request->freelancer_month_ids)) && ($request->freelancer_month_ids != '') && ($request->freelancer_month_ids != 'Alle')){
@@ -141,10 +144,15 @@ class MisReportController extends Controller
 	
 	public function youth_office(Request $request,$fester=2)
 	{
+		$integration = ((isset($request->integration)) && ($request->integration == 1)) ? $request->integration : 0; 
+
 		$Query = DB::table('entries as e');
 		$Query->join('users as a','e.user_id',"=","a.id");
 		$Query->join('jugendamt as j','e.entry_judge',"=","j.id");
+		$Query->join('stammdaten as s','e.case_id',"=","s.id");
 		$Query->where('a.fester',$fester);
+		$Query->where('s.mod_check', $integration);
+		$Query->where('a.mod_check', $integration);
 		$Query->where('e.date','!=','0000-00-00');
 		if ((isset($request->freelancer_month_ids)) && ($request->freelancer_month_ids != '') && ($request->freelancer_month_ids != 'Alle')){
 			$months = explode(",",$request->freelancer_month_ids);
@@ -287,16 +295,18 @@ class MisReportController extends Controller
 		}
 
 		$cached = ((isset($request->cached)) && ($request->cached == 1))? 1: 0;
+		$integration = ((isset($request->integration)) && ($request->integration == 1))? 1: 0;
 
 		if ($this->log_sqls) Log::info("START OF EXPORT");
+ 
 
-		
         $excel =  Excel::store(new MISExport( array(
 				'month' => (int) $month, 
 				'year' => (int) $year,
 				'user_id' => (int) $user_id,
 				'jud_id' => (int) $jud_id,
-				'cached' => (int) $cached
+				'cached' => (int) $cached,
+				'integration' => (int) $integration
 			)), $filename);
 
 			if ($this->log_sqls) Log::info((DB::getQueryLog()));
@@ -346,14 +356,18 @@ class MisReportController extends Controller
 		}
 		
 		$cached = ((isset($request->cached)) && ($request->cached == 1))? 1: 0;
+		$integration = ((isset($request->integration)) && ($request->integration == 1))? 1: 0;
 
+		
 		if ($this->log_sqls) Log::info("START OF EXPORT");
-        $excel =  Excel::store(new MISExport( array(
+		
+		$excel =  Excel::store(new MISExport( array(
 				'month' => 0, 
 				'year' => $request->year,
 				'user_id' => 0,
 				'jud_id' => 0,
-				'cached' => (int) $cached
+				'cached' => (int) $cached,
+				'integration' => (int) $integration
 		)), $filename);
 
 		if ($this->log_sqls) Log::info((DB::getQueryLog()));
@@ -649,13 +663,15 @@ class MisReportController extends Controller
 		$correction_number = (isset($request->correction_number)) ? $request->correction_number : ''; 
 		$freelancer_jug_id = ((isset($request->freelancer_jug_id)) && ($request->freelancer_jug_id != "Alle")) ? $request->freelancer_jug_id : 0; 
 		$freelancer_user_id = ((isset($request->freelancer_user_id)) && ($request->freelancer_user_id != "Alle")) ? $request->freelancer_user_id : 0; 
-		
+		$integration = ((isset($request->integration)) && ($request->integration == 1))? 1: 0;
+
 		if ($this->log_sqls) Log::channel('cron_mis_freelancer')->info("START OF EXPORT new");
        	$excel =  Excel::store(new MISFreelancerExport( array(
 				'user_id' => $freelancer_user_id,
 				'jud_id' => $freelancer_jug_id,
 				'month_years' => $month_years,
-				'correction_number' => $correction_number
+				'correction_number' => $correction_number,
+				'integration' => $integration
 			)), $filename);
 
 			if ($this->log_sqls) Log::info((DB::getQueryLog()));
@@ -692,13 +708,15 @@ class MisReportController extends Controller
 		$freelancer_jug_id = ((isset($request->freelancer_jug_id)) && ($request->freelancer_jug_id != "Alle")) ? $request->freelancer_jug_id : 0; 
 		$freelancer_user_id = ((isset($request->freelancer_user_id)) && ($request->freelancer_user_id != "Alle")) ? $request->freelancer_user_id : 0; 
 		$pdf_generate = (isset($request->pdf_generate)) ? $request->pdf_generate : 0; 
- 
+		$integration = ((isset($request->integration)) && ($request->integration == 1))? 1: 0;
+
 		$excelObj = new MISFreelancerExport( array(
 			'user_id' => $freelancer_user_id,
 			'jud_id' => $freelancer_jug_id,
 			'month_years' => $month_years,
 			'correction_number' => $correction_number,
-			'pdf_generate' => $pdf_generate
+			'pdf_generate' => $pdf_generate,
+			'integration' => $integration
 		));
 		list($excel_data,$final_totals) = $excelObj->array();
 
