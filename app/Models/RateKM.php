@@ -13,11 +13,11 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Notifications\Notifiable;
 use Carbon\Carbon;
 
-class SalleryData extends Model implements AuthenticatableContract, AuthorizableContract
+class RateKM extends Model implements AuthenticatableContract, AuthorizableContract
 {
     use HasApiTokens, Authenticatable, Authorizable, HasFactory, Notifiable;
-	protected $table = 'sallery_data';
+	protected $table = 'rates_km';
 	protected $fillable = [
-        'user_id','sallery','date_from','date_till','admin_id'
+       'valid_from', 'main_id', 'rate_val','rate_for','modified_by','created_by'
     ];
 }
