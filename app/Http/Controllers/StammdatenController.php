@@ -28,8 +28,8 @@ class StammdatenController extends Controller
 {
 	
 	private $dbField_array		=	array('case_name'=>'case_name', 'address'=>'address', 'plz'=>'plz', 'postcode'=>'postcode','km_entry'=>'km_entry','rech_status'=>'rech_status','variable_id'=>'variable_id','status'=>1,'km_entry_non'=>'km_entry_non','km_entry'=>'km_entry','stand_der'=>'stand_der','apply_alternate_rates'=>'apply_alternate_rates','sachkosten'=>'sachkosten','letzter'=>'letzter','nachster'=>'nachster','start_date'=>'start_date','approval_until_date'=>'approval_until_date','invoice_show_start_date'=>'invoice_show_start_date','stopped_date'=>'stopped_date','status'=>'status','km_charge'=>'km_charge','start_date'=>'start_date','show_in_km_entry'=>'show_in_km_entry','km_hide'=>'km_hide','ignore_kunde'=>'ignore_kunde','eingestellt_status'=>'eingestellt_status','old_status'=>'old_status','social_worker_id'=>'social_worker_id','admin_id'=>'admin_id','co_worker_id'=>'co_worker_id','co_worker_id2'=>'co_worker_id2','co_worker_id3'=>'co_worker_id3','mod_check'=>'mod_check','sonstiges_note'=>'sonstiges_note');
-	private $GridField_array	=	array('GID'=>'id', 'cName'=>'case_name', 'cAddress'=>'address', 'cPlz'=>'plz',  'cPostcode'=>'postcode','cSocialWorker'=>'social_worker_name','cAmt'=>'amt','cStartDate'=>'start_end_date','cAsd'=>'asd','Status'=>'status','oldStatus'=>'old_status');
-	private $GridTitle_array	=	array('cName'=>'Case name', 'cAddress'=>'Address', 'cPlz'=>'Plz',  'cPostcode'=>'Postcode','cSocialWorker'=>'Betreuer','cAmt'=>'Amt','cStartDate'=>'Beginn','cAsd'=>'ASD','Status'=>'Status','oldStatus'=>'old_status');
+	private $GridField_array	=	array('GID'=>'id', 'cName'=>'case_name', 'cAddress'=>'address', 'cPlz'=>'plz',  'cPostcode'=>'postcode','cSocialWorker'=>'social_worker_name','cAmt'=>'amt','cStartDate'=>'start_end_date','cAsd'=>'asd','Status'=>'status','oldStatus'=>'old_status','km_entry_non'=>'km_entry_non');
+	private $GridTitle_array	=	array('cName'=>'Case name', 'cAddress'=>'Address', 'cPlz'=>'Plz',  'cPostcode'=>'Postcode','cSocialWorker'=>'Betreuer','cAmt'=>'Amt','cStartDate'=>'Beginn','cAsd'=>'ASD','Status'=>'Status','oldStatus'=>'old_status','km_entry_non'=>'km_entry_non');
 	private $Stammdaten_Edit_array		=	array('GID'=>'id','case_name'=>'case_name', 'address'=>'address', 'plz'=>'plz', 'postcode'=>'postcode','km_entry'=>'km_entry','rech_status'=>'rech_status','variable_id'=>'variable_id','status'=>1,'cAsd'=>'asd','jugendamtId'=>'jugendamt_id','km_entry_non'=>'km_entry_non','km_entry'=>'km_entry','stand_der'=>'stand_der','apply_alternate_rates'=>'apply_alternate_rates','sachkosten'=>'sachkosten','letzter'=>'letzter','nachster'=>'nachster','start_date'=>'start_date','approval_until_date'=>'approval_until_date','invoice_show_start_date'=>'invoice_show_start_date','stopped_date'=>'stopped_date','status'=>'status','km_charge'=>'km_charge','start_date'=>'start_date','show_in_km_entry'=>'show_in_km_entry','km_hide'=>'km_hide','ignore_kunde'=>'ignore_kunde','eingestellt_status'=>'eingestellt_status','old_status'=>'old_status','social_worker_id'=>'social_worker_id','admin_id'=>'admin_id','createdAt' => 'created_at', 'updatedAt' => 'updated_at','co_worker_id'=>'co_worker_id','co_worker_id2'=>'co_worker_id2','co_worker_id3'=>'co_worker_id3','sonstiges_note'=>'sonstiges_note');
 	private $upload_dbField_array		=	array('src_id'=>'src_id','src_table'=>'src_table', 'upload_type'=>'upload_type', 'dir_path'=>'dir_path', 'filename'=>'filename','file_type'=>'file_type','file_size'=>'file_size','slot_no'=>'slot_no','module_name'=>'module_name','status'=>1,'created_by'=>'created_by','created_at'=>'created_at','updated_by'=>'updated_by','file_hash_id'=>'file_hash_id','uname'=>'uname','caption'=>'caption','alt_text'=>'alt_text');
 	private $upload_GridField_array	=	array('GID'=>'id','src_id'=>'src_id','src_table'=>'src_table', 'upload_type'=>'upload_type', 'dir_path'=>'dir_path', 'filename'=>'filename','file_type'=>'file_type','file_size'=>'file_size','slot_no'=>'slot_no','module_name'=>'module_name','status'=>1,'created_by'=>'created_by','created_at'=>'created_at','updated_by'=>'updated_by','file_hash_id'=>'file_hash_id','uname'=>'uname','caption'=>'caption','alt_text'=>'alt_text','case_name'=>'case_name');
@@ -119,7 +119,6 @@ class StammdatenController extends Controller
 		// Get the results and return them.
 		$Query->selectRaw('stammdaten.*,TRIM(CONCAT(IFNULL(DATE_FORMAT(stammdaten.start_date, "%d.%m.%Y"),\'\'),\'<br/>\',IFNULL(DATE_FORMAT(stammdaten.approval_until_date,"%d.%m.%Y"),\'\'))) as start_end_date,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as social_worker_name,GROUP_CONCAT(DISTINCT(jugendamt.name) SEPARATOR "<br/>") as amt,GROUP_CONCAT(TRIM(CONCAT(ansprechpartner.first_name,\' \',ansprechpartner.surname)) SEPARATOR "<br/>") as asd,TRIM(CONCAT(cases_eingestellt_status.eingestellt_status_title )) as eingestellt_status,TRIM(CONCAT(cases_old_status.old_status_title )) as old_status');
 		$data_array									=	$Query->get();
-		// mail('w', 'w', print_r($data_array, 1));
 		$grid_data									=	array();
 		$grid										=	array();
 		$row_count									=	0;
@@ -153,6 +152,31 @@ class StammdatenController extends Controller
 		
 	}
 
+	public function supervisorDropDown(Request $request)
+	{
+		$case_id				=	(is_numeric($request['case_id']))? $request['case_id'] : 0;
+		$Query = DB::table('stammdaten as s');
+		$Query->leftJoin('users as a', function($join)
+        {
+            $join->on('a.id', '=', 's.social_worker_id')->orOn('a.id', '=', 's.co_worker_id')->orOn('a.id', '=', 's.co_worker_id2');
+			$join->orOn('a.id', '=', 's.co_worker_id3');
+        });
+		$Query->where('s.id','=',$case_id);
+		$Query->selectRaw("DISTINCT a.id, concat(a.first_name, ' ',a.last_name) as name");
+		// Get the results and return them.
+		$users = $Query->distinct()->get();
+
+		$return_data = null;
+		if ($users && (count($users) >0) ){
+			foreach ($users as $k=>$user_data){
+				$return_data[] = ['label' => $user_data->name, 'value' => $user_data->id ];
+			}
+		}else{
+			$return_data[] = ['label' => "", 'value' => "" ];
+		}
+		return $return_data;
+		
+	}
 	//
 	public function casestatuslist(Request $request)
 	{
