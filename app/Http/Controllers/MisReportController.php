@@ -14,8 +14,10 @@ use App\CustomClass\InvoiceFunctions;
 use App\CustomClass\MISFunctions;
 use App\Models\CachedBaseHoursV2;
 
-/*use Codedge\Fpdf\Fpdf\Fpdf;
-use Illuminate\Support\Facades\Storage;
+use Codedge\Fpdf\Fpdf\Fpdf;
+use App\CustomClass\GenerateMISPdfFreelancer;
+
+/*use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use App\CustomClass\GeneratePdfFreelancer;
@@ -32,7 +34,7 @@ class MisReportController extends Controller
 {
 	
 
-	
+	private $fpdf;	
 	private $log_sqls = true;
 	
 
@@ -311,7 +313,12 @@ class MisReportController extends Controller
 	 */
 	public function download_statistics_report_freelancer(Request $request){
 		if (!$request->file) return null;
-		return Storage::download($request->file, 'MIS_Freie_Mitarbeiter.xls');
+		if ((isset($request->pdf_generate)) && ($request->pdf_generate == 1)){
+			return Storage::download($request->file, 'MIS_Freie_Mitarbeiter.pdf');
+		}else{
+			return Storage::download($request->file, 'MIS_Freie_Mitarbeiter.xls');
+		}
+		
 	}
 
 	/**
@@ -636,8 +643,7 @@ class MisReportController extends Controller
 		$correction_number = (isset($request->correction_number)) ? $request->correction_number : ''; 
 		$freelancer_jug_id = ((isset($request->freelancer_jug_id)) && ($request->freelancer_jug_id != "Alle")) ? $request->freelancer_jug_id : 0; 
 		$freelancer_user_id = ((isset($request->freelancer_user_id)) && ($request->freelancer_user_id != "Alle")) ? $request->freelancer_user_id : 0; 
- 
-
+		
 		if ($this->log_sqls) Log::channel('cron_mis_freelancer')->info("START OF EXPORT new");
        	$excel =  Excel::store(new MISFreelancerExport( array(
 				'user_id' => $freelancer_user_id,
@@ -654,5 +660,63 @@ class MisReportController extends Controller
 		
 	}
 
+	public function report_freelancer_pdf(Request $request)
+	{
+
+		
+		$filename = 'mis-exports/freelancer-misexport-'.Auth::id().'.pdf';
+		if (Storage::disk('local')->has($filename)){
+			unlink(Storage::disk('local')->path("").$filename);
+		}
+
+		/*$request->freelancer_months = "07-2021,06-2021";
+		$request->correction_number = "0";
+		$request->freelancer_jug_id = "0";
+		$request->freelancer_user_id = "0";
+		$request->pdf_generate = 1;*/
+
+		$month_years = "";
+		if ((isset($request->freelancer_months)) && ($request->freelancer_months != '')){
+			$request->freelancer_months = str_replace('Alle,','',$request->freelancer_months);
+			$request->freelancer_months = str_replace('Alle','',$request->freelancer_months);
+			$month_years =  explode(",",$request->freelancer_months); 
+		}		
+		
+		$correction_number = (isset($request->correction_number)) ? $request->correction_number : ''; 
+		$freelancer_jug_id = ((isset($request->freelancer_jug_id)) && ($request->freelancer_jug_id != "Alle")) ? $request->freelancer_jug_id : 0; 
+		$freelancer_user_id = ((isset($request->freelancer_user_id)) && ($request->freelancer_user_id != "Alle")) ? $request->freelancer_user_id : 0; 
+		$pdf_generate = (isset($request->pdf_generate)) ? $request->pdf_generate : 0; 
+ 
+		$excelObj = new MISFreelancerExport( array(
+			'user_id' => $freelancer_user_id,
+			'jud_id' => $freelancer_jug_id,
+			'month_years' => $month_years,
+			'correction_number' => $correction_number,
+			'pdf_generate' => $pdf_generate
+		));
+		list($excel_data,$final_totals) = $excelObj->array();
+
+		// generate the report
+		$this->fpdf = new GenerateMISPdfFreelancer("P","mm","A4");
+		$this->fpdf->setShowHeaderRow(true);
+		$this->fpdf->setShowLogo(true);
+		$this->fpdf->SetLeftMargin(15);
+		$this->fpdf->SetTopMargin(5);		
+		// we create a single pdf with all cases when we are generating on the fly.
+		$this->fpdf->AddPage("P", 'A4');
+		$params['grand_total_mobam_to_invoice'] = $final_totals['G'];
+		$params['taxable_taxable_travel_expenses_reimbursed_red'] = ($final_totals['D'] + $final_totals['E']) * 0.05;
+		$params['taxable_taxable_travel_expenses_reimbursed_pink'] = ($final_totals['D'] + $final_totals['E']) * 0.3;
+		
+		$params['taxable_taxable_travel_expenses_reimbursed_blue'] = ($params['grand_total_mobam_to_invoice'] - $params['taxable_taxable_travel_expenses_reimbursed_red'] - $params['taxable_taxable_travel_expenses_reimbursed_pink']) + (float) (str_replace(',', '.', str_replace('.', '', $correction_number)));
+		//$params['taxable_taxable_travel_expenses_reimbursed_blue'] = $params['grand_total_mobam_to_invoice'];
+
+		$this->fpdf->printData($params);
+
+		$generated_file = $this->fpdf->Output('S');		 
+		Storage::disk('local')->put($filename, $generated_file);
+
+		return response(['message' => 'SUCCESS', 'path' => $filename ], 200);
+	}
 	
 }

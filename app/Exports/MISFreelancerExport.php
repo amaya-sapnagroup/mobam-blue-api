@@ -34,6 +34,7 @@ class MISFreelancerExport implements FromArray,ShouldAutoSize, WithEvents
 		$this->jud_id = (int) (isset($params['jud_id'])) ? $params['jud_id'] : 0;
 		$this->month_years =  $params['month_years'];
 		$this->correction_number = (isset($params['correction_number'])) ? $params['correction_number'] : '';
+		$this->pdf_generate = (isset($params['pdf_generate'])) ? $params['pdf_generate'] : 0;
 		
     }
 	
@@ -121,16 +122,15 @@ class MISFreelancerExport implements FromArray,ShouldAutoSize, WithEvents
 
 								
 								// Col F
-								$row_hours_total1 = ($case_details['other_details']['monthly_billable_hrs'] * $case_details['other_details']['hourly_rate_for_case']) + ($case_details['other_details']['entry_case_array_billable_kms'] * $case_details['other_details']['km_charge_for_office']) ;
+								 
+								$row_hours_total1 = ($case_details['other_details']['monthly_billable_hrs'] * $case_details['other_details']['hourly_rate_for_case']) + ($case_details['other_details']['entry_case_array_billable_kms'] * $case_details['other_details']['km_charge_for_office_normal']) ;
 								
 								
-								// IN old system the formular is
-								// Monthly hours * hourly rate + Non billa kms * km charge from case + Billa hours * km charge for freelancer from youth office.
-								// Col G
-								$row_hours_total2 = ($monthly_total_hrs * $freelancer_rate) + (($case_details['other_details']['entry_case_array_nonbillable_kms'] + $case_details['other_details']['entry_case_array_billable_kms']) * $case_details['other_details']['km_charge']);
+								$row_hours_total2 =  ($monthly_total_hrs * $freelancer_rate) +  ($case_details['other_details']['entry_case_array_nonbillable_kms'] * $case_details['other_details']['km_charge_for_office']) + ($case_details['other_details']['entry_case_array_billable_kms'] * $case_details['other_details']['km_charge_for_office_freelancer']);
+																
 								
 
-								$returnArr[] = ["",$case_details['name'], AdminHelper::format_number( $monthly_total_hrs), AdminHelper::format_number((isset($case_details['other_details']['entry_case_array_billable_kms']))? $case_details['other_details']['entry_case_array_billable_kms'] : 0 ), AdminHelper::format_number((isset($case_details['other_details']['entry_case_array_nonbillable_kms']))? $case_details['other_details']['entry_case_array_nonbillable_kms'] : 0 ),   AdminHelper::format_number($row_hours_total1)   ,  AdminHelper::format_number($row_hours_total2),  AdminHelper::format_number($row_hours_total1-$row_hours_total2)  ];
+								$returnArr[] = ["",$case_details['name'], AdminHelper::format_number( $monthly_total_hrs), AdminHelper::format_number((isset($case_details['other_details']['entry_case_array_billable_kms']))? $case_details['other_details']['entry_case_array_billable_kms'] : 0 ), AdminHelper::format_number((isset($case_details['other_details']['entry_case_array_nonbillable_kms']))? $case_details['other_details']['entry_case_array_nonbillable_kms'] : 0 ),    AdminHelper::format_number($row_hours_total1)   ,  AdminHelper::format_number($row_hours_total2),  AdminHelper::format_number($row_hours_total1-$row_hours_total2)  ];
 
 								$col_totals['C'] += $monthly_total_hrs ;
 								$col_totals['D'] += (isset($case_details['other_details']['entry_case_array_billable_kms']))? $case_details['other_details']['entry_case_array_billable_kms'] : 0 ;
@@ -193,7 +193,7 @@ class MISFreelancerExport implements FromArray,ShouldAutoSize, WithEvents
 
 		$this->tot_rows = $next_row;
 
-		return $returnArr;
+		return array($returnArr,$final_totals);
 	}
 
 
@@ -206,14 +206,17 @@ class MISFreelancerExport implements FromArray,ShouldAutoSize, WithEvents
 		$start_row = 1;
 		
 				
-		$returnArr = $this->get_excel_rows_data(array( 'start_row' => $start_row));
+		list($returnArr,$final_totals) = $this->get_excel_rows_data(array( 'start_row' => $start_row));
 
 		/*echo "<pre>";
 		print_r($returnArr);
 		exit;*/
 
 		/*$returnArr[] = ["MIS für Feste Mitarbeiter"];*/
-		return  $returnArr;
+		if ($this->pdf_generate == 1) 
+			return array($returnArr,$final_totals);
+		else
+			return  $returnArr;
 
 		
       
