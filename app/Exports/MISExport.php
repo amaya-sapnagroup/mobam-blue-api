@@ -36,12 +36,13 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 		$this->jud_id = (int) (isset($params['jud_id'])) ? $params['jud_id'] : 0;
 		$this->cached = (int) (isset($params['cached'])) ? $params['cached'] : 0;
 		$this->pdf_generate = (int) (isset($params['pdf_generate'])) ? $params['pdf_generate'] : 0;
+		$this->integration = (int) (isset($params['integration'])) ? $params['integration'] : 0;
 		
     }
 
 	function get_excel_rows_data($params)
 	{
-		list($user_data,$month_data) = MISFunctions::user_data(array('month' => $params['month'], 'year' => $params['year'], 'user_id' => $params['user_id'], 'jud_id' => $params['jud_id'] ,'cached' => $this->cached ));		
+		list($user_data,$month_data) = MISFunctions::user_data(array('month' => $params['month'], 'year' => $params['year'], 'user_id' => $params['user_id'], 'jud_id' => $params['jud_id'] ,'cached' => $this->cached, 'integration' => $this->integration  ));		
 
 		$returnArr = [];
 		$start_row = $params['start_row'];
