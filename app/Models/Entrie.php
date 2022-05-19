@@ -12,13 +12,13 @@ use Illuminate\Database\Eloquent\Model;
 //use Illuminate\Support\Facades\Hash;
 //use Illuminate\Notifications\Notifiable;
 //use Carbon\Carbon;
-use Illuminate\Database\Eloquent\SoftDeletes;
+//use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Helpers\AdminHelper;
 
 //class Entrie extends Model implements AuthenticatableContract, AuthorizableContract
 class Entrie extends Model
 {
-    use SoftDeletes;
+    //use SoftDeletes;
     /**
      * The attributes that are mass assignable.
      *
@@ -69,8 +69,8 @@ class Entrie extends Model
         $data 					= 	self::find($id);
         if ($data){
             //$data->status		=	2;
-            $data->deleted_by	=	auth()->id();
-            $data->save();
+            //$data->deleted_by	=	auth()->id();
+            //$data->save();
             $data->delete();
             return array('DELETED',$data->id);
         }else{
