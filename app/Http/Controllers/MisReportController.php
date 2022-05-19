@@ -17,19 +17,6 @@ use App\Models\CachedBaseHoursV2;
 use Codedge\Fpdf\Fpdf\Fpdf;
 use App\CustomClass\GenerateMISPdfFreelancer;
 
-/*use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
-use App\CustomClass\GeneratePdfFreelancer;
-use App\CustomClass\GenerateInvoicePdf;
-
-
-use App\Models\InvoiceNumber;
-use App\Models\MonthClosed;
-use Illuminate\Http\File;
-use ZipArchive;*/
-
-
 class MisReportController extends Controller
 {
 	
@@ -66,7 +53,6 @@ class MisReportController extends Controller
 			$Query->whereRaw("DATE_FORMAT(date,'%Y') = ?",[$year]);
 		}
 		$Query->orderBy('e.date','DESC');
-		//$Query->select(DB::raw("DISTINCT (DATE_FORMAT(date,'%m-%Y')) as month_year"));
 		$Query->select(DB::raw("DISTINCT month_year as month_year"));
 		$years = $Query->get();
 
@@ -389,36 +375,24 @@ class MisReportController extends Controller
 		$Query = DB::table('users as a');
 		$Query->select('a.id',DB::raw("concat(a.first_name, ' ', a.last_name) as user_name"),"a.week_hours","a.week_days","a.sallery");
 		$Query->where('a.fester',2);
-		//$Query->whereIn('a.id',[194]);
 		$Query->orderBy('a.first_name');		
 		$users = $Query->get();
 		$total_users = count($users);
 		
 
-		//$from_year = date("Y",strtotime("-2 months"));
-		//$from_month =  date("m",strtotime("-2 months"));
-		$from_year = 2021;
-		$from_month =  11;
+		$from_year = date("Y",strtotime("-2 months"));
+		$from_month =  date("m",strtotime("-2 months"));
+		//$from_year = 2021;
+		//$from_month =  11;
 		$from_dt = date("Y-m-d", mktime(0, 0, 0, $from_month , 1, $from_year));
-		//$to_month = date("m");
-		//$to_year= date("Y");
-		$to_month = 01;
-		$to_year= 2022;
+		$to_month = date("m");
+		$to_year= date("Y");
+		//$to_month = 01;
+		//$to_year= 2022;
 		$to_dt = date("Y-m-d", mktime(0, 0, 0, $to_month , 1, $to_year));
 		$dts = self::date_range($from_dt, $to_dt, "+1 month", "m/d/Y");
 		
-		/*
-		if (is_array($dts)){
-			foreach ($dts as $dt){
-
-				$month = substr($dt, 0, 2);
-				$year = substr($dt, 6, 4);
-
-				echo "<br/>** ".$month. " = ".$year;
-			}
-		}
-
-		exit;*/
+		 
 		
 
 		// find out for each user what are the judgments linked from the time they started adding entries
@@ -440,25 +414,7 @@ class MisReportController extends Controller
 			}
 		}
 
-		/*// lets find the total working  days of each month in the given year
-		$monthly_days_of_year = [];
-		if (is_array($dts)){
-			foreach ($dts as $dt){
-				$year = substr($dt, 6, 4);
-
-				for ($i=1; $i <= 12; $i++){
-					if (!isset($monthly_days_of_year[$year][$i]['working_days'])){
-						list($monthly_days_of_year[$year][$i]['working_days'],$monthly_days_of_year[$year][$i]['holidays']) = MISFunctions::working_days_of_month( array('month' => $i, 'year' => $year));
-					}			
-				}	
-			}
-		}*/
-		
-		/*echo "<pre>";
-		print_r($monthly_days_of_year);
-		
-
-		exit;*/
+		 
 		if (is_array($dts)){
 			foreach ($dts as $dt){
 
@@ -467,9 +423,7 @@ class MisReportController extends Controller
 
 				echo "<br/>** ".$month. " = ".$year;
 
-				//$month = date("m", mktime(0, 0, 0, $m , 1, $y));
-				//$year = date("Y", mktime(0, 0, 0, $m , 1, $y));
-
+				 
 				if ((isset($users)) && (is_object($users)) && ($total_users > 0) ){
 					for ($i=0; $i  < $total_users; $i++){
 						if (is_array($users_youth_offices[$users[$i]->id])){
@@ -514,7 +468,6 @@ class MisReportController extends Controller
 										$field_array['judge_id'] = $youth_office['value'];
 										$field_array['base_hours'] = $base_hours;
 										$field_array['base_hours_type'] = "OLD";
-										//DB::table('cached_base_hours_v2')->insert($field_array);
 										CachedBaseHoursV2::create($field_array);
 										echo "<pre>";
 										print_r($field_array);
@@ -536,112 +489,11 @@ class MisReportController extends Controller
 		}
 
 		if ($this->log_sqls) Log::info("CRON COMPLETED");
-		
 
 
 	}
 
-	/**
-	 * This is cron is for current month when it runs
-	 *//*
-	public function cron_base_hours_old(){
-
-		if ($this->log_sqls) Log::info("CRON started");
-
-		$Query = DB::table('users as a');
-		$Query->select('a.id',DB::raw("concat(a.first_name, ' ', a.last_name) as user_name"),"a.week_hours","a.week_days","a.sallery");
-		$Query->where('a.fester',2);
-		//$Query->whereIn('a.id',[194]);
-		$Query->orderBy('a.first_name');		
-		$users = $Query->get();
-		$total_users = count($users);
-
-		$from_year = date("Y",strtotime("-2 months"));
-		$from_month =  date("m",strtotime("-2 months"));
-		//$from_dt = date("Y-m-d", mktime(0, 0, 0, $from_month , 1, $from_year));
-		$to_month = date("m");
-		$to_year= date("Y");
-		//$to_dt = date("Y-m-d", mktime(0, 0, 0, $to_month , 1, $to_year));
-
-
-
-		
-		// find out for each user what are the judgments linked from the time they started adding entries
-		$users_youth_offices = [];
-		if ((isset($users)) && (is_object($users)) && ($total_users > 0) ){
-			for ($i=0; $i  < $total_users; $i++){
-				// lets get the judg for this user for which the entries exist
-				$request = new Request([ 					
-					'user_id' => $users[$i]->id					
-				]);
-
-				// we will be inserting values for last 3 months so we find out the offices of last 3 months in entries table.
-				$users_youth_offices[$users[$i]->id] = $this->youth_office($request);
-
-				// we also add one option for entry_judge=0
-				// so that it calculates base hours for all youth offices for that user
-				$users_youth_offices[$users[$i]->id][] = ['label' => '','value' => 0];
-			}
-		}
-		
-		for ($m=$from_month, $y = $from_year ; $m <=  $to_month; $m++){
-			echo "<br/>** ".$m. " = ".$y;
-			$month = date("m", mktime(0, 0, 0, $m , 1, $y));
-			$year = date("Y", mktime(0, 0, 0, $m , 1, $y));
-
-			if ((isset($users)) && (is_object($users)) && ($total_users > 0) ){
-				for ($i=0; $i  < $total_users; $i++){
-					if (is_array($users_youth_offices[$users[$i]->id])){
-						echo "<br/>IMPORTING DATA FOR USER ".$users[$i]->id." | ".$month."-".$year;
-						if ($this->log_sqls) Log::info("IMPORTING DATA FOR USER ".$users[$i]->id." | ".$month."-".$year);
 	
-						$week_hours = MISFunctions::user_week_hours(array('month' => $month, 'year' => $year, 'user_id' => $users[$i]->id , 'week_hours' => $users[$i]->week_hours));
-	
-						// for each youth office of the user for all the years. These are offices from the begining of time.
-						foreach ($users_youth_offices[$users[$i]->id] as $k=>$youth_office){
-							if ($youth_office['value'] != ''){
-								// get the base hours for the current month (calculations are done till last month)
-								$base_hours = MISFunctions::base_hours(array('user_id' => $users[$i]->id,'month' => $month, 'year' => $year, 'week_days' => $users[$i]->week_days, 'week_hours' => $week_hours , 'judge_id' => $youth_office['value']));
-	
-								// if the entry exists we update the base hrs if different
-								$valPresent = CachedBaseHoursV2::where('user_id',$users[$i]->id)->where('month_year',$month."-".$year)->where('judge_id',$youth_office['value'])->select('id','base_hours')->first();
-
-								if ((is_object($valPresent)) && ($valPresent->id > 0)){
-									// if entry is presentwe will update only if the base hrs dont match
-									if  ((int) $base_hours != (int) $valPresent->base_hours){
-										echo "<br/>update entry ".$valPresent->id."==".$base_hours."==".$valPresent->base_hours;
-										$valPresent->base_hours = $base_hours;
-										$valPresent->save();										
-									}else{
-										echo "<br/>entry exists  ".$valPresent->id."==".$base_hours."==".$valPresent->base_hours;
-									}
-								}else{
-									// we create new record
-									$field_array['user_id'] = $users[$i]->id;
-									$field_array['month_year'] = $month."-".$year;
-									$field_array['judge_id'] = $youth_office['value'];
-									$field_array['base_hours'] = $base_hours;
-									$field_array['base_hours_type'] = "OLD";
-									CachedBaseHoursV2::create($field_array);
-									echo "<pre>";
-									print_r($field_array);
-								}
-	
-							}
-							
-						}
-
-						
-					}
-					
-				}
-			}
-		}
-
-		if ($this->log_sqls) Log::info("CRON COMPLETED");
-
-	}
-*/
 
 	/**
 	 * This is executed when the report is generated for entire year from the UI
@@ -693,12 +545,6 @@ class MisReportController extends Controller
 			unlink(Storage::disk('local')->path("").$filename);
 		}
 
-		/*$request->freelancer_months = "07-2021,06-2021";
-		$request->correction_number = "0";
-		$request->freelancer_jug_id = "0";
-		$request->freelancer_user_id = "0";
-		$request->pdf_generate = 1;*/
-
 		$month_years = "";
 		if ((isset($request->freelancer_months)) && ($request->freelancer_months != '')){
 			$request->freelancer_months = str_replace('Alle,','',$request->freelancer_months);
@@ -735,8 +581,7 @@ class MisReportController extends Controller
 		$params['taxable_taxable_travel_expenses_reimbursed_pink'] = ($final_totals['D'] + $final_totals['E']) * 0.3;
 		
 		$params['taxable_taxable_travel_expenses_reimbursed_blue'] = ($params['grand_total_mobam_to_invoice'] - $params['taxable_taxable_travel_expenses_reimbursed_red'] - $params['taxable_taxable_travel_expenses_reimbursed_pink']) + (float) (str_replace(',', '.', str_replace('.', '', $correction_number)));
-		//$params['taxable_taxable_travel_expenses_reimbursed_blue'] = $params['grand_total_mobam_to_invoice'];
-
+		
 		$this->fpdf->printData($params);
 
 		$generated_file = $this->fpdf->Output('S');		 

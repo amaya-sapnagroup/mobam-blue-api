@@ -80,9 +80,7 @@ class MISFunctions
 
 				$monatsstd =  ((float) $week_hours / $weekdays) * $working_days_of_user;
 
-				//echo "<br/><br/>Month: ".$month_id;
-				//echo "<br/>".$week_hours."==".$weekdays."==".$working_days_of_user."==".$month_data['working_days'];
-
+				 
 				// also find the freelancer hours
 				$user_freelancer_entries = InvoiceFreelancerFunctions::get_invoice_entries_freelancers( array('user_id' => $params['user_id'], 'month_id' => $month_id, 'month' => $month, 'year' => $year));
 				$grand_total += ((isset($user_freelancer_entries['month_hours_total'])) ? $user_freelancer_entries['month_hours_total'] : 0);
@@ -94,8 +92,7 @@ class MISFunctions
 				// sum up all the billable hrs (hours or total_hours_1) + drive for each entry 
 				$entry_case_array = $case_entries['entry_case_array'];
 				if ((is_array($entry_case_array)) && (isset($entry_case_array['total_hrs']))){
-					foreach ($entry_case_array['total_hrs'] as $case_id=>$total_hrs){
-						//echo "<br/>grand total: ".$total_hrs."==".$case_entries['entry_case_array']['drive'][$case_id];
+					foreach ($entry_case_array['total_hrs'] as $case_id=>$total_hrs){ 
 						$grand_total += $total_hrs + $entry_case_array['drive'][$case_id];						
 					}
 				} 
@@ -134,7 +131,7 @@ class MISFunctions
 		
 		// get all the users
 		$Query = DB::table('users as a');
-		$Query->select('a.id',DB::raw("concat(a.first_name, ' ', a.last_name) as user_name"),"a.week_hours","a.week_days","a.sallery");
+		$Query->select('a.id',DB::raw("concat(a.first_name, ' ', a.last_name) as user_name"),"a.week_hours","a.week_days","a.sallery","a.no_mis");
 		$Query->where('a.fester',$fester);	
 		$Query->where('a.mod_check',$integration);	
 		if ($user_id > 0){
@@ -161,8 +158,35 @@ class MISFunctions
 				 
 				$user_entries = $case_entries['entry_case_array'];
 
-				if ((isset($user_entries['billable_hrs'])) && (is_array($user_entries['billable_hrs'])) && (count($user_entries['billable_hrs']) > 0) ){
+				$show_user = 0;
 
+				if ((isset($user_entries['billable_hrs'])) && (is_array($user_entries['billable_hrs'])) && (count($user_entries['billable_hrs']) > 0) )
+				{
+					// check if the case exists
+					$Query = DB::table('stammdaten as s');
+					$Query->whereIn('s.id',array_keys($user_entries['billable_hrs']));
+					$Query->where('s.mod_check', $integration);
+					$Query->orderBy('s.case_name');
+					$Query->select('s.id','s.case_name','s.stundensatz','s.km_charge');
+					$case_details = $Query->get();
+
+					// if user has hours added we show the user irrespective of no_mis checkbox
+					$show_user = 1;
+
+				}else{
+					$case_details = null;
+
+					if ($users[$i]->no_mis == 1){
+						$show_user = 0;
+					}else{
+						$show_user = 1;
+					}				
+				}
+				
+
+				if ($show_user == 1){
+
+					
 					$user_count++;
 
 					$week_hours = self::user_week_hours(array('month' => $month, 'year' => $year, 'user_id' => $users[$i]->id , 'week_hours' => $users[$i]->week_hours));
@@ -188,16 +212,9 @@ class MISFunctions
 
 					
 
-					// check if the case exists
-					$Query = DB::table('stammdaten as s');
-					$Query->whereIn('s.id',array_keys($user_entries['billable_hrs']));
-					$Query->where('s.mod_check', $integration);
-					$Query->orderBy('s.case_name');
-					$Query->select('s.id','s.case_name','s.stundensatz','s.km_charge');
-					$case_details = $Query->get();
 					
-					// Pending: check get_statistics_hours_no_mis
-
+					
+				
 					$working_days_of_user = (float)  self::working_days_of_user(array('month' => $month, 'year' => $year, 'user_id' => $users[$i]->id, 'month_working_days' => $month_data['working_days'] , 'monthly_holidays' => $month_data['holidays'] , 'include_sick_leaves' => 1 ));
  
 					
