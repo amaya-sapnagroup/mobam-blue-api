@@ -59,6 +59,7 @@ class MisReportController extends Controller
 		$Query->where('a.fester',$fester);
 		$Query->where('e.date','!=','0000-00-00');
 		$Query->where('e.month_year','!=','');
+		$Query->where('e.entry_judge','!=','');
 		$Query->where('s.mod_check',$integration);
 		$Query->where('a.mod_check',$integration);
 		if ($year > 0){
@@ -121,6 +122,7 @@ class MisReportController extends Controller
 		$Query->where('s.mod_check', $integration);
 		$Query->where('a.mod_check', $integration);
 		$Query->where('e.date','!=','0000-00-00');
+		$Query->where('e.entry_judge','!=','');
 		if ((isset($request->freelancer_month_ids)) && ($request->freelancer_month_ids != '') && ($request->freelancer_month_ids != 'Alle')){
 			$months = explode(",",$request->freelancer_month_ids);
 			if ((is_array($months)) && (count($months))){
