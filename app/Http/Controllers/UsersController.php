@@ -552,12 +552,14 @@ class UsersController extends Controller
 		{
 			$Query->where('fester', '=', $request['fester']);
 		}
-		if($request['show_user_drop'])
-		{
+		if($request['show_user_drop']){
 			//$Query->where('user_roles.show_user_drop', '=', $request['show_user_drop']);
 		}
-		$request['mod_check']	=	trim($request['mod_check']);
-		$Query->where('mod_check', '=', $request['mod_check']);
+		if($request['mod_check'])
+		{
+			$request['mod_check']	=	trim($request['mod_check']);
+			$Query->where('mod_check', '=', $request['mod_check']);
+		}
 		$Query->orderBy('first_name', 'asc');
 		$Query->selectRaw('users.*');
 		// Get the results and return them.
