@@ -262,7 +262,7 @@ class ModulesSeeder extends Seeder
 						'modulepath' => '/misStatisticsReport',
 						'icon' => 'file-export',
 						'order' => 22,
-						'parent_module_id' => 0,
+						'parent_module_id' => 27,
 						'apipath' => '',
 						'status'=> 1
 					],
@@ -280,12 +280,22 @@ class ModulesSeeder extends Seeder
 						'name' => 'Pflege',
 						'webpath' => 'Normal/',
 						'modulepath'=>'/Normal_module',
-						'icon' => 'staff',
+						'icon' => 'star',
 						'order' => 7,
 						'parent_module_id' => 0,
 						'apipath' => '',
 						'status'=> 1
 					  ],
+					  [ 
+						'name' => 'MIS',
+						'webpath' => '/Integration/misIntegrationStatisticsReport',
+						'modulepath' => '/misIntegrationStatisticsReport',
+						'icon' => 'file-export',
+						'order' => 7,
+						'parent_module_id' => 1,
+						'apipath' => '',
+						'status'=> 1
+					],
 				];
 
 	  foreach($modules as $module)

@@ -7,8 +7,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use App\Models\User;
 use App\Models\PasswordReset;
-use App\Models\SalleryData;
-use App\Models\UnbkmData;
+use App\Models\Rate;
 use App\Models\UserMonthlyData;
 use App\Models\Module;
 use Validator;
@@ -235,7 +234,7 @@ class UsersController extends Controller
 				$sal_details = json_decode($sal_details, true);
 				if (is_array($sal_details) || is_object($sal_details))
 				{
-					$userDel = SalleryData::where('user_id', $user->id);
+					$userDel = Rate::where('main_id', $user->id);
                     $userDel->delete();
 					foreach($sal_details as $mKey=>$mVal){
 						if(!empty($mVal['date_from_p'])){
@@ -246,36 +245,14 @@ class UsersController extends Controller
 								$mVal['date_till_p'] = null;
 							}
 							$SalData_array = array();
-							$SalData_array['user_id']=$user->id;
-							$SalData_array['date_from']=$mVal['date_from_p'];
-							$SalData_array['date_till']=$mVal['date_till_p'];
-							$SalData_array['sallery']=$mVal['sallery'];
-							$SalData_array['admin_id']=Auth::id();
-							$mab = SalleryData::create($SalData_array);
-						}
-					}
-			    }
-				$unb_km_details = $input['unb_km_details'];
-				$unb_km_details = json_decode($unb_km_details, true);
-				if (is_array($unb_km_details) || is_object($unb_km_details))
-				{
-					$userDel = UnbkmData::where('user_id', $user->id);
-                    $userDel->delete();
-					foreach($unb_km_details as $mKey=>$mVal){
-						if(!empty($mVal['unb_date_from_p'])){
-							if(empty($mVal['unb_date_till_p'])){
-								$mVal['unb_date_till_p'] = null;
-							}
-							if($mVal['unb_date_till_p'] == 'Invalid date' || $mVal['unb_date_till_p'] == 'null'){
-								$mVal['unb_date_till_p'] = null;
-							}
-							$UnbData_array = array();
-							$UnbData_array['user_id']=$user->id;
-							$UnbData_array['unb_date_from']=$mVal['unb_date_from_p'];
-							$UnbData_array['unb_date_till']=$mVal['unb_date_till_p'];
-							$UnbData_array['unb_km']=$mVal['unb_km'];
-							$UnbData_array['admin_id']=Auth::id();
-							$mab = UnbkmData::create($UnbData_array);
+							$SalData_array['main_id']=$user->id;
+							$SalData_array['valid_from']=$mVal['date_from_p'];
+							$SalData_array['valid_till']=$mVal['date_till_p'];
+							$SalData_array['rate_val']=$mVal['sallery'];
+							$SalData_array['rate_for']=2;
+							$SalData_array['modified_by']=Auth::id();
+							$SalData_array['created_by']=Auth::id();
+							$mab = Rate::create($SalData_array);
 						}
 					}
 			    }
@@ -340,34 +317,14 @@ class UsersController extends Controller
 								$mVal['date_till_p'] = null;
 							}
 							$SalData_array = array();
-							$SalData_array['user_id']=$user->id;
-							$SalData_array['date_from']=$mVal['date_from_p'];
-							$SalData_array['date_till']=$mVal['date_till_p'];
-							$SalData_array['sallery']=$mVal['sallery'];
-							$SalData_array['admin_id']=Auth::id();
-							$mab = SalleryData::create($SalData_array);
-						}
-					}
-			    }
-				$unb_km_details = $input['unb_km_details'];
-				$unb_km_details = json_decode($unb_km_details, true);
-				if (is_array($unb_km_details) || is_object($unb_km_details))
-				{
-					foreach($unb_km_details as $mKey=>$mVal){
-						if(!empty($mVal['unb_date_from_p'])){
-							if(empty($mVal['unb_date_till_p'])){
-								$mVal['unb_date_till_p'] = null;
-							}
-							if($mVal['unb_date_till_p'] == 'Invalid date' || $mVal['unb_date_till_p'] == 'null'){
-								$mVal['unb_date_till_p'] = null;
-							}
-							$UnbData_array = array();
-							$UnbData_array['user_id']=$user->id;
-							$UnbData_array['unb_date_from']=$mVal['unb_date_from_p'];
-							$UnbData_array['unb_date_till']=$mVal['unb_date_till_p'];
-							$UnbData_array['unb_km']=$mVal['unb_km'];
-							$UnbData_array['admin_id']=Auth::id();
-							$mab = UnbkmData::create($UnbData_array);
+							$SalData_array['main_id']=$user->id;
+							$SalData_array['valid_from']=$mVal['date_from_p'];
+							$SalData_array['valid_till']=$mVal['date_till_p'];
+							$SalData_array['rate_val']=$mVal['sallery'];
+							$SalData_array['rate_for']=1;
+							$SalData_array['modified_by']=Auth::id();
+							$SalData_array['created_by']=Auth::id();
+							$mab = Rate::create($SalData_array);
 						}
 					}
 			    }
@@ -473,12 +430,11 @@ class UsersController extends Controller
 
 
 		//$data 					= 	User::find($input['GID']);
-		$data 	= User::query()->leftJoin('sallery_data', 
-		'users.id', '=', 'sallery_data.user_id')->leftJoin('user_non_billable_km', 
-		'users.id', '=', 'user_non_billable_km.user_id')->leftJoin('user_monthly_deta', 
+		$data 	= User::query()->leftJoin('rates', 
+		'users.id', '=', 'rates.main_id')->leftJoin('user_monthly_deta', 
 		'users.id', '=', 'user_monthly_deta.user_id')->leftJoin('user_roles', 
 		'users.user_role', '=', 'user_roles.id')
-		->where("users.id",$input['GID'])->orderBy('sallery_data.date_from', 'asc')->selectRaw('users.*,sallery_data.id as sal_data_id,sallery_data.sallery as sal_data,sallery_data.date_from as sal_date_from,sallery_data.date_till as sal_date_till,user_roles.role_name,user_non_billable_km.id as bill_data_id,user_non_billable_km.unb_km as bill_data,user_non_billable_km.unb_date_from as bill_date_from,user_non_billable_km.unb_date_till as bill_date_till,user_monthly_deta.id as umd_id,user_monthly_deta.week_hours_user as week_hours_user,user_monthly_deta.year_holiday_user as year_holiday_user,user_monthly_deta.date_till as umd_date_till')->get();
+		->where("users.id",$input['GID'])->orderBy('rates.valid_from', 'asc')->selectRaw('users.*,rates.id as sal_data_id,rates.rate_val as sal_data,rates.valid_from as sal_date_from,rates.valid_till as sal_date_till,user_roles.role_name,user_monthly_deta.id as umd_id,user_monthly_deta.week_hours_user as week_hours_user,user_monthly_deta.year_holiday_user as year_holiday_user,user_monthly_deta.date_till as umd_date_till')->get();
 		$view_data				=	NULL;
 		if($data)
 		{	foreach($data as $k1=>$data1)
@@ -489,9 +445,6 @@ class UsersController extends Controller
 				}
 				if(!empty($data1['sal_data'])){
 					$view_data['sal_details'][$data1['sal_date_from']]	=	array('sallery'=>$data1['sal_data'],'date_from'=>$data1['sal_date_from'],'date_till'=>$data1['sal_date_till']);
-				}
-				if(!empty($data1['bill_data'])){
-					$view_data['unb_km_details'][$data1['bill_date_from']]	=	array('unb_km'=>$data1['bill_data'],'unb_date_from'=>$data1['bill_date_from'],'unb_date_till'=>$data1['bill_date_till']);
 				}
 				if(!empty($data1['week_hours_user'])){
 					$view_data['Wochenstd_details'][$data1['umd_date_till']]	=	array('week_hours_user'=>$data1['week_hours_user'],'umd_date_till'=>$data1['umd_date_till']);
@@ -599,12 +552,14 @@ class UsersController extends Controller
 		{
 			$Query->where('fester', '=', $request['fester']);
 		}
-		if($request['show_user_drop'])
-		{
+		if($request['show_user_drop']){
 			//$Query->where('user_roles.show_user_drop', '=', $request['show_user_drop']);
 		}
-		$request['mod_check']	=	trim($request['mod_check']);
-		$Query->where('mod_check', '=', $request['mod_check']);
+		if($request['mod_check'])
+		{
+			$request['mod_check']	=	trim($request['mod_check']);
+			$Query->where('mod_check', '=', $request['mod_check']);
+		}
 		$Query->orderBy('first_name', 'asc');
 		$Query->selectRaw('users.*');
 		// Get the results and return them.
