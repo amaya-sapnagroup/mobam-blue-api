@@ -255,13 +255,13 @@ class ModulesSeeder extends Seeder
 						'parent_module_id' => 0,
 						'apipath' => 'file_uploads/data/uploadList',
 						'status'=> 1
-					],
+					],					
 					[ 
-						'name' => 'MIS',
-						'webpath' => '/exports/misStatisticsReport',
-						'modulepath' => '/misStatisticsReport',
+						'name' => 'MIS Exports',
+						'webpath' => '',
+						'modulepath' => '',
 						'icon' => 'file-export',
-						'order' => 22,
+						'order' => 13,
 						'parent_module_id' => 27,
 						'apipath' => '',
 						'status'=> 1
@@ -293,6 +293,16 @@ class ModulesSeeder extends Seeder
 						'icon' => 'file-export',
 						'order' => 7,
 						'parent_module_id' => 1,
+						'apipath' => '',
+						'status'=> 1
+					],
+					[ 
+						'name' => 'MIS-Statistics',
+						'webpath' => '/exports/misStatisticsReport',
+						'modulepath' => '/misStatisticsReport',
+						'icon' => 'file-export',
+						'order' => 1,
+						'parent_module_id' => 25,
 						'apipath' => '',
 						'status'=> 1
 					],
