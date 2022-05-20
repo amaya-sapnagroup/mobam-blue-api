@@ -9,6 +9,7 @@ use Validator;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use App\Helpers\AdminHelper;
+use Log;
 
 class KugController extends Controller
 {
