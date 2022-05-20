@@ -6,6 +6,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use App\Models\Stammdaten;
+use App\Models\Settings;
+use App\Helpers\AdminHelper;
+use Validator;
 
 
 class ReportsController extends Controller
@@ -14,7 +17,7 @@ class ReportsController extends Controller
 	private $GridTitle_array	=	array('GID'=>'id','cName'=>'Case name', 'cStartDate'=>'approval_until_date');
 
 
-	public function list(Request $request)
+	public function approvalPeriodlist(Request $request)
 	{
 		$Query				=	Stammdaten::query()->where('stammdaten.status',1);
 		
@@ -54,6 +57,53 @@ class ReportsController extends Controller
 		
 		return $grid;
 		
+	}
+
+	public function viewEmail($GID)
+	{
+		$validfields_array		=	[
+										'GID' => 'required|numeric',
+									];
+		
+		$input['GID']			=	$GID;
+	
+		$validator 				= 	Validator::make($input, $validfields_array);
+        if($validator->fails())
+		{
+            return response(['message' => 'Validation errors', 'errors' =>  $validator->errors(), 'status' => false], 422);
+        }
+
+
+		$data 					= 	Settings::find($input['GID']);
+		$view_data				=	NULL;
+		if($data){
+			$view_data['email']	=	$data['value'];
+			$view_data['GID']	=	$data['id'];
+			$view_data['createdBy'] = AdminHelper::owner_info($data->created_by_user);
+			$view_data['updatedBy'] = AdminHelper::owner_info($data->updated_by_user);
+			return $view_data;
+		}
+		else{
+			return response()->json(['message' => 'Invalid request'], 404);
+		}
+	}
+
+	public function saveEmail(Request $request){
+		$input 					= 	$request->all();
+		$validfields_array		=	[
+			'email' => 'required|string|max:255'
+		];
+
+		$validator 				= 	Validator::make($input, $validfields_array);
+		if($validator->fails())
+		{
+			return response(['message' => 'Please enter required fields', 'errors' =>  $validator->errors(), 'status' => false], 422);
+		}else{
+			$settings 				= 	Settings::find($input['GID']);
+			$settings->value 	=	$input['email'];
+			$settings->save();
+			return response()->json(['GID' => $settings->id, 'message' => 'updated', 'smessage' => __('general_messages.SuccesMessage')], 201);
+		}
 	}
 
 }   
