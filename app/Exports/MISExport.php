@@ -36,12 +36,13 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 		$this->jud_id = (int) (isset($params['jud_id'])) ? $params['jud_id'] : 0;
 		$this->cached = (int) (isset($params['cached'])) ? $params['cached'] : 0;
 		$this->pdf_generate = (int) (isset($params['pdf_generate'])) ? $params['pdf_generate'] : 0;
+		$this->integration = (int) (isset($params['integration'])) ? $params['integration'] : 0;
 		
     }
 
 	function get_excel_rows_data($params)
 	{
-		list($user_data,$month_data) = MISFunctions::user_data(array('month' => $params['month'], 'year' => $params['year'], 'user_id' => $params['user_id'], 'jud_id' => $params['jud_id'] ,'cached' => $this->cached ));		
+		list($user_data,$month_data) = MISFunctions::user_data(array('month' => $params['month'], 'year' => $params['year'], 'user_id' => $params['user_id'], 'jud_id' => $params['jud_id'] ,'cached' => $this->cached, 'integration' => $this->integration  ));		
 
 		$returnArr = [];
 		$start_row = $params['start_row'];
@@ -115,7 +116,7 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 						
 						if ($c == 1) {
 							if ((isset($case_details['other_details'])) && ($case_details['other_details'] != null)){
-								$returnArr[] = [$user_details['user_name'] ,$case_details['name'], AdminHelper::format_number($case_details['other_details']['monthly_total_hrs']), AdminHelper::format_number($case_details['other_details']['monthly_billable_hrs']) , AdminHelper::format_number($case_details['other_details']['monthly_non_billable_hrs']) , AdminHelper::format_number($case_details['other_details']['entry_case_array_drive']), AdminHelper::format_number($case_details['other_details']['freelancer_team_hrs']), AdminHelper::format_number($case_details['other_details']['entry_case_array_billable_kms']), AdminHelper::format_number($case_details['other_details']['entry_case_array_nonbillable_kms']), AdminHelper::format_number($case_details['other_details']['grand_monthly_total_hrs']) , AdminHelper::format_number($case_details['other_details']['case_total']) , AdminHelper::format_number($case_details['other_details']['user_sallery']) , ""];
+								$returnArr[] = [$user_details['user_name'] ,$case_details['name'], AdminHelper::format_number($case_details['other_details']['monthly_total_hrs']), AdminHelper::format_number($case_details['other_details']['monthly_billable_hrs']) , AdminHelper::format_number($case_details['other_details']['monthly_non_billable_hrs']) , AdminHelper::format_number($case_details['other_details']['entry_case_array_drive']), AdminHelper::format_number($case_details['other_details']['freelancer_team_hrs']), AdminHelper::format_number($case_details['other_details']['entry_case_array_billable_kms']), AdminHelper::format_number($case_details['other_details']['entry_case_array_nonbillable_kms']), AdminHelper::format_number($case_details['other_details']['grand_monthly_total_hrs'] + $case_details['other_details']['freelancer_team_hrs']) ,  AdminHelper::format_number($case_details['other_details']['case_total']) , AdminHelper::format_number($case_details['other_details']['user_sallery']) , ""];
 
 								$col_totals['L'] =  $case_details['other_details']['user_sallery'];
 								$col_totals['G'] = $case_details['other_details']['freelancer_team_hrs'];
@@ -155,7 +156,9 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 							$col_totals['F'] = ((!isset($col_totals['F'])) && (array_key_exists('F',$col_totals)))  ? $case_details['other_details']['entry_case_array_drive'] : ((float) $col_totals['F'] + $case_details['other_details']['entry_case_array_drive']);							
 							$col_totals['H'] = ((!isset($col_totals['H'])) && (array_key_exists('H',$col_totals)))  ? $case_details['other_details']['entry_case_array_billable_kms'] : ((float) $col_totals['H'] + $case_details['other_details']['entry_case_array_billable_kms']);
 							$col_totals['I'] = ((!isset($col_totals['I'])) && (array_key_exists('I',$col_totals)))  ? $case_details['other_details']['entry_case_array_nonbillable_kms'] : ((float) $col_totals['I'] + $case_details['other_details']['entry_case_array_nonbillable_kms']);
-							$col_totals['J'] = ((!isset($col_totals['J'])) && (array_key_exists('J',$col_totals)))  ? $case_details['other_details']['grand_monthly_total_hrs'] : ((float) $col_totals['J'] + $case_details['other_details']['grand_monthly_total_hrs']);
+							$col_totals['J'] = ((!isset($col_totals['J'])) && (array_key_exists('J',$col_totals)))  ? $case_details['other_details']['grand_monthly_total_hrs'] : ((float) $col_totals['J']  + $case_details['other_details']['grand_monthly_total_hrs']  );
+							$col_totals['J'] += ($c == 1)? $case_details['other_details']['freelancer_team_hrs'] : 0;
+							$col_totals['J'] +=  ( ($c == 1) && (isset($user_details['kug_hrs'])) && ($user_details['kug_hrs'] > 0))? $user_details['kug_hrs'] : 0;
 							$col_totals['K'] = ((!isset($col_totals['K'])) && (array_key_exists('K',$col_totals)))  ? $case_details['other_details']['case_total'] : ((float) $col_totals['K'] + $case_details['other_details']['case_total']);
 
 							

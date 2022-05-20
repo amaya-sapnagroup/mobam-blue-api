@@ -8,6 +8,7 @@ use App\Models\Holiday;
 use Validator;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
 
 class HolidaysController extends Controller
 {
@@ -247,5 +248,43 @@ class HolidaysController extends Controller
 		}
     }
 
+	public function duplicate_holidays(Request $request){
+		$dupli_ids = isset($request['dupli_ids']) ? array_map('intval', explode(',', $request['dupli_ids'])) : [];
+		if(count($dupli_ids) > 0){
+			$year = Carbon::now()->format('Y');
+			$year = (($year) + 1);
+			$Query = DB::table('bank_holiday as bh');
+			if(count($dupli_ids) > 0)	{
+				$Query->whereIn('bh.id',$dupli_ids);
+			}
+			$Query->orderBy('bh.id');
+			$holiday_data	= $Query->get();
+			if ((isset($holiday_data)) && (is_object($holiday_data)) && count($holiday_data) ){
+				for ($i=0; $i  < count($holiday_data); $i++){
+
+					$holiday = $holiday_data[$i]->holiday;
+					$date_e = explode('-', $holiday);
+					$new_date = $year."-".$date_e[1]."-".$date_e[2];
+					$new_date = Carbon::parse($new_date)->format('Y-m-d');
+
+					$Query = DB::table('bank_holiday as bh');
+					$Query->where('bh.holiday',$new_date);
+					$holiday_date	= $Query->get();
+					if(count($holiday_date) <= 0){
+						$fData_array = array();
+						$fData_array['event']=$holiday_data[$i]->event;
+						$fData_array['holiday']=$new_date;
+						$fData_array['half_day']=$holiday_data[$i]->half_day;
+						$fData_array['yearly']=$holiday_data[$i]->yearly;
+						$duplicated = Holiday::create($fData_array);
+					}
+				}
+			}
+			return response()->json(['message' => "duplicated"], 201);
+		}else{
+			return response()->json(['message' => 'Error:','errors' => 'Something went wrong! Please try again later.'], 409);
+		}
+
+	}
    
 }
