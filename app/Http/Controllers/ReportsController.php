@@ -172,7 +172,9 @@ class ReportsController extends Controller
 			$Query->join('judge_monthly_deta as m','m.judge','=','j.id');
 			$Query->select('j.id as judgeId', 'j.name as jud_name');
 			$Query->where("m.user_id",$case_id);
-			
+			if ($jugId > 0){
+				$Query->where('j.id','=',$jugId);
+			}
 			$Query->where("m.date_from","<=",$edDate);
 			$Query->orderBy("m.date_from","DESC");
 			$judge_data =  $Query->first();
