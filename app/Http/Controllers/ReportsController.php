@@ -117,11 +117,15 @@ class ReportsController extends Controller
 			$month = $month_split[0];
 			$year = $month_split[1];
 		}
+		$jugId = ((isset($request['jugId'])) && ($request['jugId'] > 0)) ? $request['jugId'] : 0;
+
 
 		$edDateStart = date("Y-m-d", mktime(0, 0, 0, $month, 1, $year));
 
 		$edDate = date("Y-m-d", mktime(0, 0, 0, $month, date("t", mktime(0, 0, 0, $month, 1, $year)), $year));
 		$Query = Stammdaten::query();
+		$Query->join('entries as e','stammdaten.id','=','e.case_id');
+		$Query->leftJoin('jugendamt as j','e.entry_judge','=','j.id');
 		$Query->leftJoin('users as a','stammdaten.social_worker_id','=','a.id');
 		$Query->leftJoin('users as b','stammdaten.co_worker_id','=','a.id');
 		$Query->leftJoin('users as c','stammdaten.co_worker_id2','=','a.id');
@@ -131,7 +135,9 @@ class ReportsController extends Controller
 		{
 			$Query->where('stammdaten.mod_check', '=', $request['mod_check']);
 		}
-		
+		if ($jugId > 0){
+			$Query->where('e.entry_judge','=',$jugId);
+		}
 		$Query->where('stammdaten.status',1);
 		$Query->where('stammdaten.old_status',1);
 		$total_data				=	$Query->get(DB::raw('count(stammdaten.id) as count_records'));
@@ -151,7 +157,7 @@ class ReportsController extends Controller
 		$Query->groupBy('stammdaten.id');     
 
 		$page					=	(is_numeric($request['Page']))? $request['Page'] : 1;
-		$Query->selectRaw('stammdaten.id, stammdaten.case_name,concat(a.first_name,\' \', a.last_name)  as user_name1,concat(b.first_name,\' \', b.last_name)  as user_name2, concat(c.first_name,\' \', c.last_name)  as user_name3');
+		$Query->selectRaw('stammdaten.id, stammdaten.case_name,concat(a.first_name,\' \', a.last_name)  as user_name1,concat(b.first_name,\' \', b.last_name)  as user_name2, concat(c.first_name,\' \', c.last_name)  as user_name3,j.name as jud_name');
 
 		$data_array									=	$Query->get();
 		$grid_data									=	array();
@@ -164,16 +170,18 @@ class ReportsController extends Controller
 			$data['jud_name'] = "";
 			$Query = DB::table('jugendamt as j');
 			$Query->join('judge_monthly_deta as m','m.judge','=','j.id');
-			$Query->select('j.id as judgeId', 'j.name');
+			$Query->select('j.id as judgeId', 'j.name as jud_name');
 			$Query->where("m.user_id",$case_id);
+			
 			$Query->where("m.date_from","<=",$edDate);
 			$Query->orderBy("m.date_from","DESC");
 			$judge_data =  $Query->first();
-			if((is_object($judge_data))){	
-                $data['jud_name'] = $judge_data->name;
+			if((is_object($judge_data)) && $judge_data->jud_name != ''){	
+                $data['jud_name'] = $judge_data->jud_name;
+			}else{
+				$data['jud_name'] = $data['jud_name'];
 			}
 
-			
 			$data['case_hours_m'] = "";
 			$Query = DB::table('entries as e');
 			$Query->where("e.case_id",$case_id);
