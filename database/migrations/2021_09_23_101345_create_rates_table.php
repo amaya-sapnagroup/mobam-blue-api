@@ -18,10 +18,11 @@ class CreateRatesTable extends Migration
             $table->integer('main_id')->index();
             $table->date('valid_from')->nullable();
             $table->string('rate_val');
-            $table->string('rate_val_alt');
+            $table->string('rate_val_alt')->nullable();
             $table->tinyInteger('rate_for')->comment('1:Judgement; 2:User; 3:kundens');
             $table->integer('modified_by');
             $table->integer('created_by');
+            $table->date('valid_till')->nullable();
             $table->timestamps();
         });
     }
