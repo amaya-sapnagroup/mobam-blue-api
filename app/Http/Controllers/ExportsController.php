@@ -39,7 +39,6 @@ class ExportsController extends Controller
 		{
 			$dropdown_data[$data->year]	=	$data->year;	
 		}
-		
 		return $dropdown_data;
     }
 

@@ -366,5 +366,17 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 
 	$router->options('/v1/holiday/data/duplicate_holidays','HolidaysController@duplicate_holidays');
 	$router->post('/v1/holiday/data/duplicate_holidays','HolidaysController@duplicate_holidays');
+
+	$router->options('/v1/reports/data/approvalPeriodlist', 'ReportsController@approvalPeriodlist');
+	$router->post('/v1/reports/data/approvalPeriodlist','ReportsController@approvalPeriodlist');
+
+	$router->options('/v1/reports/data/viewEmail/{GID}', 'ReportsController@viewEmail');
+	$router->get('/v1/reports/data/viewEmail/{GID}','ReportsController@viewEmail');
+
+	$router->options('/v1/reports/data/saveEmail', 'ReportsController@saveEmail');
+	$router->post('/v1/reports/data/saveEmail','ReportsController@saveEmail');
+
+	$router->options('/v1/reports/data/monthlyHourslist', 'ReportsController@monthlyHourslist');
+	$router->post('/v1/reports/data/monthlyHourslist','ReportsController@monthlyHourslist');
 	
 });
