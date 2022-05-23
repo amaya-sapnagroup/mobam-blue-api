@@ -110,8 +110,16 @@ class InvoiceFunctions
 
 		$edDate = date("Y-m-d", mktime(0, 0, 0, $params['month'], date("t", mktime(0, 0, 0, $params['month'], 1, $params['year'])), $params['year']));
 
-		if ($params['integration'] == 1){
-			
+		$old_integration_calc = true;
+
+		// for new invoices we will fetch values from youth office rates table
+		$live_dt =  env("APP_GO_LIVE_MONTH");
+		if ( ($params['integration'] == 1) && ($live_dt != '') && (  strtotime(date("Y-m-d")) >= strtotime($live_dt) ) ) {
+			$old_integration_calc = false;
+		}
+
+		if (($params['integration'] == 1) && ($old_integration_calc)){
+			 
 			$hourly_rate_value = 0;
 			$user_name = "";
 
@@ -143,7 +151,7 @@ class InvoiceFunctions
 			return array("user_name" =>$user_name, "rate" => (float) str_replace(",",".",$hourly_rate_value));
 
 		}else{
-			
+			 
 			// for normal mobam invoices the logic is different and it uses the jug ID and checks different tables
 
 			$fetch_alt_rate = 0;
@@ -161,7 +169,10 @@ class InvoiceFunctions
 
 			$Query = Db::table('rates');
 			$Query->where('main_id',$params['judge_id']);
-			$Query->where('rate_for',1); // 1 - Jugement, 3- is for integration
+			if ($params['integration'] == 1)
+				$Query->where('rate_for',3); // 1 - Jugement, 3- is for integration
+			else
+				$Query->where('rate_for',1); // 1 - Jugement, 3- is for integration
 			$Query->whereRaw(' (valid_from <= ?)',[$edDate]);
 			$Query->orderBy('valid_from','DESC');
 			$Query->select( (($fetch_alt_rate == 1) ? "rate_val_alt as rate_val" : "rate_val"));
