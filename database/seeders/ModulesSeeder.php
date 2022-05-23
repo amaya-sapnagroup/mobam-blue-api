@@ -258,7 +258,7 @@ class ModulesSeeder extends Seeder
 					],					
 					[ 
 						'name' => 'MIS Exports',
-						'webpath' => '',
+						'webpath' => '/exports',
 						'modulepath' => '',
 						'icon' => 'file-export',
 						'order' => 13,

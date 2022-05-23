@@ -16,6 +16,7 @@ class UpdateRatesTable extends Migration
         //
         Schema::table('rates', function ($table){
             $table->date('valid_till')->nullable();
+            $table->date('rate_val_alt')->nullable();
         });
     }
 
