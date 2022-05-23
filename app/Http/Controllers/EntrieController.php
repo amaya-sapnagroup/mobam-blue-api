@@ -204,13 +204,14 @@ class EntrieController extends Controller
 		
 	}
 
-	public function view($GID)
+	public function view(Request $request)
     {
+
 		$validfields_array		=	[
 										'GID' => 'required|numeric',
 									];
 		
-		$input['GID']			=	$GID;
+		$input['GID']			=	$request['GID'];
 	
 		$validator 				= 	Validator::make($input, $validfields_array);
         if($validator->fails())
@@ -218,22 +219,26 @@ class EntrieController extends Controller
             return response(['message' => 'Validation errors', 'errors' =>  $validator->errors(), 'status' => false], 422);
         }
 
+		$data 					= 	Entrie::query()->join('users','entries.user_id', '=', 'users.id')->where('entries.id', $input['GID'])->selectRaw('entries.*,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as super_user_label')->get();
 
-		$data 					= 	Entrie::find($input['GID']);
+		
 		$view_data				=	NULL;
 		if($data)
 		{
+			foreach($data as $k1=>$data1)
+  			{
 			foreach($this->Entrie_Edit_array as $grd_field=>$db_field)
 			{
-				$view_data[$grd_field]	=	$data[$db_field];
+				$view_data[$grd_field]	=	$data1[$db_field];
 				$view_data['entry_type_label'] = '';
-				if($data['entry_type'] == -1){
+				if($data1['entry_type'] == -1){
 					$view_data['entry_type_label'] = 'Sonstiges';
 				}
-			
+				$view_data['super_user_name'] = $data1['super_user_label'];
 			}
-			$view_data['createdBy'] = AdminHelper::owner_info($data->created_by_user);
-			$view_data['updatedBy'] = AdminHelper::owner_info($data->updated_by_user);
+		}
+			$view_data['createdBy'] = AdminHelper::owner_info($data1->created_by_user);
+			$view_data['updatedBy'] = AdminHelper::owner_info($data1->updated_by_user);
 			
 			return $view_data;
 		}

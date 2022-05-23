@@ -258,9 +258,9 @@ class JugendamtController extends Controller
 						if(!empty($mVal['valid_from_p'])){
 							$rateData_array = array();
 							$rateData_array['main_id']=$workOffice->id;
-							$rateData_array['valid_from']=$mVal['valid_from_p'];
-							$rateData_array['rate_val']=$mVal['rate_val'];
-							$rateData_array['rate_val_alt']=$mVal['rate_val_alt'];
+							$rateData_array['valid_from']= (isset($mVal['valid_from_p']))? $mVal['valid_from_p'] : '';
+							$rateData_array['rate_val']= (isset($mVal['rate_val']))? $mVal['rate_val'] : '';
+							$rateData_array['rate_val_alt']= (isset($mVal['rate_val_alt']))? $mVal['rate_val_alt'] : '';
 							$rateData_array['rate_for']=($request['mod_check'] == 0) ? 1 : 3;
 							$rateData_array['modified_by']=Auth::id();
 							$rateData_array['created_by']=Auth::id();
@@ -336,9 +336,9 @@ class JugendamtController extends Controller
 						if(!empty($mVal['valid_from_p'])){
 							$rateData_array = array();
 							$rateData_array['main_id']=$workOffice->id;
-							$rateData_array['valid_from']=$mVal['valid_from_p'];
-							$rateData_array['rate_val']=$mVal['rate_val'];
-							$rateData_array['rate_val_alt']=$mVal['rate_val_alt'];
+							$rateData_array['valid_from']= (isset($mVal['valid_from_p']))? $mVal['valid_from_p'] : '';
+							$rateData_array['rate_val']= (isset($mVal['rate_val']))? $mVal['rate_val'] : '';
+							$rateData_array['rate_val_alt']= (isset($mVal['rate_val_alt']))? $mVal['rate_val_alt'] : '';
 							$rateData_array['rate_for']=($request['mod_check'] == 0) ? 1 : 3;
 							$rateData_array['modified_by']=Auth::id();
 							$rateData_array['created_by']=Auth::id();

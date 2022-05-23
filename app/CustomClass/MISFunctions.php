@@ -632,10 +632,14 @@ class MISFunctions
 			$Query->where('k.user_id',$params['user_id']);
 			$Query->where('k.month_year',$params['month_id']);
 			$Query->select('k.hours');
-			$user_hours = $Query->first();
-			if ((is_object($user_hours)) && ($user_hours->hours) && ($user_hours->hours != '')){
-				return str_replace(",",".",$user_hours->hours);
+			$user_hours = $Query->get();
+			$total = 0;
+			if ( (is_object($user_hours)) && (count($user_hours)) ){
+				foreach ($user_hours as $user_hour){
+					$total += str_replace(",",".",$user_hour->hours);
+				}
 			}
+			return $total;
 		}		
 		return 0;
 	}
