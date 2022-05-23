@@ -159,16 +159,21 @@ class GeneratePdfFreelancer extends GeneratePdf
             
             $this->setStyle("black", "white", '', 9,'');
             $total = 0;
-            foreach ($params['entries']['entry_array'] as $key=>$entry_values){
+
+            if (isset($params['entries']['entry_array'])){
+                foreach ($params['entries']['entry_array'] as $key=>$entry_values){
                 
-                $this->Row(array($entry_values['date'], utf8_decode($entry_values['free_name']), $this->format_number($entry_values['hours']) , $this->format_number($entry_values['satz']) ." ".$this->euro_sign(), $this->format_number($entry_values['hours'] * $entry_values['satz'])." ".$this->euro_sign() ));
-                $total += $entry_values['hours'] * $entry_values['satz'];
+                    $this->Row(array($entry_values['date'], utf8_decode($entry_values['free_name']), $this->format_number($entry_values['hours']) , $this->format_number($entry_values['satz']) ." ".$this->euro_sign(), $this->format_number($entry_values['hours'] * $entry_values['satz'])." ".$this->euro_sign() ));
+                    $total += $entry_values['hours'] * $entry_values['satz'];
+                }
+                $this->SetTableBorder(true);
+                $this->setStyle("black", "white", '', 9,'B');
+                $this->SetAligns(array('L','C','C','C'));   
+                $this->SetWidths(array( (25+80),20,30,25));
+                $this->Row(array("Summe", $this->format_number($params['entries']['month_hours_total']) , "" , $this->format_number($total)." ".$this->euro_sign()));
+                
             }
-            $this->SetTableBorder(true);
-            $this->setStyle("black", "white", '', 9,'B');
-            $this->SetAligns(array('L','C','C','C'));   
-            $this->SetWidths(array( (25+80),20,30,25));
-            $this->Row(array("Summe", $this->format_number($params['entries']['month_hours_total']) , "" , $this->format_number($total)." ".$this->euro_sign()));
+            
 
         }
    }
