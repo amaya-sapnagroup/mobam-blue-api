@@ -23,13 +23,23 @@ class InvoiceFreelancerFunctions
 
 	static function get_case_km_charge($params)
 	{
-		// the case km charge is used for freelancers.
-		if ($params['case_km_charge'] == 1)
-		{
-			return 0.25;
+		// for new invoices the km rate charge will be picked from youth office from “KM-Satz freie Mitarbeiter” and not from case module
+		$live_dt =  env("APP_GO_LIVE_MONTH");
+		if ( ($live_dt != '') && (  strtotime(date("Y-m-d")) >= strtotime($live_dt) ) ) {
+			return self::get_youthoffice_km_charge($params);
 		}else{
-			return 0.35;
+			return 0.7;
+			// the case km charge is used for freelancers.
+			if ($params['case_km_charge'] == 1)
+			{
+				return 0.25;
+			}else{
+				return 0.35;
+			}
 		}
+
+
+		
 		
 		
 	}
@@ -176,7 +186,7 @@ class InvoiceFreelancerFunctions
 		}else if ($user_id > 0){
 			$Query->where('e.user_id',$user_id);
 		}	
-		$Query->select('s.id as case_id', 's.case_name','s.case_ref_id','s.postcode','s.variable_id','s.mab_text','s.start_date','s.invoice_show_start_date','s.km_charge as case_km_charge',DB::raw(" concat(a.first_name,' ', a.last_name)  as freelancer_name"),'a.address as freelancer_address','a.postcode as freelancer_postcode','a.town as freelancer_town','e.user_id as freelancer_id','j.id as judge_id' );	
+		$Query->select('s.id as case_id', 's.case_name','s.case_ref_id','s.postcode','s.variable_id','s.mab_text','s.start_date','s.invoice_show_start_date','s.km_charge as case_km_charge',DB::raw(" concat(a.first_name,' ', a.last_name)  as freelancer_name"),'a.address as freelancer_address','a.postcode as freelancer_postcode','a.town as freelancer_town','e.user_id as freelancer_id','j.id as judge_id', 'j.km_judge as jugendamt_km_judge' );	
 		$Query->groupBy('s.id');
 		$Query->orderBy('a.id','asc');
 		$Query->orderBy('s.case_ref_id','asc');
@@ -217,7 +227,7 @@ class InvoiceFreelancerFunctions
 
 				$return_data['case_data'][$i]->show_in_km_entry =  self::show_in_km_entry(array( 'month_id' => $month_id,   "integration" => $integration,"month" => $month, "year" => $year  ));
 
-				$return_data['case_data'][$i]->case_km_charge = self::get_case_km_charge(array( 'case_km_charge' => $case_data[$i]->case_km_charge  ));
+				$return_data['case_data'][$i]->case_km_charge = self::get_case_km_charge(array( 'case_km_charge' => $case_data[$i]->case_km_charge, 'integration' =>$integration,"month" => $month, "year" => $year, 'freelancer' => 1,  'jugendamt_id' =>  $case_data[$i]->judge_id, 'jugendamt_km_judge' => $case_data[$i]->jugendamt_km_judge ));
 
 				$return_data['case_data'][$i]->handgeld = self::get_handgeld_value(array('case_id' => $case_data[$i]->case_id, 'month_id' => $month_id));
 

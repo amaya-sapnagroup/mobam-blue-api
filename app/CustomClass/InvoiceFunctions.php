@@ -110,8 +110,16 @@ class InvoiceFunctions
 
 		$edDate = date("Y-m-d", mktime(0, 0, 0, $params['month'], date("t", mktime(0, 0, 0, $params['month'], 1, $params['year'])), $params['year']));
 
-		if ($params['integration'] == 1){
-			
+		$old_integration_calc = true;
+
+		// for new invoices we will fetch values from youth office rates table
+		$live_dt =  env("APP_GO_LIVE_MONTH");
+		if ( ($params['integration'] == 1) && ($live_dt != '') && (  strtotime(date("Y-m-d")) >= strtotime($live_dt) ) ) {
+			$old_integration_calc = false;
+		}
+
+		if (($params['integration'] == 1) && ($old_integration_calc)){
+			 
 			$hourly_rate_value = 0;
 			$user_name = "";
 
@@ -143,7 +151,7 @@ class InvoiceFunctions
 			return array("user_name" =>$user_name, "rate" => (float) str_replace(",",".",$hourly_rate_value));
 
 		}else{
-			
+			 
 			// for normal mobam invoices the logic is different and it uses the jug ID and checks different tables
 
 			$fetch_alt_rate = 0;
@@ -161,7 +169,10 @@ class InvoiceFunctions
 
 			$Query = Db::table('rates');
 			$Query->where('main_id',$params['judge_id']);
-			$Query->where('rate_for',1); // 1 - Jugement, 3- is for integration
+			if ($params['integration'] == 1)
+				$Query->where('rate_for',3); // 1 - Jugement, 3- is for integration
+			else
+				$Query->where('rate_for',1); // 1 - Jugement, 3- is for integration
 			$Query->whereRaw(' (valid_from <= ?)',[$edDate]);
 			$Query->orderBy('valid_from','DESC');
 			$Query->select( (($fetch_alt_rate == 1) ? "rate_val_alt as rate_val" : "rate_val"));
@@ -907,8 +918,16 @@ class InvoiceFunctions
 
 		$edDate = date("Y-m-d", mktime(0, 0, 0, $params['month'], date("t", mktime(0, 0, 0, $params['month'], 1, $params['year'])), $params['year']));
 
+		$integration_old_calc = true;
+
+		// for new invoices the km rate charge will be picked from youth office from “KM-Satz freie Mitarbeiter” and not from case module
+		$live_dt =  env("APP_GO_LIVE_MONTH");
+		if ( ($integration == 1) && ($live_dt != '') && (  strtotime(date("Y-m-d")) >= strtotime($live_dt) ) ) {
+			$integration_old_calc = false;
+		}
+
 		$km_charge = 0;
-		if ($integration == 1){
+		if (($integration == 1) && ($integration_old_calc)){
 			// Lets first get the km charge saved for a given case + month
 			$Query = DB::table('monthly_case_km')->where('case_id',$params['case_id'])->where('month_id',$params['month_id']);
 			$Query->select('km_charge');
@@ -925,7 +944,7 @@ class InvoiceFunctions
 			
 		}else{
 			$Query = Db::table('rates_km');
-			$Query->where('main_id',$params['jugendamt_id']);			
+			$Query->where('main_id',$params['jugendamt_id']);	
 			$Query->where('rate_for',1); // 1 - Jugement
 			$Query->whereRaw(' (valid_from <= ?)',[$edDate]);
 			$Query->orderBy('valid_from','DESC');
@@ -1187,15 +1206,22 @@ class InvoiceFunctions
 	static function betreuer_name($params)
 	{
 		$betreuer_name = '';
-		if ($params['integration'] == 1)
-		{
-			if ( ( (isset($params['betreuer'])) && ($params['betreuer'] != '') ) || ($params['hourly_rate_username'] != ''))
-			{
-				$betreuer_name = ($params['hourly_rate_username'] != '') ? utf8_decode($params['hourly_rate_username']) :  utf8_decode($params['betreuer']);
-			}
+		// for new invoices we will fetch values from youth office rates table
+		$live_dt =  env("APP_GO_LIVE_MONTH");
+		if (  ($live_dt != '') && (  strtotime(date("Y-m-d")) >= strtotime($live_dt) ) ) {
+			$betreuer_name = $params['betreuer_from_entries'];
 		}else{
-			if (isset($params['betreuer_from_entries'])) $betreuer_name = $params['betreuer_from_entries'];
+			if ($params['integration'] == 1)
+			{
+				if ( ( (isset($params['betreuer'])) && ($params['betreuer'] != '') ) || ($params['hourly_rate_username'] != ''))
+				{
+					$betreuer_name = ($params['hourly_rate_username'] != '') ? utf8_decode($params['hourly_rate_username']) :  utf8_decode($params['betreuer']);
+				}
+			}else{
+				if (isset($params['betreuer_from_entries'])) $betreuer_name = $params['betreuer_from_entries'];
+			}
 		}
+		
 		return $betreuer_name;
 
 	}

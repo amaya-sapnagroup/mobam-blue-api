@@ -41,7 +41,7 @@ class ModulesSeeder extends Seeder
 					  'webpath' => '/settings/variables/List',
 					  'modulepath' => '/settings/variables',
 					  'icon' => 'clipboard-list',
-					  'order' => 26,
+					  'order' => 81,
 					  'parent_module_id' => 15,
 					  'apipath' => 'variable/data/list',
 					  'status'=> 1
@@ -51,7 +51,7 @@ class ModulesSeeder extends Seeder
 					  'webpath' => '/settings/jugendamt/List',
 					  'modulepath' => '/settings/jugendamt',
 					  'icon' => 'store',
-					  'order' => 27,
+					  'order' => 82,
 					  'parent_module_id' => 15,
 					  'apipath' => 'jugendamt/data/list',
 					  'status'=> 1
@@ -71,7 +71,7 @@ class ModulesSeeder extends Seeder
 						'webpath' => '/personal/Users/List',
 						'modulepath' => '/personal/Users',
 						'icon' => 'users',
-						'order' => 14,
+						'order' => 51,
 						'parent_module_id' => 7,
 						'apipath' => 'user/data/list',
 						'status'=> 1
@@ -81,7 +81,7 @@ class ModulesSeeder extends Seeder
 						'webpath' => '/personal',
 						'modulepath' => '/personal_module',
 						'icon' => 'user-shield',
-						'order' => 13,
+						'order' => 50,
 						'parent_module_id' => 0,
 						'apipath' => '',
 						'status'=> 1
@@ -91,7 +91,7 @@ class ModulesSeeder extends Seeder
 						'webpath' => '/personal/bankHolidays/List',
 						'modulepath' => '/personal/bankHolidays',
 						'icon' => 'mug-hot',
-						'order' => 20,
+						'order' => 57,
 						'parent_module_id' => 7,
 						'apipath' => 'holiday/data/list',
 						'status'=> 1
@@ -101,7 +101,7 @@ class ModulesSeeder extends Seeder
 						'webpath' => '/personal/userLeavesCalendar/List',
 						'modulepath' => '/personal/userLeavesCalendar/List',
 						'icon' => 'calendar-check',
-						'order' => 15,
+						'order' => 52,
 						'parent_module_id' => 7,
 						'apipath' => 'holiday/data/holEventList',
 						'status'=> 1
@@ -111,7 +111,7 @@ class ModulesSeeder extends Seeder
 						'webpath' => '/personal/employeeLeaveRequest/List',
 						'modulepath' => '/personal/employeeLeaveRequest',
 						'icon' => 'calendar',
-						'order' => 16,
+						'order' => 53,
 						'parent_module_id' => 7,
 						'apipath' => 'festemitarbeiterurlaub/data/list',
 						'status'=> 1
@@ -121,7 +121,7 @@ class ModulesSeeder extends Seeder
 						'webpath' => '/personal/freelancerLeaveRequest/List',
 						'modulepath' => '/personal/freelancerLeaveRequest',
 						'icon' => 'calendar-alt',
-						'order' => 17,
+						'order' => 54,
 						'parent_module_id' => 7,
 						'apipath' => 'festemitarbeiterurlaub/data/list?fester=1',
 						'status'=> 1
@@ -131,7 +131,7 @@ class ModulesSeeder extends Seeder
 						'webpath' => '/personal/sickLeaveRequest/List',
 						'modulepath' => '/personal/sickLeaveRequest',
 						'icon' => 'calendar-plus',
-						'order' => 18,
+						'order' => 55,
 						'parent_module_id' => 7,
 						'apipath' => 'sickday/data/list',
 						'status'=> 1
@@ -141,7 +141,7 @@ class ModulesSeeder extends Seeder
 						'webpath' => '/personal/userLeaveReport/HolidayList',
 						'modulepath' => '/personal/userLeaveReport/HolidayList',
 						'icon' => 'table',
-						'order' => 19,
+						'order' => 56,
 						'parent_module_id' => 7,
 						'apipath' => 'user/data/userDropDownList',
 						'status'=> 1
@@ -161,7 +161,7 @@ class ModulesSeeder extends Seeder
 						'webpath' => '/settings',
 						'modulepath' => '/settings_module',
 						'icon' => 'cog',
-						'order' => 25,
+						'order' => 80,
 						'parent_module_id' => 0,
 						'apipath' => '',
 						'status'=> 1
@@ -171,7 +171,7 @@ class ModulesSeeder extends Seeder
 						'webpath' => '/settings/UserRole/List',
 						'modulepath' => '/settings/UserRole',
 						'icon' => 'user-cog',
-						'order' => 28,
+						'order' => 83,
 						'parent_module_id' => 15,
 						'apipath' => 'userroles/data/list',
 						'status'=> 1
@@ -191,7 +191,7 @@ class ModulesSeeder extends Seeder
 						'webpath' => '/Normal/invoices/generate',
 						'modulepath' => '/Normal/invoices/generate',
 						'icon' => 'money-bill-alt',
-						'order' => 10,
+						'order' => 18,
 						'parent_module_id' => 27,
 						'apipath' => '',
 						'status'=> 1
@@ -211,7 +211,7 @@ class ModulesSeeder extends Seeder
 						'webpath' => '/Normal/exports/AgendaExport',
 						'modulepath' => '/Normal/exports/AgendaExport',
 						'icon' => 'file-excel',
-						'order' => 11,
+						'order' => 19,
 						'parent_module_id' => 27,
 						'apipath' => '',
 						'status'=> 1
@@ -221,7 +221,7 @@ class ModulesSeeder extends Seeder
 						'webpath' => '/Normal/cases/List',
 						'modulepath' => '/cases',
 						'icon' => 'university',
-						'order' => 8,
+						'order' => 16,
 						'parent_module_id' => 27,
 						'apipath' => 'stammdaten/data/list',
 						'status'=> 1
@@ -231,7 +231,7 @@ class ModulesSeeder extends Seeder
 						'webpath' => '/Normal/contactPartner/List',
 						'modulepath' => '/contactPartner',
 						'icon' => 'handshake',
-						'order' => 9,
+						'order' => 17,
 						'parent_module_id' => 27,
 						'apipath' => 'contactPartner/data/list',
 						'status'=> 1
@@ -241,7 +241,7 @@ class ModulesSeeder extends Seeder
 						'webpath' => '/Normal/exports/BankingExport',
 						'modulepath' => '/Normal/exports/BankingExport',
 						'icon' => 'file-export',
-						'order' => 12,
+						'order' => 20,
 						'parent_module_id' => 27,
 						'apipath' => '',
 						'status'=> 1
@@ -251,17 +251,17 @@ class ModulesSeeder extends Seeder
 						'webpath' => '/cases/Document_Upload',
 						'modulepath' => '/Document_Upload',
 						'icon' => 'upload',
-						'order' => 21,
+						'order' => 58,
 						'parent_module_id' => 0,
 						'apipath' => 'file_uploads/data/uploadList',
 						'status'=> 1
 					],					
 					[ 
 						'name' => 'MIS Exports',
-						'webpath' => '',
-						'modulepath' => '',
+						'webpath' => '/exports',
+						'modulepath' => '/exports_module',
 						'icon' => 'file-export',
-						'order' => 13,
+						'order' => 21,
 						'parent_module_id' => 27,
 						'apipath' => '',
 						'status'=> 1
@@ -271,7 +271,7 @@ class ModulesSeeder extends Seeder
 						'webpath' => '/kug/List',
 						'modulepath' => '/kug',
 						'icon' => 'hourglass',
-						'order' => 23,
+						'order' => 59,
 						'parent_module_id' => 0,
 						'apipath' => 'kug/data/list',
 						'status'=> 1
@@ -281,7 +281,7 @@ class ModulesSeeder extends Seeder
 						'webpath' => 'Normal/',
 						'modulepath'=>'/Normal_module',
 						'icon' => 'star',
-						'order' => 7,
+						'order' => 15,
 						'parent_module_id' => 0,
 						'apipath' => '',
 						'status'=> 1
@@ -301,7 +301,27 @@ class ModulesSeeder extends Seeder
 						'webpath' => '/exports/misStatisticsReport',
 						'modulepath' => '/misStatisticsReport',
 						'icon' => 'file-export',
-						'order' => 1,
+						'order' => 22,
+						'parent_module_id' => 25,
+						'apipath' => '',
+						'status'=> 1
+					],
+					[ 
+						'name' => 'Bewilligungszeitraum',
+						'webpath' => '/Normal/exports/ApprovalPeriodReport',
+						'modulepath' => '/ApprovalPeriodReport',
+						'icon' => 'file-export',
+						'order' => 23,
+						'parent_module_id' => 25,
+						'apipath' => '',
+						'status'=> 1
+					],
+					[ 
+						'name' => 'Bewilligte Kontingente',
+						'webpath' => '/Normal/exports/MonthlyHoursReport',
+						'modulepath' => '/MonthlyHoursReport',
+						'icon' => 'file-export',
+						'order' => 24,
 						'parent_module_id' => 25,
 						'apipath' => '',
 						'status'=> 1

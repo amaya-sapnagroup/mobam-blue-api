@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class UpdateRatesTable extends Migration
+class CreateSettingsTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,9 +13,12 @@ class UpdateRatesTable extends Migration
      */
     public function up()
     {
-        //
-        Schema::table('rates', function ($table){
-            $table->date('valid_till')->nullable();
+        Schema::create('settings', function (Blueprint $table) {
+            $table->id();
+            $table->string('value');
+            $table->string('var_type');
+            $table->bigInteger('updated_by');
+            $table->timestamps();
         });
     }
 
@@ -26,6 +29,6 @@ class UpdateRatesTable extends Migration
      */
     public function down()
     {
-        //
+        Schema::dropIfExists('settings');
     }
 }

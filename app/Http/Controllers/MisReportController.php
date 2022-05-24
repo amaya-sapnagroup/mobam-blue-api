@@ -206,13 +206,16 @@ class MisReportController extends Controller
 			$return_data['freelancerUserDrpOptions'] = self::users($request,1);
 			$return_data['officeDrpOptions'] = self::youth_office($request,2);
 			$return_data['freelancerOfficeDrpOptions'] = self::youth_office($request,1);
-
+			return $return_data;
 		}else if ($request->dropdown_updates == 1){
 			$return_data['monthDrpOptions'] = $this->year_drop_list(array('integration' => $request->integration , 'year' => $year, 'dropdown_updates' => $request->dropdown_updates, 'fester' => 2  ));			
+			return $return_data;
 		}else if ($request->dropdown_updates == 2){
 			$return_data['userDrpOptions'] =  self::users($request,2);
+			return $return_data;
 		}else if ($request->dropdown_updates == 3){			
 			$return_data['officeDrpOptions'] = self::youth_office($request,2);
+			return $return_data;
 		}else if ($request->dropdown_updates == 4){			
 			$return_data['freelancerMonthDrpOptions'] = $this->year_drop_list(array('integration' => $request->integration , 'year' => $freelancer_year, 'dropdown_updates' => $request->dropdown_updates, 'fester' => 1  ));	
 			$months = [];
@@ -224,16 +227,16 @@ class MisReportController extends Controller
 			}
 			$return_data['freelancerUserDrpOptions'] = self::users($request,1);
 			$return_data['freelancerOfficeDrpOptions'] = self::youth_office($request,1);
+			return $return_data;
 		}else if ($request->dropdown_updates == 5){		
 			$return_data['freelancerUserDrpOptions'] = self::users($request,1);
 			$return_data['freelancerOfficeDrpOptions'] = self::youth_office($request,1);
+			return $return_data;
 		}else if ($request->dropdown_updates == 6){		
 			$return_data['freelancerOfficeDrpOptions'] = self::youth_office($request,1);
+			return $return_data;
 		}
 		
-		if ($this->log_sqls) Log::info((DB::getQueryLog()));
-
-		return $return_data;
 	}
 
 	

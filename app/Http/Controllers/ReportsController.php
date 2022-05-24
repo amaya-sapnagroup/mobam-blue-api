@@ -1,0 +1,319 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
+use App\Models\Stammdaten;
+use App\Models\Settings;
+use App\Helpers\AdminHelper;
+use Validator;
+use Carbon\Carbon;
+
+
+class ReportsController extends Controller
+{
+	private $GridField_array	=	array('GID'=>'id', 'cName'=>'case_name', 'cStartDate'=>'approval_until_date');
+	private $GridTitle_array	=	array('GID'=>'id','cName'=>'Case name', 'cStartDate'=>'approval_until_date');
+
+	private $MonthHoursGridField_array	=	array('GID'=>'id', 'jud_name'=>'jud_name', 'case_name'=>'case_name','studen'=>'studen','case_studen'=>'case_studen','case_hours'=>'case_hours','case_hours_m'=>'case_hours_m','user_name1'=>'user_name1','user_name2'=>'user_name2','user_name3'=>'user_name3','more_hrs'=>'more_hrs');
+	private $MonthHoursGridTitle_array	=	array('GID'=>'id','jud_name'=>'Jugendamt','case_name'=>'Fall','studen'=>'Bewilligte Stunden','case_studen'=>'Fall Studen','case_hours'=>'Abgerechnete Stunden','case_hours_m'=>'Abgerechnete Stunden Gesamt','user_name1'=>'Betreuer 1','user_name2'=>'Betreuer 2','user_name3'=>'Betreuer 3','more_hrs'=>'Mehrstunden');
+
+
+	public function approvalPeriodlist(Request $request)
+	{
+		$Query				=	Stammdaten::query()->where('stammdaten.status',1)->where('stammdaten.old_status',1);
+		
+		$total_data				=	$Query->get(DB::raw('count(stammdaten.id) as count_records'));
+		$Query->groupBy('stammdaten.id');
+		$request['Order']		=	(isset($request['Order']) && $request['Order']=='DESC')?'DESC':'ASC';
+		$request['OrderBy']		=	'stammdaten.case_name';
+		if(isset($request['OrderBy']))
+		{
+			$Query->orderBy($request['OrderBy'], $request['Order']);
+		}
+		else
+		{
+		    $Query->orderBy('stammdaten.case_name', 'asc');
+		}
+		
+		$page					=	(is_numeric($request['Page']))? $request['Page'] : 1;
+		$Query->selectRaw('stammdaten.*,IFNULL(DATE_FORMAT(stammdaten.approval_until_date,"%d.%m.%Y"),\'00.00.0000\') AS approval_until_date');
+		$data_array									=	$Query->get();
+		$grid_data									=	array();
+		$grid										=	array();
+		$row_count									=	0;
+
+		foreach($data_array as $k1=>$data)
+		{
+			foreach($this->GridField_array as $grd_field=>$db_field)
+			{
+				
+				$grid_data[$row_count][$grd_field]	=	$data[$db_field];
+			}		
+			$row_count++;
+		}
+		
+		$grid['title']			=	$this->GridTitle_array;
+		$grid['data']			=	$grid_data;
+		$grid['total_records']	=	$total_data[0]['count_records'];
+		
+		return $grid;
+		
+	}
+
+	public function viewEmail($GID)
+	{
+		$validfields_array		=	[
+										'GID' => 'required|numeric',
+									];
+		
+		$input['GID']			=	$GID;
+	
+		$validator 				= 	Validator::make($input, $validfields_array);
+        if($validator->fails())
+		{
+            return response(['message' => 'Validation errors', 'errors' =>  $validator->errors(), 'status' => false], 422);
+        }
+
+
+		$data 					= 	Settings::find($input['GID']);
+		$view_data				=	NULL;
+		if($data){
+			$view_data['email']	=	$data['value'];
+			$view_data['GID']	=	$data['id'];
+			$view_data['createdBy'] = AdminHelper::owner_info($data->created_by_user);
+			$view_data['updatedBy'] = AdminHelper::owner_info($data->updated_by_user);
+			return $view_data;
+		}
+		else{
+			return response()->json(['message' => 'Invalid request'], 404);
+		}
+	}
+
+	public function saveEmail(Request $request){
+		$input 					= 	$request->all();
+		$validfields_array		=	[
+			'email' => 'required|string|max:255'
+		];
+
+		$validator 				= 	Validator::make($input, $validfields_array);
+		if($validator->fails())
+		{
+			return response(['message' => 'Please enter required fields', 'errors' =>  $validator->errors(), 'status' => false], 422);
+		}else{
+			$settings 				= 	Settings::find($input['GID']);
+			$settings->value 	=	$input['email'];
+			$settings->save();
+			return response()->json(['GID' => $settings->id, 'message' => 'updated', 'smessage' => __('general_messages.SuccesMessage')], 201);
+		}
+	}
+
+	public function monthlyHourslist(Request $request)
+	{
+		if (isset($request['month_year'])){
+			$month_split = explode("-",$request->month_year);
+			$month_year =  $request->month_year;
+			$month = $month_split[0];
+			$year = $month_split[1];
+		}
+		$jugId = ((isset($request['jugId'])) && ($request['jugId'] > 0)) ? $request['jugId'] : 0;
+
+
+		$edDateStart = date("Y-m-d", mktime(0, 0, 0, $month, 1, $year));
+
+		$edDate = date("Y-m-d", mktime(0, 0, 0, $month, date("t", mktime(0, 0, 0, $month, 1, $year)), $year));
+		$Query = Stammdaten::query();
+		//$Query->join('entries as e','stammdaten.id','=','e.case_id');
+		$Query->leftJoin('entries as e', function($join) use ($month_year)
+        {
+            $join->on('stammdaten.id', '=', 'e.case_id')->where('e.month_year',$month_year);
+        });
+		$Query->leftJoin('jugendamt as j','e.entry_judge','=','j.id');
+		$Query->leftJoin('users as a','stammdaten.social_worker_id','=','a.id');
+		$Query->leftJoin('users as b','stammdaten.co_worker_id','=','a.id');
+		$Query->leftJoin('users as c','stammdaten.co_worker_id2','=','a.id');
+		$request['mod_check']	=	trim($request['mod_check']);
+		if($request['mod_check'])
+		{
+			$Query->where('stammdaten.mod_check', '=', $request['mod_check']);
+		}
+		if ($jugId > 0){
+			$Query->where('e.entry_judge','=',$jugId);
+		}
+		$Query->where('stammdaten.status',1);
+		$Query->where('stammdaten.old_status',1);
+		$total_data				=	$Query->get(DB::raw('count(stammdaten.id) as count_records'));
+		
+		
+		$request['Order']		=	(isset($request['Order']) && $request['Order']=='DESC')?'DESC':'ASC';
+		$request['OrderBy']		=	'stammdaten.case_name';
+		if(isset($request['OrderBy']))
+		{
+			$Query->orderBy($request['OrderBy'], $request['Order']);
+		}
+		else
+		{
+		    $Query->orderBy('stammdaten.case_name', 'asc');
+		}
+		
+		$Query->groupBy('stammdaten.id');     
+
+		$page					=	(is_numeric($request['Page']))? $request['Page'] : 1;
+		$Query->selectRaw('stammdaten.id, stammdaten.case_name,concat(a.first_name,\' \', a.last_name)  as user_name1,concat(b.first_name,\' \', b.last_name)  as user_name2, concat(c.first_name,\' \', c.last_name)  as user_name3,j.name as jud_name,stammdaten.jugendamt_id');
+
+		$data_array									=	$Query->get();
+		$grid_data									=	array();
+		$grid										=	array();
+		$row_count									=	0;
+
+		foreach($data_array as $k1=>$data)
+		{
+			$case_id = $data['id'];
+			$data['jud_name'] = "";
+			$Query = DB::table('jugendamt as j');
+			$Query->join('judge_monthly_deta as m','m.judge','=','j.id');
+			$Query->select('j.id as judgeId', 'j.name as jud_name');
+			$Query->where("m.user_id",$case_id);
+			$Query->where("m.date_from","<=",$edDate);
+			$Query->orderBy("m.date_from","DESC");
+			$judge_data =  $Query->first();
+			if((is_object($judge_data)) && $judge_data->jud_name != ''){	
+                $data['jud_name'] = $judge_data->jud_name;
+			}else if($data['jud_name'] != ''){
+				$data['jud_name'] = $data['jud_name'];
+			}else{
+				$data['jud_name'] = $data['jugendamt_id'];
+			}
+
+			$data['case_hours_m'] = "";
+			$Query = DB::table('entries as e');
+			$Query->where("e.case_id",$case_id);
+			$Query->selectRaw('REPLACE(e.hours, \',\',\'.\') as case_hours,REPLACE (e.total_hours_1, \',\',\'.\') as case_hours_total');
+			$entries_data =  $Query->get();
+			$month_hours = 0;
+			if ($entries_data && (count($entries_data) > 0) ){
+				foreach ($entries_data as $k=>$val){
+					if($val->case_hours){
+						$case_hours = (float) $val->case_hours;
+						$month_hours += $case_hours;
+					}else{
+						$case_hours_total = $val->case_hours_total;
+						$case_hours_total = (float) str_replace(".15", ".25", $val->case_hours_total);
+						$case_hours_total = (float) str_replace(".30", ".50", $val->case_hours_total);
+						$case_hours_total = (float) str_replace(".45", ".75", $val->case_hours_total);
+						$month_hours += $case_hours_total;
+					}
+				}
+				$data['case_hours_m'] = number_format((float) $month_hours, 2, ',', '.');
+			}
+
+			$data['case_hours'] = "";
+			$Query = DB::table('entries as e');
+			$Query->where("e.case_id",$case_id);
+			$Query->where("e.month_year",$month_year);
+			$Query->selectRaw('REPLACE (e.hours, \',\',\'.\') as case_hours,REPLACE (e.total_hours_1, \',\',\'.\') as case_hours_total');
+			$entries_data =  $Query->get();
+			$month_hours = 0;
+			if ($entries_data && (count($entries_data) > 0) ){
+				foreach ($entries_data as $k=>$val){
+					if($val->case_hours){
+						$month_hours += (float) $val->case_hours;
+					}else{
+						$case_hours_total = $val->case_hours_total;
+						$case_hours_total = (float) str_replace(".15", ".25", $val->case_hours_total);
+						$case_hours_total = (float) str_replace(".30", ".50", $val->case_hours_total);
+						$case_hours_total = (float) str_replace(".45", ".75", $val->case_hours_total);
+						$month_hours += $case_hours_total;
+					}
+				}
+				//$data['case_hours'] = number_format((float) $month_hours, 2, ',', '.');
+				$data['case_hours'] = $month_hours;
+			}
+
+			$data['studen'] = "";
+			$data['case_studen'] = "";
+			$data['more_hrs'] = "";
+			$Query = DB::table('case_monthly_deta as cm');
+			$Query->where("cm.user_id",$case_id);
+			$Query->selectRaw('REPLACE(cm.month_hours_user, \',\',\'.\') as month_hours_user,cm.case_studen,cm.date_from,cm.date_till');
+			$Query->where(function ($query) use($edDateStart, $edDate){
+				$query->whereRaw("$edDateStart between cm.date_from and cm.date_till")->orWhere('cm.date_from', '<=', $edDate)->whereNull('cm.date_till');
+			});
+			$Query->orderBy("cm.date_from","DESC");
+			$case_data =  $Query->first();
+			if((is_object($case_data))){	
+                $data['studen'] = $case_data->month_hours_user;
+                $data['case_studen'] = $case_data->case_studen;
+				$date_from = (isset($case_data->date_from) && $case_data->date_from != '') ? $case_data->date_from : $edDateStart;
+
+				if(isset($case_data->date_till) && $case_data->date_till != ''){
+					$date_till_arr = explode("-",$case_data->date_till);
+					$date_till = $date_till_arr[0]."-".$date_till_arr[1]."-31";
+
+				}else{
+					$date_till = Carbon::now()->format('Y-m')."-31";
+				}
+				if($data['case_studen'] == "Gesamtstunden"){
+					$Query = DB::table('entries as e');
+					$Query->where("e.case_id",$case_id);
+					$Query->where("e.date",'>=',$date_from);
+					$Query->where("e.date",'<=',$date_till);
+					$Query->selectRaw('REPLACE (e.hours, \',\',\'.\') as case_hours,REPLACE (e.total_hours_1, \',\',\'.\') as case_hours_total');
+					$entries_data =  $Query->get();
+					$month_hours = 0;
+					if ($entries_data && (count($entries_data) > 0) ){
+						foreach ($entries_data as $k=>$val){
+							if($val->case_hours){
+								$month_hours += $val->case_hours;
+							}else{
+								$case_hours_total = $val->case_hours_total;
+								$case_hours_total = (float) str_replace(".15", ".25", $case_hours_total);
+								$case_hours_total = (float) str_replace(".30", ".50", $case_hours_total);
+								$case_hours_total = (float) str_replace(".45", ".75", $case_hours_total);
+								$month_hours += $case_hours_total;
+							}
+						}
+						$data['hours'] = $month_hours;
+						/*if($case_id == '2812'){
+							var_dump($date_from."****".$date_till."-----".$data['hours']);
+						}*/
+					}
+				}
+				$total_hrs  =  $data['studen'];
+				$inv_hrs = $data['case_hours'];
+                $more_hrs 	= 0;
+				switch($data['case_studen'])
+				{
+					case 'Monatsstunden':
+						$more_hrs = (float) $total_hrs - (float) $inv_hrs;
+					break;
+					case 'Wochenstunden':
+						$more_hrs = (((float) $total_hrs*(4.3)) - (float) $inv_hrs);
+					break;
+					case 'Gesamtstunden':
+						
+						$more_hrs = (float) $total_hrs - (float) $data['hours'];
+					break;				
+				}
+				$data['more_hrs'] = number_format($more_hrs, 2, ',', '.');
+			}
+			$data['case_hours'] = number_format((float) $data['case_hours'], 2, ',', '.');
+			foreach($this->MonthHoursGridField_array as $grd_field=>$db_field)
+			{
+				
+				$grid_data[$row_count][$grd_field]	=	$data[$db_field];
+			}		
+			$row_count++;
+		}
+		
+		$grid['title']			=	$this->MonthHoursGridTitle_array;
+		$grid['data']			=	$grid_data;
+		$grid['total_records']	=	$total_data[0]['count_records'];
+		
+		return $grid;
+		
+	}
+
+}   
