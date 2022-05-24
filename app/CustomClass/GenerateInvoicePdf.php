@@ -1164,14 +1164,13 @@ class GenerateInvoicePdf extends GeneratePdf
         $yout_office_address_yAxis = $this->y;
 
         // Judgenment name and address
-        if ( ($params['case_ignore_kunde'] != 1) && (isset($params['case_data']->jugendamt_name)) ) {
+        if ( ($params['case_ignore_kunde'] != 1) && (isset($params['actual_jugendamt_name'])) ) {
             $this->setStyle("black", "white", '', 9);
             $this->SetXY($this->x+13, $this->y +1);
-
-            // comes here
-            $this->printSmallBoxes(utf8_decode($params['case_data']->jugendamt_name), $this->x, $this->y, 100, "L", 0);	
-            if (isset($params['case_data']->jugendamt_address)) $this->printSmallBoxes(utf8_decode($params['case_data']->jugendamt_address), $this->x+13, $this->y, 80, "L", 0);	
-            if ((isset($params['case_data']->jugendamt_postcode)) && (isset($params['case_data']->jugendamt_town))) $this->printSmallBoxes($params['case_data']->jugendamt_postcode." ".utf8_decode($params['case_data']->jugendamt_town), $this->x+13, $this->y+4, 80, "L", 0);
+            
+            $this->printSmallBoxes(utf8_decode($params['actual_jugendamt_name']), $this->x, $this->y, 100, "L", 0);	
+            if ((isset($params['actual_jugendamt_address'])) && ($params['actual_jugendamt_address'] != '')) $this->printSmallBoxes(utf8_decode($params['actual_jugendamt_address']), $this->x+13, $this->y, 80, "L", 0);	
+            if ((isset($params['actual_jugendamt_postcode'])) && (isset($params['actual_jugendamt_town']))) $this->printSmallBoxes($params['actual_jugendamt_postcode']." ".utf8_decode($params['actual_jugendamt_town']), $this->x+13, $this->y+4, 80, "L", 0);
 
             $yout_office_address_yAxis = $this->y;
         }
