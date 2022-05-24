@@ -16,13 +16,13 @@ use Carbon\Carbon;
 class EntrieController extends Controller
 {
 	
-	private $dbField_array		=	array('total_hours'=>'total_hours', 'name'=>'name', 'drive'=>'drive', 'km'=>'km','km_non'=>'km_non', 'hours_non'=>'hours_non', 'description'=>'description', 'date'=>'date', 'entry_type'=>'entry_type', 'hrs_from'=>'hrs_from', 'mins_from'=>'mins_from', 'hrs_to'=>'hrs_to', 'mins_to'=>'mins_to','case_id'=>'case_id','month_year'=>'month_year','user_id'=>'user_id','hours'=>'hours','total_hours_1'=>'total_hours_1','bamberg_date'=>'bamberg_date','entry_judge'=>'entry_judge','motivation'=>'motivation','prognose'=>'prognose','particular'=>'particular','stunden_option' => 'stunden_option');
+	private $dbField_array		=	array('total_hours'=>'total_hours', 'name'=>'name', 'drive'=>'drive', 'km'=>'km','km_non'=>'km_non', 'hours_non'=>'hours_non', 'description'=>'description', 'date'=>'date', 'entry_type'=>'entry_type', 'hrs_from'=>'hrs_from', 'mins_from'=>'mins_from', 'hrs_to'=>'hrs_to', 'mins_to'=>'mins_to','case_id'=>'case_id','month_year'=>'month_year','user_id'=>'user_id','hours'=>'hours','total_hours_1'=>'total_hours_1','bamberg_date'=>'bamberg_date','entry_judge'=>'entry_judge','motivation'=>'motivation','prognose'=>'prognose','particular'=>'particular','stunden_option' => 'stunden_option','sonstiges' => 'sonstiges');
 
 	
 	private $GridField_array	=	array('GID'=>'id', 'cTotalhours'=>'total_hours','cDate'=>'date','cDrive'=>'drive','cHoursNon'=>'hours_non','cKm'=>'km','ckmNon'=>'km_non','cEntryType'=>'entry_type','cInitial'=>'initial');
 	
 	private $GridTitle_array	=	array('cTotalhours'=>'Hrs','cDate'=>'Datum','cDrive'=>'Fahrtzeit','cHoursNon'=>'Nicht abrechb. Hrs','cKm'=>'KM','ckmNon'=>'Nicht abrechb.','cEntryType'=>'Tätigkeit','cInitial'=>'MA');
-	private $Entrie_Edit_array		=	array('GID'=>'id','total_hours'=>'total_hours', 'name'=>'name', 'drive'=>'drive', 'km'=>'km','km_non'=>'km_non', 'hours_non'=>'hours_non', 'description'=>'description', 'date'=>'date', 'entry_type'=>'entry_type', 'hrs_from'=>'hrs_from', 'mins_from'=>'mins_from', 'hrs_to'=>'hrs_to', 'mins_to'=>'mins_to','case_id'=>'case_id','month_year'=>'month_year','user_id'=>'user_id','hours'=>'hours','total_hours_1'=>'total_hours_1','bamberg_date'=>'bamberg_date','entry_judge'=>'entry_judge','createdAt' => 'created_at', 'updatedAt' => 'updated_at');
+	private $Entrie_Edit_array		=	array('GID'=>'id','total_hours'=>'total_hours', 'name'=>'name', 'drive'=>'drive', 'km'=>'km','km_non'=>'km_non', 'hours_non'=>'hours_non', 'description'=>'description', 'date'=>'date', 'entry_type'=>'entry_type', 'hrs_from'=>'hrs_from', 'mins_from'=>'mins_from', 'hrs_to'=>'hrs_to', 'mins_to'=>'mins_to','case_id'=>'case_id','month_year'=>'month_year','user_id'=>'user_id','hours'=>'hours','total_hours_1'=>'total_hours_1','bamberg_date'=>'bamberg_date','entry_judge'=>'entry_judge','createdAt' => 'created_at', 'updatedAt' => 'updated_at','sonstiges' => 'sonstiges');
 
 	public function getDBFields($input)
 	{
