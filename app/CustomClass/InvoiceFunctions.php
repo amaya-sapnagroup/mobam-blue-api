@@ -1206,15 +1206,22 @@ class InvoiceFunctions
 	static function betreuer_name($params)
 	{
 		$betreuer_name = '';
-		if ($params['integration'] == 1)
-		{
-			if ( ( (isset($params['betreuer'])) && ($params['betreuer'] != '') ) || ($params['hourly_rate_username'] != ''))
-			{
-				$betreuer_name = ($params['hourly_rate_username'] != '') ? utf8_decode($params['hourly_rate_username']) :  utf8_decode($params['betreuer']);
-			}
+		// for new invoices we will fetch values from youth office rates table
+		$live_dt =  env("APP_GO_LIVE_MONTH");
+		if (  ($live_dt != '') && (  strtotime(date("Y-m-d")) >= strtotime($live_dt) ) ) {
+			$betreuer_name = $params['betreuer_from_entries'];
 		}else{
-			if (isset($params['betreuer_from_entries'])) $betreuer_name = $params['betreuer_from_entries'];
+			if ($params['integration'] == 1)
+			{
+				if ( ( (isset($params['betreuer'])) && ($params['betreuer'] != '') ) || ($params['hourly_rate_username'] != ''))
+				{
+					$betreuer_name = ($params['hourly_rate_username'] != '') ? utf8_decode($params['hourly_rate_username']) :  utf8_decode($params['betreuer']);
+				}
+			}else{
+				if (isset($params['betreuer_from_entries'])) $betreuer_name = $params['betreuer_from_entries'];
+			}
 		}
+		
 		return $betreuer_name;
 
 	}
