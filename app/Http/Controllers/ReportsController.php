@@ -9,6 +9,7 @@ use App\Models\Stammdaten;
 use App\Models\Settings;
 use App\Helpers\AdminHelper;
 use Validator;
+use Carbon\Carbon;
 
 
 class ReportsController extends Controller
@@ -124,12 +125,15 @@ class ReportsController extends Controller
 
 		$edDate = date("Y-m-d", mktime(0, 0, 0, $month, date("t", mktime(0, 0, 0, $month, 1, $year)), $year));
 		$Query = Stammdaten::query();
-		$Query->join('entries as e','stammdaten.id','=','e.case_id');
+		//$Query->join('entries as e','stammdaten.id','=','e.case_id');
+		$Query->leftJoin('entries as e', function($join) use ($month_year)
+        {
+            $join->on('stammdaten.id', '=', 'e.case_id')->where('e.month_year',$month_year);
+        });
 		$Query->leftJoin('jugendamt as j','e.entry_judge','=','j.id');
 		$Query->leftJoin('users as a','stammdaten.social_worker_id','=','a.id');
 		$Query->leftJoin('users as b','stammdaten.co_worker_id','=','a.id');
 		$Query->leftJoin('users as c','stammdaten.co_worker_id2','=','a.id');
-
 		$request['mod_check']	=	trim($request['mod_check']);
 		if($request['mod_check'])
 		{
@@ -157,7 +161,7 @@ class ReportsController extends Controller
 		$Query->groupBy('stammdaten.id');     
 
 		$page					=	(is_numeric($request['Page']))? $request['Page'] : 1;
-		$Query->selectRaw('stammdaten.id, stammdaten.case_name,concat(a.first_name,\' \', a.last_name)  as user_name1,concat(b.first_name,\' \', b.last_name)  as user_name2, concat(c.first_name,\' \', c.last_name)  as user_name3,j.name as jud_name');
+		$Query->selectRaw('stammdaten.id, stammdaten.case_name,concat(a.first_name,\' \', a.last_name)  as user_name1,concat(b.first_name,\' \', b.last_name)  as user_name2, concat(c.first_name,\' \', c.last_name)  as user_name3,j.name as jud_name,stammdaten.jugendamt_id');
 
 		$data_array									=	$Query->get();
 		$grid_data									=	array();
@@ -172,16 +176,15 @@ class ReportsController extends Controller
 			$Query->join('judge_monthly_deta as m','m.judge','=','j.id');
 			$Query->select('j.id as judgeId', 'j.name as jud_name');
 			$Query->where("m.user_id",$case_id);
-			if ($jugId > 0){
-				$Query->where('j.id','=',$jugId);
-			}
 			$Query->where("m.date_from","<=",$edDate);
 			$Query->orderBy("m.date_from","DESC");
 			$judge_data =  $Query->first();
 			if((is_object($judge_data)) && $judge_data->jud_name != ''){	
                 $data['jud_name'] = $judge_data->jud_name;
-			}else{
+			}else if($data['jud_name'] != ''){
 				$data['jud_name'] = $data['jud_name'];
+			}else{
+				$data['jud_name'] = $data['jugendamt_id'];
 			}
 
 			$data['case_hours_m'] = "";
@@ -225,7 +228,8 @@ class ReportsController extends Controller
 						$month_hours += $case_hours_total;
 					}
 				}
-				$data['case_hours'] = number_format((float) $month_hours, 2, ',', '.');
+				//$data['case_hours'] = number_format((float) $month_hours, 2, ',', '.');
+				$data['case_hours'] = $month_hours;
 			}
 
 			$data['studen'] = "";
@@ -244,7 +248,13 @@ class ReportsController extends Controller
                 $data['case_studen'] = $case_data->case_studen;
 				$date_from = (isset($case_data->date_from) && $case_data->date_from != '') ? $case_data->date_from : $edDateStart;
 
-				$date_till = (isset($case_data->date_till) && $case_data->date_till != '') ? $case_data->date_till : $edDate;
+				if(isset($case_data->date_till) && $case_data->date_till != ''){
+					$date_till_arr = explode("-",$case_data->date_till);
+					$date_till = $date_till_arr[0]."-".$date_till_arr[1]."-31";
+
+				}else{
+					$date_till = Carbon::now()->format('Y-m')."-31";
+				}
 				if($data['case_studen'] == "Gesamtstunden"){
 					$Query = DB::table('entries as e');
 					$Query->where("e.case_id",$case_id);
@@ -266,6 +276,9 @@ class ReportsController extends Controller
 							}
 						}
 						$data['hours'] = $month_hours;
+						/*if($case_id == '2812'){
+							var_dump($date_from."****".$date_till."-----".$data['hours']);
+						}*/
 					}
 				}
 				$total_hrs  =  $data['studen'];
@@ -274,7 +287,7 @@ class ReportsController extends Controller
 				switch($data['case_studen'])
 				{
 					case 'Monatsstunden':
-						$more_hrs = ((float) $total_hrs - (float) $inv_hrs);
+						$more_hrs = (float) $total_hrs - (float) $inv_hrs;
 					break;
 					case 'Wochenstunden':
 						$more_hrs = (((float) $total_hrs*(4.3)) - (float) $inv_hrs);
@@ -284,9 +297,9 @@ class ReportsController extends Controller
 						$more_hrs = (float) $total_hrs - (float) $data['hours'];
 					break;				
 				}
-				$data['more_hrs'] = number_format((float) $more_hrs, 2, ',', '.');
+				$data['more_hrs'] = number_format($more_hrs, 2, ',', '.');
 			}
-
+			$data['case_hours'] = number_format((float) $data['case_hours'], 2, ',', '.');
 			foreach($this->MonthHoursGridField_array as $grd_field=>$db_field)
 			{
 				
