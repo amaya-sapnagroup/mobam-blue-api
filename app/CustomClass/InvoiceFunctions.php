@@ -543,6 +543,7 @@ class InvoiceFunctions
         $the_judge_id = $params['the_judge_id'];
         $sort_by = $params['sort_by'];
         $join_invoice_number = (isset($params['join_invoice_number'])) ? $params['join_invoice_number'] : 0;
+		$group_by_office =  ((isset($params['group_by_office'])) && ($params['group_by_office'] == 1)) ? 1 : 0;
 
 		// show_in_km_entry is used to determine whether to show km in entry tablle pn page 1 in pdf
 		// km_hide is used to determine if we show the km column in table on page 2 in pdf
@@ -569,7 +570,12 @@ class InvoiceFunctions
 			$Query->where('e.entry_judge',$the_judge_id);		
 		}
 		$Query->where('e.entry_judge','>',0);
-		$Query->groupBy('s.id');		
+		if ($group_by_office == 1){
+			$Query->groupBy('s.id','e.entry_judge');		
+		}else{
+			$Query->groupBy('s.id');		
+		}
+		
 		$Query->havingRaw('(sum_hours_none > 0 or sum_hours > 0)');
         if ($join_invoice_number){
             if ($sort_by == 2){ // invoice_amount asc
@@ -627,7 +633,7 @@ class InvoiceFunctions
 
         // here we do not send any sorting since its done again at invoice generation
 		// If no case_id is passed (i.e. Alle is selected) it will get all the cases
-        $case_data = self::case_data_main(["month_id" => $month_id, 'integration' => $integration, 'case_id' => $case_id, 'the_judge_id' => $the_judge_id, "sort_by" => "" ]);
+        $case_data = self::case_data_main(["month_id" => $month_id, 'integration' => $integration, 'case_id' => $case_id, 'the_judge_id' => $the_judge_id, "sort_by" => "" , "group_by_office"=> 1 ]);
 
         if (!$case_data){
 			return null;
@@ -674,8 +680,7 @@ class InvoiceFunctions
 				$show_in_km_entry = self::show_in_km_entry(array('case_id' => $case_data[$i]->case_id, 'month_id' => $month_id, 'show_in_km_entry' => $case_data[$i]->show_in_km_entry, "integration" => $integration, 'jugendamt_id' => $case_data[$i]->jugendamt_id, 'current_date_judge' => $current_date_judge, 'date_aug_2020' => $date_aug_2020 ));
 				
 				
-				// Find out the charge per km
-				$km_charge = self::get_case_km_charge(array('case_id' => $case_data[$i]->case_id, 'month_id' => $month_id, 'km_charge' => $case_data[$i]->km_charge , 'integration' => $integration , 'jugendamt_id' => $case_data[$i]->jugendamt_id, 'jugendamt_km_judge' => $case_data[$i]->jugendamt_km_judge , "month" => $month, "year" => $year ));
+				
 		
 				
 				// get the handgeld_value
@@ -692,11 +697,12 @@ class InvoiceFunctions
 				$edDate = date("Y-m-d", mktime(0, 0, 0,$month, date("t", mktime(0, 0, 0, $month, 1, $year)), $year));
 				$QueryJudMonth = DB::table('judge_monthly_deta as m');	
 				$QueryJudMonth->leftJoin('ansprechpartner as a','m.judgeAsd','=','a.id');
+				$QueryJudMonth->leftJoin('jugendamt as j','m.judge','=','j.id');
 				if ($case_data[$i]->jugendamt_id > 0)	$QueryJudMonth->where('m.judge',$case_data[$i]->jugendamt_id);
 				if ($case_data[$i]->case_id > 0 )	$QueryJudMonth->where('m.user_id',$case_data[$i]->case_id);
 				$QueryJudMonth->where('m.date_from','<=',$edDate);				
 				$QueryJudMonth->orderBy('m.date_from','DESC');
-				$QueryJudMonth->select('m.id',DB::raw("concat(a.first_name, ' ', a.surname) as asdName"),"m.judge","m.judgeAsd",DB::raw("DATE_FORMAT(m.date_from, '%d.%m.%Y') as date_from_formatted"));
+				$QueryJudMonth->select('m.id',DB::raw("concat(a.first_name, ' ', a.surname) as asdName"),"m.judge","m.judgeAsd",DB::raw("DATE_FORMAT(m.date_from, '%d.%m.%Y') as date_from_formatted"), "j.name as jugendamt_name", "j.address as jugendamt_address", 'j.postcode as jugendamt_postcode', 'j.town as jugendamt_town','j.km_judge as jugendamt_km_judge','j.satz as jugendamt_satz');
 				$judge_monthly_data_arr = $QueryJudMonth->get();
 				$judge_monthly_data = [];
 				if ((isset($judge_monthly_data_arr)) && (is_object($judge_monthly_data_arr)) && count($judge_monthly_data_arr) ){
@@ -710,11 +716,18 @@ class InvoiceFunctions
  
 					foreach ($judge_monthly_data as $j=>$judge_monthly_data_values){
 
+						// Find out the charge per km
+						$km_charge = self::get_case_km_charge(array('case_id' => $case_data[$i]->case_id, 'month_id' => $month_id, 'km_charge' => $case_data[$i]->km_charge , 'integration' => $integration , 'jugendamt_id' => $judge_monthly_data_values->judge, 'jugendamt_km_judge' => $judge_monthly_data_values->jugendamt_km_judge , "month" => $month, "year" => $year ));
+
 						// get hourly rate for cases. Cached tables are also checked here
-						$hourly_rate = self::get_hourly_rate(["case_id" => $case_data[$i]->case_id,"judge_id" => $judge_monthly_data_values->judge, "month" => $month, "year" => $year , "integration" => $integration, "case_satz" => $case_data[$i]->stundensatz ,"jugendamt_satz" => $case_data[$i]->jugendamt_satz ] );
+						$hourly_rate = self::get_hourly_rate(["case_id" => $case_data[$i]->case_id,"judge_id" => $judge_monthly_data_values->judge, "month" => $month, "year" => $year , "integration" => $integration, "case_satz" => $case_data[$i]->stundensatz ,"jugendamt_satz" =>  $judge_monthly_data_values->jugendamt_satz ] );
 
 						// case related data
 						
+						$return_data[$case_data[$i]->case_id][$j]['jugendamt_name'] =  $judge_monthly_data_values->jugendamt_name; // not sure where this is actually used in older system.
+						$return_data[$case_data[$i]->case_id][$j]['jugendamt_address'] =  $judge_monthly_data_values->jugendamt_address; // not sure where this is actually used in older system.
+						$return_data[$case_data[$i]->case_id][$j]['jugendamt_postcode'] =  $judge_monthly_data_values->jugendamt_postcode; // not sure where this is actually used in older system.
+						$return_data[$case_data[$i]->case_id][$j]['jugendamt_town'] =  $judge_monthly_data_values->jugendamt_town; // not sure where this is actually used in older system.
 						$return_data[$case_data[$i]->case_id][$j]['case_km_entry'] = $case_data[$i]->km_entry; // not sure where this is actually used in older system.
 						$return_data[$case_data[$i]->case_id][$j]['show_in_km_entry'] = $show_in_km_entry;						
 						$return_data[$case_data[$i]->case_id][$j]['km_charge'] = $km_charge;	
@@ -797,8 +810,11 @@ class InvoiceFunctions
 
 					// when no entries exist in the judge_monthly_deta table
 					// case related data returned
-					
-					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['case_km_entry'] = $case_data[$i]->km_entry; // not sure where this is actually used in older system.
+					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['jugendamt_name'] =  $judge_monthly_data_values->jugendamt_name;  
+					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['jugendamt_address'] =  $judge_monthly_data_values->jugendamt_address; 
+					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['jugendamt_postcode'] =  $judge_monthly_data_values->jugendamt_postcode;  
+					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['jugendamt_town'] =  $judge_monthly_data_values->jugendamt_town;  
+					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['case_km_entry'] = $case_data[$i]->km_entry; 
 					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['show_in_km_entry'] = $show_in_km_entry;						
 					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['km_charge'] = $km_charge;	
 					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['variable_name'] = $variable_name;
