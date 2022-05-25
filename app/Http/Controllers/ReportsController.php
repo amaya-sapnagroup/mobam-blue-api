@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use App\Models\Stammdaten;
+use App\Models\Entrie;
 use App\Models\Settings;
 use App\Helpers\AdminHelper;
 use Validator;
@@ -19,6 +20,12 @@ class ReportsController extends Controller
 
 	private $MonthHoursGridField_array	=	array('GID'=>'id', 'jud_name'=>'jud_name', 'case_name'=>'case_name','studen'=>'studen','case_studen'=>'case_studen','case_hours'=>'case_hours','case_hours_m'=>'case_hours_m','user_name1'=>'user_name1','user_name2'=>'user_name2','user_name3'=>'user_name3','more_hrs'=>'more_hrs');
 	private $MonthHoursGridTitle_array	=	array('GID'=>'id','jud_name'=>'Jugendamt','case_name'=>'Fall','studen'=>'Bewilligte Stunden','case_studen'=>'Fall Studen','case_hours'=>'Abgerechnete Stunden','case_hours_m'=>'Abgerechnete Stunden Gesamt','user_name1'=>'Betreuer 1','user_name2'=>'Betreuer 2','user_name3'=>'Betreuer 3','more_hrs'=>'Mehrstunden');
+
+	private $MonthDriveGridField_array	=	array('GID'=>'id','entry_date'=>'entry_date','case_name'=>'case_name','postcode'=>'postcode','km_entry'=>'km_entry','km'=>'km','km_non'=>'km_non','hrs_from'=>'hrs_from','hrs_to'=>'hrs_to','month_hours'=>'month_hours','hours_non'=>'hours_non','drive'=>'drive');
+	private $MonthDriveGridTitle_array	=	array('GID'=>'id','entry_date'=>'Datum','case_name'=>'Fall','postcode'=>'Ort','km_entry'=>'Km','km'=>'Km Abrechnenbar','km_non'=>'Km Nicht Abrechenbar','hrs_from'=>'Anfangszeit','hrs_to'=>'Endzeit','month_hours'=>'Abrechenbare Stunden','hours_non'=>'Nicht abrechenbare Stunden','drive'=>'Fahrzeit');
+
+	private $MonthAllowanceGridField_array	=	array('GID'=>'id','entry_date'=>'entry_date','start_time'=>'start_time','end_time'=>'end_time','diff_start_end_time'=>'diff_start_end_time','tot_hours_plus_drive'=>'tot_hours_plus_drive');
+	private $MonthAllowanceGridTitle_array	=	array('GID'=>'id','entry_date'=>'Datum','start_time'=>'Start','end_time'=>'Ende','diff_start_end_time'=>'Zeitspanne','tot_hours_plus_drive'=>'Stunden gesamt');
 
 
 	public function approvalPeriodlist(Request $request)
@@ -314,6 +321,168 @@ class ReportsController extends Controller
 		
 		return $grid;
 		
+	}
+
+	public function monthlyDrivelist(Request $request)
+	{
+		if(isset($request['month_year'])){
+			$month_split = explode("-",$request->month_year);
+			$month_year =  $request->month_year;
+			$month = $month_split[0];
+			$year = $month_split[1];
+		}
+		$user_id = ((isset($request['user_id'])) && ($request['user_id'] > 0)) ? $request['user_id'] : 0;
+		$grid_data									=	array();
+		$grid										=	array();
+		$row_count									=	0;
+		if($user_id > 0){
+			$Query = Stammdaten::query()->where('stammdaten.status',1);
+			
+			$Query->join('entries as e','stammdaten.id','=','e.case_id');
+			$Query->where('stammdaten.mod_check', '=', 0);
+			if(isset($request['month_year']) && $month > 0 && $year > 0){			
+				$Query->where('e.month_year','=',$request['month_year']);
+			}
+			$Query->whereRaw('((REPLACE (e.hours, \',\',\'.\') > 0) or (REPLACE(e.total_hours_1, \',\',\'.\') > 0) or (REPLACE (e.drive, \',\',\'.\') > 0) or (REPLACE(e.hours_non, \',\',\'.\') > 0))');
+			if($user_id > 0){
+				$Query->where('e.user_id', '=', $user_id);
+			}	
+			
+			$total_data				=	$Query->get(DB::raw('count(stammdaten.id) as count_records'));
+
+			$request['Order']		=	(isset($request['Order']) && $request['Order']=='DESC')?'DESC':'ASC';
+			if(isset($request['OrderBy']))
+			{
+				$Query->orderBy($request['OrderBy'], $request['Order']);
+			}
+			else
+			{
+				$Query->orderBy('stammdaten.case_name', 'asc');
+			}
+			
+			$page					=	(is_numeric($request['Page']))? $request['Page'] : 1;
+			$Query->selectRaw('stammdaten.id,e.id as entry_id, stammdaten.case_name, stammdaten.postcode, DATE_FORMAT(e.date, "%d.%m.%Y") as entry_date,e.hours, e.total_hours_1, e.hours_non, e.drive, e.drive, e.hrs_from, e.hrs_to, e.mins_from, e.mins_to, e.km, e.km_non, stammdaten.km_entry');
+
+			
+
+			$data_array									=	$Query->get();
+
+			foreach($data_array as $k1=>$data)
+			{
+				$month_hours = "";
+				if($data['hours']){
+					$month_hours = (float) $data['hours'];
+				}else{
+					$total_hours_1 = $data['total_hours_1'];
+					$total_hours_1 = (float) str_replace(".15", ".25", $data['total_hours_1']);
+					$total_hours_1 = (float) str_replace(".30", ".50", $data['total_hours_1']);
+					$total_hours_1 = (float) str_replace(".45", ".75", $data['total_hours_1']);
+					$month_hours  = $total_hours_1;
+				}
+				$data["month_hours"] = $month_hours;
+				$hrs_from = "";
+				$hrs_to = "";
+				$hrs_from = ($data['hrs_from'] || $data['mins_from']) ? $data['hrs_from'].":".$data['mins_from'] : "";
+				$hrs_to = ($data['hrs_to'] || $data['mins_to']) ? $data['hrs_to'].":".$data['mins_to'] : "";
+				$data["hrs_from"] = $hrs_from;
+				$data["hrs_to"] = $hrs_to;
+
+				foreach($this->MonthDriveGridField_array as $grd_field=>$db_field)
+				{		
+					$grid_data[$row_count][$grd_field]	=	$data[$db_field];
+				}	
+				
+				$row_count++;
+			}
+			
+			$grid['title']			=	$this->GridTitle_array;
+			$grid['data']			=	$grid_data;
+			$grid['total_records']	=	$total_data[0]['count_records'];
+		}else{
+			$grid['title']			=	$this->GridTitle_array;
+			$grid['data']			=	$grid_data;
+			$grid['total_records']	=	0;
+		}
+		return $grid;
+	}
+
+	public function monthlyAllowancelist(Request $request)
+	{
+		if(isset($request['month_year'])){
+			$month_split = explode("-",$request->month_year);
+			$month_year =  $request->month_year;
+			$month = $month_split[0];
+			$year = $month_split[1];
+		}
+		$user_id = ((isset($request['user_id'])) && ($request['user_id'] > 0)) ? $request['user_id'] : 0;
+		$grid_data									=	array();
+		$grid										=	array();
+		$row_count									=	0;
+		if($user_id > 0){
+			$Query = Entrie::query();
+			$Query->join('stammdaten as s','s.id','=','entries.case_id');
+			$Query->where('s.mod_check', '=', 0);
+			if(isset($request['month_year']) && $month > 0 && $year > 0){			
+				$Query->where('entries.month_year','=',$request['month_year']);
+			}
+			$Query->whereRaw('(REPLACE (entries.hours, \',\',\'.\') > 0 or REPLACE (entries.total_hours_1, \',\',\'.\') > 0 or REPLACE (entries.drive, \',\',\'.\') > 0 or REPLACE (entries.hours_non, \',\',\'.\') > 0)');
+			if($user_id > 0){
+				$Query->where('entries.user_id', '=', $user_id);
+			}	
+			$total_data				=	$Query->get(DB::raw('count(entries.id) as count_records'));
+			
+			$request['Order']		=	(isset($request['Order']) && $request['Order']=='DESC')?'DESC':'ASC';
+
+			if(isset($request['OrderBy']))
+			{
+				$Query->orderBy($request['OrderBy'], $request['Order']);
+			}
+			else
+			{
+				$Query->orderBy('entries.date', 'asc');
+			}
+			
+			$Query->groupBy('entries.date');
+			$page					=	(is_numeric($request['Page']))? $request['Page'] : 1;
+			$Query->selectRaw('s.id,entries.id as entry_id, s.case_name, s.postcode, DATE_FORMAT(entries.date, "%d.%m.%Y") as entry_date,entries.drive,min(concat(entries.hrs_from,":",entries.mins_from)) as start_time, max(concat(entries.hrs_to,":",entries.mins_to)) as end_time,
+			TIME_FORMAT(TIMEDIFF(max(concat(entries.hrs_to,":",entries.mins_to)),min(concat(entries.hrs_from,":",entries.mins_from))),"%H:%i") as diff_start_end_time,
+			SUM(REPLACE(entries.hours,",",".")) as tot_hours,SUM(REPLACE(entries.total_hours_1,",",".")) as sum_total_hours,SUM(REPLACE(entries.drive,",",".")) as total_drive');
+	
+			$data_array									=	$Query->get();
+			$grid_data									=	array();
+			$grid										=	array();
+			$row_count									=	0;
+
+			foreach($data_array as $k1=>$data)
+			{
+				$tot_hours_plus_drive = '';
+				if($data['tot_hours'] > 0){
+					$tot_hours_plus_drive = (float) $data['tot_hours'] + (float) $data['total_drive'];
+				}else{
+					$tot_hours_plus_drive = (float) $data['sum_total_hours'] + (float) $data['total_drive'];
+				}
+				$data['tot_hours_plus_drive'] = number_format((float) $tot_hours_plus_drive, 2, ',', '.');
+
+				foreach($this->MonthAllowanceGridField_array as $grd_field=>$db_field)
+				{		
+					$grid_data[$row_count][$grd_field]	=	$data[$db_field];
+				}	
+				
+				$row_count++;
+			}
+			
+			$grid['title']			=	$this->GridTitle_array;
+			$grid['data']			=	$grid_data;
+			$grid['total_records']	=	$total_data[0]['count_records'];
+		}else{
+			$grid['title']			=	$this->GridTitle_array;
+			$grid['data']			=	$grid_data;
+			$grid['total_records']	=	0;
+		}
+		return $grid;
+	}
+	public function invoiceUnpaidlist(Request $request)
+	{
 	}
 
 }   
