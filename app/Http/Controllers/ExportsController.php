@@ -27,17 +27,23 @@ class ExportsController extends Controller
     public function year_drop_list(Request $request)
 	{
 		$integration = (isset($request['integration'])) ? $request['integration'] : false;
+		$user_id = (isset($request['user_id']) && $request['user_id'] > 0) ? $request['user_id'] : 0;
 		$Query = DB::table('stammdaten as s');
 		$Query->select(DB::raw("distinct(DATE_FORMAT(e.date, '%Y')) as year"));
 		$Query->join('entries as e','s.id','=','e.case_id');
 		$Query->where('s.mod_check','=',(($integration) ? 1 : 0));				
-		$Query->where('e.user_id','>','0');				
+		$Query->where('e.user_id','>','0');	
+		if($user_id > 0){
+			$Query->where('e.user_id','=',$user_id);	
+		}			
 		$Query->orderBy('e.date','desc');
 		$data_array	= $Query->get();
         $dropdown_data	=	array();
 		foreach($data_array as $k1=>$data)
 		{
-			$dropdown_data[$data->year]	=	$data->year;	
+			if($data->year > 0){
+				$dropdown_data[$data->year]	=	$data->year;
+			}
 		}
 		return $dropdown_data;
     }
@@ -76,10 +82,13 @@ class ExportsController extends Controller
             $join->on('a.id', '=', 's.social_worker_id')->orOn('a.id', '=', 's.co_worker_id')->orOn('a.id', '=', 's.co_worker_id2');
 			$join->orOn('a.id', '=', 'e.user_id');
         });
-		$Query->where('a.fester','=',$fester);
-		$Query->where('e.user_id','>',0);
-		$Query->where('s.mod_check','=',(($integration) ? 1 : 0));				
-		$Query->where('e.month_year','=',$request['month_year']);
+		if(isset($request['fester'])){
+			$Query->where('a.fester','=',$fester);
+		}
+		$Query->where('s.mod_check','=',(($integration) ? 1 : 0));	
+		if(isset($request['month_year'])){			
+			$Query->where('e.month_year','=',$request['month_year']);
+		}
 		//$Query->groupBy('a.id');	
 		$Query->orderBy('name');
 		//$data_array = $Query->distinct()->get();
