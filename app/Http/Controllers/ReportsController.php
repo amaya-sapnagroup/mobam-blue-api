@@ -13,6 +13,7 @@ use Validator;
 use Carbon\Carbon;
 use App\CustomClass\ExportFunctions;
 use App\CustomClass\InvoiceFunctions;
+use App\Models\InvoiceNumber;
 
 
 class ReportsController extends Controller
@@ -29,8 +30,8 @@ class ReportsController extends Controller
 	private $MonthAllowanceGridField_array	=	array('GID'=>'id','entry_date'=>'entry_date','start_time'=>'start_time','end_time'=>'end_time','diff_start_end_time'=>'diff_start_end_time','tot_hours_plus_drive'=>'tot_hours_plus_drive');
 	private $MonthAllowanceGridTitle_array	=	array('GID'=>'id','entry_date'=>'Datum','start_time'=>'Start','end_time'=>'Ende','diff_start_end_time'=>'Zeitspanne','tot_hours_plus_drive'=>'Stunden gesamt');
 
-	private $InvoiceUnpaidGridField_array	=	array('GID'=>'id','case_name'=>'case_name','jud_name'=>'jud_name','invoice'=>'invoice','month_val'=>'month_val','grandMonthHours'=>'grandMonthHours','grandTotal'=>'grandTotal','paid_amount'=>'paid_amount');
-	private $InvoiceUnpaidGridTitle_array	=	array('GID'=>'id','case_name'=>'Fall','jud_name'=>'Jugendamt','invoice'=>'Rechnungsnr','month_val'=>'Abrechnungsmonat','grandMonthHours'=>'Abrechenbare Stunden','grandTotal'=>'Rechnung Amt','paid_amount'=>'Bezahlt');
+	private $InvoiceUnpaidGridField_array	=	array('GID'=>'id','case_name'=>'case_name','jud_name'=>'jud_name','invoice'=>'invoice','month_val'=>'month_val','grandMonthHours'=>'grandMonthHours','grandTotal'=>'grandTotal','paid_amount'=>'paid_amount','inv_id'=>'inv_id');
+	private $InvoiceUnpaidGridTitle_array	=	array('GID'=>'id','case_name'=>'Fall','jud_name'=>'Jugendamt','invoice'=>'Rechnungsnr','month_val'=>'Abrechnungsmonat','grandMonthHours'=>'Abrechenbare Stunden','grandTotal'=>'Rechnung Amt','paid_amount'=>'Bezahlt','inv_id'=>'Invoice Id');
 
 	public function approvalPeriodlist(Request $request)
 	{
@@ -488,16 +489,14 @@ class ReportsController extends Controller
 	public function invoiceUnpaidlist(Request $request)
 	{
 		if(isset($request['month_year'])){
-			$month_split = explode("-",$request->month_year);
-			$month_year =  $request->month_year;
+			$month_split = explode("-",$request['month_year']);
+			$month_year =  $request['month_year'];
 			$month = $month_split[0];
 			$year = $month_split[1];
 		}
 		$integration = $request['mod_check'];
         $month_year = $request['month_year'];
 		$jugId = $request['jugId'];
-		$month = $request['month'];
-		$year = $request['year'];
 		$jugId = ((isset($request['jugId'])) && ($request['jugId'] > 0)) ? $request['jugId'] : 0;
 		
 		$Query = Stammdaten::query()->where('stammdaten.status',1);
@@ -587,7 +586,8 @@ class ReportsController extends Controller
 
 			$data['grandTotal'] = number_format((float) $total, 2, ',', '.');
 			$data['paid_amount'] = number_format((float) $data['paid_amount'], 2, ',', '.');
-			$data['month_val'] = $month_year;
+
+			$data['month_val'] =  __('months.format_1.'.Str::padLeft($month, 2,"0"))." ".$year;
             
 			foreach($this->InvoiceUnpaidGridField_array as $grd_field=>$db_field)
 			{		
@@ -599,6 +599,14 @@ class ReportsController extends Controller
 		$grid['data']			=	$grid_data;
 		$grid['total_records']	=	$total_data[0]['count_records'];
 		return $grid;
+	}
+
+	public function invoice_update_paidamt(Request $request)
+	{
+		if($request['id'] > 0){
+			$invoice_update = InvoiceNumber::update_paid_amount($request['id'],$request['paid_amount']);
+		}
+		return 1;
 	}
 
 }   
