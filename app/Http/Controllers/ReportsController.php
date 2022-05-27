@@ -30,8 +30,8 @@ class ReportsController extends Controller
 	private $MonthAllowanceGridField_array	=	array('GID'=>'id','entry_date'=>'entry_date','start_time'=>'start_time','end_time'=>'end_time','diff_start_end_time'=>'diff_start_end_time','tot_hours_plus_drive'=>'tot_hours_plus_drive');
 	private $MonthAllowanceGridTitle_array	=	array('GID'=>'id','entry_date'=>'Datum','start_time'=>'Start','end_time'=>'Ende','diff_start_end_time'=>'Zeitspanne','tot_hours_plus_drive'=>'Stunden gesamt');
 
-	private $InvoiceUnpaidGridField_array	=	array('GID'=>'id','case_name'=>'case_name','jud_name'=>'jud_name','invoice'=>'invoice','month_val'=>'month_val','grandMonthHours'=>'grandMonthHours','grandTotal'=>'grandTotal','paid_amount'=>'paid_amount','inv_id'=>'inv_id','paid_amount_num'=>'paid_amount_num','grandTotalNum'=>'grandTotalNum');
-	private $InvoiceUnpaidGridTitle_array	=	array('GID'=>'id','case_name'=>'Fall','jud_name'=>'Jugendamt','invoice'=>'Rechnungsnr','month_val'=>'Abrechnungsmonat','grandMonthHours'=>'Abrechenbare Stunden','grandTotal'=>'Rechnung Amt','paid_amount'=>'Bezahlt','inv_id'=>'Invoice Id','paid_amount_num'=>'paid_amount_num','grandTotalNum'=>'grandTotalNum');
+	private $InvoiceUnpaidGridField_array	=	array('GID'=>'id','case_name'=>'case_name','jud_name'=>'jud_name','invoice'=>'invoice','month_val'=>'month_val','grandMonthHours'=>'grandMonthHours','grandTotal'=>'grandTotal','paid_amount'=>'paid_amount','inv_id'=>'inv_id','amount_cell_color'=>'amount_cell_color');
+	private $InvoiceUnpaidGridTitle_array	=	array('GID'=>'id','case_name'=>'Fall','jud_name'=>'Jugendamt','invoice'=>'Rechnungsnr','month_val'=>'Abrechnungsmonat','grandMonthHours'=>'Abrechenbare Stunden','grandTotal'=>'Rechnung Amt','paid_amount'=>'Bezahlt','inv_id'=>'Invoice Id','amount_cell_color'=>'amount_cell_color');
 
 	public function approvalPeriodlist(Request $request)
 	{
@@ -584,10 +584,14 @@ class ReportsController extends Controller
 			}	
 			$total = (($betrag)+($total_km)+($handgeld));
 
+			$cell_color ='green';
+			if($total > $data['paid_amount']){
+				$cell_color = 'red';
+			}
 			$data['grandTotal'] = number_format((float) $total, 2, ',', '.');
 			$data['paid_amount'] = number_format((float) $data['paid_amount'], 2, ',', '.');
-			$data['paid_amount_num'] = (float) str_replace(",", ".", $data['paid_amount']);
-			$data['grandTotalNum'] = (float) str_replace(",", ".", $total);
+			$data['amount_cell_color'] = $cell_color;
+
 			$data['month_val'] =  __('months.format_1.'.Str::padLeft($month, 2,"0"))." ".$year;
             
 			foreach($this->InvoiceUnpaidGridField_array as $grd_field=>$db_field)
