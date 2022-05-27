@@ -51,13 +51,20 @@ class FesteMitarbeiterUrlaubController extends Controller
 		{
 			$current_year = Carbon::now()->format('Y');
 			$next_year = Carbon::now()->addYear()->format('Y');
-			$Query->whereIn( DB::raw('YEAR(from_date)'),array($current_year,$next_year));
+			//$Query->whereIn( DB::raw('YEAR(from_date)'),array($current_year,$next_year));
+
+			$Query->where(function ($query) use($current_year,$next_year){
+				$query->where(DB::raw('YEAR(from_date)'),'=',$current_year)->orWhere(DB::raw('YEAR(to_date)'),'=',$current_year)->orWhere(DB::raw('YEAR(from_date)'),'=',$next_year)->orWhere(DB::raw('YEAR(to_date)'),'=',$next_year);
+			});
 		}
 
-		$request['year']	=	trim($request['year']);
-		if($request['year'] > 0)
+		$year	=	trim($request['year']);
+		if($year > 0)
 		{
-			$Query->where( DB::raw('YEAR(from_date)'),'=',$request['year']);
+			$Query->where(function ($query) use($year){
+				$query->where(DB::raw('YEAR(from_date)'),'=',$year)->orWhere(DB::raw('YEAR(to_date)'),'=',$year);
+			});
+			//$Query->where( DB::raw('YEAR(from_date)'),'=',$request['year']);
 		}
 
 		$request['fester']	=	trim($request['fester']);
@@ -69,7 +76,7 @@ class FesteMitarbeiterUrlaubController extends Controller
 		$request['user_id']	=	trim($request['user_id']);
 		if($request['user_id'])
 		{
-			$Query->where('holiday_req.user_id', 'LIKE', "{$request['user_id']}%");
+			$Query->where('holiday_req.user_id', '=', $request['user_id']);
 		}
 		
 		$request['from_date']	=	trim($request['from_date']);
@@ -382,7 +389,7 @@ class FesteMitarbeiterUrlaubController extends Controller
 		]);//->where('deleted_at', NULL);
 
 		$request['id']	=	trim($request['id']);
-		if($request['id']) 
+		if(isset($request['id']) && $request['id'] > 0) 
 		{
 			$Query->where('holiday_req.id', '!=', $request['id']);
 		}
@@ -433,7 +440,7 @@ class FesteMitarbeiterUrlaubController extends Controller
 		]);//->where('deleted_at', NULL);
 
 		$request['id']	=	trim($request['id']);
-		if($request['id']) 
+		if(isset($request['id']) && $request['id'] > 0) 
 		{
 			$Query->where('sickday_req.id', '!=', $request['id']);
 		}
