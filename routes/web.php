@@ -387,5 +387,8 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 
 	$router->options('/v1/reports/data/invoiceUnpaidlist', 'ReportsController@invoiceUnpaidlist');
 	$router->post('/v1/reports/data/invoiceUnpaidlist','ReportsController@invoiceUnpaidlist');
+
+	$router->options('/v1/reports/data/invoice_update_paidamt', 'ReportsController@invoice_update_paidamt');
+	$router->post('/v1/reports/data/invoice_update_paidamt','ReportsController@invoice_update_paidamt');
 	
 });
