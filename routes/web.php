@@ -378,5 +378,17 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 
 	$router->options('/v1/reports/data/monthlyHourslist', 'ReportsController@monthlyHourslist');
 	$router->post('/v1/reports/data/monthlyHourslist','ReportsController@monthlyHourslist');
+
+	$router->options('/v1/reports/data/monthlyDrivelist', 'ReportsController@monthlyDrivelist');
+	$router->post('/v1/reports/data/monthlyDrivelist','ReportsController@monthlyDrivelist');
+
+	$router->options('/v1/reports/data/monthlyAllowancelist', 'ReportsController@monthlyAllowancelist');
+	$router->post('/v1/reports/data/monthlyAllowancelist','ReportsController@monthlyAllowancelist');
+
+	$router->options('/v1/reports/data/invoiceUnpaidlist', 'ReportsController@invoiceUnpaidlist');
+	$router->post('/v1/reports/data/invoiceUnpaidlist','ReportsController@invoiceUnpaidlist');
+
+	$router->options('/v1/reports/data/invoice_update_paidamt', 'ReportsController@invoice_update_paidamt');
+	$router->post('/v1/reports/data/invoice_update_paidamt','ReportsController@invoice_update_paidamt');
 	
 });
