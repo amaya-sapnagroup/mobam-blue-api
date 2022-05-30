@@ -364,7 +364,10 @@ class ReportsController extends Controller
 			{
 				$Query->orderBy('stammdaten.case_name', 'asc');
 			}
-			
+			$Query->orderBy('e.hrs_from', 'desc');
+			$Query->orderBy('e.hrs_to', 'desc');
+			$Query->orderBy('e.mins_from', 'desc');
+			$Query->orderBy('e.mins_to', 'desc');
 			$page					=	(is_numeric($request['Page']))? $request['Page'] : 1;
 			$Query->selectRaw('stammdaten.id,e.id as entry_id, stammdaten.case_name, stammdaten.postcode, DATE_FORMAT(e.date, "%d.%m.%Y") as entry_date,e.hours, e.total_hours_1, e.hours_non, e.drive, e.drive, e.hrs_from, e.hrs_to, e.mins_from, e.mins_to, e.km, e.km_non, stammdaten.km_entry');
 
