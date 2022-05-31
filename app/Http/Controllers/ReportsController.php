@@ -36,6 +36,9 @@ class ReportsController extends Controller
 	private $InvoiceUnpaidGridField_array	=	array('GID'=>'id','case_name'=>'case_name','jud_name'=>'jud_name','invoice'=>'invoice','month_val'=>'month_val','grandMonthHours'=>'grandMonthHours','grandTotal'=>'grandTotal','paid_amount'=>'paid_amount','inv_id'=>'inv_id','amount_cell_color'=>'amount_cell_color');
 	private $InvoiceUnpaidGridTitle_array	=	array('GID'=>'id','case_name'=>'Fall','jud_name'=>'Jugendamt','invoice'=>'Rechnungsnr','month_val'=>'Abrechnungsmonat','grandMonthHours'=>'Abrechenbare Stunden','grandTotal'=>'Rechnung Amt','paid_amount'=>'Bezahlt','inv_id'=>'Invoice Id','amount_cell_color'=>'amount_cell_color');
 
+	private $MonthlyInvoiceGridField_array	=	array('GID'=>'id','case_name'=>'case_name','jud_name'=>'jud_name','grandMonthHours'=>'grandMonthHours','grandMonthHoursNon'=>'grandMonthHoursNon','grandMonthKm'=>'grandMonthKm','grandMonthKmNon'=>'grandMonthKmNon','grandTotalDrive'=>'grandTotalDrive','grandTotal'=>'grandTotal');
+	private $MonthlyInvoiceGridTitle_array	=	array('GID'=>'id','case_name'=>'Fall','jud_name'=>'Jugendamt','grandMonthHours'=>'Abrechenbare Stunden','grandMonthHoursNon'=>'Nicht abrechenbare Stunden','grandMonthKm'=>'Abgerechnete km','grandMonthKmNon'=>'Nicht abrechenbare km','grandTotalDrive'=>'Fahrzeit','grandTotal'=>'Rechnung Amt');
+
 	public function approvalPeriodlist(Request $request)
 	{
 		$Query				=	Stammdaten::query()->where('stammdaten.status',1)->where('stammdaten.old_status',1);
@@ -652,9 +655,6 @@ class ReportsController extends Controller
 		$Query = Stammdaten::query()->where('stammdaten.status',1);
 		$Query->join('entries as e','stammdaten.id','=','e.case_id');
 		$Query->leftJoin('jugendamt as j','e.entry_judge','=','j.id');
-		$Query->leftJoin('invoice_number as inv',function($join) use($month_year){
-			$join->on('inv.case_id', '=', 'e.case_id')->where('inv.month_year_num',$month_year);
-		});
 		$Query->where('stammdaten.mod_check','=',$integration);				
 		$Query->where('e.month_year','=',$month_year);	
 		if ($jugId > 0){
@@ -679,7 +679,7 @@ class ReportsController extends Controller
 		$Query->selectRaw("stammdaten.id, stammdaten.case_name,
 		sum(REPLACE (e.hours, ',','.')) as sum_hours, sum(REPLACE (total_hours_1, ',','.')) as sum_hours_none,
 		stammdaten.jugendamt_id, stammdaten.km_charge, j.id as actual_judge,  
-		j.satz, j.id as j_id,j.km_judge,j.name,DATE_FORMAT(e.date, '%Y-%c') as month,inv.id as inv_id,inv.invoice, inv.paid_amount,stammdaten.stundensatz,stammdaten.km_charge,j.name as jud_name");
+		j.satz, j.id as j_id,j.km_judge,j.name,DATE_FORMAT(e.date, '%Y-%c') as month,stammdaten.stundensatz,stammdaten.km_charge,j.name as jud_name");
 
 		$data_array									=	$Query->get();
 		$grid_data									=	array();
@@ -722,6 +722,7 @@ class ReportsController extends Controller
 				$betrag = $retArr['month_hours_total'];
 			}
 			$data['grandMonthHours'] = number_format((float) $betrag, 2, ',', '.');
+			$data['grandMonthHoursNon'] = number_format((float) $retArr['month_hours_non_total'], 2, ',', '.');
 			if($j_satz > 0){
 				$betrag = (($betrag)*($j_satz));
 			}
@@ -729,28 +730,23 @@ class ReportsController extends Controller
 			if(isset($retArr['month_km_total'])){
 				$total_km = $retArr['month_km_total'];
 			}
+			$data['grandMonthKm'] = number_format((float) $total_km, 2, ',', '.');
+			$data['grandMonthKmNon'] = number_format((float) $retArr['month_km_non_total'], 2, ',', '.');
+			$data['grandTotalDrive'] = number_format((float) $retArr['month_drive_total'], 2, ',', '.');
 			if($km_charge > 0){
 				$total_km = (($total_km)*($km_charge));
 			}	
 			$total = (($betrag)+($total_km)+($handgeld));
 
-			$cell_color ='green';
-			if($total > $data['paid_amount']){
-				$cell_color = 'red';
-			}
 			$data['grandTotal'] = number_format((float) $total, 2, ',', '.');
-			$data['paid_amount'] = number_format((float) $data['paid_amount'], 2, ',', '.');
-			$data['amount_cell_color'] = $cell_color;
-
-			$data['month_val'] =  __('months.format_1.'.Str::padLeft($month, 2,"0"))." ".$year;
             
-			foreach($this->InvoiceUnpaidGridField_array as $grd_field=>$db_field)
+			foreach($this->MonthlyInvoiceGridField_array as $grd_field=>$db_field)
 			{		
 				$grid_data[$row_count][$grd_field]	=	$data[$db_field];
 			}	
 			$row_count++;
 		}
-		$grid['title']			=	$this->InvoiceUnpaidGridTitle_array;
+		$grid['title']			=	$this->MonthlyInvoiceGridTitle_array;
 		$grid['data']			=	$grid_data;
 		$grid['total_records']	=	$total_data[0]['count_records'];
 		return $grid;
