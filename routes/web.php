@@ -391,4 +391,12 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	$router->options('/v1/reports/data/invoice_update_paidamt', 'ReportsController@invoice_update_paidamt');
 	$router->post('/v1/reports/data/invoice_update_paidamt','ReportsController@invoice_update_paidamt');
 	
+	$router->options('/v1/generate_monthly_drive_export','ReportsController@generate_monthly_drive_export');
+	$router->post('/v1/generate_monthly_drive_export','ReportsController@generate_monthly_drive_export');
+
+	$router->options('/v1/generate_monthly_allowance_export','ReportsController@generate_monthly_allowance_export');
+	$router->post('/v1/generate_monthly_allowance_export','ReportsController@generate_monthly_allowance_export');
+
+	$router->options('/v1/reports/data/monthlyInvoicelist', 'ReportsController@monthlyInvoicelist');
+	$router->post('/v1/reports/data/monthlyInvoicelist','ReportsController@monthlyInvoicelist');
 });
