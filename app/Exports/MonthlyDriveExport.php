@@ -10,9 +10,11 @@ use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\FromArray;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithHeadings;
+use Maatwebsite\Excel\Events\AfterSheet;
+use Maatwebsite\Excel\Concerns\WithEvents;
 use App\Models\Stammdaten;
 
-class MonthlyDriveExport implements FromArray,ShouldAutoSize,WithHeadings
+class MonthlyDriveExport implements FromArray,ShouldAutoSize,WithHeadings,WithEvents
 {
 	private $MonthDriveGridField_array	=	array('entry_date'=>'entry_date','case_name'=>'case_name','postcode'=>'postcode','km_entry'=>'km_entry','km'=>'km','km_non'=>'km_non','hrs_from'=>'hrs_from','hrs_to'=>'hrs_to','month_hours'=>'month_hours','hours_non'=>'hours_non','drive'=>'drive');
 
@@ -99,5 +101,33 @@ class MonthlyDriveExport implements FromArray,ShouldAutoSize,WithHeadings
 		}
 		return $grid_data;
 	}
+
+	public function registerEvents(): array{
+
+        return [
+
+            AfterSheet::class    => function(AfterSheet $event) {
+                $event->sheet->getDelegate()->getStyle('A4:K4')
+                        ->getFill()
+                        ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
+                        ->getStartColor()
+                        ->setARGB('c0c0c0');
+
+				$event->sheet->getDelegate()->getStyle('A4:K4')
+				->getFont()
+				->setBold(true);
+
+				$event->sheet->getDelegate()->getStyle('A1')
+				->getFont()
+				->setBold(true);
+
+				$event->sheet->getDelegate()->getStyle('A2')
+				->getFont()
+				->setBold(true);
+            },
+
+        ];
+
+    }
 }
 ?>

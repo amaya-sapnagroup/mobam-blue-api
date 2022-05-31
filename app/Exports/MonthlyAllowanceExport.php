@@ -10,9 +10,11 @@ use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\FromArray;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithHeadings;
+use Maatwebsite\Excel\Events\AfterSheet;
+use Maatwebsite\Excel\Concerns\WithEvents;
 use App\Models\Entrie;
 
-class MonthlyAllowanceExport implements FromArray,ShouldAutoSize,WithHeadings
+class MonthlyAllowanceExport implements FromArray,ShouldAutoSize,WithHeadings,WithEvents
 {
 	private $MonthAllowanceGridField_array	=	array('entry_date'=>'entry_date','start_time'=>'start_time','end_time'=>'end_time','diff_start_end_time'=>'diff_start_end_time','tot_hours_plus_drive'=>'tot_hours_plus_drive');
 
@@ -90,6 +92,34 @@ class MonthlyAllowanceExport implements FromArray,ShouldAutoSize,WithHeadings
 		}
 		return $grid_data;
 	}
+
+	public function registerEvents(): array{
+
+        return [
+
+            AfterSheet::class    => function(AfterSheet $event) {
+                $event->sheet->getDelegate()->getStyle('A4:E4')
+                        ->getFill()
+                        ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
+                        ->getStartColor()
+                        ->setARGB('c0c0c0');
+
+				$event->sheet->getDelegate()->getStyle('A4:E4')
+				->getFont()
+				->setBold(true);
+
+				$event->sheet->getDelegate()->getStyle('A1')
+				->getFont()
+				->setBold(true);
+
+				$event->sheet->getDelegate()->getStyle('A2')
+				->getFont()
+				->setBold(true);
+            },
+
+        ];
+
+    }
 		
 }
 ?>
