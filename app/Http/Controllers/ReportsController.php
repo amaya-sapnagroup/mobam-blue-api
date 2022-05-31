@@ -14,6 +14,9 @@ use Carbon\Carbon;
 use App\CustomClass\ExportFunctions;
 use App\CustomClass\InvoiceFunctions;
 use App\Models\InvoiceNumber;
+use App\Exports\MonthlyDriveExport;
+use App\Exports\MonthlyAllowanceExport;
+use Maatwebsite\Excel\Facades\Excel;
 
 
 class ReportsController extends Controller
@@ -32,6 +35,9 @@ class ReportsController extends Controller
 
 	private $InvoiceUnpaidGridField_array	=	array('GID'=>'id','case_name'=>'case_name','jud_name'=>'jud_name','invoice'=>'invoice','month_val'=>'month_val','grandMonthHours'=>'grandMonthHours','grandTotal'=>'grandTotal','paid_amount'=>'paid_amount','inv_id'=>'inv_id','amount_cell_color'=>'amount_cell_color');
 	private $InvoiceUnpaidGridTitle_array	=	array('GID'=>'id','case_name'=>'Fall','jud_name'=>'Jugendamt','invoice'=>'Rechnungsnr','month_val'=>'Abrechnungsmonat','grandMonthHours'=>'Abrechenbare Stunden','grandTotal'=>'Rechnung Amt','paid_amount'=>'Bezahlt','inv_id'=>'Invoice Id','amount_cell_color'=>'amount_cell_color');
+
+	private $MonthlyInvoiceGridField_array	=	array('GID'=>'id','case_name'=>'case_name','jud_name'=>'jud_name','grandMonthHours'=>'grandMonthHours','grandMonthHoursNon'=>'grandMonthHoursNon','grandMonthKm'=>'grandMonthKm','grandMonthKmNon'=>'grandMonthKmNon','grandTotalDrive'=>'grandTotalDrive','grandTotal'=>'grandTotal');
+	private $MonthlyInvoiceGridTitle_array	=	array('GID'=>'id','case_name'=>'Fall','jud_name'=>'Jugendamt','grandMonthHours'=>'Abrechenbare Stunden','grandMonthHoursNon'=>'Nicht abrechenbare Stunden','grandMonthKm'=>'Abgerechnete km','grandMonthKmNon'=>'Nicht abrechenbare km','grandTotalDrive'=>'Fahrzeit','grandTotal'=>'Rechnung Amt');
 
 	public function approvalPeriodlist(Request $request)
 	{
@@ -331,7 +337,7 @@ class ReportsController extends Controller
 	public function monthlyDrivelist(Request $request)
 	{
 		if(isset($request['month_year'])){
-			$month_split = explode("-",$request->month_year);
+			$month_split = explode("-",$request['month_year']);
 			$month_year =  $request->month_year;
 			$month = $month_split[0];
 			$year = $month_split[1];
@@ -364,7 +370,10 @@ class ReportsController extends Controller
 			{
 				$Query->orderBy('stammdaten.case_name', 'asc');
 			}
-			
+			$Query->orderBy('e.hrs_from', 'desc');
+			$Query->orderBy('e.hrs_to', 'desc');
+			$Query->orderBy('e.mins_from', 'desc');
+			$Query->orderBy('e.mins_to', 'desc');
 			$page					=	(is_numeric($request['Page']))? $request['Page'] : 1;
 			$Query->selectRaw('stammdaten.id,e.id as entry_id, stammdaten.case_name, stammdaten.postcode, DATE_FORMAT(e.date, "%d.%m.%Y") as entry_date,e.hours, e.total_hours_1, e.hours_non, e.drive, e.drive, e.hrs_from, e.hrs_to, e.mins_from, e.mins_to, e.km, e.km_non, stammdaten.km_entry');
 
@@ -414,8 +423,8 @@ class ReportsController extends Controller
 	public function monthlyAllowancelist(Request $request)
 	{
 		if(isset($request['month_year'])){
-			$month_split = explode("-",$request->month_year);
-			$month_year =  $request->month_year;
+			$month_split = explode("-",$request['month_year']);
+			$month_year =  $request['month_year'];
 			$month = $month_split[0];
 			$year = $month_split[1];
 		}
@@ -613,5 +622,133 @@ class ReportsController extends Controller
 		}
 		return 1;
 	}
+	
+	public function generate_monthly_drive_export() 
+    {
+		$request = request()->all();
+		$filename = 'exports/Stunden_per_Mitarbeiter.xls';
+        $excel =  Excel::store(new MonthlyDriveExport, $filename);
+		return response(['message' => 'SUCCESS', 'path' => $filename ], 200);
+    }
 
+	public function generate_monthly_allowance_export() 
+    {
+		$request = request()->all();
+		$filename = 'exports/Verpflegungsmehraufwand.xls';
+        $excel =  Excel::store(new MonthlyAllowanceExport, $filename);
+		return response(['message' => 'SUCCESS', 'path' => $filename ], 200);
+    }
+
+	public function monthlyInvoicelist(Request $request)
+	{
+		if(isset($request['month_year'])){
+			$month_split = explode("-",$request['month_year']);
+			$month_year =  $request['month_year'];
+			$month = $month_split[0];
+			$year = $month_split[1];
+		}
+		$integration = $request['mod_check'];
+        $month_year = $request['month_year'];
+		$jugId = $request['jugId'];
+		$jugId = ((isset($request['jugId'])) && ($request['jugId'] > 0)) ? $request['jugId'] : 0;
+		
+		$Query = Stammdaten::query()->where('stammdaten.status',1);
+		$Query->join('entries as e','stammdaten.id','=','e.case_id');
+		$Query->leftJoin('jugendamt as j','e.entry_judge','=','j.id');
+		$Query->where('stammdaten.mod_check','=',$integration);				
+		$Query->where('e.month_year','=',$month_year);	
+		if ($jugId > 0){
+			$Query->where('e.entry_judge','=',$jugId);
+		}
+		
+		$total_data				=	$Query->get(DB::raw('count(stammdaten.id) as count_records'));
+			
+		$request['Order']		=	(isset($request['Order']) && $request['Order']=='DESC')?'DESC':'ASC';
+
+		if(isset($request['OrderBy']))
+		{
+			$Query->orderBy($request['OrderBy'], $request['Order']);
+		}
+		else
+		{
+			$Query->orderBy('stammdaten.case_name', 'asc');
+		}
+
+		$Query->groupBy('stammdaten.id');
+		$page	= (is_numeric($request['Page']))? $request['Page'] : 1;
+		$Query->selectRaw("stammdaten.id, stammdaten.case_name,
+		sum(REPLACE (e.hours, ',','.')) as sum_hours, sum(REPLACE (total_hours_1, ',','.')) as sum_hours_none,
+		stammdaten.jugendamt_id, stammdaten.km_charge, j.id as actual_judge,  
+		j.satz, j.id as j_id,j.km_judge,j.name,DATE_FORMAT(e.date, '%Y-%c') as month,stammdaten.stundensatz,stammdaten.km_charge,j.name as jud_name");
+
+		$data_array									=	$Query->get();
+		$grid_data									=	array();
+		$grid										=	array();
+		$row_count									=	0;
+		foreach($data_array as $k1=>$data){
+            $case_id = $data['id'];
+            $stundensatz = $data['stundensatz'];
+            $km_charge = $data['km_charge'];
+			$judgeDetails = ExportFunctions::caseJudgement(["month_id" => $month_year, 'integration' => $integration, 'case_id' => $case_id,"month" => $month,"year" => $year]);
+			if((isset($judgeDetails['judgeId'])) && ($judgeDetails['judgeId'] > 0)){
+				$actual_judge = $judgeDetails['judgeId'];	
+				$j_satz = ((isset($judgeDetails['satz']) && $judgeDetails['satz'] > 0) ? $judgeDetails['satz'] : 0);
+				$j_satz = str_replace(",", ".", $j_satz);
+				$j_name = $judgeDetails['name'];
+				$j_km_judge = $judgeDetails['km_judge'];
+			}else{
+				$actual_judge = $data['actual_judge'];	
+				$j_satz = ((isset($data['satz']) && $data['satz'] > 0)? $data['satz'] : 0);
+				$j_satz = str_replace(",", ".", $j_satz);
+				$j_name = $data['name'];
+				$j_km_judge =  $data['km_judge'];
+			}
+			$hourly_rate = InvoiceFunctions::get_hourly_rate(['judge_id'=>$actual_judge,'month'=>$month,'year'=>$year,'case_id'=>$case_id,'integration'=>$integration,'case_satz' => $stundensatz ,'jugendamt_satz' => $j_satz]);
+			if(isset($hourly_rate['rate'])){
+				$j_satz = str_replace(",", ".", $hourly_rate['rate']);
+			}
+
+			$km_charge = InvoiceFunctions::get_case_km_charge(['jugendamt_id'=>$actual_judge,'month_id'=>$month_year,'month'=>$month,'year'=>$year,'case_id'=>$case_id,'integration'=>$integration,'jugendamt_km_judge'=>$j_km_judge,'km_charge' => $km_charge]);
+
+			if($actual_judge == '1'){
+				$retArr = InvoiceFunctions::get_invoice_entries(['integration'=>$integration,'replace_hours'=>1,'judge_id'=>$actual_judge,'join_with_tatig' => 1,'agenda_export'=> 1,'month_id'=>$month_year,'case_id'=>$case_id]);
+				$handgeld =  0;
+			}else{
+				$handgeld = InvoiceFunctions::get_handgeld_value(array('case_id' => $case_id, 'month_id' => $month_year));
+				$retArr = InvoiceFunctions::get_invoice_entries(['integration'=>$integration,'replace_hours'=>1,'judge_id'=>$actual_judge,'join_with_tatig' => 0,'agenda_export'=> 1,'month_id'=>$month_year,'case_id'=>$case_id]);
+			}
+		
+			if(isset($retArr['month_hours_total'])){
+				$betrag = $retArr['month_hours_total'];
+			}
+			$data['grandMonthHours'] = number_format((float) $betrag, 2, ',', '.');
+			$data['grandMonthHoursNon'] = number_format((float) $retArr['month_hours_non_total'], 2, ',', '.');
+			if($j_satz > 0){
+				$betrag = (($betrag)*($j_satz));
+			}
+
+			if(isset($retArr['month_km_total'])){
+				$total_km = $retArr['month_km_total'];
+			}
+			$data['grandMonthKm'] = number_format((float) $total_km, 2, ',', '.');
+			$data['grandMonthKmNon'] = number_format((float) $retArr['month_km_non_total'], 2, ',', '.');
+			$data['grandTotalDrive'] = number_format((float) $retArr['month_drive_total'], 2, ',', '.');
+			if($km_charge > 0){
+				$total_km = (($total_km)*($km_charge));
+			}	
+			$total = (($betrag)+($total_km)+($handgeld));
+
+			$data['grandTotal'] = number_format((float) $total, 2, ',', '.');
+            
+			foreach($this->MonthlyInvoiceGridField_array as $grd_field=>$db_field)
+			{		
+				$grid_data[$row_count][$grd_field]	=	$data[$db_field];
+			}	
+			$row_count++;
+		}
+		$grid['title']			=	$this->MonthlyInvoiceGridTitle_array;
+		$grid['data']			=	$grid_data;
+		$grid['total_records']	=	$total_data[0]['count_records'];
+		return $grid;
+	}
 }   

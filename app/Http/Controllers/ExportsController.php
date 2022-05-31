@@ -42,7 +42,8 @@ class ExportsController extends Controller
 		foreach($data_array as $k1=>$data)
 		{
 			if($data->year > 0){
-				$dropdown_data[$data->year]	=	$data->year;
+				//$dropdown_data[$data->year]	=	$data->year;
+				$dropdown_data[] = ['label' => $data->year, 'value' => $data->year ];
 			}
 		}
 		return $dropdown_data;

@@ -314,6 +314,7 @@ class InvoiceFunctions
 		$month_hours_non_total = 0;
 		$month_km_total = 0;
 		$month_km_non_total = 0;		
+		$month_drive_total = 0;		
 		$user_ids = null;
 		if ((isset($entries)) && is_object($entries) && (count($entries))){
 			
@@ -341,6 +342,7 @@ class InvoiceFunctions
 				
 				$entry_array[$entry_values->id]['km'] =  (float) str_replace(",",".",( ($entry_values->km) ? $entry_values->km : 0));
 				$entry_array[$entry_values->id]['km_non'] =  (float) str_replace(",",".",( ($entry_values->km_non) ? $entry_values->km_non : 0));
+				$entry_array[$entry_values->id]['drive'] =  (float) str_replace(",",".",( ($entry_values->drive) ? $entry_values->drive : 0));
 
 				// this is added specially for permanent employees where they need the total per case	. Used in MIS reports
 				$entry_values->drive = (float) str_replace(",",".",	((isset($entry_values->drive)) && ($entry_values->drive != ''))	? $entry_values->drive : 0 );
@@ -416,6 +418,7 @@ class InvoiceFunctions
 				$month_km_total += (float) str_replace(",",".",$entry_array[$entry_values->id]['km']);
 				$month_hours_non_total += (float) str_replace(",",".",$entry_array[$entry_values->id]['hours_non']);
 				$month_km_non_total += (float) str_replace(",",".",$entry_array[$entry_values->id]['km_non']);
+				$month_drive_total += (float) str_replace(",",".",$entry_array[$entry_values->id]['drive']);
 				
 
 			}
@@ -433,7 +436,8 @@ class InvoiceFunctions
 		$return_array['month_hours_total'] 	= $month_hours_total;
 		$return_array['month_km_total'] 	= $month_km_total;
 		$return_array['month_hours_non_total'] 	= $month_hours_non_total;
-		$return_array['month_km_non_total'] 	= $month_km_non_total;		
+		$return_array['month_km_non_total'] 	= $month_km_non_total;
+		$return_array['month_drive_total'] 	= $month_drive_total;		
 		$return_array['month_addi_percent'] = 0;		
 		if ( (isset($params['judge_id'])) && (isset($params['current_date_judge'])) && (isset($params['date_nov_2021']))){
 			if($params['judge_id'] == 4 && $params['current_date_judge'] > $params['date_nov_2021']){
