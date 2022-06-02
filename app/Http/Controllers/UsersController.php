@@ -443,7 +443,7 @@ class UsersController extends Controller
 				{
 					$view_data[$grd_field]	=	$data1[$db_field];
 				}
-				if(!empty($data1['sal_data']  && $data1['rates_rate_for'] === 1 )){
+				if(!empty($data1['sal_data']  && $data1['rates_rate_for'] === 2 )){
 					$view_data['sal_details'][$data1['sal_date_from']]	=	array('sallery'=>$data1['sal_data'],'date_from'=>$data1['sal_date_from'],'date_till'=>$data1['sal_date_till']);
 				}
 				if(!empty($data1['for_task'] === 1)){
