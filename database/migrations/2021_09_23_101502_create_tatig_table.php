@@ -18,7 +18,7 @@ class CreateTatigTable extends Migration
             $table->string('name');
             $table->integer('judgement_id');
             $table->string('judgement_name')->default(0);
-            $table->tinyInteger('active')->default(0);
+            $table->tinyInteger('active')->default(1);
             $table->timestamps();
         });
     }

@@ -121,7 +121,7 @@ class JugendamtController extends Controller
 		->leftJoin('rates_km','jugendamt.id', '=', 'rates_km.main_id')
 		->where("jugendamt.id",$input['GID'])
 		->orderBy('rates.valid_from', 'asc')
-		->selectRaw('jugendamt.*,rates.valid_from,rates.rate_val,rates.id as rates_id,rates.rate_val_alt as km_rates_val,tatig.id as tatig_id,tatig.name as tatig_name,rates_km.valid_from as km_valid_from,rates_km.rate_val as rate_km_val,rates_km.id as rates_km_id,rates_km.rate_for as rate_for')
+		->selectRaw('jugendamt.*,rates.valid_from,rates.rate_val,rates.id as rates_id,rates.rate_val_alt as km_rates_val,rates.rate_for as rates_rate_for,tatig.id as tatig_id,tatig.name as tatig_name,rates_km.valid_from as km_valid_from,rates_km.rate_val as rate_km_val,rates_km.id as rates_km_id,rates_km.rate_for as rate_for')
         ->get();
 		$view_data	=	NULL;
 		if($data)
@@ -133,7 +133,7 @@ class JugendamtController extends Controller
 					$view_data[$grd_field]	=	$data1[$db_field];
 				}
 			
-				if(!empty($data1['rate_val'])){
+				if(!empty($data1['rate_val']) && $data1['rates_rate_for'] === 1 ){
 					$view_data['rate_details'][$data1['valid_from']]	=	array('valid_from'=>$data1['valid_from'],
 					'rate_val'=>$data1['rate_val'],'rate_val_alt'=>$data1['km_rates_val']);
 				}
