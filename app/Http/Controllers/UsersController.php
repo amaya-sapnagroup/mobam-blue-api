@@ -414,14 +414,12 @@ class UsersController extends Controller
 		}
 	}
 
-	public function view(Request $request)
+	public function view($GID)
     {
 		$validfields_array		=	[
 										'GID' => 'required|numeric',
 									];
-		if($request['mod_check'] = $input['mod_check']){
-			$input['GID']			=	$request['GID'];
-		}
+			$input['GID']			= $GID,
 	
 		$validator 				= 	Validator::make($input, $validfields_array);
         if($validator->fails())
@@ -435,7 +433,7 @@ class UsersController extends Controller
 		'users.id', '=', 'rates.main_id')->leftJoin('user_monthly_deta', 
 		'users.id', '=', 'user_monthly_deta.user_id')->leftJoin('user_roles', 
 		'users.user_role', '=', 'user_roles.id')
-		->where("users.id",$input['GID'])->where($request['mod_check'],'=',$input['mod_check'])->orderBy('rates.valid_from', 'asc')->orderBy('user_monthly_deta.date_till', 'asc')->selectRaw('users.*,rates.id as sal_data_id,rates.rate_val as sal_data,rates.valid_from as sal_date_from,rates.valid_till as sal_date_till,rates.rate_for as rates_rate_for,user_roles.role_name,user_monthly_deta.id as umd_id,user_monthly_deta.week_hours_user as week_hours_user,user_monthly_deta.year_holiday_user as year_holiday_user,user_monthly_deta.date_till as umd_date_till,user_monthly_deta.for_task as for_task')->get();
+		->where("users.id",$input['GID'])->orderBy('rates.valid_from', 'asc')->orderBy('user_monthly_deta.date_till', 'asc')->selectRaw('users.*,rates.id as sal_data_id,rates.rate_val as sal_data,rates.valid_from as sal_date_from,rates.valid_till as sal_date_till,rates.rate_for as rates_rate_for,user_roles.role_name,user_monthly_deta.id as umd_id,user_monthly_deta.week_hours_user as week_hours_user,user_monthly_deta.year_holiday_user as year_holiday_user,user_monthly_deta.date_till as umd_date_till,user_monthly_deta.for_task as for_task')->get();
 		$view_data				=	NULL;
 		if($data)
 		{	foreach($data as $k1=>$data1)
