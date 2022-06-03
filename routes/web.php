@@ -399,4 +399,10 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 
 	$router->options('/v1/reports/data/monthlyInvoicelist', 'ReportsController@monthlyInvoicelist');
 	$router->post('/v1/reports/data/monthlyInvoicelist','ReportsController@monthlyInvoicelist');
+
+	$router->options('/v1/reports/data/monthlyCheckInvlist', 'ReportsController@monthlyCheckInvlist');
+	$router->post('/v1/reports/data/monthlyCheckInvlist','ReportsController@monthlyCheckInvlist');
+
+	$router->options('/v1/reports/data/monthlyContractlist', 'ReportsController@monthlyContractlist');
+	$router->post('/v1/reports/data/monthlyContractlist','ReportsController@monthlyContractlist');
 });

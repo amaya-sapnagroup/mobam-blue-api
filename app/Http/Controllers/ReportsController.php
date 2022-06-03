@@ -39,6 +39,12 @@ class ReportsController extends Controller
 	private $MonthlyInvoiceGridField_array	=	array('GID'=>'id','case_name'=>'case_name','jud_name'=>'jud_name','grandMonthHours'=>'grandMonthHours','grandMonthHoursNon'=>'grandMonthHoursNon','grandMonthKm'=>'grandMonthKm','grandMonthKmNon'=>'grandMonthKmNon','grandTotalDrive'=>'grandTotalDrive','grandTotal'=>'grandTotal');
 	private $MonthlyInvoiceGridTitle_array	=	array('GID'=>'id','case_name'=>'Fall','jud_name'=>'Jugendamt','grandMonthHours'=>'Abrechenbare Stunden','grandMonthHoursNon'=>'Nicht abrechenbare Stunden','grandMonthKm'=>'Abgerechnete km','grandMonthKmNon'=>'Nicht abrechenbare km','grandTotalDrive'=>'Fahrzeit','grandTotal'=>'Rechnung Amt');
 
+	private $MonthCheckInvGridField_array	=	array('GID'=>'id','entry_date'=>'entry_date','case_name'=>'case_name','postcode'=>'postcode','km_entry'=>'km_entry','km'=>'km','km_non'=>'km_non','hrs_from'=>'hrs_from','hrs_to'=>'hrs_to','month_hours'=>'month_hours','hours_non'=>'hours_non','drive'=>'drive');
+	private $MonthCheckInvGridTitle_array	=	array('GID'=>'id','entry_date'=>'Datum','case_name'=>'Fall','postcode'=>'Ort','km_entry'=>'Km','km'=>'Km Abrechnenbar','km_non'=>'Km Nicht Abrechenbar','hrs_from'=>'Anfangszeit','hrs_to'=>'Endzeit','month_hours'=>'Abrechenbare Stunden','hours_non'=>'Nicht abrechenbare Stunden','drive'=>'Fahrzeit');
+
+	private $MonthlyContractGridField_array	=	array('GID'=>'id','case_name'=>'case_name','user_name'=>'user_name','approvedHrsShow'=>'approvedHrsShow','form'=>'form','case_hoursShow'=>'case_hoursShow','quote'=>'quote');
+	private $MonthlyContractGridTitle_array	=	array('GID'=>'id','case_name'=>'Fall','user_name'=>'Betreuer','approvedHrsShow'=>'Bewilligte Stunden','form'=>'Form','case_hoursShow'=>'Abgerechnete Stunden','quote'=>'Quote');
+
 	public function approvalPeriodlist(Request $request)
 	{
 		$Query				=	Stammdaten::query()->where('stammdaten.status',1)->where('stammdaten.old_status',1);
@@ -131,8 +137,8 @@ class ReportsController extends Controller
 	public function monthlyHourslist(Request $request)
 	{
 		if (isset($request['month_year'])){
-			$month_split = explode("-",$request->month_year);
-			$month_year =  $request->month_year;
+			$month_split = explode("-",$request['month_year']);
+			$month_year =  $request['month_year'];
 			$month = $month_split[0];
 			$year = $month_split[1];
 		}
@@ -338,7 +344,7 @@ class ReportsController extends Controller
 	{
 		if(isset($request['month_year'])){
 			$month_split = explode("-",$request['month_year']);
-			$month_year =  $request->month_year;
+			$month_year =  $request['month_year'];
 			$month = $month_split[0];
 			$year = $month_split[1];
 		}
@@ -750,5 +756,237 @@ class ReportsController extends Controller
 		$grid['data']			=	$grid_data;
 		$grid['total_records']	=	$total_data[0]['count_records'];
 		return $grid;
+	}
+
+	public function monthlyCheckInvlist(Request $request)
+	{
+		if(isset($request['month_year'])){
+			$month_split = explode("-",$request['month_year']);
+			$month_year =  $request['month_year'];
+			$month = $month_split[0];
+			$year = $month_split[1];
+		}
+		$user_id = ((isset($request['user_id'])) && ($request['user_id'] > 0)) ? $request['user_id'] : 0;
+		$grid_data									=	array();
+		$grid										=	array();
+		$row_count									=	0;
+
+		$Query = Entrie::query();
+		//$Query = Stammdaten::query()->where('stammdaten.status',1);
+		$Query->join('stammdaten','stammdaten.id','=','entries.case_id');
+		$Query->leftJoin('invoice_number as inv',function($join) use($month_year){
+			$join->on('inv.case_id', '=', 'entries.case_id')->where('inv.month_year_num',$month_year);
+		});
+		$Query->where('stammdaten.mod_check', '=', 0);
+		if(isset($request['month_year']) && $month > 0 && $year > 0){			
+			$Query->where('entries.month_year','=',$request['month_year']);
+		}
+		$Query->whereNull('inv.id');
+		$Query->whereRaw('((REPLACE (entries.hours, \',\',\'.\') > 0) or (REPLACE(entries.total_hours_1, \',\',\'.\') > 0) or (REPLACE (entries.drive, \',\',\'.\') > 0) or (REPLACE(entries.hours_non, \',\',\'.\') > 0))');
+		if($user_id > 0){
+			$Query->where('entries.user_id', '=', $user_id);
+		}	
+		
+		$total_data				=	$Query->get(DB::raw('count(stammdaten.id) as count_records'));
+
+		$request['Order']		=	(isset($request['Order']) && $request['Order']=='DESC')?'DESC':'ASC';
+		if(isset($request['OrderBy']))
+		{
+			$Query->orderBy($request['OrderBy'], $request['Order']);
+		}
+		else
+		{
+			$Query->orderBy('stammdaten.case_name', 'asc');
+		}
+		$Query->orderBy('entries.hrs_from', 'desc');
+		$Query->orderBy('entries.hrs_to', 'desc');
+		$Query->orderBy('entries.mins_from', 'desc');
+		$Query->orderBy('entries.mins_to', 'desc');
+		$page =	(is_numeric($request['Page']))? $request['Page'] : 1;
+		$Query->selectRaw('entries.id,stammdaten.case_name, stammdaten.postcode, DATE_FORMAT(entries.date, "%d.%m.%Y") as entry_date,entries.hours, entries.total_hours_1, entries.hours_non, entries.drive, entries.drive, entries.hrs_from, entries.hrs_to, entries.mins_from, entries.mins_to, entries.km, entries.km_non, stammdaten.km_entry');
+
+		
+
+		$data_array									=	$Query->get();
+
+		foreach($data_array as $k1=>$data)
+		{
+			$month_hours = "";
+			if($data['hours']){
+				$month_hours = (float) $data['hours'];
+			}else{
+				$total_hours_1 = $data['total_hours_1'];
+				$total_hours_1 = (float) str_replace(".15", ".25", $data['total_hours_1']);
+				$total_hours_1 = (float) str_replace(".30", ".50", $data['total_hours_1']);
+				$total_hours_1 = (float) str_replace(".45", ".75", $data['total_hours_1']);
+				$month_hours  = $total_hours_1;
+			}
+			$data["month_hours"] = $month_hours;
+			$hrs_from = "";
+			$hrs_to = "";
+			$hrs_from = ($data['hrs_from'] || $data['mins_from']) ? $data['hrs_from'].":".$data['mins_from'] : "";
+			$hrs_to = ($data['hrs_to'] || $data['mins_to']) ? $data['hrs_to'].":".$data['mins_to'] : "";
+			$data["hrs_from"] = $hrs_from;
+			$data["hrs_to"] = $hrs_to;
+
+			foreach($this->MonthCheckInvGridField_array as $grd_field=>$db_field)
+			{		
+				$grid_data[$row_count][$grd_field]	=	$data[$db_field];
+			}	
+			
+			$row_count++;
+		}
+			
+		$grid['title']			=	$this->GridTitle_array;
+		$grid['data']			=	$grid_data;
+		$grid['total_records']	=	$total_data[0]['count_records'];
+		return $grid;
+	}
+
+	public function monthlyContractlist(Request $request)
+	{
+		if (isset($request['month_year'])){
+			$month_split = explode("-",$request['month_year']);
+			$month_year =  $request['month_year'];
+			$month = $month_split[0];
+			$year = $month_split[1];
+		}
+		$user_id = ((isset($request['user_id'])) && ($request['user_id'] > 0)) ? $request['user_id'] : 0;
+		$grid_data									=	array();
+		$grid										=	array();
+		$row_count									=	0;
+		if($user_id > 0){
+			$edDate = date("Y-m-d", mktime(0, 0, 0, $month, date("t", mktime(0, 0, 0, $month, 1, $year)), $year));
+			$Query = Stammdaten::query();
+			//$Query->join('entries as e','stammdaten.id','=','e.case_id');
+			$Query->join('entries as e', function($join) use ($month_year)
+			{
+				$join->on('stammdaten.id', '=', 'e.case_id')->where('e.month_year',$month_year);
+			});
+			$Query->leftJoin('users as a','stammdaten.social_worker_id','=','a.id');
+			$request['mod_check']	=	trim($request['mod_check']);
+			if($request['mod_check'])
+			{
+				$Query->where('stammdaten.mod_check', '=', $request['mod_check']);
+			}
+			$Query->where('e.month_year','=',$month_year);
+			if ($user_id > 0){
+				$Query->where('e.user_id','=',$user_id);
+			}
+			$Query->where('stammdaten.status',1);
+			//$Query->where('stammdaten.old_status',1);
+			$total_data				=	$Query->get(DB::raw('count(stammdaten.id) as count_records'));
+			
+			
+			$request['Order']		=	(isset($request['Order']) && $request['Order']=='DESC')?'DESC':'ASC';
+			$request['OrderBy']		=	'stammdaten.case_name';
+			if(isset($request['OrderBy']))
+			{
+				$Query->orderBy($request['OrderBy'], $request['Order']);
+			}
+			else
+			{
+				$Query->orderBy('stammdaten.case_name', 'asc');
+			}
+			
+			$Query->groupBy('stammdaten.id');     
+
+			$page					=	(is_numeric($request['Page']))? $request['Page'] : 1;
+			$Query->selectRaw('stammdaten.id, stammdaten.case_name,concat(a.first_name,\' \', a.last_name)  as user_name');
+
+			$data_array									=	$Query->get();
+			$grid_data									=	array();
+			$grid										=	array();
+			$row_count									=	0;
+
+			foreach($data_array as $k1=>$data)
+			{
+				$case_id = $data['id'];
+
+				$data['approvedHrsShow'] = "";
+				$Query = DB::table('case_monthly_deta as cm');
+				$Query->where("cm.user_id",$case_id);
+				$Query->where("cm.date_from",'<=',$edDate);
+				$Query->selectRaw('REPLACE(cm.month_hours_user, \',\',\'.\') as month_hours_user,cm.case_studen,cm.date_from,cm.date_till');
+				$Query->orderBy("cm.date_from","DESC");
+				$case_data =  $Query->first();
+				if((is_object($case_data))){	
+					$month_hours_user = $case_data->month_hours_user;
+					$case_studen = $case_data->case_studen;
+					$data['form'] = $case_studen;
+					if($case_studen == "Monatsstunden" || $case_studen == "Gesamtstunden"){
+						$approvedHrs = (float) $month_hours_user;
+					}else{
+						$approvedHrs = ((float) $month_hours_user * (4.3));
+					}
+					$data['approvedHrsShow'] = str_replace(".", ",", $approvedHrs);
+					$month_hours = 0;
+					if($case_studen != "Gesamtstunden"){
+						$Query = DB::table('entries as e');
+						$Query->where("e.case_id",$case_id);
+						$Query->where("e.month_year",$month_year);
+						$Query->selectRaw('(REPLACE (e.hours, \',\',\'.\')) as case_hours,REPLACE (e.total_hours_1, \',\',\'.\') as case_hours_total');
+						$entries_data =  $Query->get();
+						if ($entries_data && (count($entries_data) > 0) ){
+							foreach ($entries_data as $k=>$val){
+								if($val->case_hours){
+									$month_hours += (float) $val->case_hours;
+								}else{
+									$case_hours_total = $val->case_hours_total;
+									$case_hours_total = (float) str_replace(".15", ".25", $case_hours_total);
+									$case_hours_total = (float) str_replace(".30", ".50", $case_hours_total);
+									$case_hours_total = (float) str_replace(".45", ".75", $case_hours_total);
+									$month_hours += $case_hours_total;
+								}
+							}
+						}
+					}else{
+						$Query = DB::table('entries as e');
+						$Query->where("e.case_id",$case_id);
+						//$Query->where("e.month_year",$month_year);
+						$Query->selectRaw('(REPLACE (e.hours, \',\',\'.\')) as case_hours,REPLACE (e.total_hours_1, \',\',\'.\') as case_hours_total');
+						$entries_data =  $Query->get();
+						if ($entries_data && (count($entries_data) > 0) ){
+							foreach ($entries_data as $k=>$val){
+								if($val->case_hours){
+									$month_hours += (float) $val->case_hours;
+								}else{
+									$case_hours_total = $val->case_hours_total;
+									$case_hours_total = (float) str_replace(".15", ".25", $case_hours_total);
+									$case_hours_total = (float) str_replace(".30", ".50", $case_hours_total);
+									$case_hours_total = (float) str_replace(".45", ".75", $case_hours_total);
+									$month_hours += $case_hours_total;
+								}
+							}
+						}
+					}
+					
+				}
+				$data['case_hoursShow'] = number_format((float) $month_hours, 2, ',', '.');
+				if($month_hours > 0 && $approvedHrs>0){
+					$quote = ($month_hours/$approvedHrs)*100;
+					$quote = round($quote);
+				}else{
+					$quote = 0;
+				}
+				$data['quote'] = $quote."%";
+				foreach($this->MonthlyContractGridField_array as $grd_field=>$db_field)
+				{
+					
+					$grid_data[$row_count][$grd_field]	=	$data[$db_field];
+				}		
+				$row_count++;
+			}
+			
+			$grid['title']			=	$this->MonthlyContractGridTitle_array;
+			$grid['data']			=	$grid_data;
+			$grid['total_records']	=	$total_data[0]['count_records'];
+		}else{
+			$grid['title']			=	$this->MonthlyContractGridTitle_array;
+			$grid['data']			=	$grid_data;
+			$grid['total_records']	=	0;
+		}
+		return $grid;
+		
 	}
 }   
