@@ -419,7 +419,7 @@ class UsersController extends Controller
 		$validfields_array		=	[
 										'GID' => 'required|numeric',
 									];
-			$input['GID']			= $GID,
+		$input['GID']			= $GID;
 	
 		$validator 				= 	Validator::make($input, $validfields_array);
         if($validator->fails())
