@@ -419,8 +419,7 @@ class UsersController extends Controller
 		$validfields_array		=	[
 										'GID' => 'required|numeric',
 									];
-		
-		$input['GID']			=	$GID;
+		$input['GID']			= $GID;
 	
 		$validator 				= 	Validator::make($input, $validfields_array);
         if($validator->fails())
@@ -434,7 +433,7 @@ class UsersController extends Controller
 		'users.id', '=', 'rates.main_id')->leftJoin('user_monthly_deta', 
 		'users.id', '=', 'user_monthly_deta.user_id')->leftJoin('user_roles', 
 		'users.user_role', '=', 'user_roles.id')
-		->where("users.id",$input['GID'])->orderBy('rates.valid_from', 'asc')->orderBy('user_monthly_deta.date_till', 'asc')->selectRaw('users.*,rates.id as sal_data_id,rates.rate_val as sal_data,rates.valid_from as sal_date_from,rates.valid_till as sal_date_till,user_roles.role_name,user_monthly_deta.id as umd_id,user_monthly_deta.week_hours_user as week_hours_user,user_monthly_deta.year_holiday_user as year_holiday_user,user_monthly_deta.date_till as umd_date_till')->get();
+		->where("users.id",$input['GID'])->orderBy('rates.valid_from', 'asc')->orderBy('user_monthly_deta.date_till', 'asc')->selectRaw('users.*,rates.id as sal_data_id,rates.rate_val as sal_data,rates.valid_from as sal_date_from,rates.valid_till as sal_date_till,rates.rate_for as rates_rate_for,user_roles.role_name,user_monthly_deta.id as umd_id,user_monthly_deta.week_hours_user as week_hours_user,user_monthly_deta.year_holiday_user as year_holiday_user,user_monthly_deta.date_till as umd_date_till,user_monthly_deta.for_task as for_task')->get();
 		$view_data				=	NULL;
 		if($data)
 		{	foreach($data as $k1=>$data1)
@@ -443,14 +442,18 @@ class UsersController extends Controller
 				{
 					$view_data[$grd_field]	=	$data1[$db_field];
 				}
-				if(!empty($data1['sal_data'])){
+				if(!empty($data1['sal_data']  && $data1['rates_rate_for'] === 2 )){
 					$view_data['sal_details'][$data1['sal_date_from']]	=	array('sallery'=>$data1['sal_data'],'date_from'=>$data1['sal_date_from'],'date_till'=>$data1['sal_date_till']);
 				}
-				if(!empty($data1['week_hours_user'])){
-					$view_data['Wochenstd_details'][$data1['umd_date_till']]	=	array('week_hours_user'=>$data1['week_hours_user'],'umd_date_till'=>$data1['umd_date_till']);
+				if(!empty($data1['for_task'] === 1)){
+					if(!empty($data1['week_hours_user'])){
+						$view_data['Wochenstd_details'][$data1['umd_date_till']]	=	array('week_hours_user'=>$data1['week_hours_user'],'umd_date_till'=>$data1['umd_date_till']);
+					}
 				}
-				if(!empty($data1['year_holiday_user'])){
-					$view_data['Urlaubstage_details'][$data1['umd_date_till']]	=	array('year_holiday_user'=>$data1['year_holiday_user'],'umd_date_till'=>$data1['umd_date_till']);
+				if(!empty($data1['for_task'] === 2)){
+					if(!empty($data1['year_holiday_user'])){
+						$view_data['Urlaubstage_details'][$data1['umd_date_till']]	=	array('year_holiday_user'=>$data1['year_holiday_user'],'umd_date_till'=>$data1['umd_date_till']);
+					}
 				}
 				$view_data['user_role_label']	=	$data1['role_name'];
 			}
