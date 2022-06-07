@@ -405,4 +405,13 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 
 	$router->options('/v1/reports/data/monthlyContractlist', 'ReportsController@monthlyContractlist');
 	$router->post('/v1/reports/data/monthlyContractlist','ReportsController@monthlyContractlist');
+
+	$router->options('/v1/reports/data/caseDetailslist', 'ReportsController@caseDetailslist');
+	$router->post('/v1/reports/data/caseDetailslist','ReportsController@caseDetailslist');
+
+	$router->options('/v1/reports/data/caseAgentDetailslist', 'ReportsController@caseAgentDetailslist');
+	$router->post('/v1/reports/data/caseAgentDetailslist','ReportsController@caseAgentDetailslist');
+	
+	$router->options('/v1/reports/data/monthlyCheckHourslist', 'ReportsController@monthlyCheckHourslist');
+	$router->post('/v1/reports/data/monthlyCheckHourslist','ReportsController@monthlyCheckHourslist');
 });
