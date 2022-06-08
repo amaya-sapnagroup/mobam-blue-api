@@ -16,6 +16,7 @@ use App\CustomClass\InvoiceFunctions;
 use App\Models\InvoiceNumber;
 use App\Exports\MonthlyDriveExport;
 use App\Exports\MonthlyAllowanceExport;
+use App\Exports\MonthlyCheckInvExport;
 use Maatwebsite\Excel\Facades\Excel;
 
 
@@ -771,6 +772,10 @@ class ReportsController extends Controller
 			$month_year =  $request['month_year'];
 			$month = $month_split[0];
 			$year = $month_split[1];
+			$date = Carbon::create($year, $month)->startOfMonth();
+			$lastMonthYear =  $date->copy()->subMonth()->format('m-Y');
+			$lastMonthYear1 =  $date->copy()->subMonth(2)->format('m-Y');
+
 		}
 		$user_id = ((isset($request['user_id'])) && ($request['user_id'] > 0)) ? $request['user_id'] : 0;
 		$grid_data									=	array();
@@ -781,11 +786,13 @@ class ReportsController extends Controller
 		//$Query = Stammdaten::query()->where('stammdaten.status',1);
 		$Query->join('stammdaten','stammdaten.id','=','entries.case_id');
 		$Query->leftJoin('invoice_number as inv',function($join) use($month_year){
-			$join->on('inv.case_id', '=', 'entries.case_id')->where('inv.month_year_num',$month_year);
+			$join->on('inv.case_id', '=', 'entries.case_id');
+			$join->on('inv.month_year_num', '=', 'entries.month_year');
+			//->where('inv.month_year_num',$month_year);
 		});
 		$Query->where('stammdaten.mod_check', '=', 0);
 		if(isset($request['month_year']) && $month > 0 && $year > 0){			
-			$Query->where('entries.month_year','=',$request['month_year']);
+			$Query->whereRaw('entries.month_year in (\''.$request['month_year'].'\', \''.$lastMonthYear.'\', \''.$lastMonthYear1.'\')');
 		}
 		$Query->whereNull('inv.id');
 		$Query->whereRaw('((REPLACE (entries.hours, \',\',\'.\') > 0) or (REPLACE(entries.total_hours_1, \',\',\'.\') > 0) or (REPLACE (entries.drive, \',\',\'.\') > 0) or (REPLACE(entries.hours_non, \',\',\'.\') > 0))');
@@ -1184,4 +1191,12 @@ class ReportsController extends Controller
 		$grid['total_records']	=	$total_data[0]['count_records'];
 		return $grid;
 	}
+
+	public function generate_monthly_check_inv_export() 
+    {
+		$request = request()->all();
+		$filename = 'exports/Monatsprüfung_Rechnungen.xls';
+        $excel =  Excel::store(new MonthlyCheckInvExport, $filename);
+		return response(['message' => 'SUCCESS', 'path' => $filename ], 200);
+    }
 }   

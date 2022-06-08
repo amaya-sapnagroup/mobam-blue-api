@@ -414,4 +414,7 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	
 	$router->options('/v1/reports/data/monthlyCheckHourslist', 'ReportsController@monthlyCheckHourslist');
 	$router->post('/v1/reports/data/monthlyCheckHourslist','ReportsController@monthlyCheckHourslist');
+
+	$router->options('/v1/generate_monthly_check_inv_export','ReportsController@generate_monthly_check_inv_export');
+	$router->post('/v1/generate_monthly_check_inv_export','ReportsController@generate_monthly_check_inv_export');
 });
