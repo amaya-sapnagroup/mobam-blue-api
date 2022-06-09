@@ -22,7 +22,7 @@ class CreateUsersTable extends Migration
             $table->rememberToken();
             $table->tinyInteger('status')->default(0)->comment("1:Active,0:Inactive,2-Deleted");
 			$table->tinyInteger('case_accompany')->default(0);
-            $table->tinyInteger('user_type')->comment("1:Mitarbeiter,2:Administrator,3-GF");
+            $table->tinyInteger('user_type')->comment("1:Administrator, 2:Mitarbeiter");
 			$table->tinyInteger('login_attempts')->default(0);
 			$table->enum('locked', ['N', 'Y'])->default('N');
 			$table->datetime('locked_datetime')->nullable();
@@ -46,9 +46,16 @@ class CreateUsersTable extends Migration
 			$table->bigInteger('updated_by')->nullable();
             $table->string('week_hours')->nullable();
             $table->string('user_start_holiday')->nullable();
-            $table->date('user_start_date_show')->nullable();            
-            //$table->bigInteger('created_by')->default(0)->index();
-            //$table->bigInteger('updated_by')->default(0)->index();			
+            $table->date('user_start_date_show')->nullable();       
+            $table->string('bic')->default('');
+            $table->string('iban')->default('');
+            $table->tinyInteger('orange_login_type')->default(0);
+            $table->tinyInteger('fester')->default(0);   
+            $table->integer('year_holiday')->default(0);
+            $table->smallInteger('no_mis')->default(0);
+            $table->bigInteger('deleted_by')->default(0);    
+            $table->tinyInteger('user_role')->default(0);    
+            $table->tinyInteger('mod_check')->default(0);             			
             $table->timestamps();
             $table->softDeletes();
         });
