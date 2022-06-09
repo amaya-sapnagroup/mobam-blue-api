@@ -25,15 +25,17 @@ class UserRole extends Model
     public static function boot()
     {
         parent::boot();
+        if (auth()->id()){
+            static::creating(function($model){
+                $model->created_by = auth()->id();
+            });
+    
+            static::saving(function ($model){
+                $model->updated_by = auth()->id();
+            });
+    
+        }
         
-        static::creating(function($model){
-            $model->created_by = auth()->id();
-        });
-
-        static::saving(function ($model){
-            $model->updated_by = auth()->id();
-        });
-
     }
 
     public function created_by_user()
