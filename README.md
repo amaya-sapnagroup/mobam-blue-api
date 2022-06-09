@@ -54,3 +54,19 @@ On Komodo we run the below command
 checking composer version komodo 
 
 `composer -V`
+
+### Create a new migration
+
+To make a new migration
+```
+cd admin-api
+php8.0 artisan make:migration create_flights_table
+```
+
+### Running seeder
+
+Run the seeders. We could also add the below in databaseSeeder and run as single command.
+```
+php artisan db:seed --class=UsersSeeder 
+php artisan db:seed --class=UserRolesSeeder
+```
