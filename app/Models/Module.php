@@ -20,12 +20,12 @@ class Module extends Model
 
      */
 
-    public function users()
+    /*public function users()
 
     {
 
         return $this->belongsToMany(User::class, 'users_modules')->withTimestamps()->withPivot('view_perm', 'save_perm', 'delete_perm');
 
-    }
+    }*/
 
 }

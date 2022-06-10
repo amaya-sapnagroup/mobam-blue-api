@@ -26,7 +26,7 @@ class UsersSeeder extends Seeder
      */
     public function run()
     {
-       // User::truncate(); 
+       User::truncate(); 
 	   $users = [ 
 					[ 
 					  'first_name' => 'Staff',
@@ -34,7 +34,8 @@ class UsersSeeder extends Seeder
 					  'email' => 'staff@sapnagroup.com',
 					  'user_type' => '2',
 					  'status' => '1',
-					  'password' => $this->RandomString(),
+					  'password' => 'Paris1900@',
+					  'user_role' => 1
 					],
 					[ 
 					  'first_name' => 'Staff1',
@@ -42,7 +43,7 @@ class UsersSeeder extends Seeder
 					  'email' => 'staff1@sapnagroup.com',
 					  'user_type' => '1',
 					  'status' => '1',
-					  'password' => $this->RandomString(),
+					  'password' => 'Paris1900@',
 					],
 					[ 
 					  'first_name' => 'Client',
@@ -50,15 +51,15 @@ class UsersSeeder extends Seeder
 					  'email' => 'client@sapnagroup.com',
 					  'user_type' => '1',
 					  'status' => '1',
-					  'password' => $this->RandomString(),
+					  'password' => 'Paris1900@',
 					],
 					[ 
 					  'first_name' => 'Client1',
 					  'last_name' => 'user',
 					  'email' => 'client1@sapnagroup.com',
-					  'user_type' => '1',
+					  'user_type' => '1', // 1=Admin
 					  'status' => '1',
-					  'password' => $this->RandomString(),
+					  'password' => 'Paris1900@',
 					]
 				 ];
 
@@ -70,7 +71,8 @@ class UsersSeeder extends Seeder
 		   'email' => $user['email'],
 		   'user_type' => $user['user_type'],
 		   'status' => $user['status'],
-		   'password' => Hash::make($user['password'])
+		   'password' => Hash::make($user['password']),
+		   'user_role' => (isset($user['user_role']))? $user['user_role'] : 0
 		 ]);
 	   }
     }

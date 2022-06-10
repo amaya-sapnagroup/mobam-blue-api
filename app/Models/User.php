@@ -63,14 +63,14 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
 			{
 				$response_arr			=	array('ERROR'=>'ACCOUNT_IS_LOCKED', 'MSG'=>'Account is locked');
 				echo json_encode($response_arr); 
-				EXit;
+				exit();
 			}
 		}
 		else
 		{			
 			$response_arr				=	array('ERROR'=>'LOGIN_FAILED', 'MSG'=>'User is not recognised');
 			echo json_encode($response_arr); 
-			EXit;
+			exit();
 			
 		}
 		return $user_obj;
@@ -91,7 +91,7 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
 			$this->update_login_attempt();
 			$response_arr	=	array('ERROR'=>'LOGIN_FAILED', 'MSG'=>'User is not recognised');
 			echo json_encode($response_arr); 
-			Exit;
+			exit();
 		}
 		else
 		{
@@ -109,12 +109,12 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
 
      */
 
-    public function modules()
+    /*public function modules()
     {
 
         return $this->belongsToMany(Module::class, 'users_modules')->withTimestamps()->withPivot('view_perm', 'save_perm', 'delete_perm');
 
-    }
+    }*/
 	
 	
 	public function update_login_attempt($attempt_status='')

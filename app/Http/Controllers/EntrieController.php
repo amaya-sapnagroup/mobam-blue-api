@@ -42,6 +42,10 @@ class EntrieController extends Controller
 		$Query->leftJoin('users as a','a.id', '=', 's.social_worker_id');
 		$Query->leftJoin('users as a1','a1.id', '=', 'entries.user_id');
 		$Query->whereNotNull('entries.date');
+		$mod_check	=	trim($request['mod_check']);
+		if($mod_check == '0'){
+			$Query->where('entries.stunden_option','!=',2);
+		}
 		$request['cTotalhours']	=	trim($request['cTotalhours']);
 		if($request['cTotalhours'])
 		{
