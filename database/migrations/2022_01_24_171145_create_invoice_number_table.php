@@ -25,7 +25,7 @@ class CreateInvoiceNumberTable extends Migration
             $table->decimal('invoice_amount', 10, 3);
             $table->tinyInteger('payment_status')->default(0);
             $table->dateTime('payment_date');
-            $table->integer('paid_amount')->default(0);          
+            $table->decimal('paid_amount', 10, 3)->default(0);          
         });
     }
 

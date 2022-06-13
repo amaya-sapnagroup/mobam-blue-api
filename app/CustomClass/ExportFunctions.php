@@ -16,7 +16,7 @@ class ExportFunctions
         $month_id = $params['month_id'];
         $judgeDetails = null;
 
-		if ($params['integration'] == 1){
+		//if ($params['integration'] == 1){
 	
             $Query = DB::table('jugendamt as j');
 			$Query->join('judge_monthly_deta as m','m.judge','=','j.id');
@@ -44,10 +44,6 @@ class ExportFunctions
                 $judgeDetails['customer_account'] = $judge_data->customer_account;	
             }
             return $judgeDetails;
-		}else{
-			
-		}
-		return null;
 	}
 
     static function get_judge_km_select($params){
