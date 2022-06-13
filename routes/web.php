@@ -417,4 +417,7 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 
 	$router->options('/v1/generate_monthly_check_inv_export','ReportsController@generate_monthly_check_inv_export');
 	$router->post('/v1/generate_monthly_check_inv_export','ReportsController@generate_monthly_check_inv_export');
+
+	$router->options('/v1/generate_invoice_unpaid_export','ReportsController@generate_invoice_unpaid_export');
+	$router->post('/v1/generate_invoice_unpaid_export','ReportsController@generate_invoice_unpaid_export');
 });
