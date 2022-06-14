@@ -56,7 +56,10 @@ class ReportsController extends Controller
 	public function approvalPeriodlist(Request $request)
 	{
 		$Query				=	Stammdaten::query()->where('stammdaten.status',1)->where('stammdaten.old_status',1);
-		
+		$request['mod_check']	=	trim($request['mod_check']);
+	
+		$Query->where('stammdaten.mod_check', '=', "{$request['mod_check']}");
+
 		$total_data				=	$Query->get(DB::raw('count(stammdaten.id) as count_records'));
 		$Query->groupBy('stammdaten.id');
 		$request['Order']		=	(isset($request['Order']) && $request['Order']=='DESC')?'DESC':'ASC';
@@ -167,10 +170,10 @@ class ReportsController extends Controller
 		$Query->leftJoin('users as b','stammdaten.co_worker_id','=','a.id');
 		$Query->leftJoin('users as c','stammdaten.co_worker_id2','=','a.id');
 		$request['mod_check']	=	trim($request['mod_check']);
-		if($request['mod_check'])
-		{
+		//if($request['mod_check'])
+		//{
 			$Query->where('stammdaten.mod_check', '=', $request['mod_check']);
-		}
+		//}
 		if ($jugId > 0){
 			$Query->where('e.entry_judge','=',$jugId);
 		}
@@ -271,13 +274,15 @@ class ReportsController extends Controller
 			$Query->where("cm.user_id",$case_id);
 			$Query->selectRaw('REPLACE(cm.month_hours_user, \',\',\'.\') as month_hours_user,cm.case_studen,cm.date_from,cm.date_till');
 			$Query->where(function ($query) use($edDateStart, $edDate){
-				$query->whereRaw("$edDateStart between cm.date_from and cm.date_till")->orWhere('cm.date_from', '<=', $edDate)->whereNull('cm.date_till');
+				$query->whereRaw("'".$edDateStart."' between cm.date_from and cm.date_till");
+				$query->orWhere('cm.date_from', '<=', $edDate)->whereNull('cm.date_till');
 			});
 			$Query->orderBy("cm.date_from","DESC");
 			$case_data =  $Query->first();
 			if((is_object($case_data))){	
                 $data['studen'] = $case_data->month_hours_user;
                 $data['case_studen'] = $case_data->case_studen;
+				//return $data;
 				$date_from = (isset($case_data->date_from) && $case_data->date_from != '') ? $case_data->date_from : $edDateStart;
 
 				if(isset($case_data->date_till) && $case_data->date_till != ''){
@@ -316,6 +321,7 @@ class ReportsController extends Controller
 				$total_hrs  =  $data['studen'];
 				$inv_hrs = $data['case_hours'];
                 $more_hrs 	= 0;
+				
 				switch($data['case_studen'])
 				{
 					case 'Monatsstunden':
@@ -330,7 +336,10 @@ class ReportsController extends Controller
 					break;				
 				}
 				$data['more_hrs'] = number_format($more_hrs, 2, ',', '.');
+				
 			}
+			
+			$data['case_studen'] = $data['case_studen'];
 			$data['case_hours'] = number_format((float) $data['case_hours'], 2, ',', '.');
 			foreach($this->MonthHoursGridField_array as $grd_field=>$db_field)
 			{
