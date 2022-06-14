@@ -292,22 +292,12 @@ class EntrieController extends Controller
 	{
 		$case_id				=	(is_numeric($request['case_id']))? $request['case_id'] : 0;
 		$now = Carbon::now()->format('Y-m-d');
-		$Query = JudgeMonthlyData::query()->where('user_id',$case_id)->orderBy('judge_monthly_deta.date_from', 'DESC');
-		$total_data	= $Query->get(DB::raw('count(judge_monthly_deta.id) as count_records'));
+		$Query = JudgeMonthlyData::query()->where('user_id',$case_id)->where('judge_monthly_deta.date_from','<=',$now)->orderBy('judge_monthly_deta.date_from', 'DESC');
 
-		$Query->selectRaw('judge_monthly_deta.*');
+		$Query->selectRaw('judge_monthly_deta.judge');
 		// Get the results and return them.
-		$data_array1		=	$Query->get();
-		
-		$dropdown_data1	=	array();
-		foreach($data_array1 as $k1=>$data)
-		{
-			if($data['date_from'] <= $now){
-				$dropdown_data1[$data['id']] = $data['date_from'];	
-			}
-		}
-		$dropdown_data1['total_records']	=	$total_data[0]['count_records'];
-		return $dropdown_data1;
+		$data_array1		=	$Query->first();
+		return $data_array1;
 		
 	}
 
