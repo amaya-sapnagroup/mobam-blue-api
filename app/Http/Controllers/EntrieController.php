@@ -148,12 +148,12 @@ class EntrieController extends Controller
 				$value['ctotal_hours'] = str_replace(".30", ".50", $value['ctotal_hours']);
 				$value['ctotal_hours'] = str_replace(".45", ".75", $value['ctotal_hours']);
 
-				$chours += (isset($value['chours']) && $value['chours'] != '') ? $value['chours'] : 0 ;
-				$chours_non += (isset($value['chours_non']) && $value['chours_non'] != '') ? $value['chours_non'] : 0 ;
-				$ctotal_hours += (isset($value['ctotal_hours']) && $value['ctotal_hours'] != '') ? $value['ctotal_hours'] : 0 ;
-				$ckm += (isset($value['ckm']) && $value['ckm'] != '') ? $value['ckm'] : 0;
-				$ckm_non += (isset($value['ckm_non']) && $value['ckm_non'] != '') ? $value['ckm_non'] : 0;
-				$cdrive += (isset($value['cdrive']) && $value['cdrive'] != '') ? $value['cdrive'] : 0;
+				$chours += (isset($value['chours']) && $value['chours'] != '') ? (float)$value['chours'] : 0 ;
+				$chours_non += (isset($value['chours_non']) && $value['chours_non'] != '') ? (float)$value['chours_non'] : 0 ;
+				$ctotal_hours += (isset($value['ctotal_hours']) && $value['ctotal_hours'] != '') ? (float)$value['ctotal_hours'] : 0 ;
+				$ckm += (isset($value['ckm']) && $value['ckm'] != '') ? (float)$value['ckm'] : 0;
+				$ckm_non += (isset($value['ckm_non']) && $value['ckm_non'] != '') ? (float)$value['ckm_non'] : 0;
+				$cdrive += (isset($value['cdrive']) && $value['cdrive'] != '') ? (float)$value['cdrive'] : 0;
 				$row_count++;
 			}
 			$month_split = explode("-",$key1);
