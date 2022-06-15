@@ -117,7 +117,7 @@ class MISFunctions
 	 */
 	static function user_data($params)
 	{
-        dd($params)
+        // dd($params)
 		// if no month/year is selected then we need to check which month to consider
 		$month = $params['month'];
 		$year = $params['year'];
