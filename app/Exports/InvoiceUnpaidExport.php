@@ -15,6 +15,8 @@ use Maatwebsite\Excel\Concerns\WithEvents;
 use App\Models\Stammdaten;
 use App\CustomClass\ExportFunctions;
 use App\CustomClass\InvoiceFunctions;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
+
 
 class InvoiceUnpaidExport implements FromArray,ShouldAutoSize,WithHeadings,WithEvents
 {
@@ -49,6 +51,8 @@ class InvoiceUnpaidExport implements FromArray,ShouldAutoSize,WithHeadings,WithE
                         ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
                         ->getStartColor()
                         ->setARGB('c0c0c0');
+
+                $event->sheet->getStyle("A1:M10000")->getAlignment()->setWrapText(true)->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);  
 
 				$event->sheet->getDelegate()->getStyle('A3:G3')
 				->getFont()

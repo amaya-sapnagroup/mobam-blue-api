@@ -14,6 +14,7 @@ use Maatwebsite\Excel\Events\AfterSheet;
 use Maatwebsite\Excel\Concerns\WithEvents;
 use App\Models\Stammdaten;
 use App\CustomClass\ExportFunctions;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 class MonthlyDriveExport implements FromArray,ShouldAutoSize,WithHeadings,WithEvents
 {
@@ -48,7 +49,7 @@ class MonthlyDriveExport implements FromArray,ShouldAutoSize,WithHeadings,WithEv
                         ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
                         ->getStartColor()
                         ->setARGB('c0c0c0');
-
+                $event->sheet->getStyle("A1:M10000")->getAlignment()->setWrapText(true)->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
 				$event->sheet->getDelegate()->getStyle('A4:K4')
 				->getFont()
 				->setBold(true);

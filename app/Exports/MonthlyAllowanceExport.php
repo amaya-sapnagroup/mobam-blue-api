@@ -13,6 +13,7 @@ use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Events\AfterSheet;
 use Maatwebsite\Excel\Concerns\WithEvents;
 use App\CustomClass\ExportFunctions;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 class MonthlyAllowanceExport implements FromArray,ShouldAutoSize,WithHeadings,WithEvents
 {
@@ -48,6 +49,8 @@ class MonthlyAllowanceExport implements FromArray,ShouldAutoSize,WithHeadings,Wi
                         ->getStartColor()
                         ->setARGB('c0c0c0');
 
+                $event->sheet->getStyle("A1:M10000")->getAlignment()->setWrapText(true)->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
+                        
 				$event->sheet->getDelegate()->getStyle('A4:E4')
 				->getFont()
 				->setBold(true);

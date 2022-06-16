@@ -15,6 +15,7 @@ use Maatwebsite\Excel\Concerns\WithEvents;
 use App\Models\Entrie;
 use App\CustomClass\ExportFunctions;
 use Carbon\Carbon;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 class MonthlyCheckInvExport implements FromArray,ShouldAutoSize,WithHeadings,WithEvents
 {
@@ -50,7 +51,9 @@ class MonthlyCheckInvExport implements FromArray,ShouldAutoSize,WithHeadings,Wit
                         ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
                         ->getStartColor()
                         ->setARGB('c0c0c0');
-
+                
+                $event->sheet->getStyle("A1:M10000")->getAlignment()->setWrapText(true)->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
+                
 				$event->sheet->getDelegate()->getStyle('A4:K4')
 				->getFont()
 				->setBold(true);
