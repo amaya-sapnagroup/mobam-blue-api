@@ -191,7 +191,7 @@ class ModulesSeeder extends Seeder
 						'webpath' => '/Normal/invoices/generate',
 						'modulepath' => '/Normal/invoices/generate',
 						'icon' => 'money-bill-alt',
-						'order' => 18,
+						'order' => 28,
 						'parent_module_id' => 27,
 						'apipath' => '',
 						'status'=> 1
@@ -211,7 +211,7 @@ class ModulesSeeder extends Seeder
 						'webpath' => '/Normal/exports/AgendaExport',
 						'modulepath' => '/Normal/exports/AgendaExport',
 						'icon' => 'file-excel',
-						'order' => 19,
+						'order' => 29,
 						'parent_module_id' => 27,
 						'apipath' => '',
 						'status'=> 1
@@ -221,7 +221,7 @@ class ModulesSeeder extends Seeder
 						'webpath' => '/Normal/cases/List',
 						'modulepath' => '/cases',
 						'icon' => 'university',
-						'order' => 16,
+						'order' => 26,
 						'parent_module_id' => 27,
 						'apipath' => 'stammdaten/data/list',
 						'status'=> 1
@@ -231,7 +231,7 @@ class ModulesSeeder extends Seeder
 						'webpath' => '/Normal/contactPartner/List',
 						'modulepath' => '/contactPartner',
 						'icon' => 'handshake',
-						'order' => 17,
+						'order' => 27,
 						'parent_module_id' => 27,
 						'apipath' => 'contactPartner/data/list',
 						'status'=> 1
@@ -241,7 +241,7 @@ class ModulesSeeder extends Seeder
 						'webpath' => '/Normal/exports/BankingExport',
 						'modulepath' => '/Normal/exports/BankingExport',
 						'icon' => 'file-export',
-						'order' => 20,
+						'order' => 30,
 						'parent_module_id' => 27,
 						'apipath' => '',
 						'status'=> 1
@@ -261,7 +261,7 @@ class ModulesSeeder extends Seeder
 						'webpath' => '/exports',
 						'modulepath' => '/exports_module',
 						'icon' => 'file-export',
-						'order' => 21,
+						'order' => 31,
 						'parent_module_id' => 27,
 						'apipath' => '',
 						'status'=> 1
@@ -281,7 +281,7 @@ class ModulesSeeder extends Seeder
 						'webpath' => 'Normal/',
 						'modulepath'=>'/Normal_module',
 						'icon' => 'star',
-						'order' => 15,
+						'order' => 25,
 						'parent_module_id' => 0,
 						'apipath' => '',
 						'status'=> 1
@@ -291,7 +291,7 @@ class ModulesSeeder extends Seeder
 						'webpath' => '/Integration/misIntegrationStatisticsReport',
 						'modulepath' => '/misIntegrationStatisticsReport',
 						'icon' => 'file-export',
-						'order' => 7,
+						'order' => 8,
 						'parent_module_id' => 1,
 						'apipath' => '',
 						'status'=> 1
@@ -301,7 +301,7 @@ class ModulesSeeder extends Seeder
 						'webpath' => '/exports/misStatisticsReport',
 						'modulepath' => '/misStatisticsReport',
 						'icon' => 'file-export',
-						'order' => 22,
+						'order' => 32,
 						'parent_module_id' => 25,
 						'apipath' => '',
 						'status'=> 1
@@ -311,7 +311,7 @@ class ModulesSeeder extends Seeder
 						'webpath' => '/Normal/exports/ApprovalPeriodReport',
 						'modulepath' => '/ApprovalPeriodReport',
 						'icon' => 'file-export',
-						'order' => 23,
+						'order' => 33,
 						'parent_module_id' => 25,
 						'apipath' => '',
 						'status'=> 1
@@ -321,8 +321,217 @@ class ModulesSeeder extends Seeder
 						'webpath' => '/Normal/exports/MonthlyHoursReport',
 						'modulepath' => '/MonthlyHoursReport',
 						'icon' => 'file-export',
-						'order' => 24,
+						'order' => 34,
 						'parent_module_id' => 25,
+						'apipath' => '',
+						'status'=> 1
+					],
+					[ 
+						'name' => 'Stunden per Mitarbeiter',
+						'webpath' => '/Normal/exports/MonthlyDriveReport',
+						'modulepath' => '/MonthlyDriveReport',
+						'icon' => 'file-export',
+						'order' => 35,
+						'parent_module_id' => 25,
+						'apipath' => '',
+						'status'=> 1
+					],
+					[ 
+						'name' => 'Verpflegungsmehraufwand',
+						'webpath' => '/Normal/exports/MonthlyAllowanceReport',
+						'modulepath' => '/MonthlyAllowanceReport',
+						'icon' => 'file-export',
+						'order' => 36,
+						'parent_module_id' => 25,
+						'apipath' => '',
+						'status'=> 1
+					],
+					[ 
+						'name' => 'Offene Posten',
+						'webpath' => '/Normal/exports/InvoiceUnpaidReport',
+						'modulepath' => '/InvoiceUnpaidReport',
+						'icon' => 'file-export',
+						'order' => 37,
+						'parent_module_id' => 25,
+						'apipath' => '',
+						'status'=> 1
+					],
+					[ 
+						'name' => 'Liste aller Fälle',
+						'webpath' => '/Normal/exports/MonthlyInvoiceReport',
+						'modulepath' => '/MonthlyInvoiceReport',
+						'icon' => 'file-export',
+						'order' => 38,
+						'parent_module_id' => 25,
+						'apipath' => '',
+						'status'=> 1
+					],
+					[ 
+						'name' => 'Monatsprüfung Rechnungen',
+						'webpath' => '/Normal/exports/MonthlyCheckInvReport',
+						'modulepath' => '/MonthlyCheckInvReport',
+						'icon' => 'file-export',
+						'order' => 39,
+						'parent_module_id' => 25,
+						'apipath' => '',
+						'status'=> 1
+					],
+					[ 
+						'name' => 'Liste Quote Kontingente',
+						'webpath' => '/Normal/exports/MonthlyContractReport',
+						'modulepath' => '/MonthlyContractReport',
+						'icon' => 'file-export',
+						'order' => 40,
+						'parent_module_id' => 25,
+						'apipath' => '',
+						'status'=> 1
+					],
+					[ 
+						'name' => 'Fallbegleitung / Betreuer',
+						'webpath' => '/Normal/exports/CaseDetailsReport',
+						'modulepath' => '/CaseDetailsReport',
+						'icon' => 'file-export',
+						'order' => 41,
+						'parent_module_id' => 25,
+						'apipath' => '',
+						'status'=> 1
+					],
+					[ 
+						'name' => 'Wirtschaftlicher Bearbeiter',
+						'webpath' => '/Normal/exports/CaseAgentDetailsReport',
+						'modulepath' => '/CaseAgentDetailsReport',
+						'icon' => 'file-export',
+						'order' => 42,
+						'parent_module_id' => 25,
+						'apipath' => '',
+						'status'=> 1
+					],
+					[ 
+						'name' => 'Monatsprufung Stunden',
+						'webpath' => '/Normal/exports/MonthlyCheckHoursReport',
+						'modulepath' => '/MonthlyCheckHoursReport',
+						'icon' => 'file-export',
+						'order' => 43,
+						'parent_module_id' => 25,
+						'apipath' => '',
+						'status'=> 1
+					],
+					[ 
+						'name' => 'MIS-Exports',
+						'webpath' => '/Integration/exports/',
+						'modulepath' => '/int_exports_module',
+						'icon' => 'file-export',
+						'order' => 7,
+						'parent_module_id' => 1,
+						'apipath' => '',
+						'status'=> 1
+					],
+					[ 
+						'name' => 'Bewilligungszeitraum',
+						'webpath' => '/Integration/exports/ApprovalPeriodReport',
+						'modulepath' => '/ApprovalPeriodReport',
+						'icon' => 'file-export',
+						'order' => 9,
+						'parent_module_id' => 41,
+						'apipath' => '',
+						'status'=> 1
+					],
+					[ 
+						'name' => 'Bewilligte Kontingente',
+						'webpath' => '/Integration/exports/MonthlyHoursReport',
+						'modulepath' => '/MonthlyHoursReport',
+						'icon' => 'file-export',
+						'order' => 10,
+						'parent_module_id' => 41,
+						'apipath' => '',
+						'status'=> 1
+					],
+					[ 
+						'name' => 'Stunden per Mitarbeiter',
+						'webpath' => '/Integration/exports/MonthlyDriveReport',
+						'modulepath' => '/MonthlyDriveReport',
+						'icon' => 'file-export',
+						'order' => 11,
+						'parent_module_id' => 41,
+						'apipath' => '',
+						'status'=> 1
+					],
+					[ 
+						'name' => 'Verpflegungsmehraufwand',
+						'webpath' => '/Integration/exports/MonthlyAllowanceReport',
+						'modulepath' => '/MonthlyAllowanceReport',
+						'icon' => 'file-export',
+						'order' => 12,
+						'parent_module_id' => 41,
+						'apipath' => '',
+						'status'=> 1
+					],[ 
+						'name' => 'Offene Posten',
+						'webpath' => '/Integration/exports/InvoiceUnpaidReport',
+						'modulepath' => '/InvoiceUnpaidReport',
+						'icon' => 'file-export',
+						'order' => 13,
+						'parent_module_id' => 41,
+						'apipath' => '',
+						'status'=> 1
+					],
+					[ 
+						'name' => 'Liste aller Fälle',
+						'webpath' => '/Integration/exports/MonthlyInvoiceReport',
+						'modulepath' => '/MonthlyInvoiceReport',
+						'icon' => 'file-export',
+						'order' => 14,
+						'parent_module_id' => 41,
+						'apipath' => '',
+						'status'=> 1
+					],
+					[ 
+						'name' => 'Monatsprüfung Rechnungen',
+						'webpath' => '/Integration/exports/MonthlyCheckInvReport',
+						'modulepath' => '/MonthlyCheckInvReport',
+						'icon' => 'file-export',
+						'order' => 15,
+						'parent_module_id' => 41,
+						'apipath' => '',
+						'status'=> 1
+					],
+					[ 
+						'name' => 'Liste Quote Kontingente',
+						'webpath' => '/Integration/exports/MonthlyContractReport',
+						'modulepath' => '/MonthlyContractReport',
+						'icon' => 'file-export',
+						'order' => 16,
+						'parent_module_id' => 41,
+						'apipath' => '',
+						'status'=> 1
+					],
+					[ 
+						'name' => 'Fallbegleitung / Betreuer',
+						'webpath' => '/Integration/exports/CaseDetailsReport',
+						'modulepath' => '/CaseDetailsReport',
+						'icon' => 'file-export',
+						'order' => 17,
+						'parent_module_id' => 41,
+						'apipath' => '',
+						'status'=> 1
+					],
+					[ 
+						'name' => 'Wirtschaftlicher Bearbeiter',
+						'webpath' => '/Integration/exports/CaseAgentDetailsReport',
+						'modulepath' => '/CaseAgentDetailsReport',
+						'icon' => 'file-export',
+						'order' => 18,
+						'parent_module_id' => 41,
+						'apipath' => '',
+						'status'=> 1
+					],
+					[ 
+						'name' => 'Monatsprufung Stunden',
+						'webpath' => '/Integration/exports/MonthlyCheckHoursReport',
+						'modulepath' => '/MonthlyCheckHoursReport',
+						'icon' => 'file-export',
+						'order' => 19,
+						'parent_module_id' => 41,
 						'apipath' => '',
 						'status'=> 1
 					],
