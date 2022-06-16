@@ -285,8 +285,8 @@ class ModulesSeeder extends Seeder
 						'parent_module_id' => 0,
 						'apipath' => '',
 						'status'=> 1
-					  ],
-					  [ 
+					],
+					[ 
 						'name' => 'MIS',
 						'webpath' => '/Integration/misIntegrationStatisticsReport',
 						'modulepath' => '/misIntegrationStatisticsReport',
@@ -465,7 +465,8 @@ class ModulesSeeder extends Seeder
 						'parent_module_id' => 41,
 						'apipath' => '',
 						'status'=> 1
-					],[ 
+					],
+					[ 
 						'name' => 'Offene Posten',
 						'webpath' => '/Integration/exports/InvoiceUnpaidReport',
 						'modulepath' => '/InvoiceUnpaidReport',
