@@ -556,7 +556,7 @@ class ExportFunctions
 		$Query->selectRaw("stammdaten.id, stammdaten.case_name,
 		sum(REPLACE (e.hours, ',','.')) as sum_hours, sum(REPLACE (total_hours_1, ',','.')) as sum_hours_none,
 		stammdaten.jugendamt_id, stammdaten.km_charge, j.id as actual_judge,  
-		j.satz, j.id as j_id,j.km_judge,j.name,DATE_FORMAT(e.date, '%Y-%c') as month,inv.id as inv_id,inv.invoice, inv.paid_amount,stammdaten.stundensatz,stammdaten.km_charge,j.name as jud_name,e.month_year");
+		j.satz, j.id as j_id,j.km_judge,j.name,DATE_FORMAT(e.date, '%Y-%c') as month,inv.id as inv_id,inv.invoice, REPLACE(inv.paid_amount, ',','.') as paid_amount,stammdaten.stundensatz,stammdaten.km_charge,j.name as jud_name,e.month_year");
 
 		$data_array									=	$Query->get();
 		$grid_data									=	array();
@@ -629,7 +629,7 @@ class ExportFunctions
 					$cell_color = 'red';
 				}
 				$data['grandTotal'] += (float) $total;
-				$data['paid_amount'] += (float) $data['paid_amount'];
+				$data['paid_amount'] = $data['paid_amount'];
 				$data['amount_cell_color'] = $cell_color;
 			//}
 

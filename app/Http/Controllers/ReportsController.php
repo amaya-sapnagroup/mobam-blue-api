@@ -365,9 +365,9 @@ class ReportsController extends Controller
 	public function invoice_update_paidamt(Request $request)
 	{
 		if($request['id'] > 0){
-			$invoice_update = InvoiceNumber::update_paid_amount($request['id'],$request['paid_amount']);
+			$invoice_update = InvoiceNumber::update_paid_amount($request['id'],$request['paid_amount'],$request['grandTotal']);
 		}
-		return 1;
+		return $invoice_update;
 	}
 	
 	public function generate_monthly_drive_export() 
