@@ -12,6 +12,7 @@ use Carbon\CarbonPeriod;
 use App\Models\SickDay;
 use Carbon\Carbon;
 use App\Helpers\AdminHelper;
+use App\CustomClass\MISFunctions;
 
 
 
@@ -103,8 +104,14 @@ class FesteMitarbeiterUrlaubController extends Controller
 		{
 			$Query->where('last_half', 'LIKE', "%{$request['Lasthalf']}%");
 		}
-		
+		$request['user_id']	=	trim($request['user_id']);
+
 		$total_data				=	$Query->get(DB::raw('count(holiday_req.id) as count_records'));
+
+		$total_leaves = 0;
+		if($year > 0 && $request['user_id'] > 0){
+		$total_leaves = MISFunctions::user_yearly_holidays_available(array('user_id' => $request['user_id'], 'month' => 12, 'year' => $year));
+		}
 
 		$sum_total_days			=	$Query->get(DB::raw('sum(holiday_req.total_days) as sum_total_days'));
 		
@@ -153,6 +160,7 @@ class FesteMitarbeiterUrlaubController extends Controller
 		$grid['data']			=	$grid_data;
 		$grid['total_records']	=	$total_data[0]['count_records'];
 		$grid['sum_total_days']	=	$sum_total_days[0]['sum_total_days'];
+		$grid['total_leaves']	=	$total_leaves;
 		
 		return $grid;
 		
