@@ -76,7 +76,7 @@ class ExportsController extends Controller
 		$integration = (isset($request['integration'])) ? $request['integration'] : 0;
 		$fester = (isset($request['fester'])) ? $request['fester'] : 0;
 		$Query = DB::table('stammdaten as s');
-		$Query->select(DB::raw("distinct(a.id) as id"),DB::raw("concat(a.first_name, ' ',a.last_name) as name"));
+		$Query->select(DB::raw("distinct(a.id) as id"),DB::raw("concat(a.first_name, ' ',a.last_name,if(a.status='0',' - (Inactiv)','')) as name"));
 		$Query->join('entries as e','s.id','=','e.case_id');
 		$Query->join('users as a', function($join) use($integration)
         {
