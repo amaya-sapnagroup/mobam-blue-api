@@ -420,4 +420,7 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 
 	$router->options('/v1/generate_invoice_unpaid_export','ReportsController@generate_invoice_unpaid_export');
 	$router->post('/v1/generate_invoice_unpaid_export','ReportsController@generate_invoice_unpaid_export');
+
+	$router->options('/v1/generate_case_details_export','ReportsController@generate_case_details_export');
+	$router->post('/v1/generate_case_details_export','ReportsController@generate_case_details_export');
 });
