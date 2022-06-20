@@ -22,9 +22,123 @@ class MonthlyCheckInvExport implements FromArray,ShouldAutoSize,WithHeadings,Wit
     public function array():array
     {
         $request = request()->all();
-		$returnArr =   ExportFunctions::monthlyCheckInvlist(['month_year'=>$request['month_year'],'user_id'=>$request['user_id'],'mod_check'=>$request['mod_check'],'btn_export'=>$request['btn_export']]);
+		$returnArr =   $this->monthlyCheckInvlist(['month_year'=>$request['month_year'],'user_id'=>$request['user_id'],'mod_check'=>$request['mod_check'],'btn_export'=>$request['btn_export'],'Order'=>$request['Order'],'OrderBy'=>$request['OrderBy']]);
         return $returnArr;
     }
+
+    static function monthlyCheckInvlist($params){
+		$MonthCheckInvGridField_array	=	array('GID'=>'id','entry_date'=>'entry_date','case_name'=>'case_name','postcode'=>'postcode','km_entry'=>'km_entry','km'=>'km','km_non'=>'km_non','hrs_from'=>'hrs_from','hrs_to'=>'hrs_to','month_hours'=>'month_hours','hours_non'=>'hours_non','drive'=>'drive');
+
+	    $MonthCheckInvGridTitle_array	=	array('GID'=>'id','entry_date'=>'Datum','case_name'=>'Fall','postcode'=>'Ort','km_entry'=>'Km','km'=>'Km Abrechnenbar','km_non'=>'Km Nicht Abrechenbar','hrs_from'=>'Anfangszeit','hrs_to'=>'Endzeit','month_hours'=>'Abrechenbare Stunden','hours_non'=>'Nicht abrechenbare Stunden','drive'=>'Fahrzeit');
+
+		$MonthCheckInvGridFieldExport_array	=	array('entry_date'=>'entry_date','case_name'=>'case_name','postcode'=>'postcode','km_entry'=>'km_entry','km'=>'km','km_non'=>'km_non','hrs_from'=>'hrs_from','hrs_to'=>'hrs_to','month_hours'=>'month_hours','hours_non'=>'hours_non','drive'=>'drive');
+
+
+		if(isset($params['month_year'])){
+			$month_split = explode("-",$params['month_year']);
+			$month_year =  $params['month_year'];
+			$month = $month_split[0];
+			$year = $month_split[1];
+			$date = Carbon::create($year, $month)->startOfMonth();
+			$lastMonthYear =  $date->copy()->subMonth()->format('m-Y');
+			$lastMonthYear1 =  $date->copy()->subMonth(2)->format('m-Y');
+
+		}
+		$user_id = ((isset($params['user_id'])) && ($params['user_id'] > 0)) ? $params['user_id'] : 0;
+		$grid_data									=	array();
+		$grid										=	array();
+		$row_count									=	0;
+
+		$Query = Entrie::query();
+		//$Query = Stammdaten::query()->where('stammdaten.status',1);
+		$Query->join('stammdaten','stammdaten.id','=','entries.case_id');
+		$Query->leftJoin('invoice_number as inv',function($join) use($month_year){
+			$join->on('inv.case_id', '=', 'entries.case_id');
+			$join->on('inv.month_year_num', '=', 'entries.month_year');
+			//->where('inv.month_year_num',$month_year);
+		});
+		$Query->where('stammdaten.mod_check', '=', $params['mod_check']);
+		$Query->where('stammdaten.status',1);
+		if(isset($params['month_year']) && $month > 0 && $year > 0){			
+			$Query->whereRaw('entries.month_year in (\''.$params['month_year'].'\', \''.$lastMonthYear.'\', \''.$lastMonthYear1.'\')');
+		}
+		$Query->whereNull('inv.id');
+		$Query->whereRaw('((REPLACE (entries.hours, \',\',\'.\') > 0) or (REPLACE(entries.total_hours_1, \',\',\'.\') > 0) or (REPLACE (entries.drive, \',\',\'.\') > 0) or (REPLACE(entries.hours_non, \',\',\'.\') > 0))');
+		if($user_id > 0){
+			$Query->where('entries.user_id', '=', $user_id);
+		}	
+		
+		if(!isset($params['btn_export'])){
+			$total_data				=	$Query->get(DB::raw('count(stammdaten.id) as count_records'));
+		}
+
+		$params['Order']		=	(isset($params['Order']) && $params['Order']=='DESC')?'DESC':'ASC';
+		if(isset($params['OrderBy']))
+		{
+			$Query->orderBy($params['OrderBy'], $params['Order']);
+		}
+		else
+		{
+			$Query->orderBy('stammdaten.case_name', 'asc');
+		}
+		$Query->orderBy('entries.hrs_from', 'desc');
+		$Query->orderBy('entries.hrs_to', 'desc');
+		$Query->orderBy('entries.mins_from', 'desc');
+		$Query->orderBy('entries.mins_to', 'desc');
+		if(!isset($params['btn_export'])){
+			$page =	(is_numeric($params['Page']))? $params['Page'] : 1;
+		}
+		$Query->selectRaw('entries.id,stammdaten.case_name, stammdaten.postcode, DATE_FORMAT(entries.date, "%d.%m.%Y") as entry_date,REPLACE(entries.hours, \',\',\'.\') as hours, REPLACE(entries.total_hours_1, \',\',\'.\') as total_hours_1, entries.hours_non, entries.drive, entries.drive, entries.hrs_from, entries.hrs_to, entries.mins_from, entries.mins_to, entries.km, entries.km_non, stammdaten.km_entry');
+
+		
+
+		$data_array									=	$Query->get();
+
+		foreach($data_array as $k1=>$data)
+		{
+			$month_hours = "";
+			if($data['hours']){
+				$month_hours = (float) $data['hours'];
+			}else{
+				$total_hours_1 = $data['total_hours_1'];
+				$total_hours_1 = (float) str_replace(".15", ".25", $data['total_hours_1']);
+				$total_hours_1 = (float) str_replace(".30", ".50", $data['total_hours_1']);
+				$total_hours_1 = (float) str_replace(".45", ".75", $data['total_hours_1']);
+				$month_hours  = $total_hours_1;
+			}
+			$data["month_hours"] = number_format((float) $month_hours, 2, ',', '.');
+			$hrs_from = "";
+			$hrs_to = "";
+			$hrs_from = ($data['hrs_from'] || $data['mins_from']) ? $data['hrs_from'].":".$data['mins_from'] : "";
+			$hrs_to = ($data['hrs_to'] || $data['mins_to']) ? $data['hrs_to'].":".$data['mins_to'] : "";
+			$data["hrs_from"] = $hrs_from;
+			$data["hrs_to"] = $hrs_to;
+
+			if((isset($params['btn_export']) && $params['btn_export'] == '1')){
+				foreach($MonthCheckInvGridFieldExport_array as $grd_field=>$db_field)
+				{		
+					$grid_data[$row_count][$grd_field]	=	$data[$db_field];
+				}	
+			}else{
+				foreach($MonthCheckInvGridField_array as $grd_field=>$db_field)
+				{		
+					$grid_data[$row_count][$grd_field]	=	$data[$db_field];
+				}	
+		    }
+			$row_count++;
+		}
+			
+		$grid['title']			=	$MonthCheckInvGridTitle_array;
+		$grid['data']			=	$grid_data;
+		if(!isset($params['btn_export'])){
+			$grid['total_records']	=	$total_data[0]['count_records'];
+		}
+		if((isset($params['btn_export']) && $params['btn_export'] == '1')){
+			return $grid_data;
+		}else{
+			return $grid;
+		}
+	}
 
     public function headings(): array
     {

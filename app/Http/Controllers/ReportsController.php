@@ -351,18 +351,18 @@ class ReportsController extends Controller
 
 	public function monthlyDrivelist(Request $request)
 	{
-		$grid = ExportFunctions::monthlyDrivelist(['month_year'=>$request['month_year'],'user_id'=>$request['user_id'],'mod_check'=>$request['mod_check'],'Order'=>$request['Order'],'OrderBy'=>$request['OrderBy'],'Page'=>$request['Page']]);
+		$grid = MonthlyDriveExport::monthlyDrivelist(['month_year'=>$request['month_year'],'user_id'=>$request['user_id'],'mod_check'=>$request['mod_check'],'Order'=>$request['Order'],'OrderBy'=>$request['OrderBy'],'Page'=>$request['Page']]);
 		return $grid;
 	}
 
 	public function monthlyAllowancelist(Request $request)
 	{
-		$grid = ExportFunctions::monthlyAllowancelist(['month_year'=>$request['month_year'],'user_id'=>$request['user_id'],'mod_check'=>$request['mod_check'],'Order'=>$request['Order'],'OrderBy'=>$request['OrderBy'],'Page'=>$request['Page']]);
+		$grid = MonthlyAllowanceExport::monthlyAllowancelist(['month_year'=>$request['month_year'],'user_id'=>$request['user_id'],'mod_check'=>$request['mod_check'],'Order'=>$request['Order'],'OrderBy'=>$request['OrderBy'],'Page'=>$request['Page']]);
 		return $grid;
 	}
 	public function invoiceUnpaidlist(Request $request)
 	{
-		$grid = ExportFunctions::invoiceUnpaidlist(['year'=>$request['year'],'month'=>$request['month'],'month_year'=>$request['month_year'],'jugId'=>$request['jugId'],'mod_check'=>$request['mod_check'],'Order'=>$request['Order'],'OrderBy'=>$request['OrderBy'],'Page'=>$request['Page']]);
+		$grid = InvoiceUnpaidExport::invoiceUnpaidlist(['year'=>$request['year'],'month'=>$request['month'],'month_year'=>$request['month_year'],'jugId'=>$request['jugId'],'mod_check'=>$request['mod_check'],'Order'=>$request['Order'],'OrderBy'=>$request['OrderBy'],'Page'=>$request['Page']]);
 		return $grid;
 	}
 
@@ -526,7 +526,7 @@ class ReportsController extends Controller
 
 	public function monthlyCheckInvlist(Request $request)
 	{
-		$grid = ExportFunctions::monthlyCheckInvlist(['month_year'=>$request['month_year'],'user_id'=>$request['user_id'],'mod_check'=>$request['mod_check'],'Order'=>$request['Order'],'OrderBy'=>$request['OrderBy'],'Page'=>$request['Page']]);
+		$grid = MonthlyCheckInvExport::monthlyCheckInvlist(['month_year'=>$request['month_year'],'user_id'=>$request['user_id'],'mod_check'=>$request['mod_check'],'Order'=>$request['Order'],'OrderBy'=>$request['OrderBy'],'Page'=>$request['Page']]);
 		return $grid;
 	}
 
