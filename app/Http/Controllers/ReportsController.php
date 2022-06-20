@@ -41,6 +41,10 @@ class ReportsController extends Controller
 	private $CaseAgentDetailsGridField_array	=	array('GID'=>'id','case_name'=>'case_name','date_from'=>'date_from','asd_name'=>'asd_name','show_invoice'=>'show_invoice');
 	private $CaseAgentDetailsGridTitle_array	=	array('GID'=>'id','case_name'=>'Fallname','date_from'=>'Gültig von','asd_name'=>'Wirtschaftlicher Bearbeiter','show_invoice'=>'Auf Rechnung zeigen');
 
+	private $MonthCheckInvGridField_array	=	array('GID'=>'id','entry_date'=>'entry_date','case_name'=>'case_name','postcode'=>'postcode','km_entry'=>'km_entry','km'=>'km','km_non'=>'km_non','hrs_from'=>'hrs_from','hrs_to'=>'hrs_to','month_hours'=>'month_hours','hours_non'=>'hours_non','drive'=>'drive');
+
+	private $MonthCheckInvGridTitle_array	=	array('GID'=>'id','entry_date'=>'Datum','case_name'=>'Fall','postcode'=>'Ort','km_entry'=>'Km','km'=>'Km Abrechnenbar','km_non'=>'Km Nicht Abrechenbar','hrs_from'=>'Anfangszeit','hrs_to'=>'Endzeit','month_hours'=>'Abrechenbare Stunden','hours_non'=>'Nicht abrechenbare Stunden','drive'=>'Fahrzeit');
+
 	public function approvalPeriodlist(Request $request)
 	{
 		$Query				=	Stammdaten::query()->where('stammdaten.status',1)->where('stammdaten.old_status',1);
@@ -801,7 +805,8 @@ class ReportsController extends Controller
 
 		$hours_search = trim($request['hours_search']);
 		if(isset($hours_search) && $hours_search != ''){
-			$Query->where('entries.total_hours_1', '>=', $hours_search);
+			$Query->where('entries.total_hours_1', '=', $hours_search);
+			$Query->orWhere('entries.hours', '=', $hours_search);
 		}
 
 		$Query->whereRaw('((REPLACE (entries.hours, \',\',\'.\') > 0) or (REPLACE(entries.total_hours_1, \',\',\'.\') > 0) or (REPLACE (entries.drive, \',\',\'.\') > 0) or (REPLACE(entries.hours_non, \',\',\'.\') > 0))');	
@@ -856,7 +861,7 @@ class ReportsController extends Controller
 			$row_count++;
 		}
 			
-		$grid['title']			=	$this->GridTitle_array;
+		$grid['title']			=	$this->MonthCheckInvGridTitle_array;
 		$grid['data']			=	$grid_data;
 		$grid['total_records']	=	$total_data[0]['count_records'];
 		return $grid;
