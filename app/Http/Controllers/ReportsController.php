@@ -19,6 +19,7 @@ use App\Exports\MonthlyAllowanceExport;
 use App\Exports\MonthlyCheckInvExport;
 use App\Exports\InvoiceUnpaidExport;
 use App\Exports\CaseDetailsExport;
+use App\Exports\CaseAgentDetailsExport;
 use Maatwebsite\Excel\Facades\Excel;
 
 
@@ -35,9 +36,6 @@ class ReportsController extends Controller
 
 	private $MonthlyContractGridField_array	=	array('GID'=>'id','case_name'=>'case_name','user_name'=>'user_name','approvedHrsShow'=>'approvedHrsShow','form'=>'form','case_hoursShow'=>'case_hoursShow','quote'=>'quote');
 	private $MonthlyContractGridTitle_array	=	array('GID'=>'id','case_name'=>'Fall','user_name'=>'Betreuer','approvedHrsShow'=>'Bewilligte Stunden','form'=>'Form','case_hoursShow'=>'Abgerechnete Stunden','quote'=>'Quote');
-
-	private $CaseAgentDetailsGridField_array	=	array('GID'=>'id','case_name'=>'case_name','date_from'=>'date_from','asd_name'=>'asd_name','show_invoice'=>'show_invoice');
-	private $CaseAgentDetailsGridTitle_array	=	array('GID'=>'id','case_name'=>'Fallname','date_from'=>'Gültig von','asd_name'=>'Wirtschaftlicher Bearbeiter','show_invoice'=>'Auf Rechnung zeigen');
 
 	private $MonthCheckInvGridField_array	=	array('GID'=>'id','entry_date'=>'entry_date','case_name'=>'case_name','postcode'=>'postcode','km_entry'=>'km_entry','km'=>'km','km_non'=>'km_non','hrs_from'=>'hrs_from','hrs_to'=>'hrs_to','month_hours'=>'month_hours','hours_non'=>'hours_non','drive'=>'drive');
 
@@ -678,52 +676,7 @@ class ReportsController extends Controller
 	}
 	public function caseAgentDetailslist(Request $request)
 	{
-		$jugId = ((isset($request['jugId'])) && ($request['jugId'] > 0)) ? $request['jugId'] : 0;
-		$Query = Stammdaten::query();
-		$Query->join('entries as e','stammdaten.id','=','e.case_id');
-		$Query->join('agent_monthly_deta as amd','stammdaten.id','=','amd.user_id');
-		$Query->leftJoin('ansprechpartner as a',function($join){
-			$join->on('a.id', '=', 'amd.agentAsd')->where('a.category','WJH');
-		});
-		if ($jugId > 0){
-			$Query->where('e.entry_judge','=',$jugId);
-		}
-		$Query->where('stammdaten.status',1)->where('stammdaten.old_status',1);
-		$Query->where('stammdaten.mod_check','=',"{$request['mod_check']}");
-		
-		$total_data				=	$Query->get(DB::raw('count(stammdaten.id) as count_records'));
-		$Query->groupBy('stammdaten.id');
-		$request['Order']		=	(isset($request['Order']) && $request['Order']=='DESC')?'DESC':'ASC';
-		$request['OrderBy']		=	'stammdaten.case_name';
-		if(isset($request['OrderBy']))
-		{
-			$Query->orderBy($request['OrderBy'], $request['Order']);
-		}
-		else
-		{
-		    $Query->orderBy('stammdaten.case_name', 'asc');
-		}
-		
-		$page					=	(is_numeric($request['Page']))? $request['Page'] : 1;
-		$Query->selectRaw('stammdaten.id,stammdaten.case_name, SUBSTRING_INDEX(GROUP_CONCAT(CAST(CONCAT(a.first_name, " ", a.surname) AS CHAR) ORDER BY amd.date_from DESC), ",", 1 ) as asd_name, DATE_FORMAT(SUBSTRING_INDEX(GROUP_CONCAT(CAST(amd.date_from AS CHAR) ORDER BY amd.date_from DESC), ",", 1 ), "%d.%m.%Y") as date_from, SUBSTRING_INDEX(GROUP_CONCAT(CAST(amd.date_from AS CHAR) ORDER BY amd.date_from DESC), ",", 1 ) AS order_from_date, IF(SUBSTRING_INDEX(GROUP_CONCAT(CAST(amd.show_invoice AS CHAR) ORDER BY amd.date_from DESC), ",", 1 ) = "1", "Ja", "Nein") as show_invoice');
-		$data_array									=	$Query->get();
-		$grid_data									=	array();
-		$grid										=	array();
-		$row_count									=	0;
-
-		foreach($data_array as $k1=>$data)
-		{
-			foreach($this->CaseAgentDetailsGridField_array as $grd_field=>$db_field)
-			{
-				$grid_data[$row_count][$grd_field]	=	$data[$db_field];
-			}		
-			$row_count++;
-		}
-		
-		$grid['title']			=	$this->CaseAgentDetailsGridTitle_array;
-		$grid['data']			=	$grid_data;
-		$grid['total_records']	=	$total_data[0]['count_records'];
-		
+		$grid = CaseAgentDetailsExport::caseAgentDetailslist(['jugId'=>$request['jugId'],'mod_check'=>$request['mod_check'],'btn_export'=>$request['btn_export'],'Order'=>$request['Order'],'OrderBy'=>$request['OrderBy'],'Page'=>$request['Page']]);
 		return $grid;
 	}
 
@@ -832,6 +785,14 @@ class ReportsController extends Controller
 		$request = request()->all();
 		$filename = 'exports/Fallbegleitung_Betreuer.xls';
         $excel =  Excel::store(new CaseDetailsExport, $filename);
+		return response(['message' => 'SUCCESS', 'path' => $filename ], 200);
+    }
+
+	public function generate_case_agent_details_export() 
+    {
+		$request = request()->all();
+		$filename = 'exports/Wirtschaftlicher_Bearbeiter.xls';
+        $excel =  Excel::store(new CaseAgentDetailsExport, $filename);
 		return response(['message' => 'SUCCESS', 'path' => $filename ], 200);
     }
 }   
