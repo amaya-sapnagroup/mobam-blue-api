@@ -702,8 +702,12 @@ class ReportsController extends Controller
 
 		$hours_search = trim($request['hours_search']);
 		if(isset($hours_search) && $hours_search != ''){
-			$Query->where('entries.total_hours_1', '=', $hours_search);
-			$Query->orWhere('entries.hours', '=', $hours_search);
+
+			$Query->where(function ($query) use($hours_search){
+				$query->where('entries.total_hours_1', '=', $hours_search);
+				$query->orWhere('entries.hours', '=', $hours_search);
+			});
+			
 		}
 
 		$Query->whereRaw('((REPLACE (entries.hours, \',\',\'.\') > 0) or (REPLACE(entries.total_hours_1, \',\',\'.\') > 0) or (REPLACE (entries.drive, \',\',\'.\') > 0) or (REPLACE(entries.hours_non, \',\',\'.\') > 0))');	
