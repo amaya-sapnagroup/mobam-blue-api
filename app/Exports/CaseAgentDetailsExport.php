@@ -120,7 +120,12 @@ class CaseAgentDetailsExport implements FromArray,ShouldAutoSize,WithHeadings,Wi
                         ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
                         ->getStartColor()
                         ->setARGB('c0c0c0');
-                $event->sheet->getStyle("A1:M10000")->getAlignment()->setWrapText(true)->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
+                //$event->sheet->getStyle("A1:M10000")->getAlignment()->setWrapText(true)->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
+
+				$event->sheet->getDelegate()->getStyle('A1:D1')
+			   ->getAlignment()
+			   ->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
+
 				$event->sheet->getDelegate()->getStyle('A1:D1')
 				->getFont()
 				->setBold(true);

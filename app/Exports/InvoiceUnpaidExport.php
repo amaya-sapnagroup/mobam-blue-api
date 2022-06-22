@@ -103,7 +103,7 @@ class InvoiceUnpaidExport implements FromArray,ShouldAutoSize,WithHeadings,WithE
 		foreach($data_array as $k1=>$data){
 			$monthVal1 = explode("-",$data['month']);
 			$data['month_val'] =  __('months.format_1.'.Str::padLeft($monthVal1[1], 2,"0"))." ".$monthVal1[0];
-			$data['invoice'] = (isset($data['invoice']) && $data['invoice'] != '') ? $data['invoice'] : 'Invoice';
+			$data['invoice'] = (isset($data['invoice']) && $data['invoice'] != '') ? $data['invoice'] : '';
 			$month_value = $data['month_year'];
 			//foreach($month_arr as $month_value){
 				
@@ -231,7 +231,7 @@ class InvoiceUnpaidExport implements FromArray,ShouldAutoSize,WithHeadings,WithE
 
                 //$event->sheet->getStyle("A1:M10000")->getAlignment()->setWrapText(true)->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);  
 
-				$event->sheet->getDelegate()->getStyle('A1:G3')
+				$event->sheet->getDelegate()->getStyle('A3:G3')
 			   ->getAlignment()
 			   ->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
 
