@@ -229,7 +229,11 @@ class InvoiceUnpaidExport implements FromArray,ShouldAutoSize,WithHeadings,WithE
                         ->getStartColor()
                         ->setARGB('c0c0c0');
 
-                $event->sheet->getStyle("A1:M10000")->getAlignment()->setWrapText(true)->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);  
+                //$event->sheet->getStyle("A1:M10000")->getAlignment()->setWrapText(true)->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);  
+
+				$event->sheet->getDelegate()->getStyle('A1:G3')
+			   ->getAlignment()
+			   ->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
 
 				$event->sheet->getDelegate()->getStyle('A3:G3')
 				->getFont()

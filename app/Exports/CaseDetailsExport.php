@@ -131,6 +131,11 @@ class CaseDetailsExport implements FromArray,ShouldAutoSize,WithHeadings,WithEve
                         ->getStartColor()
                         ->setARGB('c0c0c0');
                // $event->sheet->getStyle("A1:M10000")->getAlignment()->setWrapText(true)->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
+			   
+			   $event->sheet->getDelegate()->getStyle('A1:C1')
+			   ->getAlignment()
+			   ->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
+
 				$event->sheet->getDelegate()->getStyle('A1:C1')
 				->getFont()
 				->setBold(true);
