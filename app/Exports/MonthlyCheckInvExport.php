@@ -22,7 +22,7 @@ class MonthlyCheckInvExport implements FromArray,ShouldAutoSize,WithHeadings,Wit
     public function array():array
     {
         $request = request()->all();
-		$returnArr =   $this->monthlyCheckInvlist(['month_year'=>$request['month_year'],'user_id'=>$request['user_id'],'mod_check'=>$request['mod_check'],'btn_export'=>$request['btn_export'],'Order'=>$request['Order'],'OrderBy'=>$request['OrderBy']]);
+		$returnArr =  self::monthlyCheckInvlist(['month_year'=>$request['month_year'],'user_id'=>$request['user_id'],'mod_check'=>$request['mod_check'],'btn_export'=>$request['btn_export'],'Order'=>$request['Order'],'OrderBy'=>$request['OrderBy']]);
         return $returnArr;
     }
 

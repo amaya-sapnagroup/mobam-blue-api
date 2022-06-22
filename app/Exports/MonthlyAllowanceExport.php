@@ -20,7 +20,7 @@ class MonthlyAllowanceExport implements FromArray,ShouldAutoSize,WithHeadings,Wi
     public function array():array
     {
         $request = request()->all();
-		$returnArr = $this->monthlyAllowancelist(['month_year'=>$request['month_year'],'user_id'=>$request['user_id'],'mod_check'=>$request['mod_check'],'btn_export'=>$request['btn_export'],'Order'=>$request['Order'],'OrderBy'=>$request['OrderBy']]);
+		$returnArr = self::monthlyAllowancelist(['month_year'=>$request['month_year'],'user_id'=>$request['user_id'],'mod_check'=>$request['mod_check'],'btn_export'=>$request['btn_export'],'Order'=>$request['Order'],'OrderBy'=>$request['OrderBy']]);
         return $returnArr;
     }
 

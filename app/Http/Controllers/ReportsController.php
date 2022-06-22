@@ -372,7 +372,7 @@ class ReportsController extends Controller
 	
 	public function generate_monthly_drive_export() 
     {
-		$request = request()->all();
+		//$request = request()->all();
 		$filename = 'exports/Stunden_per_Mitarbeiter.xls';
         $excel =  Excel::store(new MonthlyDriveExport, $filename);
 		return response(['message' => 'SUCCESS', 'path' => $filename ], 200);
@@ -770,7 +770,7 @@ class ReportsController extends Controller
 
 	public function generate_monthly_check_inv_export() 
     {
-		$request = request()->all();
+		//$request = request()->all();
 		$filename = 'exports/Monatsprüfung_Rechnungen.xls';
         $excel =  Excel::store(new MonthlyCheckInvExport, $filename);
 		return response(['message' => 'SUCCESS', 'path' => $filename ], 200);
@@ -778,7 +778,7 @@ class ReportsController extends Controller
 
 	public function generate_invoice_unpaid_export() 
     {
-		$request = request()->all();
+		//$request = request()->all();
 		$filename = 'exports/Offene_Posten.xls';
         $excel =  Excel::store(new InvoiceUnpaidExport, $filename);
 		return response(['message' => 'SUCCESS', 'path' => $filename ], 200);
@@ -786,7 +786,7 @@ class ReportsController extends Controller
 
 	public function generate_case_details_export() 
     {
-		$request = request()->all();
+		//$request = request()->all();
 		$filename = 'exports/Fallbegleitung_Betreuer.xls';
         $excel =  Excel::store(new CaseDetailsExport, $filename);
 		return response(['message' => 'SUCCESS', 'path' => $filename ], 200);
@@ -794,7 +794,7 @@ class ReportsController extends Controller
 
 	public function generate_case_agent_details_export() 
     {
-		$request = request()->all();
+		//$request = request()->all();
 		$filename = 'exports/Wirtschaftlicher_Bearbeiter.xls';
         $excel =  Excel::store(new CaseAgentDetailsExport, $filename);
 		return response(['message' => 'SUCCESS', 'path' => $filename ], 200);

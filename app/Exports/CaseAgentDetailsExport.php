@@ -20,7 +20,7 @@ class CaseAgentDetailsExport implements FromArray,ShouldAutoSize,WithHeadings,Wi
     public function array():array
     {
         $request = request()->all();
-		$returnArr =$this->caseAgentDetailslist(['jugId'=>$request['jugId'],'mod_check'=>$request['mod_check'],'btn_export'=>$request['btn_export'],'Order'=>$request['Order'],'OrderBy'=>$request['OrderBy']]);
+		$returnArr =self::caseAgentDetailslist(['jugId'=>$request['jugId'],'mod_check'=>$request['mod_check'],'btn_export'=>$request['btn_export'],'Order'=>$request['Order'],'OrderBy'=>$request['OrderBy']]);
         return $returnArr;
     }
 

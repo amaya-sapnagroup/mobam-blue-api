@@ -24,7 +24,7 @@ class InvoiceUnpaidExport implements FromArray,ShouldAutoSize,WithHeadings,WithE
     public function array():array
     {
         $request = request()->all();
-		$returnArr =$this->invoiceUnpaidlist(['year'=>$request['year'],'month'=>$request['month'],'month_year'=>$request['month_year'],'jugId'=>$request['jugId'],'mod_check'=>$request['mod_check'],'btn_export'=>$request['btn_export']]);
+		$returnArr =self::invoiceUnpaidlist(['year'=>$request['year'],'month'=>$request['month'],'month_year'=>$request['month_year'],'jugId'=>$request['jugId'],'mod_check'=>$request['mod_check'],'btn_export'=>$request['btn_export']]);
         return $returnArr;
     }
 

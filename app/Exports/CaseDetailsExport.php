@@ -20,7 +20,7 @@ class CaseDetailsExport implements FromArray,ShouldAutoSize,WithHeadings,WithEve
     public function array():array
     {
         $request = request()->all();
-		$returnArr =$this->caseDetailslist(['status_arr'=>$request['status_arr'],'jugId'=>$request['jugId'],'jud_name'=>$request['jud_name'],'mod_check'=>$request['mod_check'],'btn_export'=>$request['btn_export'],'Order'=>$request['Order'],'OrderBy'=>$request['OrderBy']]);
+		$returnArr =self::caseDetailslist(['status_arr'=>$request['status_arr'],'jugId'=>$request['jugId'],'jud_name'=>$request['jud_name'],'mod_check'=>$request['mod_check'],'btn_export'=>$request['btn_export'],'Order'=>$request['Order'],'OrderBy'=>$request['OrderBy']]);
         return $returnArr;
     }
 
