@@ -17,11 +17,13 @@ use App\Models\Entrie;
 
 class MonthlyAllowanceExport implements FromArray,ShouldAutoSize,WithHeadings,WithEvents
 {
+	private $tot_rows = 0;
     public function array():array
     {
         $request = request()->all();
 		$returnArr = self::monthlyAllowancelist(['month_year'=>$request['month_year'],'user_id'=>$request['user_id'],'mod_check'=>$request['mod_check'],'btn_export'=>$request['btn_export'],'Order'=>$request['Order'],'OrderBy'=>$request['OrderBy']]);
-        return $returnArr;
+        $this->tot_rows = count($returnArr);
+		return $returnArr;
     }
 
     static function monthlyAllowancelist($params){
@@ -145,7 +147,8 @@ class MonthlyAllowanceExport implements FromArray,ShouldAutoSize,WithHeadings,Wi
                         ->getStartColor()
                         ->setARGB('c0c0c0');
 
-				$event->sheet->getDelegate()->getStyle('A4:E4')
+				$this->tot_rows += 4;
+				$event->sheet->getDelegate()->getStyle('A4:E'.$this->tot_rows)
 				->getAlignment()
 				->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
                         

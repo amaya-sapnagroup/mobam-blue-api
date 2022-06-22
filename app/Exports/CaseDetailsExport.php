@@ -17,10 +17,12 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 class CaseDetailsExport implements FromArray,ShouldAutoSize,WithHeadings,WithEvents
 {
+	private $tot_rows = 0;
     public function array():array
     {
         $request = request()->all();
 		$returnArr =self::caseDetailslist(['status_arr'=>$request['status_arr'],'jugId'=>$request['jugId'],'jud_name'=>$request['jud_name'],'mod_check'=>$request['mod_check'],'btn_export'=>$request['btn_export'],'Order'=>$request['Order'],'OrderBy'=>$request['OrderBy']]);
+		$this->tot_rows = count($returnArr);
         return $returnArr;
     }
 
@@ -132,6 +134,11 @@ class CaseDetailsExport implements FromArray,ShouldAutoSize,WithHeadings,WithEve
                         ->setARGB('c0c0c0');
                // $event->sheet->getStyle("A1:M10000")->getAlignment()->setWrapText(true)->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
 			   
+				$this->tot_rows += 1;
+				$event->sheet->getDelegate()->getStyle('A1:C'.$this->tot_rows)
+				->getAlignment()
+				->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
+
 			   $event->sheet->getDelegate()->getStyle('A1:C1')
 			   ->getAlignment()
 			   ->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);

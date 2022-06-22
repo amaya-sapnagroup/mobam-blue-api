@@ -17,10 +17,12 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 class MonthlyDriveExport implements FromArray,ShouldAutoSize,WithHeadings,WithEvents
 {
+	private $tot_rows = 0;
     public function array():array
     {
         $request = request()->all();
 		$returnArr =  self::monthlyDrivelist(['month_year'=>$request['month_year'],'user_id'=>$request['user_id'],'mod_check'=>$request['mod_check'],'btn_export'=>$request['btn_export'],'Order'=>$request['Order'],'OrderBy'=>$request['OrderBy']]);
+		$this->tot_rows = count($returnArr);
         return $returnArr;
     }
 
@@ -158,7 +160,9 @@ class MonthlyDriveExport implements FromArray,ShouldAutoSize,WithHeadings,WithEv
                         ->getStartColor()
                         ->setARGB('c0c0c0');
                // $event->sheet->getStyle("A1:M10000")->getAlignment()->setWrapText(true)->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
-			   $event->sheet->getDelegate()->getStyle('A4:K4')
+			   //$lastrow = $event->sheet->getActiveSheet()->getHighestRow();
+			   $this->tot_rows += 4;
+			   $event->sheet->getDelegate()->getStyle('A4:K'.$this->tot_rows)
 			   ->getAlignment()
 			   ->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
 

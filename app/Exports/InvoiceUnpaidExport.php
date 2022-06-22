@@ -20,12 +20,13 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 class InvoiceUnpaidExport implements FromArray,ShouldAutoSize,WithHeadings,WithEvents
 {
-
+	private $tot_rows = 0;
     public function array():array
     {
         $request = request()->all();
 		$returnArr =self::invoiceUnpaidlist(['year'=>$request['year'],'month'=>$request['month'],'month_year'=>$request['month_year'],'jugId'=>$request['jugId'],'mod_check'=>$request['mod_check'],'btn_export'=>$request['btn_export']]);
-        return $returnArr;
+		$this->tot_rows = count($returnArr);
+		return $returnArr;
     }
 
     static function invoiceUnpaidlist($params){
@@ -230,6 +231,11 @@ class InvoiceUnpaidExport implements FromArray,ShouldAutoSize,WithHeadings,WithE
                         ->setARGB('c0c0c0');
 
                 //$event->sheet->getStyle("A1:M10000")->getAlignment()->setWrapText(true)->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);  
+
+				$this->tot_rows += 3;
+				$event->sheet->getDelegate()->getStyle('A3:G'.$this->tot_rows)
+				->getAlignment()
+				->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
 
 				$event->sheet->getDelegate()->getStyle('A3:G3')
 			   ->getAlignment()

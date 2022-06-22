@@ -17,11 +17,13 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 class CaseAgentDetailsExport implements FromArray,ShouldAutoSize,WithHeadings,WithEvents
 {
+	private $tot_rows = 0;
     public function array():array
     {
         $request = request()->all();
 		$returnArr =self::caseAgentDetailslist(['jugId'=>$request['jugId'],'mod_check'=>$request['mod_check'],'btn_export'=>$request['btn_export'],'Order'=>$request['Order'],'OrderBy'=>$request['OrderBy']]);
-        return $returnArr;
+        $this->tot_rows = count($returnArr);
+		return $returnArr;
     }
 
     static function caseAgentDetailslist($params){
@@ -121,6 +123,10 @@ class CaseAgentDetailsExport implements FromArray,ShouldAutoSize,WithHeadings,Wi
                         ->getStartColor()
                         ->setARGB('c0c0c0');
                 //$event->sheet->getStyle("A1:M10000")->getAlignment()->setWrapText(true)->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
+				$this->tot_rows += 1;
+				$event->sheet->getDelegate()->getStyle('A1:D'.$this->tot_rows)
+				->getAlignment()
+				->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
 
 				$event->sheet->getDelegate()->getStyle('A1:D1')
 			   ->getAlignment()

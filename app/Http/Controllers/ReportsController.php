@@ -380,7 +380,7 @@ class ReportsController extends Controller
 
 	public function generate_monthly_allowance_export() 
     {
-		$request = request()->all();
+		//$request = request()->all();
 		$filename = 'exports/Verpflegungsmehraufwand.xls';
         $excel =  Excel::store(new MonthlyAllowanceExport, $filename);
 		return response(['message' => 'SUCCESS', 'path' => $filename ], 200);
