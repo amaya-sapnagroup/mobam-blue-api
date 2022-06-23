@@ -316,6 +316,10 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	$router->options('/v1/exports/data/year_drop_list','ExportsController@year_drop_list');
 	$router->post('/v1/exports/data/year_drop_list','ExportsController@year_drop_list');
 
+	$router->options('/v1/exports/data/month_drop_list','ExportsController@month_drop_list');
+	$router->post('/v1/exports/data/month_drop_list','ExportsController@month_drop_list');
+
+
 	$router->options('/v1/exports/data/jug_drop_list','ExportsController@jug_drop_list');
 	$router->post('/v1/exports/data/jug_drop_list','ExportsController@jug_drop_list');
 

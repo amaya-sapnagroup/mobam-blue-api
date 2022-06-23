@@ -49,6 +49,42 @@ class ExportsController extends Controller
 		return $dropdown_data;
     }
 
+	public function month_drop_list(Request $request)
+	{
+		$integration = (isset($request['integration'])) ? $request['integration'] : 0;
+		$user_id = (isset($request['user_id']) && $request['user_id'] > 0) ? $request['user_id'] : 0;
+		$year = (isset($request['year']) && $request['year'] > 0) ? $request['year'] : 0;
+		$Query = DB::table('stammdaten as s');
+		$Query->selectRaw("DATE_FORMAT(e.date, '%c') as month, DATE_FORMAT(e.date, '%Y') as year,SUM(REPLACE (e.hours, ',','.')) as sum_hours, SUM(REPLACE (total_hours_1, ',','.')) as sum_hours_none");
+		$Query->join('entries as e','s.id','=','e.case_id');
+		$Query->where('s.mod_check','=',"{$integration}");				
+		$Query->where('e.user_id','>','0');	
+		if($user_id > 0){
+			$Query->where('e.user_id','=',$user_id);	
+		}
+		if($year > 0){
+			$Query->whereYear('e.date','=',$year);	
+		}			
+		$Query->orderBy('e.date','desc');
+		$Query->groupBy('e.date');
+		$Query->havingRaw('(sum_hours_none > 0 or sum_hours > 0)');
+		$data_array	= $Query->distinct()->get();
+        $dropdown_data	=	array();
+		foreach ($data_array as $k=>$date){
+			if($date->month > 0 && $date->year > 0){
+				$label = __('months.format_1.'.Str::padLeft($date->month, 2,"0"))." ".$date->year;
+				$tmp[$label] = ['label' => $label, 'value' => Str::padLeft($date->month, 2,"0")."-".$date->year  ];
+			}
+		}
+		if (is_array($tmp)){
+			foreach ($tmp as $k=>$date){
+				$dropdown_data[] = $date;
+			}
+		}
+		return $dropdown_data;
+
+	}
+
     public function jug_drop_list(Request $request)
 	{
 		$integration = (isset($request['integration'])) ? $request['integration'] : 0;
