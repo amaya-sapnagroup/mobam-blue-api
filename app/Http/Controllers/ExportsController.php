@@ -55,7 +55,7 @@ class ExportsController extends Controller
 		$user_id = (isset($request['user_id']) && $request['user_id'] > 0) ? $request['user_id'] : 0;
 		$year = (isset($request['year']) && $request['year'] > 0) ? $request['year'] : 0;
 		$Query = DB::table('stammdaten as s');
-		$Query->selectRaw("DATE_FORMAT(e.date, '%c') as month, DATE_FORMAT(e.date, '%Y') as year,SUM(REPLACE (e.hours, ',','.')) as sum_hours, SUM(REPLACE (total_hours_1, ',','.')) as sum_hours_none");
+		$Query->selectRaw("DATE_FORMAT(e.date, '%c') as month, DATE_FORMAT(e.date, '%Y') as year");
 		$Query->join('entries as e','s.id','=','e.case_id');
 		$Query->where('s.mod_check','=',"{$integration}");				
 		$Query->where('e.user_id','>','0');	
@@ -67,7 +67,7 @@ class ExportsController extends Controller
 		}			
 		$Query->orderBy('e.date','desc');
 		$Query->groupBy('e.date');
-		$Query->havingRaw('(sum_hours_none > 0 or sum_hours > 0)');
+		//$Query->havingRaw('(sum_hours_none > 0 or sum_hours > 0)');
 		$data_array	= $Query->distinct()->get();
         $dropdown_data	=	array();
 		foreach ($data_array as $k=>$date){
