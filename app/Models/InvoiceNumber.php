@@ -80,14 +80,25 @@ class InvoiceNumber extends Model
         return $invoice_number;
     }
 
-    public static function update_paid_amount($id,$paid_amount)
+    public static function update_paid_amount($id,$paid_amount,$total)
     {
         if($id > 0){
-            $paid_amount = str_replace(",", ".", $paid_amount);
+            $paid_amount_int = str_replace(".", "",$paid_amount);
+		    $paid_amount_int = str_replace(",", ".",$paid_amount_int);
+
+            $total_int = str_replace(".", "",$total);
+		    $total_int = str_replace(",", ".",$total_int);
+
+            $cell_color ='green';
+            if($total_int > $paid_amount_int){
+                $cell_color = 'red';
+            }
+
+            //$paid_amount = str_replace(",", ".", $paid_amount);
             // update the invoice total
-            self::where('id', $id)->update(['paid_amount' => (float) $paid_amount]);
+            self::where('id', $id)->update(['paid_amount' => $paid_amount]);
         }
-        return 1;
+        return ['status'=>'success','cell_color'=>$cell_color];
     }
 
 }

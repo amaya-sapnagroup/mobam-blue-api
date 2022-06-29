@@ -26,12 +26,12 @@ class ExportsController extends Controller
 	
     public function year_drop_list(Request $request)
 	{
-		$integration = (isset($request['integration'])) ? $request['integration'] : false;
+		$integration = (isset($request['integration'])) ? $request['integration'] : 0;
 		$user_id = (isset($request['user_id']) && $request['user_id'] > 0) ? $request['user_id'] : 0;
 		$Query = DB::table('stammdaten as s');
 		$Query->select(DB::raw("distinct(DATE_FORMAT(e.date, '%Y')) as year"));
 		$Query->join('entries as e','s.id','=','e.case_id');
-		$Query->where('s.mod_check','=',(($integration) ? 1 : 0));				
+		$Query->where('s.mod_check','=',"{$integration}");				
 		$Query->where('e.user_id','>','0');	
 		if($user_id > 0){
 			$Query->where('e.user_id','=',$user_id);	
@@ -49,14 +49,50 @@ class ExportsController extends Controller
 		return $dropdown_data;
     }
 
+	public function month_drop_list(Request $request)
+	{
+		$integration = (isset($request['integration'])) ? $request['integration'] : 0;
+		$user_id = (isset($request['user_id']) && $request['user_id'] > 0) ? $request['user_id'] : 0;
+		$year = (isset($request['year']) && $request['year'] > 0) ? $request['year'] : 0;
+		$Query = DB::table('stammdaten as s');
+		$Query->selectRaw("DATE_FORMAT(e.date, '%c') as month, DATE_FORMAT(e.date, '%Y') as year");
+		$Query->join('entries as e','s.id','=','e.case_id');
+		$Query->where('s.mod_check','=',"{$integration}");				
+		$Query->where('e.user_id','>','0');	
+		if($user_id > 0){
+			$Query->where('e.user_id','=',$user_id);	
+		}
+		if($year > 0){
+			$Query->whereYear('e.date','=',$year);	
+		}			
+		$Query->orderBy('e.date','desc');
+		$Query->groupBy('e.date');
+		//$Query->havingRaw('(sum_hours_none > 0 or sum_hours > 0)');
+		$data_array	= $Query->distinct()->get();
+        $dropdown_data	=	array();
+		foreach ($data_array as $k=>$date){
+			if($date->month > 0 && $date->year > 0){
+				$label = __('months.format_1.'.Str::padLeft($date->month, 2,"0"))." ".$date->year;
+				$tmp[$label] = ['label' => $label, 'value' => Str::padLeft($date->month, 2,"0")."-".$date->year  ];
+			}
+		}
+		if (is_array($tmp)){
+			foreach ($tmp as $k=>$date){
+				$dropdown_data[] = $date;
+			}
+		}
+		return $dropdown_data;
+
+	}
+
     public function jug_drop_list(Request $request)
 	{
-		$integration = (isset($request['integration'])) ? $request['integration'] : false;
+		$integration = (isset($request['integration'])) ? $request['integration'] : 0;
 		$Query = DB::table('stammdaten as s');
 		$Query->select(DB::raw("distinct(j.id) as id"),'j.name',DB::raw("sum(REPLACE (e.hours, ',','.')) as sum_hours"),DB::raw("sum(REPLACE (total_hours_1, ',','.')) as sum_hours_none"));
 		$Query->join('entries as e','s.id','=','e.case_id');
 		$Query->join('jugendamt as j','e.entry_judge','=','j.id');
-		$Query->where('s.mod_check','=',(($integration) ? 1 : 0));				
+		$Query->where('s.mod_check','=',"{$integration}");				
 		$Query->where('e.month_year','=',$request['month_year']);	
 		$Query->groupBy('j.id');
 		$Query->havingRaw('(sum_hours_none>0 or sum_hours>0)');		
@@ -76,17 +112,18 @@ class ExportsController extends Controller
 		$integration = (isset($request['integration'])) ? $request['integration'] : 0;
 		$fester = (isset($request['fester'])) ? $request['fester'] : 0;
 		$Query = DB::table('stammdaten as s');
-		$Query->select(DB::raw("distinct(a.id) as id"),DB::raw("concat(a.first_name, ' ',a.last_name) as name"));
+		$Query->select(DB::raw("distinct(a.id) as id"),DB::raw("concat(a.first_name, ' ',a.last_name,if(a.status='0',' - (Inaktiv)','')) as name"));
 		$Query->join('entries as e','s.id','=','e.case_id');
-		$Query->join('users as a', function($join)
+		$Query->join('users as a', function($join) use($integration)
         {
             $join->on('a.id', '=', 's.social_worker_id')->orOn('a.id', '=', 's.co_worker_id')->orOn('a.id', '=', 's.co_worker_id2');
 			$join->orOn('a.id', '=', 'e.user_id');
+			$join->where('a.mod_check', '=',"{$integration}");
         });
 		if(isset($request['fester'])){
 			$Query->where('a.fester','=',$fester);
 		}
-		$Query->where('s.mod_check','=',(($integration) ? 1 : 0));	
+		$Query->where('s.mod_check','=',"{$integration}");	
 		if(isset($request['month_year'])){			
 			$Query->where('e.month_year','=',$request['month_year']);
 		}

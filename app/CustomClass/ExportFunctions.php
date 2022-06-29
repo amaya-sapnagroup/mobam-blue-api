@@ -5,10 +5,14 @@ namespace App\CustomClass;
 use App\Helpers\AdminHelper;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
+use App\Models\Stammdaten;
+use App\Models\Entrie;
+use Carbon\Carbon;
 use Log;
 
 class ExportFunctions
 {
+
     static function caseJudgement($params){
 
 		$edDate = date("Y-m-d", mktime(0, 0, 0, $params['month'], date("t", mktime(0, 0, 0, $params['month'], 1, $params['year'])), $params['year']));

@@ -24,20 +24,20 @@ class Settings extends Model
     {
         parent::boot();
         
-        static::creating(function($model){
+        /*static::creating(function($model){
             $model->created_by = auth()->id();
         });
 
         static::saving(function ($model){
             $model->updated_by = auth()->id();
-        });
+        });*/
 
     }
 
-    public function created_by_user()
+   /* public function created_by_user()
     {
         return $this->belongsTo(User::class, 'created_by');        
-    }
+    }*/
 
     public function updated_by_user()
     {
