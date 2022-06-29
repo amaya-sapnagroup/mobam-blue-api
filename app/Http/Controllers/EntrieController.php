@@ -6,12 +6,14 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use App\Models\Entrie;
 use App\Models\Tatig;
+use App\Models\Stammdaten;
 use App\Models\JudgeMonthlyData;
 use Validator;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use App\Helpers\AdminHelper;
 use Carbon\Carbon;
+use App\CustomClass\ExportFunctions;
 
 class EntrieController extends Controller
 {
@@ -19,7 +21,7 @@ class EntrieController extends Controller
 	private $dbField_array		=	array('total_hours'=>'total_hours', 'name'=>'name', 'drive'=>'drive', 'km'=>'km','km_non'=>'km_non', 'hours_non'=>'hours_non', 'description'=>'description', 'date'=>'date', 'entry_type'=>'entry_type', 'hrs_from'=>'hrs_from', 'mins_from'=>'mins_from', 'hrs_to'=>'hrs_to', 'mins_to'=>'mins_to','case_id'=>'case_id','month_year'=>'month_year','user_id'=>'user_id','hours'=>'hours','total_hours_1'=>'total_hours_1','bamberg_date'=>'bamberg_date','entry_judge'=>'entry_judge','motivation'=>'motivation','prognose'=>'prognose','particular'=>'particular','stunden_option' => 'stunden_option','sonstiges' => 'sonstiges');
 
 	
-	private $GridField_array	=	array('GID'=>'id', 'cTotalhours'=>'total_hours','cDate'=>'date','cDrive'=>'drive','cHoursNon'=>'hours_non','cKm'=>'km','ckmNon'=>'km_non','cEntryType'=>'entry_type','cInitial'=>'initial');
+	private $GridField_array	=	array('GID'=>'id', 'cTotalhours'=>'total_hours','cDate'=>'date','cDrive'=>'drive','cHoursNon'=>'hours_non','cKm'=>'km','ckmNon'=>'km_non','cEntryType'=>'entry_type_label','cInitial'=>'initial');
 	
 	private $GridTitle_array	=	array('cTotalhours'=>'Hrs','cDate'=>'Datum','cDrive'=>'Fahrtzeit','cHoursNon'=>'Nicht abrechb. Hrs','cKm'=>'KM','ckmNon'=>'Nicht abrechb.','cEntryType'=>'Tätigkeit','cInitial'=>'MA');
 	private $Entrie_Edit_array		=	array('GID'=>'id','total_hours'=>'total_hours', 'name'=>'name', 'drive'=>'drive', 'km'=>'km','km_non'=>'km_non', 'hours_non'=>'hours_non', 'description'=>'description', 'date'=>'date', 'entry_type'=>'entry_type', 'hrs_from'=>'hrs_from', 'mins_from'=>'mins_from', 'hrs_to'=>'hrs_to', 'mins_to'=>'mins_to','case_id'=>'case_id','month_year'=>'month_year','user_id'=>'user_id','hours'=>'hours','total_hours_1'=>'total_hours_1','bamberg_date'=>'bamberg_date','entry_judge'=>'entry_judge','createdAt' => 'created_at', 'updatedAt' => 'updated_at','sonstiges' => 'sonstiges');
@@ -41,6 +43,7 @@ class EntrieController extends Controller
 		$Query->leftJoin('stammdaten as s','s.id', '=', 'entries.case_id');
 		$Query->leftJoin('users as a','a.id', '=', 's.social_worker_id');
 		$Query->leftJoin('users as a1','a1.id', '=', 'entries.user_id');
+		$Query ->leftJoin('tatig','entries.entry_type', '=', 'tatig.id');
 		$Query->whereNotNull('entries.date');
 		$mod_check	=	trim($request['mod_check']);
 		if($mod_check == '0'){
@@ -89,11 +92,10 @@ class EntrieController extends Controller
 		//$Query->offset(($page-1) * $page_limit)->limit($page_limit);
 		
 		// Get the results and return them.
-		$Query->selectRaw('entries.*,TRIM(DATE_FORMAT(entries.date, "%d.%m.%Y")) as date, IF(entries.entry_type="-1","Sonstiges","Nicht abrechenbar") as entry_type, REPLACE(entries.hours, ",",".") as chours, REPLACE(entries.hours_non, ",",".") as chours_non,REPLACE(entries.total_hours, ",",".") as ctotal_hours,REPLACE(entries.km, ",",".") as ckm,REPLACE(entries.km_non, ",",".") as ckm_non,REPLACE(entries.drive, ",",".") as cdrive,SUBSTRING(a.first_name,1, 1) as stam_fname, SUBSTRING(a.last_name,1, 1) as stam_lname,    
+		$Query->selectRaw('entries.*,TRIM(DATE_FORMAT(entries.date, "%d.%m.%Y")) as date,tatig.name as entry_type_label, REPLACE(entries.hours, ",",".") as chours, REPLACE(entries.hours_non, ",",".") as chours_non,REPLACE(entries.total_hours, ",",".") as ctotal_hours,REPLACE(entries.km, ",",".") as ckm,REPLACE(entries.km_non, ",",".") as ckm_non,REPLACE(entries.drive, ",",".") as cdrive,SUBSTRING(a.first_name,1, 1) as stam_fname, SUBSTRING(a.last_name,1, 1) as stam_lname,    
 		SUBSTRING(a1.first_name,1, 1) as entry_fname, SUBSTRING(a1.last_name,1, 1) as entry_lname');
 		
 		$data_array									=	$Query->get();
-		
 		$grid_data									=	array();
 		$grid										=	array();
 		$row_count									=	0;
@@ -108,7 +110,6 @@ class EntrieController extends Controller
 			$entries[$data['month_year']][$data['id']]['hours_non'] = $data['hours_non'];
 			$entries[$data['month_year']][$data['id']]['km'] = $data['km'];
 			$entries[$data['month_year']][$data['id']]['km_non'] = $data['km_non'];
-			$entries[$data['month_year']][$data['id']]['entry_type'] = $data['entry_type'];
 			$entries[$data['month_year']][$data['id']]['month_year'] = $data['month_year'];
 			$entries[$data['month_year']][$data['id']]['chours'] = $data['chours'];
 			$entries[$data['month_year']][$data['id']]['chours_non'] = $data['chours_non'];
@@ -116,6 +117,18 @@ class EntrieController extends Controller
 			$entries[$data['month_year']][$data['id']]['ckm'] = $data['ckm'];
 			$entries[$data['month_year']][$data['id']]['ckm_non'] = $data['ckm_non'];
 			$entries[$data['month_year']][$data['id']]['cdrive'] = $data['cdrive'];
+			if($data['entry_type'] === 0){
+				$entries[$data['month_year']][$data['id']]['entry_type_label'] = "Nicht abrechenbar";
+
+			}
+			if($data['entry_type'] === -1){
+				$entries[$data['month_year']][$data['id']]['entry_type_label'] = "Sonstiges";
+
+			}
+			if($data['entry_type'] > 0){
+				$entries[$data['month_year']][$data['id']]['entry_type_label'] = $data['entry_type_label'];
+
+			}
 			if($data['user_id'] != 38){
 				if($data['user_id']){
 					$entries[$data['month_year']][$data['id']]['initial'] = $data['entry_fname'].$data['entry_lname'];	
@@ -223,7 +236,7 @@ class EntrieController extends Controller
             return response(['message' => 'Validation errors', 'errors' =>  $validator->errors(), 'status' => false], 422);
         }
 
-		$data 					= 	Entrie::query()->join('users','entries.user_id', '=', 'users.id')->where('entries.id', $input['GID'])->selectRaw('entries.*,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as super_user_label')->get();
+		$data 					= 	Entrie::query()->join('users','entries.user_id', '=', 'users.id')->leftJoin('tatig','entries.entry_type', '=', 'tatig.id')->where('entries.id', $input['GID'])->selectRaw('entries.*,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as super_user_label,tatig.name as entry_type_label')->get();
 
 		
 		$view_data				=	NULL;
@@ -234,7 +247,7 @@ class EntrieController extends Controller
 			foreach($this->Entrie_Edit_array as $grd_field=>$db_field)
 			{
 				$view_data[$grd_field]	=	$data1[$db_field];
-				$view_data['entry_type_label'] = '';
+				$view_data['entry_type_label'] = $data1['entry_type_label'];
 				if($data1['entry_type'] == -1){
 					$view_data['entry_type_label'] = 'Sonstiges';
 				}
@@ -273,9 +286,79 @@ class EntrieController extends Controller
 
 	public function tatigDropDownList(Request $request)
 	{
-		$Query				=	Tatig::where('active', 1);
-		$Query->orderBy('name', 'asc');
+		// mail("1","1",print_r($request['entry_type'],1));
+		$case_id				=	(is_numeric($request['case_id']))? $request['case_id'] : 0;
+		$current_month = Carbon::now()->format('m');
+		$year = Carbon::now()->format('y');
+		$month_year = $current_month.'-'.$year;
+
+		$Que = DB::table('entries')->where('case_id',$case_id)->selectRaw('entries.mod_check,entries.entry_judge,entries.entry_type')->get();
+
+		if((is_object($Que))){	
+		$integration = $Que[0]->mod_check;
+		$entry_judge= $Que[0]->entry_judge;	
+		$entry_type= $Que[0]->entry_type;	
+		}
+		// foreach($Que as $k1=>$data)
+		// {
+		// 	$dropdown_data[]	=	$data->entry_type;	
+		// }
+		// $dataList = collect(collect(array_filter($dropdown_data))->unique())->implode(',');
+		// mail('12','12',print_r($entry_type,1));
+
+		// get the jugendamt_id and variable
+		$qry = DB::table('stammdaten')->leftJoin('variables','variables.id', '=', 'stammdaten.variable_id')->where('stammdaten.id',$case_id)->selectRaw('stammdaten.variable_id, variables.name')->get();
+		if((is_object($qry))){
+			$variable_id_entries= $qry[0]->name;	
+		}
+
+		// get monthly  judgement values
+		$judgeDetails = ExportFunctions::caseJudgement(["month_id" => $month_year, 'integration' => $integration,'case_id' => $case_id,"month" => $current_month,"year" => $year]);
+		if(isset($judgeDetails['judgeId']) && $judgeDetails['judgeId'] > 0){
+			$jugendamt_id_entries = $judgeDetails['name1'];
+			$entry_judge = $judgeDetails['judgeId'];
+		}
+
+		//
+		// $jugendamt_found = 0;	
+		$actual_judge_value = $entry_judge;
+		$mabname = ExportFunctions::caseMabnahmeSageXML(['case_id' => $case_id, "month_id" => $month_year]);		
+		if(isset($mabname['mabnahme'])){
+			$variable_id_entries = $mabname['mabnahme'];
+		}
+
+		$Query	=	Tatig::query()->join('entries','entries.entry_judge', '=', 'tatig.judgement_id')->where('entries.case_id',$case_id)->where('tatig.judgement_id','=',$entry_judge)->whereNotIn('tatig.id', [11,10,18,23,24,44]);
+
+			if(isset($entry_type) && $entry_type > 0){
+				$Query->whereRaw("(tatig.active ='1' or tatig.id in ($entry_type))");
+			}else{
+				$Query->where('tatig.active',1);
+			}
+
+			if($actual_judge_value==2 && ($variable_id_entries=="Betreutes Wohnen")){
+			$Query->whereIn('tatig.name',['Wohnungssuche', 
+									 'Basisversorgung (Einkauf, Essenzubereitung, Wohnungseinrichtung)', 
+									 'Hausbesuch sonstiges', 
+									 'Begleitung bei ?mtern und Institutionen', 
+									 'Begleitung bei Sonstigem', 
+									 'Gespr?ch pers?nliche Entwicklung', 
+									 'Krisenintervention', 
+									 'Hilfeplangespr?ch', 
+									 'Berufl. u. schulische Begleitung', 
+									 'Freizeitp?dagogische Ma?nahme', 
+									 'Elternkontakt', 
+									 'Kontakte mit dem sozialen Umfeld des Jugendlichen', 
+									 'Krisenintervention']
+									 );
+
+		}else if($actual_judge_value==1){
+			$Query->where('tatig.name','B?rotermin1');
+		}
+	
+		$Query->orderBy('tatig.name', 'asc');
 		// Get the results and return them.
+		$Query->selectRaw('tatig.*');
+		
 		$data_array		=	$Query->get();
 		
 		$dropdown_data	=	array();
