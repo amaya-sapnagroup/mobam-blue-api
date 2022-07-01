@@ -66,6 +66,12 @@ class CaseStatisticsOfficesExport implements FromArray,ShouldAutoSize,WithHeadin
 		}
 
 		//return $data_array;
+		$grandTotalFinal = 0;
+		$grandMonthHoursFinal = 0;
+		$grandMonthKmFinal = 0;
+		$grandMonthHoursNonFinal = 0;
+		$grandMonthKmNonFinal = 0;
+		$grandTotalDriveFinal = 0;
 		foreach($month_arr as $month_value){
 
 			if(isset($month_value)){
@@ -186,6 +192,14 @@ class CaseStatisticsOfficesExport implements FromArray,ShouldAutoSize,WithHeadin
 				$data['month_val'] = $month_val;
 				$data['jud_name'] = $jug_name;
 				$data['case_id_count'] = $case_id_count;
+
+				$grandTotalFinal += (float) $grandTotal;
+				$grandMonthHoursFinal += (float) $grandMonthHours;
+				$grandMonthKmFinal += (float) $grandMonthKm;
+				$grandMonthHoursNonFinal += (float) $grandMonthHoursNon;
+				$grandMonthKmNonFinal += (float) $grandMonthKmNon;
+				$grandTotalDriveFinal += (float) $grandTotalDrive;
+
 				$data['grandTotal'] = number_format((float) $grandTotal, 2, ',', '.');
 				$data['grandMonthHours'] = number_format((float) $grandMonthHours, 2, ',', '.');
 				$data['grandMonthKm'] = number_format((float) $grandMonthKm, 2, ',', '.');
@@ -206,6 +220,23 @@ class CaseStatisticsOfficesExport implements FromArray,ShouldAutoSize,WithHeadin
 				}
 				$row_count++;
 			}
+		}
+		if((isset($params['btn_export']) && $params['btn_export'] == '1')){
+			$data['id'] = "";
+			$data['month_val'] = "";
+			$data['jud_name'] = "";
+			$data['case_id_count'] = "";
+			$data['grandTotal'] = number_format((float) $grandTotalFinal, 2, ',', '.');
+			$data['grandMonthHours'] = number_format((float) $grandMonthHoursFinal, 2, ',', '.');
+			$data['grandMonthKm'] = number_format((float) $grandMonthKmFinal, 2, ',', '.');
+			$data['grandMonthHoursNon'] = number_format((float) $grandMonthHoursNonFinal, 2, ',', '.');
+			$data['grandMonthKmNon'] = number_format((float) $grandMonthKmNonFinal, 2, ',', '.');
+			$data['grandTotalDrive'] = number_format((float) $grandTotalDriveFinal, 2, ',', '.');
+			foreach($CaseStatisticsGridFieldExport_array as $grd_field=>$db_field)
+			{		
+				$grid_data[$row_count][$grd_field]	=	$data[$db_field];
+			}
+			$row_count++;
 		}
 		$grid['title']			=	$CaseStatisticsGridTitle_array;
 		$grid['data']			=	$grid_data;
@@ -260,6 +291,10 @@ class CaseStatisticsOfficesExport implements FromArray,ShouldAutoSize,WithHeadin
 				->setBold(true);
 
 				$event->sheet->getDelegate()->getStyle('A2')
+				->getFont()
+				->setBold(true);
+
+				$event->sheet->getDelegate()->getStyle('A'.$this->tot_rows.':G'.$this->tot_rows)
 				->getFont()
 				->setBold(true);
             },

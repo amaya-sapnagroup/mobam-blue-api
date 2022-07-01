@@ -36,7 +36,11 @@ class CaseStatisticsExport implements FromArray,ShouldAutoSize,WithHeadings,With
 
 	    $CaseStatisticsGridTitle_array	=	array('GID'=>'id','month_val'=>'Monat','jud_name'=>'Jugendamt','case_id_count'=>'Anzahl Fälle','grandMonthHours'=>'Abrechenbare Stunden','grandMonthHoursNon'=>'Nicht abrechenbare Stunden','grandMonthKm'=>'Abgerechnete km','grandMonthKmNon'=>'Nicht abrechenbare km','grandTotalDrive'=>'Fahrzeit','grandTotal'=>'Rechnung Amt');
 
-		$CaseStatisticsGridFieldExport_array	=	array('month_val'=>'month_val','jud_name'=>'jud_name','case_id_count'=>'case_id_count','grandMonthHours'=>'grandMonthHours','grandMonthHoursNon'=>'grandMonthHoursNon','grandMonthKm'=>'grandMonthKm','grandMonthKmNon'=>'grandMonthKmNon','grandTotalDrive'=>'grandTotalDrive','grandTotal'=>'grandTotal');
+		if(isset($params['year']) && $params['year'] > 0){
+			$CaseStatisticsGridFieldExport_array	=	array('month_val'=>'month_val','jud_name'=>'jud_name','case_id_count'=>'case_id_count','grandMonthHours'=>'grandMonthHours','grandMonthHoursNon'=>'grandMonthHoursNon','grandMonthKm'=>'grandMonthKm','grandMonthKmNon'=>'grandMonthKmNon','grandTotalDrive'=>'grandTotalDrive','grandTotal'=>'grandTotal');
+		}else{
+			$CaseStatisticsGridFieldExport_array	=	array('month_val'=>'month_val','jud_name'=>'jud_name','grandMonthHours'=>'grandMonthHours','grandMonthHoursNon'=>'grandMonthHoursNon','grandMonthKm'=>'grandMonthKm','grandMonthKmNon'=>'grandMonthKmNon','grandTotalDrive'=>'grandTotalDrive','grandTotal'=>'grandTotal');
+		}
 
 		$integration = $params['mod_check'];
 		// $month_year = $params['month_year'];
@@ -65,6 +69,12 @@ class CaseStatisticsExport implements FromArray,ShouldAutoSize,WithHeadings,With
 		}
 
 		//return $data_array;
+		$grandTotalFinal = 0;
+		$grandMonthHoursFinal = 0;
+		$grandMonthKmFinal = 0;
+		$grandMonthHoursNonFinal = 0;
+		$grandMonthKmNonFinal = 0;
+		$grandTotalDriveFinal = 0;
 		foreach($jud_array as $jug_data){
 			$jug_id = $jug_data['id'];
 			foreach($month_arr as $month_value){
@@ -185,6 +195,14 @@ class CaseStatisticsExport implements FromArray,ShouldAutoSize,WithHeadings,With
 					$data['month_val'] = $month_val;
 					$data['jud_name'] = $jug_name;
 					$data['case_id_count'] = $case_id_count;
+
+					$grandTotalFinal += (float) $grandTotal;
+					$grandMonthHoursFinal += (float) $grandMonthHours;
+					$grandMonthKmFinal += (float) $grandMonthKm;
+					$grandMonthHoursNonFinal += (float) $grandMonthHoursNon;
+					$grandMonthKmNonFinal += (float) $grandMonthKmNon;
+					$grandTotalDriveFinal += (float) $grandTotalDrive;
+
 					$data['grandTotal'] = number_format((float) $grandTotal, 2, ',', '.');
 					$data['grandMonthHours'] = number_format((float) $grandMonthHours, 2, ',', '.');
 					$data['grandMonthKm'] = number_format((float) $grandMonthKm, 2, ',', '.');
@@ -207,6 +225,25 @@ class CaseStatisticsExport implements FromArray,ShouldAutoSize,WithHeadings,With
 			    }
 			}
 		}
+
+		if((isset($params['btn_export']) && $params['btn_export'] == '1')){
+			$data['id'] = "";
+			$data['month_val'] = "";
+			$data['jud_name'] = "";
+			$data['case_id_count'] = "";
+			$data['grandTotal'] = number_format((float) $grandTotalFinal, 2, ',', '.');
+			$data['grandMonthHours'] = number_format((float) $grandMonthHoursFinal, 2, ',', '.');
+			$data['grandMonthKm'] = number_format((float) $grandMonthKmFinal, 2, ',', '.');
+			$data['grandMonthHoursNon'] = number_format((float) $grandMonthHoursNonFinal, 2, ',', '.');
+			$data['grandMonthKmNon'] = number_format((float) $grandMonthKmNonFinal, 2, ',', '.');
+			$data['grandTotalDrive'] = number_format((float) $grandTotalDriveFinal, 2, ',', '.');
+			foreach($CaseStatisticsGridFieldExport_array as $grd_field=>$db_field)
+			{		
+				$grid_data[$row_count][$grd_field]	=	$data[$db_field];
+			}
+			$row_count++;
+		}
+
 		$grid['title']			=	$CaseStatisticsGridTitle_array;
 		$grid['data']			=	$grid_data;
 		if(!isset($params['btn_export'])){
@@ -248,22 +285,28 @@ class CaseStatisticsExport implements FromArray,ShouldAutoSize,WithHeadings,With
     }
 
 	public function registerEvents(): array{
-
+		
         return [
 
             AfterSheet::class    => function(AfterSheet $event) {
-                $event->sheet->getDelegate()->getStyle('A4:I4')
+				$request = request()->all();
+				$colKey='H';
+				if(isset($request['year']) && $request['year'] > 0){
+					$colKey='I';
+				}
+
+                $event->sheet->getDelegate()->getStyle('A4:'.$colKey.'4')
                         ->getFill()
                         ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
                         ->getStartColor()
                         ->setARGB('c0c0c0');
                 
 				$this->tot_rows += 4;
-				$event->sheet->getDelegate()->getStyle('A4:I'.$this->tot_rows)
+				$event->sheet->getDelegate()->getStyle('A4:'.$colKey.$this->tot_rows)
 				->getAlignment()
 				->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
                 
-				$event->sheet->getDelegate()->getStyle('A4:I4')
+				$event->sheet->getDelegate()->getStyle('A4:'.$colKey.'4')
 				->getFont()
 				->setBold(true);
 
@@ -272,6 +315,10 @@ class CaseStatisticsExport implements FromArray,ShouldAutoSize,WithHeadings,With
 				->setBold(true);
 
 				$event->sheet->getDelegate()->getStyle('A2')
+				->getFont()
+				->setBold(true);
+
+				$event->sheet->getDelegate()->getStyle('A'.$this->tot_rows.':'.$colKey.$this->tot_rows)
 				->getFont()
 				->setBold(true);
             },
