@@ -536,6 +536,66 @@ class ModulesSeeder extends Seeder
 						'apipath' => '',
 						'status'=> 1
 					],
+					[ 
+						'name' => 'Fallstatistik Liste',
+						'webpath' => '/Integration/exports/CaseStatisticsReport',
+						'modulepath' => '/CaseStatisticsReport',
+						'icon' => 'file-export',
+						'order' => 20,
+						'parent_module_id' => 41,
+						'apipath' => '',
+						'status'=> 1
+					],
+					[ 
+						'name' => 'Fallstatistik alle Ämter',
+						'webpath' => '/Integration/exports/CaseStatisticsOfficesReport',
+						'modulepath' => '/CaseStatisticsOfficesReport',
+						'icon' => 'file-export',
+						'order' => 21,
+						'parent_module_id' => 41,
+						'apipath' => '',
+						'status'=> 1
+					],
+					[ 
+						'name' => 'Fallstatistik pro Monat',
+						'webpath' => '/Integration/exports/CaseStatisticsMonthReport',
+						'modulepath' => '/CaseStatisticsMonthReport',
+						'icon' => 'file-export',
+						'order' => 22,
+						'parent_module_id' => 41,
+						'apipath' => '',
+						'status'=> 1
+					],
+					[ 
+						'name' => 'Fallstatistik Liste',
+						'webpath' => '/Normal/exports/CaseStatisticsReport',
+						'modulepath' => '/CaseStatisticsReport',
+						'icon' => 'file-export',
+						'order' => 44,
+						'parent_module_id' => 25,
+						'apipath' => '',
+						'status'=> 1
+					],
+					[ 
+						'name' => 'Fallstatistik alle Ämter',
+						'webpath' => '/Normal/exports/CaseStatisticsOfficesReport',
+						'modulepath' => '/CaseStatisticsOfficesReport',
+						'icon' => 'file-export',
+						'order' => 45,
+						'parent_module_id' => 25,
+						'apipath' => '',
+						'status'=> 1
+					],
+					[ 
+						'name' => 'Fallstatistik pro Monat',
+						'webpath' => '/Normal/exports/CaseStatisticsMonthReport',
+						'modulepath' => '/CaseStatisticsMonthReport',
+						'icon' => 'file-export',
+						'order' => 46,
+						'parent_module_id' => 25,
+						'apipath' => '',
+						'status'=> 1
+					],
 				];
 
 	  foreach($modules as $module)
