@@ -14,8 +14,8 @@ class ContactPartnerController extends Controller
 {
     	
 	private $dbField_array		=	array('jugendamt_id'=>'jugendamt_id', 'category'=>'category', 'surname'=>'surname', 'first_name'=>'first_name','direct_number'=>'direct_number','mobile'=>'mobile','email'=>'email','fax'=>'fax','active'=>'active');
-	private $GridField_array	=	array('GID'=>'id', 'surname'=>'surname', 'first_name'=>'first_name', 'email'=>'email','Active'=>'active');
-	private $GridTitle_array	=	array('surname'=>'Name', 'first_name'=>'Vorname', 'email'=>'E-Mail','Active'=>'Active');
+	private $GridField_array	=	array('GID'=>'id', 'surname'=>'surname', 'first_name'=>'first_name', 'email'=>'email','Active'=>'active', 'category'=>'category');
+	private $GridTitle_array	=	array('surname'=>'Name', 'first_name'=>'Vorname', 'email'=>'E-Mail','Active'=>'Active', 'category'=>'category');
 	private $ContactPartner_Edit_array		=	array('GID'=>'id','jugendamt_id'=>'jugendamt_id', 'category'=>'category', 'surname'=>'surname', 'first_name'=>'first_name','direct_number'=>'direct_number','mobile'=>'mobile','email'=>'email','fax'=>'fax','active'=>'active','createdAt' => 'created_at', 'updatedAt' => 'updated_at');
 	public function getDBFields($input)
 	{
