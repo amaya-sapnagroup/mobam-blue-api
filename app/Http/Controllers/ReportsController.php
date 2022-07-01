@@ -20,6 +20,8 @@ use App\Exports\MonthlyCheckInvExport;
 use App\Exports\InvoiceUnpaidExport;
 use App\Exports\CaseDetailsExport;
 use App\Exports\CaseAgentDetailsExport;
+use App\Exports\CaseStatisticsExport;
+use App\Exports\CaseStatisticsOfficesExport;
 use Maatwebsite\Excel\Facades\Excel;
 
 
@@ -797,6 +799,38 @@ class ReportsController extends Controller
 		//$request = request()->all();
 		$filename = 'exports/Wirtschaftlicher_Bearbeiter.xls';
         $excel =  Excel::store(new CaseAgentDetailsExport, $filename);
+		return response(['message' => 'SUCCESS', 'path' => $filename ], 200);
+    }
+	
+	public function caseStatisticslist(Request $request)
+	{
+		$grid = CaseStatisticsExport::caseStatisticslist(['jugId'=>$request['jugId'],'jud_name'=>$request['jud_name'],'mod_check'=>$request['mod_check'],'year'=>$request['year'],'month_year'=>$request['month_year'],'Order'=>$request['Order'],'OrderBy'=>$request['OrderBy'],'Page'=>$request['Page']]);
+		return $grid;
+	}
+
+	public function generate_case_statistics_export() 
+    {
+		$request = request()->all();
+		if(isset($request['year']) && $request['year'] > 0){
+			$filename = 'exports/Fallstatistik_Liste.xls';
+		}else{
+			$filename = 'exports/Fallstatistik_pro_Monat.xls';	
+		}
+        $excel =  Excel::store(new CaseStatisticsExport, $filename);
+		return response(['message' => 'SUCCESS', 'path' => $filename ], 200);
+    }
+
+	public function caseStatisticsOfficeslist(Request $request)
+	{
+		$grid = CaseStatisticsOfficesExport::caseStatisticsOfficeslist(['jugId'=>$request['jugId'],'jud_name'=>$request['jud_name'],'mod_check'=>$request['mod_check'],'year'=>$request['year'],'Order'=>$request['Order'],'OrderBy'=>$request['OrderBy'],'Page'=>$request['Page']]);
+		return $grid;
+	}
+
+	public function generate_case_statistics_offices_export() 
+    {
+		//$request = request()->all();
+		$filename = 'exports/Fallstatistik_alle_Ämter.xls';
+        $excel =  Excel::store(new CaseStatisticsOfficesExport, $filename);
 		return response(['message' => 'SUCCESS', 'path' => $filename ], 200);
     }
 }   

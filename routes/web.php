@@ -430,4 +430,17 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 
 	$router->options('/v1/generate_case_agent_details_export','ReportsController@generate_case_agent_details_export');
 	$router->post('/v1/generate_case_agent_details_export','ReportsController@generate_case_agent_details_export');
+
+	$router->options('/v1/reports/data/caseStatisticslist', 'ReportsController@caseStatisticslist');
+	$router->post('/v1/reports/data/caseStatisticslist','ReportsController@caseStatisticslist');
+
+	$router->options('/v1/generate_case_statistics_export','ReportsController@generate_case_statistics_export');
+	$router->post('/v1/generate_case_statistics_export','ReportsController@generate_case_statistics_export');
+
+	$router->options('/v1/reports/data/caseStatisticsOfficeslist', 'ReportsController@caseStatisticsOfficeslist');
+	$router->post('/v1/reports/data/caseStatisticsOfficeslist','ReportsController@caseStatisticsOfficeslist');
+
+	$router->options('/v1/generate_case_statistics_offices_export','ReportsController@generate_case_statistics_offices_export');
+	$router->post('/v1/generate_case_statistics_offices_export','ReportsController@generate_case_statistics_offices_export');
+
 });
