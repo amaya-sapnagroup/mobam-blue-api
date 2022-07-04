@@ -443,4 +443,16 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	$router->options('/v1/generate_case_statistics_offices_export','ReportsController@generate_case_statistics_offices_export');
 	$router->post('/v1/generate_case_statistics_offices_export','ReportsController@generate_case_statistics_offices_export');
 
+	$router->options('/v1/freelancers/data/list', 'FreelancersController@list');
+	$router->post('/v1/freelancers/data/list','FreelancersController@list');
+
+	$router->options('/v1/freelancers/data/save', 'FreelancersController@save');
+	$router->post('/v1/freelancers/data/save','FreelancersController@save');
+
+	$router->options('/v1/freelancers/data/view/{GID}', 'FreelancersController@view');
+	$router->get('/v1/freelancers/data/view/{GID}','FreelancersController@view');
+
+	$router->options('/v1/freelancers/data/delete/{GID}', 'FreelancersController@delete');
+	$router->get('/v1/freelancers/data/delete/{GID}','FreelancersController@delete');
+
 });
