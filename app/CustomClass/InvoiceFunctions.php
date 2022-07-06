@@ -165,6 +165,8 @@ class InvoiceFunctions
 			$hourly_rate_check = $Query->first();
 			if ((is_object($hourly_rate_check)) && ($hourly_rate_check->id != '')){
 				$fetch_alt_rate = 1;
+			}else if ((isset($params['case_apply_alternate_rates'])) && ($params['case_apply_alternate_rates'] == 1)){
+				$fetch_alt_rate = 1;
 			}
 
 			$Query = Db::table('rates');
@@ -552,7 +554,7 @@ class InvoiceFunctions
 		// show_in_km_entry is used to determine whether to show km in entry tablle pn page 1 in pdf
 		// km_hide is used to determine if we show the km column in table on page 2 in pdf
         $Query = DB::table('stammdaten as s');
-		$Query->select('s.id as case_id', 's.case_name','s.address as case_address','s.plz as case_postcode','s.postcode as case_location', 's.km_entry','s.show_in_km_entry','s.km_hide','s.km_charge','s.stundensatz','s.co_worker_id','s.co_worker_id2','s.co_worker_id3','s.variable_id','s.mab_text','s.ignore_kunde','s.asd','j.id as jugendamt_id','j.name as jugendamt_name', 'j.address as jugendamt_address', 'j.postcode as jugendamt_postcode', 'j.town as jugendamt_town','j.km_judge as jugendamt_km_judge','j.satz as jugendamt_satz',DB::raw("SUM(REPLACE (e.hours, ',','.')) as sum_hours"), DB::raw("SUM(REPLACE (total_hours_1, ',','.')) as sum_hours_none") , DB::raw(" IF (s.user_id_text != '', s.user_id_text, concat(a.first_name,' ', a.last_name))  as betreuer"), DB::raw(" concat(b.first_name,' ', b.last_name)  as betreuer_from_entries") , "b.id as betreuer_from_entries_id" );
+		$Query->select('s.id as case_id', 's.case_name','s.address as case_address','s.plz as case_postcode','s.postcode as case_location', 's.km_entry','s.show_in_km_entry','s.km_hide','s.km_charge','s.stundensatz','s.co_worker_id','s.co_worker_id2','s.co_worker_id3','s.variable_id','s.mab_text','s.ignore_kunde','s.asd','j.id as jugendamt_id','j.name as jugendamt_name', 'j.address as jugendamt_address', 'j.postcode as jugendamt_postcode', 'j.town as jugendamt_town','j.km_judge as jugendamt_km_judge','j.satz as jugendamt_satz',DB::raw("SUM(REPLACE (e.hours, ',','.')) as sum_hours"), DB::raw("SUM(REPLACE (total_hours_1, ',','.')) as sum_hours_none") , DB::raw(" IF (s.user_id_text != '', s.user_id_text, concat(a.first_name,' ', a.last_name))  as betreuer"), DB::raw(" concat(b.first_name,' ', b.last_name)  as betreuer_from_entries") , "b.id as betreuer_from_entries_id", 's.apply_alternate_rates' );
 		
 		$Query->leftJoin('entries as e','s.id','=','e.case_id');
 		$Query->leftJoin('jugendamt as j','e.entry_judge','=','j.id');
@@ -724,7 +726,7 @@ class InvoiceFunctions
 						$km_charge = self::get_case_km_charge(array('case_id' => $case_data[$i]->case_id, 'month_id' => $month_id, 'km_charge' => $case_data[$i]->km_charge , 'integration' => $integration , 'jugendamt_id' => $judge_monthly_data_values->judge, 'jugendamt_km_judge' => $judge_monthly_data_values->jugendamt_km_judge , "month" => $month, "year" => $year ));
 
 						// get hourly rate for cases. Cached tables are also checked here
-						$hourly_rate = self::get_hourly_rate(["case_id" => $case_data[$i]->case_id,"judge_id" => $judge_monthly_data_values->judge, "month" => $month, "year" => $year , "integration" => $integration, "case_satz" => $case_data[$i]->stundensatz ,"jugendamt_satz" =>  $judge_monthly_data_values->jugendamt_satz ] );
+						$hourly_rate = self::get_hourly_rate(["case_id" => $case_data[$i]->case_id,"judge_id" => $judge_monthly_data_values->judge, "month" => $month, "year" => $year , "integration" => $integration, "case_satz" => $case_data[$i]->stundensatz ,"jugendamt_satz" =>  $judge_monthly_data_values->jugendamt_satz , "case_apply_alternate_rates" =>  $case_data[$i]->apply_alternate_rates ] );
 
 						// case related data
 						
@@ -810,7 +812,7 @@ class InvoiceFunctions
                 }else{
 
 					// get hourly rate for cases. Cached tables are also checked here
-					$hourly_rate = self::get_hourly_rate(["case_id" => $case_data[$i]->case_id,"judge_id" => $case_data[$i]->jugendamt_id, "month" => $month, "year" => $year , "integration" => $integration, "case_satz" => $case_data[$i]->stundensatz , "jugendamt_satz" => $case_data[$i]->jugendamt_satz ]);
+					$hourly_rate = self::get_hourly_rate(["case_id" => $case_data[$i]->case_id,"judge_id" => $case_data[$i]->jugendamt_id, "month" => $month, "year" => $year , "integration" => $integration, "case_satz" => $case_data[$i]->stundensatz , "jugendamt_satz" => $case_data[$i]->jugendamt_satz, "case_apply_alternate_rates" =>  $case_data[$i]->apply_alternate_rates ]);
 
 					// when no entries exist in the judge_monthly_deta table
 					// case related data returned
