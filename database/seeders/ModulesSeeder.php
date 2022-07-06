@@ -596,6 +596,16 @@ class ModulesSeeder extends Seeder
 						'apipath' => '',
 						'status'=> 1
 					],
+					[ 
+						'name' => 'Teamsitzungen',
+						'webpath' => '/freelancers/List',
+						'modulepath' => '/freelancers',
+						'icon' => 'square',
+						'order' => 60,
+						'parent_module_id' => 0,
+						'apipath' => 'freelancers/data/list',
+						'status'=> 1
+					],
 				];
 
 	  foreach($modules as $module)
