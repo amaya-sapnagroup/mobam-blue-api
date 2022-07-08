@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use App\Models\MonthlyJudgement;
 use App\Models\MonthClosed;
+use App\Models\MonthlySallery;
 
 class CronsController extends Controller
 {
@@ -21,11 +22,10 @@ class CronsController extends Controller
 		set_time_limit(0);
 
 		
-		$current_month_val = date("Y-m", mktime(0, 0, 0, date('m')-1 , 1, date("Y")));
-		$date_parts = explode("-",$current_month_val);
+		$previous_month_val = date("Y-m", mktime(0, 0, 0, date('m')-1 , 1, date("Y")));
+		$date_parts = explode("-",$previous_month_val);
 		$month = $date_parts[1];
 		$year = $date_parts[0];
-
 		$month_label = __('months.format_1.'.Str::padLeft($month, 2,"0"))." ".$year;
 
 		$Query = DB::table('jugendamt as j');
@@ -62,6 +62,35 @@ class CronsController extends Controller
 		MonthClosed::create($field_array);
 		
 		echo "Cron ran sucecssfully";
+
+	}
+
+	/**
+	 * monthly_sallery: Inserts a record for previous month by picking values from users table.
+	 * Runs first day of every month.
+	 */
+	public function sallery_cron(){
+		set_time_limit(0);
+
+		$previous_month_val = date("Y-m", mktime(0, 0, 0, date('m')-1 , 1, date("Y")));
+		$date_parts = explode("-",$previous_month_val);
+		$month = $date_parts[1];
+		$year = $date_parts[0];
+		$month_label = __('months.format_1.'.Str::padLeft($month, 2,"0"))." ".$year;
+
+		$Query = DB::table('users as u');
+		$data = $Query->select('id','sallery', 'satz')->get();
+
+		if (is_object($data)){
+			foreach($data as $item){			
+				$field_array['user_id'] = $item->id;
+				$field_array['month'] = $month_label;
+				$field_array['sallery'] = ($item->sallery > 0)? $item->sallery : 0;
+				$field_array['satz'] = ($item->satz != '') ? $item->satz : '';
+				$field_array['month_id'] = $month."-".$year;
+				MonthlySallery::create($field_array);
+			}
+		}
 
 	}
 

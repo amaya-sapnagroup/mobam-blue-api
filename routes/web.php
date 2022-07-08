@@ -45,6 +45,7 @@ $router->get('/v1/mis/download_statistics_report_freelancer','MisReportControlle
 $router->get('/v1/cron/cron_base_hours','MisReportController@cron_base_hours');
 $router->get('/v1/cron/satz_cron','CronsController@satz_cron');
 $router->get('/v1/cron/set_months_cron','CronsController@set_months_cron');
+$router->get('/v1/cron/sallery_cron','CronsController@sallery_cron');
 
 
 
