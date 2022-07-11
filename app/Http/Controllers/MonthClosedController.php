@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use App\Helpers\AdminHelper;
+use App\CustomClass\ExportFunctions;
+use Carbon\Carbon;
 
 class MonthClosedController extends Controller
 {
@@ -299,6 +301,41 @@ class MonthClosedController extends Controller
 			return null;
 		}
 		//return Storage::download($request->file, 'csv-downloaded-'.time().'.csv')->delete($request->file);
+	}
+
+	public function month_close_check(Request $request){
+		if(isset($request['case_id']) && !empty($request['case_id'])){
+			$save_entry = 1;
+			$case_id = $request['case_id'];
+			$entry_date = Carbon::parse($request['date'])->format('Y-m-d');
+			list($curYre, $curMnt, $curDay) = explode("-", $entry_date);
+			$month_id = $curMnt."-".$curYre;
+			$label = __('months.format_1.'.Str::padLeft($curMnt, 2,"0"))." ".$curYre;
+			$judgeDetails = ExportFunctions::caseJudgement(["month_id" => $month_id, 'integration' => $request['mod_check'], 'case_id' => $case_id,"month" => $curMnt,"year" => $curYre]);
+			if((isset($judgeDetails['judgeId'])) && ($judgeDetails['judgeId'] > 0)){
+				$Query = Db::table('month_closed as m');
+				$Query->where('m.open_closed',1);
+				$Query->where('m.status',1);
+				$Query->where('m.month_id',$month_id);
+				$Query->selectRaw('id,judgement_id_val');
+				$month_closed_res = $Query->first();
+				if ((is_object($month_closed_res)) && ($month_closed_res->judgement_id_val != '')){
+					$verifyArr=explode(',',$month_closed_res->judgement_id_val);
+					if(count($verifyArr) > 0){
+						if(in_array($judgeDetails['judgeId'],$verifyArr)){
+							$save_entry = 0;
+						}
+					}else{
+						if($judgeDetails['judgeId'] == $month_closed_res->judgement_id_val){
+							$save_entry = 0;
+						}
+					}
+				}
+			}
+			return response()->json(['message' => "month close updated",'save_entry'=>$save_entry,'month_label'=>$label], 201);
+		}else{
+			return response()->json(['message' => 'Error:','errors' => 'Something went wrong! Please try again later.'], 409);
+		}
 	}
 
 }

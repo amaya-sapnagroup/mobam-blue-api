@@ -459,4 +459,7 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	$router->options('/v1/monthclosed/data/update_month_close', 'MonthClosedController@update_month_close');
 	$router->post('/v1/monthclosed/data/update_month_close','MonthClosedController@update_month_close');
 
+	$router->options('/v1/monthclosed/data/month_close_check', 'MonthClosedController@month_close_check');
+	$router->post('/v1/monthclosed/data/month_close_check','MonthClosedController@month_close_check');
+
 });
