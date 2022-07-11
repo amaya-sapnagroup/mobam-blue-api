@@ -5,18 +5,21 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use App\Models\MonthClosed;
+use App\Models\Jugendamt;
 use Validator;
-
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use App\Helpers\AdminHelper;
+use App\CustomClass\ExportFunctions;
+use Carbon\Carbon;
 
 class MonthClosedController extends Controller
 {
 	
-	private $dbField_array		=	array('month'=>'month', 'open_closed'=>'open_closed','judgement_id_val'=>'judgement_id_val', 'month_locked'=>'month_locked', 'pdf_generated'=>'pdf_generated', 'archiveId'=>'archiveId', 'archive_name'=>'archive_name', 'dateTime'=>'dateTime', 'pdf_generated_freelencer'=>'pdf_generated_freelencer', 'archiveId_freelencer'=>'archiveId_freelencer', 'archive_name_freelencer'=>'archive_name_freelencer', 'dateTime_freelencer'=>'dateTime_freelencer', 'team_meeting_closed'=>'team_meeting_closed');
-	private $GridField_array	=	array('GID'=>'id', 'month'=>'month', 'open_closed'=>'open_closed','judgement_id_val'=>'judgement_id_val', 'month_locked'=>'month_locked', 'pdf_generated'=>'pdf_generated', 'archiveId'=>'archiveId', 'archive_name'=>'archive_name', 'dateTime'=>'dateTime', 'pdf_generated_freelencer'=>'pdf_generated_freelencer', 'archiveId_freelencer'=>'archiveId_freelencer', 'archive_name_freelencer'=>'archive_name_freelencer', 'dateTime_freelencer'=>'dateTime_freelencer', 'team_meeting_closed'=>'team_meeting_closed');
-	private $GridTitle_array	=	array('month'=>'month', 'open_closed'=>'open_closed','judgement_id_val'=>'judgement_id_val', 'month_locked'=>'month_locked', 'pdf_generated'=>'pdf_generated', 'archiveId'=>'archiveId', 'archive_name'=>'archive_name', 'dateTime'=>'dateTime', 'pdf_generated_freelencer'=>'pdf_generated_freelencer', 'archiveId_freelencer'=>'archiveId_freelencer', 'archive_name_freelencer'=>'archive_name_freelencer', 'dateTime_freelencer'=>'dateTime_freelencer', 'team_meeting_closed'=>'team_meeting_closed');
+	private $dbField_array		=	array('month'=>'month', 'open_closed'=>'open_closed','judgement_id_val'=>'judgement_id_val', 'month_locked'=>'month_locked', 'pdf_generated'=>'pdf_generated', 'archiveId'=>'archiveId', 'archive_name'=>'archive_name', 'dateTime'=>'dateTime', 'pdf_generated_freelencer'=>'pdf_generated_freelencer', 'archiveId_freelencer'=>'archiveId_freelencer', 'archive_name_freelencer'=>'archive_name_freelencer', 'dateTime_freelencer'=>'dateTime_freelencer', 'team_meeting_closed'=>'team_meeting_closed','month_id'=>'month_id');
+	private $GridField_array	=	array('GID'=>'id', 'month'=>'month', 'open_closed'=>'open_closed','judgement_id_val'=>'judgement_id_val', 'month_locked'=>'month_locked', 'pdf_generated'=>'pdf_generated', 'archiveId'=>'archiveId', 'archive_name'=>'archive_name', 'dateTime'=>'dateTime', 'pdf_generated_freelencer'=>'pdf_generated_freelencer', 'archiveId_freelencer'=>'archiveId_freelencer', 'archive_name_freelencer'=>'archive_name_freelencer', 'dateTime_freelencer'=>'dateTime_freelencer', 'team_meeting_closed'=>'team_meeting_closed','month_id'=>'month_id');
+	private $GridTitle_array	=	array('month'=>'month', 'open_closed'=>'open_closed','judgement_id_val'=>'judgement_id_val', 'month_locked'=>'month_locked', 'pdf_generated'=>'pdf_generated', 'archiveId'=>'archiveId', 'archive_name'=>'archive_name', 'dateTime'=>'dateTime', 'pdf_generated_freelencer'=>'pdf_generated_freelencer', 'archiveId_freelencer'=>'archiveId_freelencer', 'archive_name_freelencer'=>'archive_name_freelencer', 'dateTime_freelencer'=>'dateTime_freelencer', 'team_meeting_closed'=>'team_meeting_closed','month_id'=>'month_id');
 
 
 	public function getDBFields($input)
@@ -32,7 +35,7 @@ class MonthClosedController extends Controller
 	public function list(Request $request)
 	{
 		
-		$Query				=	MonthClosed::query();
+		$Query				=	MonthClosed::query()->where('status',1);
         // ->where('month_locked',1);//->where('deleted_at', NULL);
 		
 		$request['month']	=	trim($request['month']);
@@ -81,13 +84,34 @@ class MonthClosedController extends Controller
 		$grid										=	array();
 		$row_count									=	0;
 		
+		$Query1	=	Jugendamt::query()->whereIn('active',array(1, 0));//->where('deleted_at', NULL);
+		$data_array1	=	$Query1->get();
 		foreach($data_array as $k1=>$data)
 		{
+			$dataJugdeArr = isset($data['judgement_id_val']) ? array_map('intval', explode(',', $data['judgement_id_val'])) : [];
+			$total_judge_count = 0;
+			if(count($data_array1) == count($dataJugdeArr)){
+				$total_judge_count = 1;
+			}
+			$judgement_arr= array();
+			foreach($data_array1 as $k2=>$data1)
+			{
+				$judgement_arr[$data1['id']] = array('id'=>$data1['id'],'name'=>$data1['name'],'checked'=>0,'disabled'=>0);
+				if(in_array($data1['id'],$dataJugdeArr)){
+					$judgement_arr[$data1['id']]['checked'] = 1;
+				}
+				if($data['month_locked'] == 1){
+					$judgement_arr[$data1['id']]['disabled'] = 1;
+				}
+			}
+			
 			foreach($this->GridField_array as $grd_field=>$db_field)
 			{
 				
 				$grid_data[$row_count][$grd_field]	=	$data[$db_field];
-			}		
+			}	
+			$grid_data[$row_count]['judge_arr']	= $judgement_arr;
+			$grid_data[$row_count]['total_judge_count']	= $total_judge_count;
 			$row_count++;
 		}
 		
@@ -230,4 +254,88 @@ class MonthClosedController extends Controller
 			return response()->json(['message' => __('general_messages.ErrMessage'),'emessage' => 'Error:'.print_r($e,1),'errors' => 'Something went wrong! Please try again later.'], 409);
 		}
     }
+
+	public function update_month_close(Request $request){
+
+		if(isset($request['month_id']) && !empty($request['month_id'])){
+			$month_locked = $request['month_locked'];
+			if($month_locked == '1'){
+				$affected = DB::table('month_closed as m');
+				$affected->where('m.month_id',$request['month_id']);
+				$affected->update(['month_locked' => $month_locked]);
+			}else{
+				$judge_details = $request['judge_arr'];
+				$judge_details = json_decode($judge_details, true);
+				$judgement_id_val = 0;
+				if (is_array($judge_details) || is_object($judge_details))
+				{
+					
+					$final_jugde_val = array();
+					foreach($judge_details as $mKey=>$mVal){
+						if($mVal['checked'] == '1'){
+							$final_jugde_val[$mVal['id']] = $mVal['id'];
+						}
+					}
+					if(count($final_jugde_val) > 0){
+						$judgement_id_val = implode(',', $final_jugde_val);
+					}
+				}
+				$affected = DB::table('month_closed as m');
+				$affected->where('m.month_id',$request['month_id']);
+				$affected->update(['open_closed' => $request['open_closed'],'team_meeting_closed'=>$request['team_meeting_closed'],'judgement_id_val'=>$judgement_id_val]);
+			}
+			return response()->json(['message' => "month close updated"], 201);
+		}else{
+			return response()->json(['message' => 'Error:','errors' => 'Something went wrong! Please try again later.'], 409);
+		}
+	}
+
+	public function download_zip_file(Request $request)
+	{
+		if (!$request->file) return null;
+
+		if(Storage::disk('local')->exists($request->file)){
+			$filepath = storage_path().'/app/';
+			return response()->download($filepath.$request->file)->deleteFileAfterSend(true);
+		}else{
+			return null;
+		}
+		//return Storage::download($request->file, 'csv-downloaded-'.time().'.csv')->delete($request->file);
+	}
+
+	public function month_close_check(Request $request){
+		if(isset($request['case_id']) && !empty($request['case_id'])){
+			$save_entry = 1;
+			$case_id = $request['case_id'];
+			$entry_date = Carbon::parse($request['date'])->format('Y-m-d');
+			list($curYre, $curMnt, $curDay) = explode("-", $entry_date);
+			$month_id = $curMnt."-".$curYre;
+			$label = __('months.format_1.'.Str::padLeft($curMnt, 2,"0"))." ".$curYre;
+			$judgeDetails = ExportFunctions::caseJudgement(["month_id" => $month_id, 'integration' => $request['mod_check'], 'case_id' => $case_id,"month" => $curMnt,"year" => $curYre]);
+			if((isset($judgeDetails['judgeId'])) && ($judgeDetails['judgeId'] > 0)){
+				$Query = Db::table('month_closed as m');
+				$Query->where('m.open_closed',1);
+				$Query->where('m.status',1);
+				$Query->where('m.month_id',$month_id);
+				$Query->selectRaw('id,judgement_id_val');
+				$month_closed_res = $Query->first();
+				if ((is_object($month_closed_res)) && ($month_closed_res->judgement_id_val != '')){
+					$verifyArr=explode(',',$month_closed_res->judgement_id_val);
+					if(count($verifyArr) > 0){
+						if(in_array($judgeDetails['judgeId'],$verifyArr)){
+							$save_entry = 0;
+						}
+					}else{
+						if($judgeDetails['judgeId'] == $month_closed_res->judgement_id_val){
+							$save_entry = 0;
+						}
+					}
+				}
+			}
+			return response()->json(['message' => "month close updated",'save_entry'=>$save_entry,'month_label'=>$label], 201);
+		}else{
+			return response()->json(['message' => 'Error:','errors' => 'Something went wrong! Please try again later.'], 409);
+		}
+	}
+
 }
