@@ -280,6 +280,8 @@ class InvoiceFunctions
 
 			if ( (isset($params['freelancer_entries'])) && ($params['freelancer_entries'] == 1)  ){
 				$Query->whereRaw(" (REPLACE (hours, ',','.')>0 or (e.total_hours_1 !='' and e.total_hours_1 != '00.0') or (e.km != '') or (e.km_non != '')  or (e.hours_non != ''))");	
+			}else if ( (isset($params['mis_report'])) && ($params['mis_report'] == 1)  ){
+				$Query->whereRaw(" (REPLACE (hours, ',','.')>0 or (e.total_hours_1 !='' and e.total_hours_1 != '00.0') or (e.km != '') or (e.km_non != '')  or (e.hours_non != ''))");	
 			}else{
 				$Query->whereRaw("(REPLACE (hours, ',','.')>0 or (e.total_hours_1 !='' and e.total_hours_1!='00.0') )");
 			}
@@ -322,25 +324,49 @@ class InvoiceFunctions
 			
 			foreach ($entries as $key=>$entry_values){
 				$entry_array[$entry_values->id]['date'] = $entry_values->date; 	
-				$entry_array[$entry_values->id]['hours'] = (float) str_replace(",",".", ((isset($entry_values->hours)) && ($entry_values->hours != '')) ? $entry_values->hours : ( ($entry_values->total_hours_1 != '') ? $entry_values->total_hours_1 : 0)); 
+
+				if ((isset($params['judge_id'])) && ($params['judge_id'] > 0) && ($params['judge_id'] == '1') && ($params['mis_report'] == 1)){
+					$total_hours_1 = (float) str_replace(",",".",(($entry_values->total_hours_1 != '')) ? $entry_values->total_hours_1 : 0);
+					if(!empty($total_hours_1)){
+						$entry_array[$entry_values->id]['total_hours_1_extra'] = $total_hours_1;
+						$total_hours_1 = str_replace(".15", ".25", $total_hours_1);
+						$total_hours_1 = str_replace(".30", ".50", $total_hours_1);					
+						$total_hours_1 = str_replace(".45", ".75", $total_hours_1);	
+						$entry_array[$entry_values->id]['hours'] = 	$total_hours_1;
+					}else{
+						$entry_array[$entry_values->id]['hours'] = (float) str_replace(",",".", ((isset($entry_values->hours)) && ($entry_values->hours != '')) ? $entry_values->hours : 0);
+					}
+				}else{
+					$entry_array[$entry_values->id]['hours'] = (float) str_replace(",",".", ((isset($entry_values->hours)) && ($entry_values->hours != '')) ? $entry_values->hours : ( ($entry_values->total_hours_1 != '') ? $entry_values->total_hours_1 : 0));
+				}
+
 				$entry_array[$entry_values->id]['hours'] = number_format((float) $entry_array[$entry_values->id]['hours'], 2,'.','');
 				
 				// special case foe jug=1 where some hours are replaced
 				// this code can be improved if we have a new field in tagig table with a flag
 				//if ( ((isset($params['judge_id'])) && ($params['judge_id'] == 1) && (isset($entry_values->tatig_id)) && (in_array($entry_values->tatig_id, $special_tatig_array))) || ($params['replace_hours'] == 1) ) {
-					$entry_array[$entry_values->id]['hours'] = str_replace(".15", ".25", $entry_array[$entry_values->id]['hours']);
-					$entry_array[$entry_values->id]['hours'] = str_replace(".3", ".50", $entry_array[$entry_values->id]['hours']);					
-					$entry_array[$entry_values->id]['hours'] = str_replace(".30", ".50", $entry_array[$entry_values->id]['hours']);					
-					$entry_array[$entry_values->id]['hours'] = str_replace(".45", ".75", $entry_array[$entry_values->id]['hours']);
+					if((isset($params['mis_report'])) && ($params['mis_report'] == 1)){
+						//no replace hpurs
+					}else{
+						$entry_array[$entry_values->id]['hours'] = str_replace(".15", ".25", $entry_array[$entry_values->id]['hours']);
+						$entry_array[$entry_values->id]['hours'] = str_replace(".3", ".50", $entry_array[$entry_values->id]['hours']);					
+						$entry_array[$entry_values->id]['hours'] = str_replace(".30", ".50", $entry_array[$entry_values->id]['hours']);					
+						$entry_array[$entry_values->id]['hours'] = str_replace(".45", ".75", $entry_array[$entry_values->id]['hours']);
+					}
 				//}
 
 				
 				$entry_array[$entry_values->id]['hours_non'] =  (float) str_replace(",",".", (($entry_values->hours_non != '') ? $entry_values->hours_non : 0) );
 				$entry_array[$entry_values->id]['hours_non'] = number_format((float) $entry_array[$entry_values->id]['hours_non'], 2,'.','');
-				$entry_array[$entry_values->id]['hours_non'] = str_replace(".15", ".25", $entry_array[$entry_values->id]['hours_non']);
-				$entry_array[$entry_values->id]['hours_non'] = str_replace(".3", ".50", $entry_array[$entry_values->id]['hours_non']);					
-				$entry_array[$entry_values->id]['hours_non'] = str_replace(".30", ".50", $entry_array[$entry_values->id]['hours_non']);					
-				$entry_array[$entry_values->id]['hours_non'] = str_replace(".45", ".75", $entry_array[$entry_values->id]['hours_non']);
+
+				if((isset($params['mis_report'])) && ($params['mis_report'] == 1)){
+					//no replace hpurs
+				}else{
+					$entry_array[$entry_values->id]['hours_non'] = str_replace(".15", ".25", $entry_array[$entry_values->id]['hours_non']);
+					$entry_array[$entry_values->id]['hours_non'] = str_replace(".3", ".50", $entry_array[$entry_values->id]['hours_non']);					
+					$entry_array[$entry_values->id]['hours_non'] = str_replace(".30", ".50", $entry_array[$entry_values->id]['hours_non']);					
+					$entry_array[$entry_values->id]['hours_non'] = str_replace(".45", ".75", $entry_array[$entry_values->id]['hours_non']);
+				}
 				
 				$entry_array[$entry_values->id]['km'] =  (float) str_replace(",",".",( ($entry_values->km) ? $entry_values->km : 0));
 				$entry_array[$entry_values->id]['km_non'] =  (float) str_replace(",",".",( ($entry_values->km_non) ? $entry_values->km_non : 0));

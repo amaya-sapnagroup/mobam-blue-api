@@ -100,6 +100,7 @@ class CaseStatisticsOfficesExport implements FromArray,ShouldAutoSize,WithHeadin
 
 			$Query->groupBy('stammdaten.id');
 			$Query->groupBy('e.month_year');
+			$Query->havingRaw('(sum_hours_none > 0 or sum_hours > 0)');
 
 			if(!isset($params['btn_export'])){
 				$page	= (is_numeric($params['Page']))? $params['Page'] : 1;
@@ -158,11 +159,11 @@ class CaseStatisticsOfficesExport implements FromArray,ShouldAutoSize,WithHeadin
 					$km_charge = InvoiceFunctions::get_case_km_charge(['jugendamt_id'=>$actual_judge,'month_id'=>$month_year,'month'=>$month,'year'=>$year,'case_id'=>$case_id,'integration'=>$integration,'jugendamt_km_judge'=>$j_km_judge,'km_charge' => $km_charge]);
 
 					if($actual_judge == '1'){
-						$retArr = InvoiceFunctions::get_invoice_entries(['integration'=>$integration,'replace_hours'=>1,'judge_id'=>$actual_judge,'join_with_tatig' => 1,'agenda_export'=> 1,'month_id'=>$month_year,'case_id'=>$case_id]);
+						$retArr = InvoiceFunctions::get_invoice_entries(['integration'=>$integration,'replace_hours'=>1,'judge_id'=>$actual_judge,'join_with_tatig' => 0,'agenda_export'=> 1,'month_id'=>$month_year,'case_id'=>$case_id,'mis_report' => 1]);
 						$handgeld =  0;
 					}else{
 						$handgeld = InvoiceFunctions::get_handgeld_value(array('case_id' => $case_id, 'month_id' => $month_year));
-						$retArr = InvoiceFunctions::get_invoice_entries(['integration'=>$integration,'replace_hours'=>1,'judge_id'=>$actual_judge,'join_with_tatig' => 0,'agenda_export'=> 1,'month_id'=>$month_year,'case_id'=>$case_id]);
+						$retArr = InvoiceFunctions::get_invoice_entries(['integration'=>$integration,'replace_hours'=>1,'judge_id'=>$actual_judge,'join_with_tatig' => 0,'agenda_export'=> 1,'month_id'=>$month_year,'case_id'=>$case_id,'mis_report' => 1]);
 					}
 				
 					$grandMonthHoursNon += (float) $retArr['month_hours_non_total'];
@@ -176,11 +177,17 @@ class CaseStatisticsOfficesExport implements FromArray,ShouldAutoSize,WithHeadin
 
 					if(isset($retArr['month_km_total'])){
 						$total_km = $retArr['month_km_total'];
+						$kms_total = $retArr['month_km_total'];
 					}
-					$grandMonthKm += (float) $total_km;
+					//$grandMonthKm += (float) $total_km;
 					if($km_charge > 0){
 						$total_km = (($total_km)*($km_charge));
-					}	
+					}
+					if($actual_judge == '1'){
+						$grandMonthKm += (float) $total_km;
+					}else{
+						$grandMonthKm += (float) $kms_total;
+					}
 					$total = (($betrag)+($total_km)+($handgeld));
 
 					$grandTotal += (float) $total;
