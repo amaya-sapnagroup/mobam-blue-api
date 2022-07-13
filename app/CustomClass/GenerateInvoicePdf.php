@@ -114,7 +114,7 @@ class GenerateInvoicePdf extends GeneratePdf
                     if ($params['integration'] == 0){
                         //$this->SetXY($this->x+20, $this->y);
                     }
-                    if ($params['betreuer'])  $this->Row(array($betreuer_name_label.": "," ", $params['betreuer'] ) );
+                    if ($params['betreuer'])  $this->Row(array($betreuer_name_label.": "," ", utf8_decode($params['betreuer']) ) );
 
                                             
                     // coworker name
