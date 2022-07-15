@@ -309,7 +309,7 @@ class ModulesSeeder extends Seeder
 					[ 
 						'name' => 'Bewilligungszeitraum',
 						'webpath' => '/Normal/exports/ApprovalPeriodReport',
-						'modulepath' => '/ApprovalPeriodReport',
+						'modulepath' => '/Normal/exports/ApprovalPeriodReport',
 						'icon' => 'file-export',
 						'order' => 33,
 						'parent_module_id' => 25,
@@ -319,7 +319,7 @@ class ModulesSeeder extends Seeder
 					[ 
 						'name' => 'Bewilligte Kontingente',
 						'webpath' => '/Normal/exports/MonthlyHoursReport',
-						'modulepath' => '/MonthlyHoursReport',
+						'modulepath' => '/Normal/exports/MonthlyHoursReport',
 						'icon' => 'file-export',
 						'order' => 34,
 						'parent_module_id' => 25,
@@ -329,7 +329,7 @@ class ModulesSeeder extends Seeder
 					[ 
 						'name' => 'Stunden per Mitarbeiter',
 						'webpath' => '/Normal/exports/MonthlyDriveReport',
-						'modulepath' => '/MonthlyDriveReport',
+						'modulepath' => '/Normal/exports/MonthlyDriveReport',
 						'icon' => 'file-export',
 						'order' => 35,
 						'parent_module_id' => 25,
@@ -339,7 +339,7 @@ class ModulesSeeder extends Seeder
 					[ 
 						'name' => 'Verpflegungsmehraufwand',
 						'webpath' => '/Normal/exports/MonthlyAllowanceReport',
-						'modulepath' => '/MonthlyAllowanceReport',
+						'modulepath' => '/Normal/exports/MonthlyAllowanceReport',
 						'icon' => 'file-export',
 						'order' => 36,
 						'parent_module_id' => 25,
@@ -349,7 +349,7 @@ class ModulesSeeder extends Seeder
 					[ 
 						'name' => 'Offene Posten',
 						'webpath' => '/Normal/exports/InvoiceUnpaidReport',
-						'modulepath' => '/InvoiceUnpaidReport',
+						'modulepath' => '/Normal/exports/InvoiceUnpaidReport',
 						'icon' => 'file-export',
 						'order' => 37,
 						'parent_module_id' => 25,
@@ -359,7 +359,7 @@ class ModulesSeeder extends Seeder
 					[ 
 						'name' => 'Liste aller Fälle',
 						'webpath' => '/Normal/exports/MonthlyInvoiceReport',
-						'modulepath' => '/MonthlyInvoiceReport',
+						'modulepath' => '/Normal/exports/MonthlyInvoiceReport',
 						'icon' => 'file-export',
 						'order' => 38,
 						'parent_module_id' => 25,
@@ -369,7 +369,7 @@ class ModulesSeeder extends Seeder
 					[ 
 						'name' => 'Monatsprüfung Rechnungen',
 						'webpath' => '/Normal/exports/MonthlyCheckInvReport',
-						'modulepath' => '/MonthlyCheckInvReport',
+						'modulepath' => '/Normal/exports/MonthlyCheckInvReport',
 						'icon' => 'file-export',
 						'order' => 39,
 						'parent_module_id' => 25,
@@ -379,7 +379,7 @@ class ModulesSeeder extends Seeder
 					[ 
 						'name' => 'Liste Quote Kontingente',
 						'webpath' => '/Normal/exports/MonthlyContractReport',
-						'modulepath' => '/MonthlyContractReport',
+						'modulepath' => '/Normal/exports/MonthlyContractReport',
 						'icon' => 'file-export',
 						'order' => 40,
 						'parent_module_id' => 25,
@@ -389,7 +389,7 @@ class ModulesSeeder extends Seeder
 					[ 
 						'name' => 'Fallbegleitung / Betreuer',
 						'webpath' => '/Normal/exports/CaseDetailsReport',
-						'modulepath' => '/CaseDetailsReport',
+						'modulepath' => '/Normal/exports/CaseDetailsReport',
 						'icon' => 'file-export',
 						'order' => 41,
 						'parent_module_id' => 25,
@@ -399,7 +399,7 @@ class ModulesSeeder extends Seeder
 					[ 
 						'name' => 'Wirtschaftlicher Bearbeiter',
 						'webpath' => '/Normal/exports/CaseAgentDetailsReport',
-						'modulepath' => '/CaseAgentDetailsReport',
+						'modulepath' => '/Normal/exports/CaseAgentDetailsReport',
 						'icon' => 'file-export',
 						'order' => 42,
 						'parent_module_id' => 25,
@@ -409,7 +409,7 @@ class ModulesSeeder extends Seeder
 					[ 
 						'name' => 'Monatsprufung Stunden',
 						'webpath' => '/Normal/exports/MonthlyCheckHoursReport',
-						'modulepath' => '/MonthlyCheckHoursReport',
+						'modulepath' => '/Normal/exports/MonthlyCheckHoursReport',
 						'icon' => 'file-export',
 						'order' => 43,
 						'parent_module_id' => 25,
@@ -429,7 +429,7 @@ class ModulesSeeder extends Seeder
 					[ 
 						'name' => 'Bewilligungszeitraum',
 						'webpath' => '/Integration/exports/ApprovalPeriodReport',
-						'modulepath' => '/ApprovalPeriodReport',
+						'modulepath' => '/Integration/exports/ApprovalPeriodReport',
 						'icon' => 'file-export',
 						'order' => 9,
 						'parent_module_id' => 41,
@@ -439,7 +439,7 @@ class ModulesSeeder extends Seeder
 					[ 
 						'name' => 'Bewilligte Kontingente',
 						'webpath' => '/Integration/exports/MonthlyHoursReport',
-						'modulepath' => '/MonthlyHoursReport',
+						'modulepath' => '/Integration/exports/MonthlyHoursReport',
 						'icon' => 'file-export',
 						'order' => 10,
 						'parent_module_id' => 41,
@@ -449,7 +449,7 @@ class ModulesSeeder extends Seeder
 					[ 
 						'name' => 'Stunden per Mitarbeiter',
 						'webpath' => '/Integration/exports/MonthlyDriveReport',
-						'modulepath' => '/MonthlyDriveReport',
+						'modulepath' => '/Integration/exports/MonthlyDriveReport',
 						'icon' => 'file-export',
 						'order' => 11,
 						'parent_module_id' => 41,
@@ -459,7 +459,7 @@ class ModulesSeeder extends Seeder
 					[ 
 						'name' => 'Verpflegungsmehraufwand',
 						'webpath' => '/Integration/exports/MonthlyAllowanceReport',
-						'modulepath' => '/MonthlyAllowanceReport',
+						'modulepath' => '/Integration/exports/MonthlyAllowanceReport',
 						'icon' => 'file-export',
 						'order' => 12,
 						'parent_module_id' => 41,
@@ -469,7 +469,7 @@ class ModulesSeeder extends Seeder
 					[ 
 						'name' => 'Offene Posten',
 						'webpath' => '/Integration/exports/InvoiceUnpaidReport',
-						'modulepath' => '/InvoiceUnpaidReport',
+						'modulepath' => '/Integration/exports/InvoiceUnpaidReport',
 						'icon' => 'file-export',
 						'order' => 13,
 						'parent_module_id' => 41,
@@ -479,7 +479,7 @@ class ModulesSeeder extends Seeder
 					[ 
 						'name' => 'Liste aller Fälle',
 						'webpath' => '/Integration/exports/MonthlyInvoiceReport',
-						'modulepath' => '/MonthlyInvoiceReport',
+						'modulepath' => '/Integration/exports/MonthlyInvoiceReport',
 						'icon' => 'file-export',
 						'order' => 14,
 						'parent_module_id' => 41,
@@ -489,7 +489,7 @@ class ModulesSeeder extends Seeder
 					[ 
 						'name' => 'Monatsprüfung Rechnungen',
 						'webpath' => '/Integration/exports/MonthlyCheckInvReport',
-						'modulepath' => '/MonthlyCheckInvReport',
+						'modulepath' => '/Integration/exports/MonthlyCheckInvReport',
 						'icon' => 'file-export',
 						'order' => 15,
 						'parent_module_id' => 41,
@@ -499,7 +499,7 @@ class ModulesSeeder extends Seeder
 					[ 
 						'name' => 'Liste Quote Kontingente',
 						'webpath' => '/Integration/exports/MonthlyContractReport',
-						'modulepath' => '/MonthlyContractReport',
+						'modulepath' => '/Integration/exports/MonthlyContractReport',
 						'icon' => 'file-export',
 						'order' => 16,
 						'parent_module_id' => 41,
@@ -509,7 +509,7 @@ class ModulesSeeder extends Seeder
 					[ 
 						'name' => 'Fallbegleitung / Betreuer',
 						'webpath' => '/Integration/exports/CaseDetailsReport',
-						'modulepath' => '/CaseDetailsReport',
+						'modulepath' => '/Integration/exports/CaseDetailsReport',
 						'icon' => 'file-export',
 						'order' => 17,
 						'parent_module_id' => 41,
@@ -519,7 +519,7 @@ class ModulesSeeder extends Seeder
 					[ 
 						'name' => 'Wirtschaftlicher Bearbeiter',
 						'webpath' => '/Integration/exports/CaseAgentDetailsReport',
-						'modulepath' => '/CaseAgentDetailsReport',
+						'modulepath' => '/Integration/exports/CaseAgentDetailsReport',
 						'icon' => 'file-export',
 						'order' => 18,
 						'parent_module_id' => 41,
@@ -529,7 +529,7 @@ class ModulesSeeder extends Seeder
 					[ 
 						'name' => 'Monatsprufung Stunden',
 						'webpath' => '/Integration/exports/MonthlyCheckHoursReport',
-						'modulepath' => '/MonthlyCheckHoursReport',
+						'modulepath' => '/Integration/exports/MonthlyCheckHoursReport',
 						'icon' => 'file-export',
 						'order' => 19,
 						'parent_module_id' => 41,
@@ -539,7 +539,7 @@ class ModulesSeeder extends Seeder
 					[ 
 						'name' => 'Fallstatistik Liste',
 						'webpath' => '/Integration/exports/CaseStatisticsReport',
-						'modulepath' => '/CaseStatisticsReport',
+						'modulepath' => '/Integration/exports/CaseStatisticsReport',
 						'icon' => 'file-export',
 						'order' => 20,
 						'parent_module_id' => 41,
@@ -549,7 +549,7 @@ class ModulesSeeder extends Seeder
 					[ 
 						'name' => 'Fallstatistik alle Ämter',
 						'webpath' => '/Integration/exports/CaseStatisticsOfficesReport',
-						'modulepath' => '/CaseStatisticsOfficesReport',
+						'modulepath' => '/Integration/exports/CaseStatisticsOfficesReport',
 						'icon' => 'file-export',
 						'order' => 21,
 						'parent_module_id' => 41,
@@ -559,7 +559,7 @@ class ModulesSeeder extends Seeder
 					[ 
 						'name' => 'Fallstatistik pro Monat',
 						'webpath' => '/Integration/exports/CaseStatisticsMonthReport',
-						'modulepath' => '/CaseStatisticsMonthReport',
+						'modulepath' => '/Integration/exports/CaseStatisticsMonthReport',
 						'icon' => 'file-export',
 						'order' => 22,
 						'parent_module_id' => 41,
@@ -569,7 +569,7 @@ class ModulesSeeder extends Seeder
 					[ 
 						'name' => 'Fallstatistik Liste',
 						'webpath' => '/Normal/exports/CaseStatisticsReport',
-						'modulepath' => '/CaseStatisticsReport',
+						'modulepath' => '/Normal/exports/CaseStatisticsReport',
 						'icon' => 'file-export',
 						'order' => 44,
 						'parent_module_id' => 25,
@@ -579,7 +579,7 @@ class ModulesSeeder extends Seeder
 					[ 
 						'name' => 'Fallstatistik alle Ämter',
 						'webpath' => '/Normal/exports/CaseStatisticsOfficesReport',
-						'modulepath' => '/CaseStatisticsOfficesReport',
+						'modulepath' => '/Normal/exports/CaseStatisticsOfficesReport',
 						'icon' => 'file-export',
 						'order' => 45,
 						'parent_module_id' => 25,
@@ -589,7 +589,7 @@ class ModulesSeeder extends Seeder
 					[ 
 						'name' => 'Fallstatistik pro Monat',
 						'webpath' => '/Normal/exports/CaseStatisticsMonthReport',
-						'modulepath' => '/CaseStatisticsMonthReport',
+						'modulepath' => '/Normal/exports/CaseStatisticsMonthReport',
 						'icon' => 'file-export',
 						'order' => 46,
 						'parent_module_id' => 25,
