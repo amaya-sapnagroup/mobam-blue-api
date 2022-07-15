@@ -8,6 +8,10 @@ use Illuminate\Support\Str;
 use App\Models\MonthlyJudgement;
 use App\Models\MonthClosed;
 use App\Models\MonthlySallery;
+use App\Models\User;
+use App\Models\Entrie;
+use App\Models\CaseMonthJudge;
+use App\Notifications\CronMonthlyMissingHoursMail;
 
 class CronsController extends Controller
 {
@@ -91,6 +95,258 @@ class CronsController extends Controller
 				MonthlySallery::create($field_array);
 			}
 		}
+
+	}
+
+	/**
+	 * If any fields are missing in cases table an email is sent to the social worker asigned or to Lars
+	 */
+	public function week_missing_cron()
+	{
+		set_time_limit(0);
+
+		$Query = DB::table('stammdaten as s');
+		$data = $Query->whereRaw("case_name !=''  and status!='Eingestellt'")->select('id','case_name','address','social_worker_id','plz','postcode','km_entry','variable_id','jugendamt_id','asd','co_worker_id','co_worker_hide','co_worker_id2','co_worker2_hide','status','sachkosten','sachkosten_hide','advice1','advice1_hide','advice3','advice3_hide','admin_id','advice2','advice2_hide')->get();
+		if (is_object($data)){
+
+			
+			foreach($data as $item){
+				
+				$message = "";
+
+				$mab_data = DB::table('mab_monthly_deta as m')->where("m.user_id",$item->id)->select('id')->orderBy('m.date_from','desc')->first();
+				 
+				$judge_data = DB::table('mab_monthly_deta as m')->where("m.user_id",$item->id)->select('id')->orderBy('m.date_from','desc')->first();
+				 
+
+				// check if the address is blank
+				if ($item->address == ''){
+					$message .= "Adresse\r\n";	
+				}
+
+				if ($item->plz == ''){
+					$message .= "PLZ\r\n";	
+				}
+
+				if ($item->postcode == ''){
+					$message .= "Ort\r\n";	
+				}
+
+				if (($item->km_entry == '') && (!$item->km_entry) ) {
+					$message .= "KM\r\n";	
+				}
+				
+				if ((($item->variable_id == '') || ($item->variable_id == 0)) && (!is_object($mab_data))) {
+					$message .= "Maßnahme\r\n";	
+				}
+				
+				if ((($item->jugendamt_id == '') || ($item->jugendamt_id == 0)) && (!is_object($judge_data))) {
+					$message .= "Jugendamt\r\n";	
+				}
+
+				if ((($item->asd == '') || ($item->asd == 0)) && (!is_object($judge_data))) {
+					$message .= "ASD\r\n";	
+				}
+
+				if (($item->social_worker_id == '') || ($item->social_worker_id == 0)) {
+					$message .= "Betreuer\r\n";	
+				}
+				if ((($item->co_worker_id == '') || ($item->co_worker_id == 0)) && (!$item->co_worker_hide)) {
+					$message .= "Co-Betreuer\r\n";	
+				}
+				if ((($item->co_worker_id2 == '') || ($item->co_worker_id2 == 0)) && (!$item->co_worker2_hide)) {
+					$message .= "Co-Betreuer\r\n";	
+				}
+				if ((($item->admin_id == '') || ($item->admin_id == 0)) ) {
+					$message .= "Fallbegleitung\r\n";	
+				}
+				if ((($item->status == '') || ($item->status == 0)) ) {
+					$message .= "Status\r\n";	
+				}
+				if ((($item->sachkosten == '') || ($item->sachkosten == 0))  && (!$item->sachkosten_hide) ) {
+					$message .= "Sachkosten\r\n";	
+				}
+				if ((($item->advice1 == '0000-00-00') || ($item->advice1 == 0))  && (!$item->advice1_hide) ) {
+					$message .= "Fall eingebracht am\r\n";	
+				}
+				if ((($item->advice2 == '0000-00-00') || ($item->advice2 == 0))  && (!$item->advice2_hide) ) {
+					$message .= "Fallbegleitungsgespräch geführt am\r\n";	
+				}
+				if ((($item->advice3 == '0000-00-00') || ($item->advice3 == 0))  && (!$item->advice3_hide) ) {
+					$message .= "Supervision: Fall eingebracht am\r\n";	
+				}
+				if ($message != ""){
+					// greeting line
+					if ($item->social_worker_id > 0){
+						$user = User::where('id', $item->social_worker_id)->select("first_name", "last_name", "email")->first();
+						if ((is_object($user)) && ($user->first_name != '')){
+							$greeting_line = "Hello ".$user->first_name.",";
+						}else{
+							$user = User::where('id', 63)->first();	
+							$greeting_line = "Hello Lars,";
+						}
+					}else{	
+						$user = User::where('id', 63)->first();						
+						$greeting_line = "Hallo Lars,";
+					}
+
+
+					if ($user){
+						
+						$ccUser = User::where('id', 56)->select("email")->first();
+						$cc_user = (is_object($ccUser)) ? $ccUser->email : "";
+
+						// lets send email.					
+						$user->notify(
+							new CronWeekMissingDataMail($item->case_name,$greeting_line,$message, $cc_user)					
+						);
+						
+					} 
+
+					
+
+				}
+
+			}
+		}
+
+	}
+
+
+	public function monthly_missing_hours()
+	{
+		set_time_limit(0);
+
+		$Query = DB::table('stammdaten as s');
+		$data = $Query->whereRaw("case_name !=''  and old_status='1' ")->select('id','case_name','social_worker_id','co_worker_id','co_worker_id2')->get();
+
+		$month_year = date("m-Y",mktime (0,0,0,date("n")-1  ,1,date("Y")));
+		$month = date("n",mktime (0,0,0,date("n")-1  ,1,date("Y")));
+		$year = date("Y",mktime (0,0,0,date("n")-1 ,1,date("Y")));
+
+		if (is_object($data)){
+			foreach($data as $item){
+				
+				// send email to Betreuer
+				if ($item->social_worker_id){
+					
+					$entry_hours = Entrie::where("month_year",$month_year)->where('case_id',$item->id)->where('user_id',$item->social_worker_id)->select('id')->first();
+					if (!is_object($entry_hours)){
+						$message = "Für den Fall \"".$item->case_name."\" wurden für ".$month_year." keine Stunden eingetragen. Bitte Überprüfen und gegebenenfalls Stunden noch eintragen.";
+						
+						// lets send the email
+						$user = User::where('id', $item->social_worker_id)->select("first_name", "last_name", "email")->first();
+						if ((is_object($user)) && ($user->first_name != '')){
+							$greeting_line = "Hello ".$user->first_name.",";
+							$ccUser1 = User::where('id', 63)->select("email")->first();
+							$ccUser2 = User::where('id', 56)->select("email")->first();
+							if (is_object($ccUser1)) $cc_user[] =  $ccUser1->email;
+							if (is_object($ccUser2)) $cc_user[] =  $ccUser2->email;
+							
+							// lets send email.					
+							$user->notify(
+								new CronMonthlyMissingHoursMail($item->case_name,$greeting_line,$message, $cc_user,$month_year)
+							);
+						}
+					}
+					 
+				}
+
+				
+				// send email to Co-Betreuer
+				if ($item->co_worker_id){
+					$entry_hours = Entrie::where("month_year",$month_year)->where('case_id',$item->id)->where('user_id',$item->co_worker_id)->select('id')->first();
+					if (!is_object($entry_hours)){
+						$message = "Für den Fall \"".$item->case_name."\" wurden für ".$month_year." keine Stunden eingetragen. Bitte Überprüfen und gegebenenfalls Stunden noch eintragen.";
+						
+						// lets send the email
+						$user = User::where('id', $item->co_worker_id)->select("first_name", "last_name", "email")->first();
+						if ((is_object($user)) && ($user->first_name != '')){
+							$greeting_line = "Hello ".$user->first_name.",";
+							$ccUser1 = User::where('id', 63)->select("email")->first();
+							$ccUser2 = User::where('id', 56)->select("email")->first();
+							if (is_object($ccUser1)) $cc_user[] =  $ccUser1->email;
+							if (is_object($ccUser2)) $cc_user[] =  $ccUser2->email;
+							
+							// lets send email.					
+							$user->notify(
+								new CronMonthlyMissingHoursMail($item->case_name,$greeting_line,$message, $cc_user,$month_year)
+							);
+						}
+						 
+					}
+				}
+
+				if ($item->co_worker_id2){
+					$entry_hours = Entrie::where("month_year",$month_year)->where('case_id',$item->id)->where('user_id',$item->co_worker_id2)->select('id')->first();
+					if (!is_object($entry_hours)){
+						
+						$message = "Für den Fall \"".$item->case_name."\" wurden für ".$month_year." keine Stunden eingetragen. Bitte Überprüfen und gegebenenfalls Stunden noch eintragen.";
+						
+						// lets send the email
+						$user = User::where('id', $item->co_worker_id2)->select("first_name", "last_name", "email")->first();
+						if ((is_object($user)) && ($user->first_name != '')){
+							$greeting_line = "Hello ".$user->first_name.",";
+							$ccUser1 = User::where('id', 63)->select("email")->first();
+							$ccUser2 = User::where('id', 56)->select("email")->first();
+							if (is_object($ccUser1)) $cc_user[] =  $ccUser1->email;
+							if (is_object($ccUser2)) $cc_user[] =  $ccUser2->email;
+							
+							// lets send email.					
+							$user->notify(
+								new CronMonthlyMissingHoursMail($item->case_name,$greeting_line,$message, $cc_user,$month_year)
+							);
+						}
+						 
+					}
+
+				}
+
+				
+			}
+		}
+		echo "Cron ran successfully.";
+	}
+
+	public function case_month_judge(){
+		set_time_limit(0);
+
+		$month = date("n",mktime (0,0,0,date("n")-1  ,1,date("Y")));
+		$year = date("Y",mktime (0,0,0,date("n")-1 ,1,date("Y")));
+		$edDate = date("Y-m-d", mktime(0, 0, 0,$month, date("t", mktime(0, 0, 0, $month, 1, $year)), $year));
+
+		$rec_inserted = 0;
+
+		// for each case we need to fins the youth office latest assigned in that month
+		$data = DB::table('stammdaten as s')->select('id')->get();
+		if (is_object($data)){
+			
+			foreach($data as $item){
+				$QueryJudMonth = DB::table('judge_monthly_deta as m');	
+				$QueryJudMonth->leftJoin('jugendamt as j','m.judge','=','j.id');		
+				$QueryJudMonth->where('m.user_id',$item->id);
+				$QueryJudMonth->where('m.date_from','<=',$edDate);
+				$QueryJudMonth->orderBy('m.date_from','DESC');
+				$QueryJudMonth->select('user_id as case_id',"j.name as jugendamt_name","m.judge");
+				$judge_monthly_data = $QueryJudMonth->first();
+
+				if ((isset($judge_monthly_data)) && (is_object($judge_monthly_data)) ){
+					 
+					$field_array['case_id'] = $judge_monthly_data->case_id;
+					$field_array['month'] = __('months.format_1.'.Str::padLeft($month, 2,"0"))." ".$year;
+					$field_array['judgement'] = $judge_monthly_data->jugendamt_name;
+					$field_array['judgement_id'] = $judge_monthly_data->judge;
+					$field_array['month_id'] = Str::padLeft( (int) $month , 2,"0")."-".$year;
+					CaseMonthJudge::create($field_array);
+					$rec_inserted++;
+				}
+
+				
+			}
+		}
+
+		echo "<br/>Total recs inserted: ".$rec_inserted;
+		
 
 	}
 
