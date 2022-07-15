@@ -287,12 +287,12 @@ class ModulesSeeder extends Seeder
 						'status'=> 1
 					],
 					[ 
-						'name' => 'MIS',
-						'webpath' => '/Integration/misIntegrationStatisticsReport',
+						'name' => 'MIS-Statistics',
+						'webpath' => '/Integration/exports/misIntegrationStatisticsReport',
 						'modulepath' => '/misIntegrationStatisticsReport',
 						'icon' => 'file-export',
 						'order' => 8,
-						'parent_module_id' => 1,
+						'parent_module_id' => 41,
 						'apipath' => '',
 						'status'=> 1
 					],

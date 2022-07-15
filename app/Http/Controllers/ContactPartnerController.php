@@ -134,10 +134,17 @@ class ContactPartnerController extends Controller
 
 	public function cpDropDownList($GID)
 	{
-		$Query	= ContactPartner::where([
-			['active', '=', 1],
-			['jugendamt_id', '=', $GID]
-		]);
+		if($GID > 0){
+			$Query	= ContactPartner::where([
+				['active', '=', 1],
+				['jugendamt_id', '=', $GID]
+			]);
+		}else{
+			$Query	= ContactPartner::where([
+				['active', '=', 1],
+				['category', '=', 'WJH']
+			]);
+		}
 		$Query->orderBy('first_name', 'asc');
 		// Get the results and return them.
 		$data_array		=	$Query->get();

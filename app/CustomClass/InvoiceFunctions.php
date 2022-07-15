@@ -325,7 +325,7 @@ class InvoiceFunctions
 			foreach ($entries as $key=>$entry_values){
 				$entry_array[$entry_values->id]['date'] = $entry_values->date; 	
 
-				if ((isset($params['judge_id'])) && ($params['judge_id'] > 0) && ($params['judge_id'] == '1') && ($params['mis_report'] == 1)){
+				if ((isset($params['judge_id'])) && ($params['judge_id'] > 0) && ($params['judge_id'] == '1') && ((isset($params['mis_report'])) && ($params['mis_report'] == 1))){
 					$total_hours_1 = (float) str_replace(",",".",(($entry_values->total_hours_1 != '')) ? $entry_values->total_hours_1 : 0);
 					if(!empty($total_hours_1)){
 						$entry_array[$entry_values->id]['total_hours_1_extra'] = $total_hours_1;
