@@ -167,7 +167,7 @@ class ReportsController extends Controller
 		if ($jugId > 0){
 			$Query->where('e.entry_judge','=',$jugId);
 		}
-		$Query->where('stammdaten.status',1);
+		//$Query->where('stammdaten.status',1);
 		$Query->where('stammdaten.old_status',1);
 		$total_data				=	$Query->get(DB::raw('count(stammdaten.id) as count_records'));
 		

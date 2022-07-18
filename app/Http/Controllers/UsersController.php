@@ -321,7 +321,7 @@ class UsersController extends Controller
 							$SalData_array['valid_from']=$mVal['date_from_p'];
 							$SalData_array['valid_till']=$mVal['date_till_p'];
 							$SalData_array['rate_val']=$mVal['sallery'];
-							$SalData_array['rate_for']=1;
+							$SalData_array['rate_for']=2;
 							$SalData_array['modified_by']=Auth::id();
 							$SalData_array['created_by']=Auth::id();
 							$mab = Rate::create($SalData_array);
