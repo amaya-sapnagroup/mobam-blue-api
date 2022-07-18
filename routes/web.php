@@ -50,6 +50,9 @@ $router->get('/v1/cron/sallery_cron','CronsController@sallery_cron');
 $router->get('/v1/cron/week_missing_cron','CronsController@week_missing_cron');
 $router->get('/v1/cron/monthly_missing_hours','CronsController@monthly_missing_hours');
 $router->get('/v1/cron/case_month_judge','CronsController@case_month_judge');
+$router->get('/v1/cron/monthly_km_judge','CronsController@monthly_km_judge');
+$router->get('/v1/cron/monthly_judege_kmselect','CronsController@monthly_judege_kmselect');
+$router->get('/v1/cron/store_alt_rates','CronsController@store_alt_rates');
 
 
 

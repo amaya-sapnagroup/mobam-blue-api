@@ -11,6 +11,10 @@ use App\Models\MonthlySallery;
 use App\Models\User;
 use App\Models\Entrie;
 use App\Models\CaseMonthJudge;
+use App\Models\MonthlyKmJudge;
+use App\Models\MonthyJudgeKmselect;
+use App\Models\MonthsAltrates;
+use App\Models\CronMonthyear;
 use App\Notifications\CronMonthlyMissingHoursMail;
 
 class CronsController extends Controller
@@ -308,6 +312,12 @@ class CronsController extends Controller
 		echo "Cron ran successfully.";
 	}
 
+	/**
+	 * Stores the latest jug assigned to a case in previous month.
+	 * Earlier the cron used to run for several months. But dont think that's needed.
+	 * Also earlier cron had a bug where the judgment name was matched and hence a case could get linked to two offices with same name (integration+normal). This was 
+	 * fixed in new cron
+	 */
 	public function case_month_judge(){
 		set_time_limit(0);
 
@@ -350,7 +360,106 @@ class CronsController extends Controller
 
 	}
 
+	/**
+	 * Store the km values for previous month for all youth offices
+	 */
+	public function monthly_km_judge()
+	{
+		set_time_limit(0);
 
+		$Query = DB::table('jugendamt as j');
+		$data = $Query->select('id', 'km_judge')->get();
+
+		$previous_month_val = date("Y-m", mktime(0, 0, 0, date('m')-1 , 1, date("Y")));
+		$date_parts = explode("-",$previous_month_val);
+		$month = $date_parts[1];
+		$year = $date_parts[0];
+		$month_label = __('months.format_1.'.Str::padLeft($month, 2,"0"))." ".$year;
+
+		$rec_inserted = 0;
+
+		if (is_object($data)){
+			foreach($data as $item){			
+				$field_array['month'] = $month_label;
+				$field_array['judg_id'] = $item->id;
+				$field_array['month_id'] = $month."-".$year;	
+				$field_array['km'] = (float)   str_replace(",",".",$item->km_judge);
+				MonthlyKmJudge::create($field_array);
+				$rec_inserted++;
+			}
+		}
+		echo "<br/>Recs inserted: ".$rec_inserted;
+
+	}
+
+
+	/**
+	 * stored cache values from judgment table 
+	 */
+	public function monthly_judege_kmselect()
+	{
+		$previous_month_val = date("Y-m", mktime(0, 0, 0, date('m')-1 , 1, date("Y")));
+		$date_parts = explode("-",$previous_month_val);
+		$month = $date_parts[1];
+		$year = $date_parts[0];
+		$month_label = __('months.format_1.'.Str::padLeft($month, 2,"0"))." ".$year;
+
+		$rec_inserted = 0;
+
+		$Query = DB::table('jugendamt as j');
+		$data = $Query->where('mod_check',0)->select('id', 'km_selecttick')->get();
+		if (is_object($data)){
+			foreach($data as $item){	
+				$field_array['judgeId'] =  $item->id;
+				$field_array['month'] =  $month_label;
+				$field_array['month_id'] =  $month."-".$year;	
+				$field_array['kmselect'] = $item->km_selecttick;
+				MonthyJudgeKmselect::create($field_array);
+				$rec_inserted++;				
+			}
+		}
+		echo "<br/>Recs inserted: ".$rec_inserted;
+	}
+
+
+	/**
+	 * Stores the value for alt_rate. This determines whether for a case we need to store alt rates
+	 * Runs for current month
+	 */
+	public function store_alt_rates()
+	{
+		$currentMonth = date('m');
+		$currentYear = date('Y'); 
+		$monthYear = $currentMonth.'-'.$currentYear;
+		
+		// check if the cron status for given month is what
+		$cron_status_check = CronMonthyear::where('month_year',$monthYear)->select('status')->first();
+		if ( (!(is_object($cron_status_check))) || ((is_object($cron_status_check)) && ($cron_status_check->status == 0)) )  {
+			
+			$Query = DB::table('stammdaten as s');
+			$data = $Query->where('apply_alternate_rates',1)->select('id')->get();
+			if (is_object($data)){
+				foreach($data as $item){
+					// check if there is any entry for this case
+					$Query = DB::table('months_altrates as mr');
+					$data_check_altrate = $Query->where('case_id',$item->id)->where('month_year',$monthYear)->select('id')->first();
+					if (!is_object($data_check_altrate)) {
+						$field_array['case_id'] = $item->id;
+						$field_array['month_year'] = $monthYear;
+						MonthsAltrates::create($field_array);
+					}
+				}
+			}
+
+			// lets update the cron status
+			CronMonthyear::create(array('month_year' => $monthYear , 'status' => 1));
+			echo "Done!";
+		}else{
+			echo "Cron did not run!";
+		}
+			
+
+	}
 	
    
 }
