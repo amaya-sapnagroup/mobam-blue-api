@@ -294,7 +294,7 @@ class EntrieController extends Controller
 
 		$Que = DB::table('entries')->where('case_id',$case_id)->selectRaw('entries.mod_check,entries.entry_judge,entries.entry_type')->get();
 
-		if((is_object($Que))){	
+		if(isset($Que) && (is_object($Que))){	
 		$integration = $Que[0]->mod_check;
 		$entry_judge= $Que[0]->entry_judge;	
 		$entry_type= $Que[0]->entry_type;	
