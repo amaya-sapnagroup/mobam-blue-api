@@ -291,7 +291,7 @@ class EntrieController extends Controller
 		$current_month = Carbon::now()->format('m');
 		$year = Carbon::now()->format('y');
 		$month_year = $current_month.'-'.$year;
-
+		$integration = (isset($request['mod_check'])) ? $request['mod_check'] : 0;
 		$Que = DB::table('entries')->where('case_id',$case_id)->selectRaw('entries.mod_check,entries.entry_judge,entries.entry_type');
 		$que = $Que->first();
 
