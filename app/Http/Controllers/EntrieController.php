@@ -117,6 +117,7 @@ class EntrieController extends Controller
 			$entries[$data['month_year']][$data['id']]['ckm'] = $data['ckm'];
 			$entries[$data['month_year']][$data['id']]['ckm_non'] = $data['ckm_non'];
 			$entries[$data['month_year']][$data['id']]['cdrive'] = $data['cdrive'];
+			$entries[$data['month_year']][$data['id']]['entry_type_label'] = "";
 			if($data['entry_type'] === 0){
 				$entries[$data['month_year']][$data['id']]['entry_type_label'] = "Nicht abrechenbar";
 
@@ -444,15 +445,16 @@ class EntrieController extends Controller
 						$entData = Entrie::where([['case_id','=',$input['case_id']],['date','=',$mVal['entry_date']]]);
 						$entData->delete();
 						//if(empty($entry_id)){
-							if(!empty($mVal['entry_hours']) || !empty($mVal['entry_km'])){
+							if(!empty($mVal['entry_hours']) || !empty($mVal['entry_hours_non']) || !empty($mVal['entry_km']) || !empty($mVal['entry_km_non'])){
 								$MabData_array = array();
 								$MabData_array['case_id']=$input['case_id'];
 								$MabData_array['date']=$mVal['entry_date'];
 								$MabData_array['hours']=$mVal['entry_hours'];
 								$MabData_array['total_hours']=$mVal['entry_hours'];
+								$MabData_array['hours_non']=$mVal['entry_hours_non'];
 								$MabData_array['km']=$mVal['entry_km'];
-								$MabData_array['km_non']=0;
-								$MabData_array['drive']=0;
+								$MabData_array['km_non']=$mVal['entry_km_non'];
+								$MabData_array['drive']=$mVal['entry_drive'];;
 								$MabData_array['hrs_from']=0;
 								$MabData_array['mins_from']=0;
 								$MabData_array['hrs_to']=0;
