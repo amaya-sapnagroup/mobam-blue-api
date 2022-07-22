@@ -28,7 +28,7 @@ class Stammdaten extends Model
     //use HasApiTokens, Authenticatable, Authorizable, HasFactory, Notifiable;
 	 protected $table = 'stammdaten';
 	 protected $fillable = [
-        'case_ref_id', 'case_name','postcode','address','plz','km_entry','rech_status','variable_id','km','km_non','hours','hours_non','jugendamt_id','asd','old_status','social_worker_id','co_worker_id','co_worker_id2','admin_id','status','eingestellt_status','km_entry_non','km_entry','stand_der','apply_alternate_rates','sachkosten','stand_der','letzter','nachster','start_date','approval_until_date','invoice_show_start_date','stopped_date','status','km_charge','show_in_km_entry','km_hide','ignore_kunde','created_by','updated_by','co_worker_id3','mod_check','sonstiges_note'
+        'case_ref_id', 'case_name','postcode','address','plz','km_entry','rech_status','variable_id','km','km_non','hours','hours_non','jugendamt_id','asd','old_status','social_worker_id','co_worker_id','co_worker_id2','admin_id','status','eingestellt_status','km_entry_non','km_entry','stand_der','apply_alternate_rates','sachkosten','stand_der','letzter','nachster','start_date','approval_until_date','invoice_show_start_date','stopped_date','status','km_charge','show_in_km_entry','km_hide','ignore_kunde','created_by','updated_by','co_worker_id3','mod_check','sonstiges_note','advice1_hide','advice2_hide','advice3_hide','advice1_name','advice2_name','advice3_name','advice1','advice2','advice3'
     ];
     public $timestamps = true;
 

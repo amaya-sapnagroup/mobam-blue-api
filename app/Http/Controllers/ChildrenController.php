@@ -1,0 +1,190 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use App\Models\Stammdaten;
+use App\Models\MabMonthlyData;
+use App\Models\CaseMonthlyData;
+use App\Models\JudgeMonthlyData;
+use App\Models\HourRateMonthlyData;
+use App\Models\CasesEingestelltStatus;
+use App\Models\CasesOldStatus;
+use Validator;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
+use App\Helpers\AdminHelper;
+use App\Models\Child;
+
+// use App\Traits\FileUploadTrait;
+use App\Models\FileUpload;
+use App\Helpers\StringHelper;
+use Illuminate\Support\Facades\Storage;
+
+
+
+class ChildrenController extends Controller
+{
+	
+	private $dbField_array		=	array('surname'=>'surname', 'first_name'=>'first_name', 'parents'=>'parents', 'organisation'=>'organisation','description'=>'description','dob'=>'dob','mobile'=>'mobile','child_lives_with'=>'child_lives_with','case_id'=>'case_id');
+	private $GridField_array	=	array('GID'=>'id','surname'=>'surname', 'first_name'=>'first_name', 'parents'=>'parents', 'organisation'=>'organisation','description'=>'description','dob'=>'dob','mobile'=>'mobile','child_lives_with'=>'child_lives_with','case_id'=>'case_id');
+	private $GridTitle_array	=	array('surname'=>'surname', 'first_name'=>'first_name', 'parents'=>'parents', 'organisation'=>'organisation','description'=>'description','dob'=>'dob','mobile'=>'mobile','child_lives_with'=>'child_lives_with','case_id'=>'case_id');
+	private $Children_Edit_array		=	array('GID'=>'id','surname'=>'surname', 'first_name'=>'first_name', 'parents'=>'parents', 'organisation'=>'organisation','description'=>'description','dob'=>'dob','mobile'=>'mobile','child_lives_with'=>'child_lives_with','case_id'=>'case_id');
+
+	public function getDBFields($input)
+	{
+		foreach($input as $key=>$value)
+		{
+			$key1				=	(array_key_exists($key, $this->dbField_array)  && $this->dbField_array[$key])?$this->dbField_array[$key]:$key;
+			$field_array[$key1]	=	$value;
+		}
+		
+		return $field_array;
+	}
+	
+	
+	public function list(Request $request){
+        $case_id				=	(is_numeric($request['case_id']))? $request['case_id'] : 0;
+		$Query		=	Child::query()->where('children.case_id',$case_id);
+
+		$total_data				=	$Query->get(DB::raw('count(children.id) as count_records'));
+
+		$Query->selectRaw('children.*');
+
+		// Get the results and return them.
+		$data_array		=	$Query->get();
+		$grid_data									=	array();
+		$grid										=	array();
+		$row_count									=	0;
+		
+		foreach($data_array as $k1=>$data)
+			{
+				foreach($this->GridField_array as $grd_field=>$db_field)
+				{
+					
+					$grid_data[$row_count][$grd_field]	=	$data[$db_field];
+				}		
+				$row_count++;
+			}
+			
+			$grid['title']			=	$this->GridTitle_array;
+			$grid['data']			=	$grid_data;
+			$grid['total_records']	=	$total_data[0]['count_records'];
+			
+			return $grid;
+	
+
+
+	}
+
+	public function save(Request $request)
+    {
+		$input 					= 	$request->all();
+		$validfields_array		=	[
+									    'surname' => 'required|string|max:255'
+									];
+		
+		$validator 				= 	Validator::make($input, $validfields_array);
+        if($validator->fails())
+		{
+            return response(['message' => 'Please enter required fields', 'errors' =>  $validator->errors(), 'status' => false], 422);
+        }
+
+		
+		$field_array			=	$this->getDBFields($input);
+		
+		try 
+		{
+			
+			if(array_key_exists('GID', $input) && $input['GID'])
+			{
+				$children 				= 	Child::find($input['GID']);
+
+				foreach($input as $key=>$val)
+				{
+					if(array_key_exists($key, $this->dbField_array) && isset($this->dbField_array[$key]))
+					{
+						$children->{$this->dbField_array[$key]} 	=	$val;
+					}
+				}
+				$children->save();
+				$msg	=	'UPDATED';
+			}
+			else
+			{
+				$children = Child::create($field_array);
+				$msg	=	'CREATED';
+			}
+			return response()->json(['GID' => $children->id,'CID' => $children->case_id,'message' => $msg,'smessage' => __('general_messages.SuccesMessage')], 201);
+			//return response()->json(['GID' => $children->id, 'message' => $msg], 201);
+        } 
+		catch (\Exception $e) 
+		{			
+			//return response()->json(['message' => 'Error:','errors' => 'Something is wrong!'], 409);
+			return response()->json(['message' => __('general_messages.ErrMessage'),'emessage' => 'Error:'.print_r($e,1),'errors' => 'Something went wrong! Please try again later.'], 409);
+
+		}
+}
+
+public function view(Request $request)
+    {
+
+		$validfields_array		=	[
+										'GID' => 'required|numeric',
+									];
+		
+		$input['GID']			=	$request['GID'];
+	
+		$validator 				= 	Validator::make($input, $validfields_array);
+        if($validator->fails())
+		{
+            return response(['message' => 'Validation errors', 'errors' =>  $validator->errors(), 'status' => false], 422);
+        }
+
+		$data 					= 	Child::query()->where('children.id', $input['GID'])->selectRaw('children.*')->get();
+
+		
+		$view_data				=	NULL;
+		if($data)
+		{
+			foreach($data as $k1=>$data1)
+  			{
+			foreach($this->Children_Edit_array as $grd_field=>$db_field)
+			{
+				$view_data[$grd_field]	=	$data1[$db_field];
+
+			}
+		}
+			$view_data['createdBy'] = AdminHelper::owner_info($data1->created_by_user);
+			$view_data['updatedBy'] = AdminHelper::owner_info($data1->updated_by_user);
+			
+			return $view_data;
+		}
+		else
+		{
+			  return response()->json(['message' => 'Invalid request'], 404);
+		}
+	}
+
+	public function delete($GID)
+    {
+		$input['GID'] 					= 	$GID;		
+		try
+		{
+			$msg	=	"";
+			$id  	=	0; 
+			if($input['GID'])
+			{
+				list($msg,$id) = Child::delete_model($input['GID']);
+			}
+			return response()->json(['GID' => $id, 'message' => $msg], 201);
+		}
+		catch (\Exception $e) 
+		{			
+			return response()->json(['message' => 'Something went wrong! Please try again later.','error' => print_r($e, 1)], 409);
+		}
+	}
+
+}

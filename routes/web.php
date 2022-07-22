@@ -123,6 +123,30 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	$router->options('/v1/stammdaten/data/list', 'StammdatenController@list');
 	$router->post('/v1/stammdaten/data/list','StammdatenController@list');
 
+	$router->options('/v1/persons/data/save','PersonController@save');
+	$router->post('/v1/persons/data/save','PersonController@save');
+
+	$router->options('/v1/persons/data/list', 'PersonController@list');
+	$router->post('/v1/persons/data/list','PersonController@list');
+
+	$router->options('/v1/persons/data/view/{GID}', 'PersonController@view');
+	$router->get('/v1/persons/data/view/{GID}','PersonController@view');
+	
+	$router->options('/v1/persons/data/delete/{GID}','PersonController@delete');
+	$router->get('/v1/persons/data/delete/{GID}','PersonController@delete');
+
+	$router->options('/v1/children/data/save','ChildrenController@save');
+	$router->post('/v1/children/data/save','ChildrenController@save');
+
+	$router->options('/v1/children/data/list', 'ChildrenController@list');
+	$router->post('/v1/children/data/list','ChildrenController@list');
+
+	$router->options('/v1/children/data/view/{GID}', 'ChildrenController@view');
+	$router->get('/v1/children/data/view/{GID}','ChildrenController@view');
+	
+	$router->options('/v1/children/data/delete/{GID}','ChildrenController@delete');
+	$router->get('/v1/children/data/delete/{GID}','ChildrenController@delete');
+
 	$router->options('/v1/stammdaten/data/supervisorDropDown', 'StammdatenController@supervisorDropDown');
 	$router->post('/v1/stammdaten/data/supervisorDropDown','StammdatenController@supervisorDropDown');
 	
