@@ -460,9 +460,10 @@ class EntrieController extends Controller
 								$MabData_array['hrs_to']=0;
 								$MabData_array['mins_to']=0;
 								$MabData_array['month_year']=$input['month_year'];
-								$MabData_array['entry_type']=$input['entry_type'] || 0;
+								$MabData_array['entry_type']=$input['entry_type'];
 								$MabData_array['user_id']=$input['user_id'];
 								$MabData_array['bamberg_date']=$input['bamberg_date'];
+								$MabData_array['stunden_option']=$input['stunden_option'];
 								$variable = Entrie::create($MabData_array);
 							}
 					    //}
