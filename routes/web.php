@@ -141,6 +141,12 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	$router->options('/v1/children/data/list', 'ChildrenController@list');
 	$router->post('/v1/children/data/list','ChildrenController@list');
 
+	$router->options('/v1/persons/data/personDropDownList', 'PersonController@personDropDownList');
+	$router->post('/v1/persons/data/personDropDownList','PersonController@personDropDownList');
+
+	$router->options('/v1/persons/data/personCheckboxList', 'PersonController@personCheckboxList');
+	$router->post('/v1/persons/data/personCheckboxList','PersonController@personCheckboxList');
+
 	$router->options('/v1/children/data/view/{GID}', 'ChildrenController@view');
 	$router->get('/v1/children/data/view/{GID}','ChildrenController@view');
 	

@@ -128,6 +128,49 @@ class PersonController extends Controller
 		}
 }
 
+public function personDropDownList(Request $request)
+{
+	$case_id				=	(is_numeric($request['case_id']))? $request['case_id'] : 0;
+	$Query = Person::where('persons.case_id',$case_id);
+	$Query->orderBy('first_name', 'asc');
+	$Query->selectRaw('persons.*');
+	// Get the results and return them.
+	$data_array		=	$Query->get();
+	
+	$dropdown_data	=	array();
+	foreach($data_array as $k1=>$data)
+	{
+		if(!empty($data['description'])){
+			$dropdown_data[$data['id']]	=	$data['first_name']." ".$data['surname']." "."(".$data['description'].")";	
+		}else{
+			$dropdown_data[$data['id']]	=	$data['first_name']." ".$data['surname'];	
+		}
+	}
+	
+	return $dropdown_data;
+	
+}
+
+public function personCheckboxList(Request $request)
+{
+	$case_id				=	(is_numeric($request['case_id']))? $request['case_id'] : 0;
+	$Query = Person::where('persons.case_id',$case_id);
+	$Query->orderBy('first_name', 'asc');
+	$Query->selectRaw('persons.*');
+	// Get the results and return them.
+	$data_array		=	$Query->get();
+	
+	$dropdown_data	=	array();
+	foreach($data_array as $k1=>$data)
+	{
+		
+			$dropdown_data[$data['id']]	=	$data['first_name']." ".$data['surname'];	
+	}
+	
+	return $dropdown_data;
+	
+}
+
 public function view(Request $request)
     {
 

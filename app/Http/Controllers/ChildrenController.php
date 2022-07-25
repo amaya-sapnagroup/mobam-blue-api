@@ -17,6 +17,8 @@ use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 use App\Helpers\AdminHelper;
 use App\Models\Child;
+use App\Models\ChildLebt;
+use App\Models\ChildPersons;
 
 // use App\Traits\FileUploadTrait;
 use App\Models\FileUpload;
@@ -79,6 +81,7 @@ class ChildrenController extends Controller
 
 	}
 
+
 	public function save(Request $request)
     {
 		$input 					= 	$request->all();
@@ -110,11 +113,61 @@ class ChildrenController extends Controller
 					}
 				}
 				$children->save();
+				$child_parents = $input['child_parents'];
+			$child_parents = json_decode($child_parents, true);
+			if (is_array($child_parents) || is_object($child_parents))
+			{
+				$caseDel = ChildPersons::where('id', $children->id);
+				$caseDel->delete();
+				foreach($child_parents as $mKey=>$mVal){
+					if(!empty($mVal['date_from_p'])){
+						$ChildParents_array = array();
+						$ChildParents_array['child_id']=$children->id;
+						$ChildParents_array['parent_id ']=$mVal['parent_id '];
+						$chPer = ChildPersons::create($ChildParents_array);
+					}
+				}
+			}
+
+			// $child_lebt = $input['child_lebt'];
+			// $child_lebt = json_decode($child_lebt, true);
+			// if (is_array($child_lebt) || is_object($child_lebt))
+			// {
+			// 	$caseDel = ChildLebt::where('id', $children->id);
+			// 	$caseDel->delete();
+			// 	foreach($child_lebt as $mKey=>$mVal){
+			// 		if(!empty($mVal['date_from_p'])){
+			// 			$ChildLebt_array = array();
+			// 			$ChildLebt_array['id']=$children->id;
+			// 			$ChildLebt_array['child_id']=$mVal['child_id'];
+			// 			$ChildLebt_array['parent_id ']=$mVal['parent_id '];
+			// 			$chLebt = ChildLebt::create($ChildLebt_array);
+			// 		}
+			// 	}
+			// }
+
 				$msg	=	'UPDATED';
 			}
 			else
 			{
 				$children = Child::create($field_array);
+				$children->save();
+
+				$child_parents = $input['child_parents'];
+				mail("1","1",print_r($child_parents,1));
+				$child_parents = json_decode($child_parents, true);
+				if (is_array($child_parents) || is_object($child_parents))
+				{
+					foreach($child_parents as $mKey=>$mVal){
+				mail("11","11",print_r($mVal,1));
+							$ChildParents_array = array();
+							$ChildParents_array['child_id']=$children->id;
+							$ChildParents_array['parent_id ']=$mVal['parent_id '];
+							$chPer = ChildPersons::create($ChildParents_array);
+		
+					}
+				}
+
 				$msg	=	'CREATED';
 			}
 			return response()->json(['GID' => $children->id,'CID' => $children->case_id,'message' => $msg,'smessage' => __('general_messages.SuccesMessage')], 201);
