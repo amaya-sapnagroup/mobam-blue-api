@@ -57,6 +57,7 @@ $router->get('/v1/cron/monthly_case_ignorekunde','CronsController@monthly_case_i
 $router->get('/v1/cron/monthly_case_km','CronsController@monthly_case_km');
 $router->get('/v1/cron/unlock_user','CronsController@unlock_user');
 $router->get('/v1/cron/user_old_holidays','CronsController@user_old_holidays');
+$router->get('/v1/cron/hours_not_set','CronsController@hours_not_set');
 
 
 $router->group(['middleware' => 'cors'], function () use ($router) {

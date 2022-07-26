@@ -19,6 +19,7 @@ use App\Models\MonthlyCaseIgnorekunde;
 use App\Models\MonthlyCaseKm;
 use App\Models\UserBackUpHolidays;
 use App\Notifications\CronMonthlyMissingHoursMail;
+use App\Notifications\CronHoursNotSetMail;
 use App\CustomClass\MISFunctions;
 
 class CronsController extends Controller
@@ -614,6 +615,34 @@ class CronsController extends Controller
 			}
 		}
 		echo "Cron ran for all fester=2 users";
+	}
+
+	public function hours_not_set()
+	{
+		$data = Entrie::where('hours','')->where('total_hours_1','')->where('total_hours','!=','')->where('id','>',209815)->select('id','case_id')->get();
+		$mail_body = '';
+		if (is_object($data)){
+			foreach($data as $item){
+				echo "caseid : ".$item->case_id;
+				$mail_body .= "\r\nCase-id: ".$item->case_id."  Entry-id: ".$item->id;
+			}
+		}
+
+		if($mail_body != '')
+		{
+			// lets send the email
+			$user = User::where('id', 1)->select("first_name", "last_name", "email")->first();
+			if ((is_object($user)) && ($user->first_name != '')){
+				$greeting_line = "Hello ".$user->first_name.",";				
+				
+				// lets send email.					
+				$user->notify(
+					new CronHoursNotSetMail($greeting_line,$mail_body)
+				);
+			}
+		}
+
+		echo "<br/>Cron ran and mail is sent.";
 	}
 	
    
