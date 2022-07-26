@@ -44,7 +44,19 @@ $router->get('/v1/mis/download_statistics_report_freelancer','MisReportControlle
 
 // crons
 $router->get('/v1/cron/cron_base_hours','MisReportController@cron_base_hours');
-
+$router->get('/v1/cron/satz_cron','CronsController@satz_cron');
+$router->get('/v1/cron/set_months_cron','CronsController@set_months_cron');
+$router->get('/v1/cron/sallery_cron','CronsController@sallery_cron');
+$router->get('/v1/cron/week_missing_cron','CronsController@week_missing_cron');
+$router->get('/v1/cron/monthly_missing_hours','CronsController@monthly_missing_hours');
+$router->get('/v1/cron/case_month_judge','CronsController@case_month_judge');
+$router->get('/v1/cron/monthly_km_judge','CronsController@monthly_km_judge');
+$router->get('/v1/cron/monthly_judege_kmselect','CronsController@monthly_judege_kmselect');
+$router->get('/v1/cron/store_alt_rates','CronsController@store_alt_rates');
+$router->get('/v1/cron/monthly_case_ignorekunde','CronsController@monthly_case_ignorekunde');
+$router->get('/v1/cron/monthly_case_km','CronsController@monthly_case_km');
+$router->get('/v1/cron/unlock_user','CronsController@unlock_user');
+$router->get('/v1/cron/user_old_holidays','CronsController@user_old_holidays');
 
 
 $router->group(['middleware' => 'cors'], function () use ($router) {
