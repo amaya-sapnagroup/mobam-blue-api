@@ -15,10 +15,10 @@ use Validator;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
-use App\Helpers\AdminHelper;
+//use App\Helpers\AdminHelper;
 use App\Models\Child;
-use App\Models\ChildLebt;
-use App\Models\ChildPersons;
+//use App\Models\ChildLebt;
+use App\Models\ChildParents;
 
 // use App\Traits\FileUploadTrait;
 use App\Models\FileUpload;
@@ -113,21 +113,18 @@ class ChildrenController extends Controller
 					}
 				}
 				$children->save();
-				$child_parents = $input['child_parents'];
-			$child_parents = json_decode($child_parents, true);
-			if (is_array($child_parents) || is_object($child_parents))
-			{
-				$caseDel = ChildPersons::where('id', $children->id);
-				$caseDel->delete();
-				foreach($child_parents as $mKey=>$mVal){
-					if(!empty($mVal['date_from_p'])){
+			
+				$child_parents = isset($input['child_parents']) ? array_map('intval', explode(',', $input['child_parents'])) : [];
+				if(count($child_parents) > 0){
+					$childDel = ChildParents::where('child_id', $children->id);
+					$childDel->delete();
+					foreach($child_parents as $parent_id){
 						$ChildParents_array = array();
 						$ChildParents_array['child_id']=$children->id;
-						$ChildParents_array['parent_id ']=$mVal['parent_id '];
-						$chPer = ChildPersons::create($ChildParents_array);
+						$ChildParents_array['parent_id ']=$parent_id;
+						$chPer = ChildParents::create($ChildParents_array);
 					}
 				}
-			}
 
 			// $child_lebt = $input['child_lebt'];
 			// $child_lebt = json_decode($child_lebt, true);
@@ -152,19 +149,15 @@ class ChildrenController extends Controller
 			{
 				$children = Child::create($field_array);
 				$children->save();
-
-				$child_parents = $input['child_parents'];
-				mail("1","1",print_r($child_parents,1));
-				$child_parents = json_decode($child_parents, true);
-				if (is_array($child_parents) || is_object($child_parents))
-				{
-					foreach($child_parents as $mKey=>$mVal){
-				mail("11","11",print_r($mVal,1));
-							$ChildParents_array = array();
-							$ChildParents_array['child_id']=$children->id;
-							$ChildParents_array['parent_id ']=$mVal['parent_id '];
-							$chPer = ChildPersons::create($ChildParents_array);
-		
+				$child_parents = isset($input['child_parents']) ? array_map('intval', explode(',', $input['child_parents'])) : [];
+				if(count($child_parents) > 0){
+					$childDel = ChildParents::where('child_id', $children->id);
+					$childDel->delete();
+					foreach($child_parents as $parent_id){
+						$ChildParents_array = array();
+						$ChildParents_array['child_id']=$children->id;
+						$ChildParents_array['parent_id ']=$parent_id;
+						$chPer = ChildParents::create($ChildParents_array);
 					}
 				}
 
@@ -182,7 +175,7 @@ class ChildrenController extends Controller
 }
 
 public function view(Request $request)
-    {
+{
 
 		$validfields_array		=	[
 										'GID' => 'required|numeric',
@@ -196,7 +189,7 @@ public function view(Request $request)
             return response(['message' => 'Validation errors', 'errors' =>  $validator->errors(), 'status' => false], 422);
         }
 
-		$data 					= 	Child::query()->where('children.id', $input['GID'])->selectRaw('children.*')->get();
+		$data 					= 	Child::query()->leftJoin('child_parents as cp','children.id', '=', 'cp.child_id')->leftJoin('persons as p','p.id', '=', 'cp.parent_id')->where('children.id', $input['GID'])->selectRaw('children.*,p.id, p.first_name, p.surname, p.description')->get();
 
 		
 		$view_data				=	NULL;
@@ -204,14 +197,22 @@ public function view(Request $request)
 		{
 			foreach($data as $k1=>$data1)
   			{
-			foreach($this->Children_Edit_array as $grd_field=>$db_field)
-			{
-				$view_data[$grd_field]	=	$data1[$db_field];
+				foreach($this->Children_Edit_array as $grd_field=>$db_field)
+				{
+					$view_data[$grd_field]	=	$data1[$db_field];
 
+				}
+				if(!empty($data1['p.id'])){
+					if(!empty($data1['description'])){
+						$view_data['child_parents'][$data1['p.id']]	= $data1['first_name']." ".$data1['surname']." "."(".$data1['description'].")";	
+					}else{
+						$view_data['child_parents'][$data1['p.id']]		=	$data1['first_name']." ".$data1['surname'];	
+					}
+					
+				}
 			}
-		}
-			$view_data['createdBy'] = AdminHelper::owner_info($data1->created_by_user);
-			$view_data['updatedBy'] = AdminHelper::owner_info($data1->updated_by_user);
+			//$view_data['createdBy'] = AdminHelper::owner_info($data1->created_by_user);
+			//$view_data['updatedBy'] = AdminHelper::owner_info($data1->updated_by_user);
 			
 			return $view_data;
 		}
@@ -219,7 +220,7 @@ public function view(Request $request)
 		{
 			  return response()->json(['message' => 'Invalid request'], 404);
 		}
-	}
+}
 
 	public function delete($GID)
     {
