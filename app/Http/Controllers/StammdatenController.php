@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use App\Models\Stammdaten;
 use App\Models\MabMonthlyData;
+use App\Models\AgentMonthlyData;
 use App\Models\CaseMonthlyData;
 use App\Models\JudgeMonthlyData;
 use App\Models\HourRateMonthlyData;
@@ -28,8 +29,8 @@ class StammdatenController extends Controller
 {
 	
 	private $dbField_array		=	array('case_name'=>'case_name', 'address'=>'address', 'plz'=>'plz', 'postcode'=>'postcode','km_entry'=>'km_entry','rech_status'=>'rech_status','variable_id'=>'variable_id','status'=>1,'km_entry_non'=>'km_entry_non','km_entry'=>'km_entry','stand_der'=>'stand_der','apply_alternate_rates'=>'apply_alternate_rates','sachkosten'=>'sachkosten','letzter'=>'letzter','nachster'=>'nachster','start_date'=>'start_date','approval_until_date'=>'approval_until_date','invoice_show_start_date'=>'invoice_show_start_date','stopped_date'=>'stopped_date','status'=>'status','km_charge'=>'km_charge','start_date'=>'start_date','show_in_km_entry'=>'show_in_km_entry','km_hide'=>'km_hide','ignore_kunde'=>'ignore_kunde','eingestellt_status'=>'eingestellt_status','old_status'=>'old_status','social_worker_id'=>'social_worker_id','admin_id'=>'admin_id','co_worker_id'=>'co_worker_id','co_worker_id2'=>'co_worker_id2','co_worker_id3'=>'co_worker_id3','mod_check'=>'mod_check','sonstiges_note'=>'sonstiges_note');
-	private $GridField_array	=	array('GID'=>'id','case_ref_id'=>'case_ref_id', 'cName'=>'case_name', 'cAddress'=>'address', 'cPlz'=>'plz',  'cPostcode'=>'postcode','cSocialWorker'=>'social_worker_name','cAmt'=>'amt','cStartDate'=>'start_end_date','cAsd'=>'asd','Status'=>'status','oldStatus'=>'old_status','km_entry_non'=>'km_entry_non');
-	private $GridTitle_array	=	array('cName'=>'Case name', 'cAddress'=>'Address', 'cPlz'=>'Plz',  'cPostcode'=>'Postcode','cSocialWorker'=>'Betreuer','cAmt'=>'Amt','cStartDate'=>'Beginn','cAsd'=>'ASD','Status'=>'Status','oldStatus'=>'old_status','km_entry_non'=>'km_entry_non');
+	private $GridField_array	=	array('GID'=>'id','case_ref_id'=>'case_ref_id', 'cName'=>'case_name', 'cAddress'=>'address', 'cPlz'=>'plz',  'cPostcode'=>'postcode','cSocialWorker'=>'social_worker_name','cAmt'=>'amt','cStartDate'=>'start_end_date','cAsd'=>'asd','Status'=>'status','oldStatus'=>'old_status','km_entry_non'=>'km_entry_non','km_entry'=>'km_entry');
+	private $GridTitle_array	=	array('cName'=>'Case name', 'cAddress'=>'Address', 'cPlz'=>'Plz',  'cPostcode'=>'Postcode','cSocialWorker'=>'Betreuer','cAmt'=>'Amt','cStartDate'=>'Beginn','cAsd'=>'ASD','Status'=>'Status','oldStatus'=>'old_status','km_entry_non'=>'km_entry_non','km_entry'=>'km_entry');
 	private $Stammdaten_Edit_array		=	array('GID'=>'id','case_name'=>'case_name', 'address'=>'address', 'plz'=>'plz', 'postcode'=>'postcode','km_entry'=>'km_entry','rech_status'=>'rech_status','variable_id'=>'variable_id','status'=>1,'cAsd'=>'asd','jugendamtId'=>'jugendamt_id','km_entry_non'=>'km_entry_non','km_entry'=>'km_entry','stand_der'=>'stand_der','apply_alternate_rates'=>'apply_alternate_rates','sachkosten'=>'sachkosten','letzter'=>'letzter','nachster'=>'nachster','start_date'=>'start_date','approval_until_date'=>'approval_until_date','invoice_show_start_date'=>'invoice_show_start_date','stopped_date'=>'stopped_date','status'=>'status','km_charge'=>'km_charge','start_date'=>'start_date','show_in_km_entry'=>'show_in_km_entry','km_hide'=>'km_hide','ignore_kunde'=>'ignore_kunde','eingestellt_status'=>'eingestellt_status','old_status'=>'old_status','social_worker_id'=>'social_worker_id','admin_id'=>'admin_id','createdAt' => 'created_at', 'updatedAt' => 'updated_at','co_worker_id'=>'co_worker_id','co_worker_id2'=>'co_worker_id2','co_worker_id3'=>'co_worker_id3','sonstiges_note'=>'sonstiges_note','mod_check'=>'mod_check');
 	private $upload_dbField_array		=	array('src_id'=>'src_id','src_table'=>'src_table', 'upload_type'=>'upload_type', 'dir_path'=>'dir_path', 'filename'=>'filename','file_type'=>'file_type','file_size'=>'file_size','slot_no'=>'slot_no','module_name'=>'module_name','status'=>1,'created_by'=>'created_by','created_at'=>'created_at','updated_by'=>'updated_by','file_hash_id'=>'file_hash_id','uname'=>'uname','caption'=>'caption','alt_text'=>'alt_text');
 	private $upload_GridField_array	=	array('GID'=>'id','src_id'=>'src_id','src_table'=>'src_table', 'upload_type'=>'upload_type', 'dir_path'=>'dir_path', 'filename'=>'filename','file_type'=>'file_type','file_size'=>'file_size','slot_no'=>'slot_no','module_name'=>'module_name','status'=>1,'created_by'=>'created_by','created_at'=>'created_at','updated_by'=>'updated_by','file_hash_id'=>'file_hash_id','uname'=>'uname','caption'=>'caption','alt_text'=>'alt_text','case_name'=>'case_name');
@@ -293,9 +294,9 @@ class StammdatenController extends Controller
 
 		//$cases 					= 	Stammdaten::find($input['GID']);
 		$data 	= Stammdaten::query()->leftJoin('mab_monthly_deta', 
-		'stammdaten.id', '=', 'mab_monthly_deta.user_id')->leftJoin('variables','variables.id', '=', 'mab_monthly_deta.mab')->leftJoin('case_monthly_deta','stammdaten.id', '=', 'case_monthly_deta.user_id')->leftJoin('judge_monthly_deta','stammdaten.id', '=', 'judge_monthly_deta.user_id')->leftJoin('jugendamt','jugendamt.id', '=', 'judge_monthly_deta.judge')->leftJoin('ansprechpartner','ansprechpartner.id', '=', 'judge_monthly_deta.judgeAsd')->leftJoin('users as u1','u1.id', '=', 'stammdaten.social_worker_id')->leftJoin('users as u2','u2.id', '=', 'stammdaten.admin_id')->leftJoin('users as u3','u3.id', '=', 'stammdaten.co_worker_id')->leftJoin('users as u4','u4.id', '=', 'stammdaten.co_worker_id2')
+		'stammdaten.id', '=', 'mab_monthly_deta.user_id')->leftJoin('variables','variables.id', '=', 'mab_monthly_deta.mab')->leftJoin('case_monthly_deta','stammdaten.id', '=', 'case_monthly_deta.user_id')->leftJoin('judge_monthly_deta','stammdaten.id', '=', 'judge_monthly_deta.user_id')->leftJoin('jugendamt','jugendamt.id', '=', 'judge_monthly_deta.judge')->leftJoin('ansprechpartner','ansprechpartner.id', '=', 'judge_monthly_deta.judgeAsd')->leftJoin('agent_monthly_deta','stammdaten.id', '=', 'agent_monthly_deta.user_id')->leftJoin('ansprechpartner as cp','cp.id', '=', 'agent_monthly_deta.agentAsd')->leftJoin('users as u1','u1.id', '=', 'stammdaten.social_worker_id')->leftJoin('users as u2','u2.id', '=', 'stammdaten.admin_id')->leftJoin('users as u3','u3.id', '=', 'stammdaten.co_worker_id')->leftJoin('users as u4','u4.id', '=', 'stammdaten.co_worker_id2')
 		->leftJoin('users as u5','u5.id', '=', 'stammdaten.co_worker_id3')
-		->where("stammdaten.id",$input['GID'])->orderBy('mab_monthly_deta.date_from', 'asc')->orderBy('case_monthly_deta.date_from', 'asc')->orderBy('judge_monthly_deta.date_from', 'asc')->selectRaw('stammdaten.*,variables.name,mab_monthly_deta.mab,mab_monthly_deta.id as mab_mon_id,mab_monthly_deta.date_from as date_from_mab,mab_monthly_deta.date_till as date_till_mab,case_monthly_deta.id as case_mon_id,case_monthly_deta.case_studen,case_monthly_deta.month_hours_user,case_monthly_deta.date_from as case_date_from,case_monthly_deta.date_till as case_date_till,judge_monthly_deta.id as judge_mon_id,judge_monthly_deta.judge,judge_monthly_deta.judgeAsd,judge_monthly_deta.date_from as date_till_judge,jugendamt.name as case_judge_label,TRIM(CONCAT(ansprechpartner.first_name,\' \',ansprechpartner.surname)) as case_asd_label,u1.first_name as fname_det,u1.last_name as lname_det,u2.id as auser_id,u2.first_name as faname_det,u2.last_name as laname_det,u3.first_name as fname_co,u3.last_name as lname_co,u4.first_name as fname_co2,u4.last_name as lname_co2,u5.first_name as fname_co3,u5.last_name as lname_co3')->get();
+		->where("stammdaten.id",$input['GID'])->orderBy('mab_monthly_deta.date_from', 'asc')->orderBy('case_monthly_deta.date_from', 'asc')->orderBy('judge_monthly_deta.date_from', 'asc')->orderBy('agent_monthly_deta.date_from', 'asc')->selectRaw('stammdaten.*,variables.name,mab_monthly_deta.mab,mab_monthly_deta.id as mab_mon_id,mab_monthly_deta.date_from as date_from_mab,mab_monthly_deta.date_till as date_till_mab,case_monthly_deta.id as case_mon_id,case_monthly_deta.case_studen,case_monthly_deta.month_hours_user,case_monthly_deta.date_from as case_date_from,case_monthly_deta.date_till as case_date_till,judge_monthly_deta.id as judge_mon_id,judge_monthly_deta.judge,judge_monthly_deta.judgeAsd,judge_monthly_deta.date_from as date_till_judge,jugendamt.name as case_judge_label,TRIM(CONCAT(ansprechpartner.first_name,\' \',ansprechpartner.surname)) as case_asd_label,agent_monthly_deta.id as agent_main_id,agent_monthly_deta.date_from as date_from_agent,agent_monthly_deta.show_invoice,agent_monthly_deta.agentAsd as case_agent,TRIM(CONCAT(cp.first_name,\' \',cp.surname)) as case_agent_label,u1.first_name as fname_det,u1.last_name as lname_det,u2.id as auser_id,u2.first_name as faname_det,u2.last_name as laname_det,u3.first_name as fname_co,u3.last_name as lname_co,u4.first_name as fname_co2,u4.last_name as lname_co2,u5.first_name as fname_co3,u5.last_name as lname_co3')->get();
 		$view_data				=	NULL;
 		if($data)
 		{
@@ -322,6 +323,10 @@ class StammdatenController extends Controller
 				if(!empty($data1['judge'])){
 					$view_data['judge_details'][$data1['date_till_judge']]	=	array('date_till_judge'=>$data1['date_till_judge'],
 					'case_judge'=>$data1['judge'],'case_judge_label'=>$data1['case_judge_label'],'case_asd'=>$data1['judgeAsd'],'case_asd_label'=>$data1['case_asd_label']);
+				}
+				if(!empty($data1['case_agent'])){
+					$view_data['agent_details'][$data1['date_from_agent']]	=	array('date_from_agent'=>$data1['date_from_agent'],
+					'case_agent'=>$data1['case_agent'],'case_agent_label'=>$data1['case_agent_label'],'show_invoice'=>$data1['show_invoice']);
 				}
 				/*if(!empty($data1['user_name'])){
 					$view_data['hour_details'][$data1['hour_mon_id']]	=	array('date_till_user'=>$data1['date_till_user'],
@@ -672,6 +677,25 @@ public function save(Request $request)
 					}
 				}
 			}
+
+			$agent_details = $input['agent_details'];
+			$agent_details = json_decode($agent_details, true);
+			if (is_array($agent_details) || is_object($agent_details))
+			{
+				$agemtDel = AgentMonthlyData::where('user_id', $cases->id);
+				$agemtDel->delete();
+				foreach($agent_details as $mKey=>$mVal){
+					if(!empty($mVal['date_from_agent_p'])){
+						$AgentData_array = array();
+						$AgentData_array['user_id']=$cases->id;
+						$AgentData_array['date_from']=$mVal['date_from_agent_p'];
+						$AgentData_array['agentAsd']=$mVal['agent_asd'];
+						$AgentData_array['show_invoice']=$mVal['show_invoice'];
+						$AgentData_array['admin_id']=$input['user_id'];
+						$agent = AgentMonthlyData::create($AgentData_array);
+					}
+				}
+			}
 			/*$hour_details = $input['hour_details'];
 			$hour_details = json_decode($hour_details, true);
 			if (is_array($hour_details) || is_object($hour_details))
@@ -757,6 +781,24 @@ public function save(Request $request)
 				}
 			}
 			
+			
+			$agent_details = $input['agent_details'];
+			$agent_details = json_decode($agent_details, true);
+			if (is_array($agent_details) || is_object($agent_details))
+			{
+				foreach($agent_details as $mKey=>$mVal){
+					if(!empty($mVal['date_from_agent_p'])){
+						$AgentData_array = array();
+						$AgentData_array['user_id']=$cases->id;
+						$AgentData_array['date_from']=$mVal['date_from_agent_p'];
+						$AgentData_array['agentAsd']=$mVal['agent_asd'];
+						$AgentData_array['show_invoice']=$mVal['show_invoice'];
+						$AgentData_array['admin_id']=$input['user_id'];
+						$agent = AgentMonthlyData::create($AgentData_array);
+					}
+				}
+			}
+
 			/*$hour_details = $input['hour_details'];
 			$hour_details = json_decode($hour_details, true);
 			if (is_array($hour_details) || is_object($hour_details))

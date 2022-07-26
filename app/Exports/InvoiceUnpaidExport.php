@@ -114,7 +114,7 @@ class InvoiceUnpaidExport implements FromArray,ShouldAutoSize,WithHeadings,WithE
 						$month_split = explode("-",$month_value);
 						$month_year =  $month_value;
 						$month = $month_split[0];
-						$year = $month_split[1];
+						$year = isset($month_split[1]) ? $month_split[1] : '00';
 					}
 					$case_id = $data['id'];
 					$stundensatz = $data['stundensatz'];

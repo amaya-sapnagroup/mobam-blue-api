@@ -117,6 +117,7 @@ class EntrieController extends Controller
 			$entries[$data['month_year']][$data['id']]['ckm'] = $data['ckm'];
 			$entries[$data['month_year']][$data['id']]['ckm_non'] = $data['ckm_non'];
 			$entries[$data['month_year']][$data['id']]['cdrive'] = $data['cdrive'];
+			$entries[$data['month_year']][$data['id']]['entry_type_label'] = "";
 			if($data['entry_type'] === 0){
 				$entries[$data['month_year']][$data['id']]['entry_type_label'] = "Nicht abrechenbar";
 
@@ -291,13 +292,14 @@ class EntrieController extends Controller
 		$current_month = Carbon::now()->format('m');
 		$year = Carbon::now()->format('y');
 		$month_year = $current_month.'-'.$year;
+		$integration = (isset($request['mod_check'])) ? $request['mod_check'] : 0;
+		$Que = DB::table('entries')->where('case_id',$case_id)->selectRaw('entries.mod_check,entries.entry_judge,entries.entry_type');
+		$que = $Que->first();
 
-		$Que = DB::table('entries')->where('case_id',$case_id)->selectRaw('entries.mod_check,entries.entry_judge,entries.entry_type')->get();
-
-		if((is_object($Que))){	
-		$integration = $Que[0]->mod_check;
-		$entry_judge= $Que[0]->entry_judge;	
-		$entry_type= $Que[0]->entry_type;	
+		if(isset($que->mod_check) && (is_object($que))){	
+			$integration = $que->mod_check;
+			$entry_judge= $que->entry_judge;	
+			$entry_type= $que->entry_type;	
 		}
 		// foreach($Que as $k1=>$data)
 		// {
@@ -440,26 +442,29 @@ class EntrieController extends Controller
 				if (is_array($ent_details) || is_object($ent_details))
 				{
 					foreach($ent_details as $mKey=>$mVal){
-						$entData = Entrie::where([['case_id','=',$input['case_id']],['date','=',$mVal['entry_date']]]);
-						$entData->delete();
 						//if(empty($entry_id)){
-							if(!empty($mVal['entry_hours']) || !empty($mVal['entry_km'])){
+							if(!empty($mVal['entry_hours']) || !empty($mVal['entry_hours_non']) || !empty($mVal['entry_km']) || !empty($mVal['entry_km_non'])){
+								$entData = Entrie::where([['case_id','=',$input['case_id']],['date','=',$mVal['entry_date']]]);
+						        $entData->delete();
+								
 								$MabData_array = array();
 								$MabData_array['case_id']=$input['case_id'];
 								$MabData_array['date']=$mVal['entry_date'];
 								$MabData_array['hours']=$mVal['entry_hours'];
 								$MabData_array['total_hours']=$mVal['entry_hours'];
+								$MabData_array['hours_non']=$mVal['entry_hours_non'];
 								$MabData_array['km']=$mVal['entry_km'];
-								$MabData_array['km_non']=0;
-								$MabData_array['drive']=0;
+								$MabData_array['km_non']=$mVal['entry_km_non'];
+								$MabData_array['drive']=$mVal['entry_drive'];;
 								$MabData_array['hrs_from']=0;
 								$MabData_array['mins_from']=0;
 								$MabData_array['hrs_to']=0;
 								$MabData_array['mins_to']=0;
 								$MabData_array['month_year']=$input['month_year'];
-								$MabData_array['entry_type']=$input['entry_type'] || 0;
+								$MabData_array['entry_type']=$input['entry_type'];
 								$MabData_array['user_id']=$input['user_id'];
 								$MabData_array['bamberg_date']=$input['bamberg_date'];
+								$MabData_array['stunden_option']=$input['stunden_option'];
 								$variable = Entrie::create($MabData_array);
 							}
 					    //}

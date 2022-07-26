@@ -118,7 +118,7 @@ class ExportsController extends Controller
         {
             $join->on('a.id', '=', 's.social_worker_id')->orOn('a.id', '=', 's.co_worker_id')->orOn('a.id', '=', 's.co_worker_id2');
 			$join->orOn('a.id', '=', 'e.user_id');
-			$join->where('a.mod_check', '=',"{$integration}");
+			//$join->where('a.mod_check', '=',"{$integration}");
         });
 		if(isset($request['fester'])){
 			$Query->where('a.fester','=',$fester);

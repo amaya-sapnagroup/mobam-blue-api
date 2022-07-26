@@ -167,7 +167,7 @@ class ReportsController extends Controller
 		if ($jugId > 0){
 			$Query->where('e.entry_judge','=',$jugId);
 		}
-		$Query->where('stammdaten.status',1);
+		//$Query->where('stammdaten.status',1);
 		$Query->where('stammdaten.old_status',1);
 		$total_data				=	$Query->get(DB::raw('count(stammdaten.id) as count_records'));
 		
@@ -706,8 +706,8 @@ class ReportsController extends Controller
 		if(isset($hours_search) && $hours_search != ''){
 
 			$Query->where(function ($query) use($hours_search){
-				$query->where('entries.total_hours_1', '=', $hours_search);
-				$query->orWhere('entries.hours', '=', $hours_search);
+				$query->where('entries.total_hours_1', '>=', $hours_search);
+				$query->orWhere('entries.hours', '>=', $hours_search);
 			});
 			
 		}
@@ -740,14 +740,16 @@ class ReportsController extends Controller
 		{
 			$month_hours = "";
 			if($data['hours']){
+				$data['hours'] = (float) str_replace(",",".",(($data['hours'] != '')) ? $data['hours'] : 0);
 				$month_hours = (float) $data['hours'];
 			}else{
-				$total_hours_1 = $data['total_hours_1'];
-				$total_hours_1 = (float) str_replace(".15", ".25", $data['total_hours_1']);
-				$total_hours_1 = (float) str_replace(".30", ".50", $data['total_hours_1']);
-				$total_hours_1 = (float) str_replace(".45", ".75", $data['total_hours_1']);
+				$total_hours_1 = (float) str_replace(",",".",(($data['total_hours_1'] != '')) ? $data['total_hours_1'] : 0);
+				$total_hours_1 = (float) str_replace(".15", ".25", $total_hours_1);
+				$total_hours_1 = (float) str_replace(".30", ".50", $total_hours_1);
+				$total_hours_1 = (float) str_replace(".45", ".75", $total_hours_1);
 				$month_hours  = $total_hours_1;
 			}
+			$month_hours = number_format((float) $month_hours, 2,'.','');
 			$data["month_hours"] = number_format((float) $month_hours, 2, ',', '.');
 			$hrs_from = "";
 			$hrs_to = "";
