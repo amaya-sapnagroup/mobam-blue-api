@@ -53,7 +53,10 @@ $router->get('/v1/cron/case_month_judge','CronsController@case_month_judge');
 $router->get('/v1/cron/monthly_km_judge','CronsController@monthly_km_judge');
 $router->get('/v1/cron/monthly_judege_kmselect','CronsController@monthly_judege_kmselect');
 $router->get('/v1/cron/store_alt_rates','CronsController@store_alt_rates');
-
+$router->get('/v1/cron/monthly_case_ignorekunde','CronsController@monthly_case_ignorekunde');
+$router->get('/v1/cron/monthly_case_km','CronsController@monthly_case_km');
+$router->get('/v1/cron/unlock_user','CronsController@unlock_user');
+$router->get('/v1/cron/user_old_holidays','CronsController@user_old_holidays');
 
 
 $router->group(['middleware' => 'cors'], function () use ($router) {

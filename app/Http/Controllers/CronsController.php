@@ -15,6 +15,9 @@ use App\Models\MonthlyKmJudge;
 use App\Models\MonthyJudgeKmselect;
 use App\Models\MonthsAltrates;
 use App\Models\CronMonthyear;
+use App\Models\MonthlyCaseIgnorekunde;
+use App\Models\MonthlyCaseKm;
+use App\Models\UserBackUpHolidays;
 use App\Notifications\CronMonthlyMissingHoursMail;
 
 class CronsController extends Controller
@@ -459,6 +462,126 @@ class CronsController extends Controller
 		}
 			
 
+	}
+
+	/**
+	 *  There is a field "Kunde nicht auf Rechnung anzeigen" in case module. A cron then runs to store the value in this table
+	 */
+	public function monthly_case_ignorekunde()
+	{
+		$previous_month_val = date("Y-m", mktime(0, 0, 0, date('m')-1 , 1, date("Y")));
+		$date_parts = explode("-",$previous_month_val);
+		$month = $date_parts[1];
+		$year = $date_parts[0];
+		$month_label = __('months.format_1.'.Str::padLeft($month, 2,"0"))." ".$year;
+
+		
+		$Query = DB::table('stammdaten as s');
+		$data = $Query->where('mod_check',1)->select('id', 'ignore_kunde')->get();
+		$rec_inserted = 0;
+		if (is_object($data)){
+			foreach($data as $item){
+				$field_array['case_id'] =  $item->id;
+				$field_array['month'] =  $month_label;
+				$field_array['month_id'] =  $month."-".$year;	
+				$field_array['ignore_kunde'] = $item->ignore_kunde;
+				MonthlyCaseIgnorekunde::create($field_array);				
+				$rec_inserted++;	
+			}
+		}
+		echo "<br/>Recs inserted: ".$rec_inserted;
+	}
+
+	/**
+	 * Cached table: charge per km
+	 * Also whether to show km a flag is stored
+	 */
+	public function monthly_case_km()
+	{
+		$previous_month_val = date("Y-m", mktime(0, 0, 0, date('m')-1 , 1, date("Y")));
+		$date_parts = explode("-",$previous_month_val);
+		$month = $date_parts[1];
+		$year = $date_parts[0];
+		$month_label = __('months.format_1.'.Str::padLeft($month, 2,"0"))." ".$year;
+
+		$km[0]= 0.35;
+		$km[1]= 0.25;
+		$km[2]= 0.30;
+
+
+		$Query = DB::table('stammdaten as s');
+		$data = $Query->where('mod_check',1)->select('id','km_entry','show_in_km_entry','km_charge')->get();
+		$rec_inserted = 0;
+
+		if (is_object($data)){
+			foreach($data as $item){
+				$field_array['case_id'] =  $item->id;
+				$field_array['month'] =  $month_label;
+				$field_array['month_id'] =  $month."-".$year;	
+				$field_array['km_entry'] = $item->km_entry;
+				$field_array['show_in_km_entry'] = $item->show_in_km_entry;
+				$field_array['km_charge'] = $km[$item->km_charge];
+				MonthlyCaseKm::create($field_array);				
+				$rec_inserted++;					
+			}
+		}
+		echo "<br/>Recs inserted: ".$rec_inserted;
+	}
+
+	/**
+	 * If the lock is applied on a user, and 24 hrs are passed we remove the lock
+	 */
+	public function unlock_user()
+	{
+		// get all users whose account is locked
+		$Query = DB::table('users as u');
+		$data = $Query->where('locked','Y')->select('id','locked_datetime')->get();
+		if (is_object($data)){
+			foreach($data as $item){
+				$hour = abs(strtotime($item->locked_datetime) - strtotime(date("Y-m-d h:i:s")))/(60*60);
+				if ($hour > 24)
+				{
+					// update the users table
+					DB::table('users as u')->where('id',$item->id)->update(array('locked'=>'N', 'login_attempts' => 0, 'locked_datetime' => NULL));
+					
+				}
+				
+			}
+		}
+	}
+
+	/**
+	 * This cron will store the previous holiday_left in table user_back_up_holidays
+	 * For refugees its not done yet.
+	 */
+	public function user_old_holidays()
+	{
+		$year = date("Y")-1;
+		$mntTime = mktime(0,0,0,12,1, $year);
+		$last_month = date("m-Y", $mntTime);
+		$last_month_date = date("Y-m-t", $mntTime);
+
+		$Query = DB::table('users as a');
+		$data = $Query->where('fester',2)->select('id')->get();
+		if (is_object($data)){
+			foreach($data as $item){
+
+				echo "<br/>item: ".$item->id."==".$last_month_date;
+				// we will need to update the holiday_left in user_back_up_holidays
+
+				
+				// we delete old entries
+				UserBackUpHolidays::where('user_id',$item->id)->where('date',$last_month_date)->delete();
+				echo "<br/>rec deleted...";
+
+				// lets insert new entry
+				
+				exit;
+
+				// get the holidays left
+				// user_back_up_holidays
+			}
+		}
 	}
 	
    
