@@ -19,6 +19,7 @@ use App\Models\MonthlyCaseIgnorekunde;
 use App\Models\MonthlyCaseKm;
 use App\Models\UserBackUpHolidays;
 use App\Notifications\CronMonthlyMissingHoursMail;
+use App\CustomClass\MISFunctions;
 
 class CronsController extends Controller
 {
@@ -560,28 +561,59 @@ class CronsController extends Controller
 		$mntTime = mktime(0,0,0,12,1, $year);
 		$last_month = date("m-Y", $mntTime);
 		$last_month_date = date("Y-m-t", $mntTime);
+		list($lastMnt, $lastYre) = explode("-", $last_month);
 
 		$Query = DB::table('users as a');
 		$data = $Query->where('fester',2)->select('id')->get();
+
+		 
 		if (is_object($data)){
 			foreach($data as $item){
-
-				echo "<br/>item: ".$item->id."==".$last_month_date;
 				// we will need to update the holiday_left in user_back_up_holidays
-
 				
 				// we delete old entries
-				UserBackUpHolidays::where('user_id',$item->id)->where('date',$last_month_date)->delete();
-				echo "<br/>rec deleted...";
+				$userHolidayEntry = UserBackUpHolidays::where('user_id', $item->id)->where('date',$last_month_date);	
+				$userHolidayEntry->delete();
+				// exit;
+
+				// this is for previous year for this user
+				$total_leaves = 0;
+				for($im=1; $im<=12; $im++){
+					$month_data = [];
+					list($month_data['working_days'],$month_data['holidays']) = MISFunctions::working_days_of_month( array('month' => $im, 'year' => $year));
+					list($leaves_requested,$o) = MISFunctions::total_leaves_of_user(array('month' => $im, 'year' => $year, 'user_id' => $item->id ,'monthly_holidays' => $month_data['holidays'] ));					
+					$total_leaves += (float) $leaves_requested;
+				}
+				
+				// yearly holidays
+				$yearly_holidays = MISFunctions::user_yearly_holidays_available(array('user_id' => $item->id , 'month' => date('m'), 'year' => date('Y')));
+
+				// holidays left
+				$holidays_left = 0;
+				if ((isset($yearly_holidays)) && (isset($total_leaves))){
+					$holidays_left = $yearly_holidays - $total_leaves;
+				}
+				
+				// now lets add the overtime if any for entire previous year
+				$overtime_for_entire_year = DB::table('holiday_req as h')->where('user_id',$item->id)->whereRaw(" DATE_FORMAT( from_date, '%Y' ) = ? ",[$year])->selectRaw("SUM(over_days) as over_days")->first();
+				if ((is_object($overtime_for_entire_year)) && ($overtime_for_entire_year->over_days)) {
+					$holidays_left += $overtime_for_entire_year->over_days;					 
+				}
+				
+				 
 
 				// lets insert new entry
+				$field_array['user_id'] = $item->id;
+				$field_array['holiday_left'] = $holidays_left;
+				$field_array['date'] = $last_month_date;
+				UserBackUpHolidays::create($field_array);
+				echo "<Br/>User: ".$item->id." == ".$holidays_left;
 				
-				exit;
 
-				// get the holidays left
-				// user_back_up_holidays
+				
 			}
 		}
+		echo "Cron ran for all fester=2 users";
 	}
 	
    

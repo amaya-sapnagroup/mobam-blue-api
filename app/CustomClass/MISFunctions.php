@@ -552,6 +552,7 @@ class MISFunctions
 	 * user_id
 	 * year
 	 * month for which report is generated
+	 * cron flag -> if this is set as 1 we will not add the previous balance of holidays.
 	 */
 	static function user_yearly_holidays_available($params){
 
@@ -570,10 +571,13 @@ class MISFunctions
 		}
 
 		// Now lets find out any unused holidays from previous year
-		$prev_year_holidays = DB::table('user_back_up_holidays')->where('user_id',$params['user_id'])->whereRaw("DATE_FORMAT(date,'%Y') < ? and date <= ?",[$params['year'] , $curMY])->selectRaw("SUM(holiday_left) as holiday_left")->orderBy('date','DESC')->first();
-		if ( (is_object($prev_year_holidays)) && (isset($prev_year_holidays->holiday_left)) ){
-			$tot_yearly_holidays += (float)  $prev_year_holidays->holiday_left;
+		if ((isset($params['cron'])) && ($params['cron'] == 1)){
+			$prev_year_holidays = DB::table('user_back_up_holidays')->where('user_id',$params['user_id'])->whereRaw("DATE_FORMAT(date,'%Y') < ? and date <= ?",[$params['year'] , $curMY])->selectRaw("SUM(holiday_left) as holiday_left")->orderBy('date','DESC')->first();
+			if ( (is_object($prev_year_holidays)) && (isset($prev_year_holidays->holiday_left)) ){
+				$tot_yearly_holidays += (float)  $prev_year_holidays->holiday_left;
+			}
 		}
+		
 
 		return $tot_yearly_holidays;
 	}
