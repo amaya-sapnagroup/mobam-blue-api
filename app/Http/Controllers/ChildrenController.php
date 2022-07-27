@@ -33,7 +33,7 @@ class ChildrenController extends Controller
 	private $dbField_array		=	array('surname'=>'surname', 'first_name'=>'first_name', 'parents'=>'parents', 'organisation'=>'organisation','description'=>'description','dob'=>'dob','mobile'=>'mobile','child_lives_with'=>'child_lives_with','case_id'=>'case_id');
 	private $GridField_array	=	array('GID'=>'id','surname'=>'surname', 'first_name'=>'first_name', 'parents'=>'parents', 'organisation'=>'organisation','description'=>'description','dob'=>'dob','mobile'=>'mobile','child_lives_with'=>'child_lives_with','case_id'=>'case_id');
 	private $GridTitle_array	=	array('surname'=>'surname', 'first_name'=>'first_name', 'parents'=>'parents', 'organisation'=>'organisation','description'=>'description','dob'=>'dob','mobile'=>'mobile','child_lives_with'=>'child_lives_with','case_id'=>'case_id');
-	private $Children_Edit_array		=	array('GID'=>'id','surname'=>'surname', 'first_name'=>'first_name', 'parents'=>'parents', 'organisation'=>'organisation','description'=>'description','dob'=>'dob','mobile'=>'mobile','child_lives_with'=>'child_lives_with','case_id'=>'case_id');
+	private $Children_Edit_array		=	array('GID'=>'id','surname'=>'surname', 'first_name'=>'first_name','dob'=>'dob','mobile'=>'mobile','child_lives_with'=>'child_lives_with','case_id'=>'case_id');
 
 	public function getDBFields($input)
 	{
@@ -189,7 +189,7 @@ public function view(Request $request)
             return response(['message' => 'Validation errors', 'errors' =>  $validator->errors(), 'status' => false], 422);
         }
 
-		$data 					= 	Child::query()->leftJoin('child_parents as cp','children.id', '=', 'cp.child_id')->leftJoin('persons as p','p.id', '=', 'cp.parent_id')->where('children.id', $input['GID'])->selectRaw('children.*,p.id, p.first_name, p.surname, p.description')->get();
+		$data 					= 	Child::query()->leftJoin('child_parents as cp','children.id', '=', 'cp.child_id')->leftJoin('persons as p','p.id', '=', 'cp.parent_id')->where('children.id', $input['GID'])->selectRaw('children.*,p.id as parent_id, p.first_name as parent_first_name, p.surname as parent_surname, p.description as parent_description')->get();
 
 		
 		$view_data				=	NULL;
@@ -202,11 +202,11 @@ public function view(Request $request)
 					$view_data[$grd_field]	=	$data1[$db_field];
 
 				}
-				if(!empty($data1['p.id'])){
+				if(!empty($data1['parent_id'])){
 					if(!empty($data1['description'])){
-						$view_data['child_parents'][$data1['p.id']]	= $data1['first_name']." ".$data1['surname']." "."(".$data1['description'].")";	
+						$view_data['child_parents'][$data1['parent_id']]	= $data1['parent_first_name']." ".$data1['parent_surname']." "."(".$data1['parent_description'].")";	
 					}else{
-						$view_data['child_parents'][$data1['p.id']]		=	$data1['first_name']." ".$data1['surname'];	
+						$view_data['child_parents'][$data1['parent_id']]		=	$data1['parent_first_name']." ".$data1['parent_surname'];	
 					}
 					
 				}
