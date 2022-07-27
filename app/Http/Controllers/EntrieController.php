@@ -21,9 +21,9 @@ class EntrieController extends Controller
 	private $dbField_array		=	array('total_hours'=>'total_hours', 'name'=>'name', 'drive'=>'drive', 'km'=>'km','km_non'=>'km_non', 'hours_non'=>'hours_non', 'description'=>'description', 'date'=>'date', 'entry_type'=>'entry_type', 'hrs_from'=>'hrs_from', 'mins_from'=>'mins_from', 'hrs_to'=>'hrs_to', 'mins_to'=>'mins_to','case_id'=>'case_id','month_year'=>'month_year','user_id'=>'user_id','hours'=>'hours','total_hours_1'=>'total_hours_1','bamberg_date'=>'bamberg_date','entry_judge'=>'entry_judge','motivation'=>'motivation','prognose'=>'prognose','particular'=>'particular','stunden_option' => 'stunden_option','sonstiges' => 'sonstiges');
 
 	
-	private $GridField_array	=	array('GID'=>'id', 'cTotalhours'=>'total_hours','cDate'=>'date','cDrive'=>'drive','cHoursNon'=>'hours_non','cKm'=>'km','ckmNon'=>'km_non','cEntryType'=>'entry_type_label','cInitial'=>'initial');
+	private $GridField_array	=	array('GID'=>'id', 'cTotalhours'=>'total_hours','cDate'=>'date','cDrive'=>'drive','cHoursNon'=>'hours_non','cKm'=>'km','ckmNon'=>'km_non','cEntryType'=>'entry_type_label','cInitial'=>'initial','entry_date'=>'entry_date');
 	
-	private $GridTitle_array	=	array('cTotalhours'=>'Hrs','cDate'=>'Datum','cDrive'=>'Fahrtzeit','cHoursNon'=>'Nicht abrechb. Hrs','cKm'=>'KM','ckmNon'=>'Nicht abrechb.','cEntryType'=>'Tätigkeit','cInitial'=>'MA');
+	private $GridTitle_array	=	array('cTotalhours'=>'Hrs','cDate'=>'Datum','cDrive'=>'Fahrtzeit','cHoursNon'=>'Nicht abrechb. Hrs','cKm'=>'KM','ckmNon'=>'Nicht abrechb.','cEntryType'=>'Tätigkeit','cInitial'=>'MA','entry_date'=>'entry_date');
 	private $Entrie_Edit_array		=	array('GID'=>'id','total_hours'=>'total_hours', 'name'=>'name', 'drive'=>'drive', 'km'=>'km','km_non'=>'km_non', 'hours_non'=>'hours_non', 'description'=>'description', 'date'=>'date', 'entry_type'=>'entry_type', 'hrs_from'=>'hrs_from', 'mins_from'=>'mins_from', 'hrs_to'=>'hrs_to', 'mins_to'=>'mins_to','case_id'=>'case_id','month_year'=>'month_year','user_id'=>'user_id','hours'=>'hours','total_hours_1'=>'total_hours_1','bamberg_date'=>'bamberg_date','entry_judge'=>'entry_judge','createdAt' => 'created_at', 'updatedAt' => 'updated_at','sonstiges' => 'sonstiges');
 
 	public function getDBFields($input)
@@ -55,6 +55,12 @@ class EntrieController extends Controller
 			$Query->where('total_hours', 'LIKE', "{$request['cTotalhours']}%");
 		}
 		
+		$request['month_year']	=	trim($request['month_year']);
+		if($request['month_year'])
+		{
+			$Query->where('entries.month_year', '=',$request['month_year']);
+		}
+
 		$request['cDate']	=	trim($request['cDate']);
 		if($request['cDate'])
 		{
@@ -93,7 +99,7 @@ class EntrieController extends Controller
 		
 		// Get the results and return them.
 		$Query->selectRaw('entries.*,TRIM(DATE_FORMAT(entries.date, "%d.%m.%Y")) as date,tatig.name as entry_type_label, REPLACE(entries.hours, ",",".") as chours, REPLACE(entries.hours_non, ",",".") as chours_non,REPLACE(entries.total_hours, ",",".") as ctotal_hours,REPLACE(entries.km, ",",".") as ckm,REPLACE(entries.km_non, ",",".") as ckm_non,REPLACE(entries.drive, ",",".") as cdrive,SUBSTRING(a.first_name,1, 1) as stam_fname, SUBSTRING(a.last_name,1, 1) as stam_lname,    
-		SUBSTRING(a1.first_name,1, 1) as entry_fname, SUBSTRING(a1.last_name,1, 1) as entry_lname');
+		SUBSTRING(a1.first_name,1, 1) as entry_fname, SUBSTRING(a1.last_name,1, 1) as entry_lname,entries.date as entry_date');
 		
 		$data_array									=	$Query->get();
 		$grid_data									=	array();
@@ -117,6 +123,7 @@ class EntrieController extends Controller
 			$entries[$data['month_year']][$data['id']]['ckm'] = $data['ckm'];
 			$entries[$data['month_year']][$data['id']]['ckm_non'] = $data['ckm_non'];
 			$entries[$data['month_year']][$data['id']]['cdrive'] = $data['cdrive'];
+			$entries[$data['month_year']][$data['id']]['entry_date'] = $data['entry_date'];
 			$entries[$data['month_year']][$data['id']]['entry_type_label'] = "";
 			if($data['entry_type'] === 0){
 				$entries[$data['month_year']][$data['id']]['entry_type_label'] = "Nicht abrechenbar";
@@ -441,31 +448,50 @@ class EntrieController extends Controller
 				$ent_details = json_decode($ent_details, true);
 				if (is_array($ent_details) || is_object($ent_details))
 				{
+					$data 	= JudgeMonthlyData::query()->leftJoin('jugendamt','jugendamt.id', '=', 'judge_monthly_deta.judge')->leftJoin('ansprechpartner','ansprechpartner.id', '=', 'judge_monthly_deta.judgeAsd')->where("judge_monthly_deta.user_id",$input['case_id'])->where('judge_monthly_deta.date_from', '<=', $endOfMonth)->selectRaw('jugendamt.id as entry_judge')->get();
+					if($data){
+						foreach($data as $k1=>$data1){
+							$entry_judge = $data1['entry_judge'];
+						}
+					}
+					
 					foreach($ent_details as $mKey=>$mVal){
 						//if(empty($entry_id)){
 							if(!empty($mVal['entry_hours']) || !empty($mVal['entry_hours_non']) || !empty($mVal['entry_km']) || !empty($mVal['entry_km_non'])){
-								$entData = Entrie::where([['case_id','=',$input['case_id']],['date','=',$mVal['entry_date']]]);
-						        $entData->delete();
-								
-								$MabData_array = array();
-								$MabData_array['case_id']=$input['case_id'];
-								$MabData_array['date']=$mVal['entry_date'];
-								$MabData_array['hours']=$mVal['entry_hours'];
-								$MabData_array['total_hours']=$mVal['entry_hours'];
-								$MabData_array['hours_non']=$mVal['entry_hours_non'];
-								$MabData_array['km']=$mVal['entry_km'];
-								$MabData_array['km_non']=$mVal['entry_km_non'];
-								$MabData_array['drive']=$mVal['entry_drive'];;
-								$MabData_array['hrs_from']=0;
-								$MabData_array['mins_from']=0;
-								$MabData_array['hrs_to']=0;
-								$MabData_array['mins_to']=0;
-								$MabData_array['month_year']=$input['month_year'];
-								$MabData_array['entry_type']=$input['entry_type'];
-								$MabData_array['user_id']=$input['user_id'];
-								$MabData_array['bamberg_date']=$input['bamberg_date'];
-								$MabData_array['stunden_option']=$input['stunden_option'];
-								$variable = Entrie::create($MabData_array);
+								if(empty($mVal['entry_id'])){
+									$entData = Entrie::where([['case_id','=',$input['case_id']],['date','=',$mVal['entry_date']]]);
+									$entData->delete();
+									$MabData_array = array();
+									$MabData_array['case_id']=$input['case_id'];
+									$MabData_array['date']=$mVal['entry_date'];
+									$MabData_array['hours']=$mVal['entry_hours'];
+									$MabData_array['total_hours']=$mVal['entry_hours'];
+									$MabData_array['hours_non']=$mVal['entry_hours_non'];
+									$MabData_array['km']=$mVal['entry_km'];
+									$MabData_array['km_non']=$mVal['entry_km_non'];
+									$MabData_array['drive']=$mVal['entry_drive'];;
+									$MabData_array['hrs_from']=0;
+									$MabData_array['mins_from']=0;
+									$MabData_array['hrs_to']=0;
+									$MabData_array['mins_to']=0;
+									$MabData_array['month_year']=$input['month_year'];
+									$MabData_array['entry_type']=$input['entry_type'];
+									$MabData_array['user_id']=$input['user_id'];
+									$MabData_array['bamberg_date']=$input['bamberg_date'];
+									$MabData_array['stunden_option']=$input['stunden_option'];
+									$MabData_array['sonstiges']=$input['sonstiges'];
+									$MabData_array['entry_judge']=$entry_judge;
+									$variable = Entrie::create($MabData_array);
+								}else{
+									$upd_entries = Entrie::find($mVal['entry_id']);
+									$upd_entries->hours=$mVal['entry_hours'];
+									$upd_entries->total_hours=$mVal['entry_hours'];
+									$upd_entries->hours_non=$mVal['entry_hours_non'];
+									$upd_entries->km=$mVal['entry_km'];
+									$upd_entries->km_non=$mVal['entry_km_non'];
+									$upd_entries->drive=$mVal['entry_drive'];
+									$upd_entries->save();
+								}
 							}
 					    //}
 					}
