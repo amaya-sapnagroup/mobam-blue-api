@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 use App\Helpers\AdminHelper;
 use App\Models\Child;
-//use App\Models\ChildLebt;
+use App\Models\ChildLebt;
 use App\Models\ChildParents;
 
 // use App\Traits\FileUploadTrait;
@@ -119,7 +119,7 @@ class ChildrenController extends Controller
 					$childDel = ChildParents::where('child_id', $children->id);
 					$childDel->delete();
 					foreach($child_parents as $parent_id){
-						mail("1","1",print_r($parent_id,1));
+						//mail("1","1",print_r($parent_id,1));
 						$ChildParents_array = array();
 						$ChildParents_array['child_id']=$children->id;
 						$ChildParents_array['parent_id']=$parent_id;
@@ -127,22 +127,22 @@ class ChildrenController extends Controller
 					}
 				}
 
-			// $child_lebt = $input['child_lebt'];
-			// $child_lebt = json_decode($child_lebt, true);
-			// if (is_array($child_lebt) || is_object($child_lebt))
-			// {
-			// 	$caseDel = ChildLebt::where('id', $children->id);
-			// 	$caseDel->delete();
-			// 	foreach($child_lebt as $mKey=>$mVal){
-			// 		if(!empty($mVal['date_from_p'])){
-			// 			$ChildLebt_array = array();
-			// 			$ChildLebt_array['id']=$children->id;
-			// 			$ChildLebt_array['child_id']=$mVal['child_id'];
-			// 			$ChildLebt_array['parent_id ']=$mVal['parent_id '];
-			// 			$chLebt = ChildLebt::create($ChildLebt_array);
-			// 		}
-			// 	}
-			// }
+				$child_lebt = $input['childlebt_details'];
+				$child_lebt = json_decode($child_lebt, true);
+				if (is_array($child_lebt) || is_object($child_lebt))
+				{
+					$caseDel = ChildLebt::where('child_id', $children->id);
+					$caseDel->delete();
+					foreach($child_lebt as $mKey=>$mVal){
+						if($mVal['childlebt_check'] == 1){
+							$ChildLebt_array = array();
+							$ChildLebt_array['child_id']=$children->id;
+							$ChildLebt_array['parent_id']=$mVal['person_id'];
+							$ChildLebt_array['comment']=$mVal['childlebt_comment'];
+							$chLebt = ChildLebt::create($ChildLebt_array);
+						}
+					}
+				}
 
 				$msg	=	'UPDATED';
 			}
@@ -159,6 +159,23 @@ class ChildrenController extends Controller
 						$ChildParents_array['child_id']=$children->id;
 						$ChildParents_array['parent_id ']=$parent_id;
 						$chPer = ChildParents::create($ChildParents_array);
+					}
+				}
+
+				$child_lebt = $input['childlebt_details'];
+				$child_lebt = json_decode($child_lebt, true);
+				if (is_array($child_lebt) || is_object($child_lebt))
+				{
+					$childDel = ChildLebt::where('child_id', $children->id);
+					$childDel->delete();
+					foreach($child_lebt as $mKey=>$mVal){
+						if($mVal['childlebt_check'] == 1){
+							$ChildLebt_array = array();
+							$ChildLebt_array['child_id']=$children->id;
+							$ChildLebt_array['parent_id ']=$mVal['person_id'];
+							$ChildLebt_array['comment ']=$mVal['childlebt_comment'];
+							$chLebt = ChildLebt::create($ChildLebt_array);
+						}
 					}
 				}
 
@@ -190,7 +207,7 @@ public function view(Request $request)
             return response(['message' => 'Validation errors', 'errors' =>  $validator->errors(), 'status' => false], 422);
         }
 
-		$data 					= 	Child::query()->leftJoin('child_parents as cp','children.id', '=', 'cp.child_id')->leftJoin('persons as p','p.id', '=', 'cp.parent_id')->where('children.id', $input['GID'])->selectRaw('children.*,p.id as parent_id, p.first_name as parent_first_name, p.surname as parent_surname, p.description as parent_description')->get();
+		$data 					= 	Child::query()->leftJoin('child_parents as cp','children.id', '=', 'cp.child_id')->leftJoin('persons as p','p.id', '=', 'cp.parent_id')->leftJoin('child_lebt as cl','children.id', '=', 'cl.child_id')->leftJoin('persons as pl','pl.id', '=', 'cl.parent_id')->where('children.id', $input['GID'])->selectRaw('children.*,p.id as parent_id, p.first_name as parent_first_name, p.surname as parent_surname, p.description as parent_description, pl.id as parent_childlebt, pl.first_name as parent_first_name_childlebt, pl.surname as parent_surname_childlebt, pl.description as parent_description_childlebt, cl.comment as comment_childlebt')->get();
 
 		
 		$view_data				=	NULL;
@@ -210,6 +227,17 @@ public function view(Request $request)
 						$view_data['child_parents'][$data1['parent_id']]		=	$data1['parent_first_name']." ".$data1['parent_surname'];	
 					}
 					
+				}
+				if(!empty($data1['parent_childlebt'])){
+					if(!empty($data1['parent_description_childlebt'])){
+						$parent_lebt_name	= $data1['parent_first_name_childlebt']." ".$data1['parent_surname_childlebt']." "."(".$data1['parent_description_childlebt'].")";	
+					}else{
+						$parent_lebt_name	= $data1['parent_first_name_childlebt']." ".$data1['parent_surname_childlebt'];	
+					}
+					$view_data['childlebt_details'][$data1['parent_childlebt']]	=	array('person_id'=>$data1['parent_childlebt'],
+					'person_name'=>$parent_lebt_name,
+					'childlebt_check'=>1,
+					'childlebt_comment'=>$data1['comment_childlebt']);
 				}
 			}
 			$view_data['createdBy'] = AdminHelper::owner_info($data1->created_by_user);
