@@ -227,7 +227,7 @@ class InvoiceFreelancerFunctions
 
 				$return_data['case_data'][$i]->show_in_km_entry =  self::show_in_km_entry(array( 'month_id' => $month_id,   "integration" => $integration,"month" => $month, "year" => $year  ));
 
-				$return_data['case_data'][$i]->case_km_charge = self::get_case_km_charge(array( 'case_km_charge' => $case_data[$i]->case_km_charge, 'integration' =>$integration,"month" => $month, "year" => $year, 'freelancer' => 1,  'jugendamt_id' =>  $case_data[$i]->judge_id, 'jugendamt_km_judge' => $case_data[$i]->jugendamt_km_judge ));
+				$return_data['case_data'][$i]->case_km_charge = self::get_case_km_charge(array( 'km_charge' => $case_data[$i]->case_km_charge, 'case_km_charge' => $case_data[$i]->case_km_charge, 'integration' =>$integration,"month" => $month, "year" => $year, 'freelancer' => 1,  'jugendamt_id' =>  $case_data[$i]->judge_id, 'jugendamt_km_judge' => $case_data[$i]->jugendamt_km_judge , 'case_id' => $case_data[$i]->case_id, 'month_id' => $month_id));
 
 				$return_data['case_data'][$i]->handgeld = self::get_handgeld_value(array('case_id' => $case_data[$i]->case_id, 'month_id' => $month_id));
 
