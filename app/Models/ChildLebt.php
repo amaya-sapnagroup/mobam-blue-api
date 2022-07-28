@@ -12,13 +12,15 @@ use Laravel\Passport\HasApiTokens;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Notifications\Notifiable;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Helpers\AdminHelper;
 
 class ChildLebt extends Model implements AuthenticatableContract, AuthorizableContract
 {
     use HasApiTokens, Authenticatable, Authorizable, HasFactory, Notifiable;
 	protected $table = 'child_lebt';
 	protected $fillable = [
-        'child_id','parent_id','comment'
+        'child_id','parent_id','comment','created_by','updated_by'
     ];
     public $timestamps = true;
 

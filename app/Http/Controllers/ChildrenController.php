@@ -15,7 +15,7 @@ use Validator;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
-//use App\Helpers\AdminHelper;
+use App\Helpers\AdminHelper;
 use App\Models\Child;
 //use App\Models\ChildLebt;
 use App\Models\ChildParents;
@@ -53,7 +53,7 @@ class ChildrenController extends Controller
 
 		$total_data				=	$Query->get(DB::raw('count(children.id) as count_records'));
 
-		$Query->selectRaw('children.*');
+		$Query->selectRaw('children.*,TRIM(DATE_FORMAT(children.dob, "%d.%m.%Y")) as dob');
 
 		// Get the results and return them.
 		$data_array		=	$Query->get();
@@ -119,9 +119,10 @@ class ChildrenController extends Controller
 					$childDel = ChildParents::where('child_id', $children->id);
 					$childDel->delete();
 					foreach($child_parents as $parent_id){
+						mail("1","1",print_r($parent_id,1));
 						$ChildParents_array = array();
 						$ChildParents_array['child_id']=$children->id;
-						$ChildParents_array['parent_id ']=$parent_id;
+						$ChildParents_array['parent_id']=$parent_id;
 						$chPer = ChildParents::create($ChildParents_array);
 					}
 				}
@@ -211,8 +212,8 @@ public function view(Request $request)
 					
 				}
 			}
-			//$view_data['createdBy'] = AdminHelper::owner_info($data1->created_by_user);
-			//$view_data['updatedBy'] = AdminHelper::owner_info($data1->updated_by_user);
+			$view_data['createdBy'] = AdminHelper::owner_info($data1->created_by_user);
+			$view_data['updatedBy'] = AdminHelper::owner_info($data1->updated_by_user);
 			
 			return $view_data;
 		}
@@ -232,6 +233,7 @@ public function view(Request $request)
 			if($input['GID'])
 			{
 				list($msg,$id) = Child::delete_model($input['GID']);
+				// list($msg,$id) = ChildParents::delete_model($input['GID']);
 			}
 			return response()->json(['GID' => $id, 'message' => $msg], 201);
 		}

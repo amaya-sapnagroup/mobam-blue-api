@@ -18,7 +18,7 @@ class Person extends Model implements AuthenticatableContract, AuthorizableContr
     use HasApiTokens, Authenticatable, Authorizable, HasFactory, Notifiable;
 	protected $table = 'persons';
 	protected $fillable = [
-        'surname','first_name','parents','organisation','description','dob','address','postcode','town','telprivat','teloffice','mobile','fax','email','comments','mother','case_id'
+        'surname','first_name','parents','organisation','description','dob','address','postcode','town','telprivat','teloffice','mobile','fax','email','comments','mother','case_id','created_by','updated_by'
     ];
     public $timestamps = true;
 
@@ -59,8 +59,8 @@ class Person extends Model implements AuthenticatableContract, AuthorizableContr
         $data 					= 	self::find($id);
         if ($data){
             //$data->status		=	2;
-            //$data->deleted_by	=	auth()->id();
-            //$data->save();
+            $data->deleted_by	=	auth()->id();
+            $data->save();
             $data->delete();
             return array('DELETED',$data->id);
         }else{

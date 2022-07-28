@@ -12,13 +12,15 @@ use Laravel\Passport\HasApiTokens;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Notifications\Notifiable;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Helpers\AdminHelper;
 
 class Child extends Model implements AuthenticatableContract, AuthorizableContract
 {
     use HasApiTokens, Authenticatable, Authorizable, HasFactory, Notifiable;
 	protected $table = 'children';
 	protected $fillable = [
-        'surname','first_name','dob','mobile','child_lives_with','case_id'
+        'surname','first_name','dob','mobile','child_lives_with','case_id','created_by','updated_by'
     ];
     public $timestamps = true;
 
@@ -58,9 +60,9 @@ class Child extends Model implements AuthenticatableContract, AuthorizableContra
     public static function delete_model($id){
         $data 					= 	self::find($id);
         if ($data){
-            //$data->status		=	2;
-            //$data->deleted_by	=	auth()->id();
-            //$data->save();
+            // $data->status		=	2;
+            $data->deleted_by	=	auth()->id();
+            $data->save();
             $data->delete();
             return array('DELETED',$data->id);
         }else{
