@@ -572,6 +572,8 @@ class MISFunctions
 
 		// Now lets find out any unused holidays from previous year
 		if ((isset($params['cron'])) && ($params['cron'] == 1)){
+			// we will not add the backup holidays
+		}else{
 			$prev_year_holidays = DB::table('user_back_up_holidays')->where('user_id',$params['user_id'])->whereRaw("DATE_FORMAT(date,'%Y') < ? and date <= ?",[$params['year'] , $curMY])->selectRaw("SUM(holiday_left) as holiday_left")->orderBy('date','DESC')->first();
 			if ( (is_object($prev_year_holidays)) && (isset($prev_year_holidays->holiday_left)) ){
 				$tot_yearly_holidays += (float)  $prev_year_holidays->holiday_left;

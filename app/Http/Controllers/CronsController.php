@@ -588,7 +588,7 @@ class CronsController extends Controller
 				}
 				
 				// yearly holidays
-				$yearly_holidays = MISFunctions::user_yearly_holidays_available(array('user_id' => $item->id , 'month' => date('m'), 'year' => date('Y')));
+				$yearly_holidays = MISFunctions::user_yearly_holidays_available(array('user_id' => $item->id , 'month' => date('m'), 'year' => date('Y') ,'cron' => 1 ));
 
 				// holidays left
 				$holidays_left = 0;
