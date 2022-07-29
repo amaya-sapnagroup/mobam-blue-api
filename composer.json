@@ -23,7 +23,8 @@
     },
     "autoload": { 
         "files": [
-            "app/Helpers/StringHelper.php"
+            "app/Helpers/StringHelper.php",
+            "config/constants.php"
         ],
         "psr-4": {
             "App\\": "app/",

@@ -58,6 +58,9 @@ $router->get('/v1/cron/monthly_case_km','CronsController@monthly_case_km');
 $router->get('/v1/cron/unlock_user','CronsController@unlock_user');
 $router->get('/v1/cron/user_old_holidays','CronsController@user_old_holidays');
 $router->get('/v1/cron/hours_not_set','CronsController@hours_not_set');
+$router->get('/v1/cron/entries_more_hrs','CronsController@entries_more_hrs');
+$router->get('/v1/cron/monthly_hrs_exceeds_max','CronsController@monthly_hrs_exceeds_max');
+$router->get('/v1/cron/reminder_prof_asses','CronsController@reminder_prof_asses');
 
 
 $router->group(['middleware' => 'cors'], function () use ($router) {

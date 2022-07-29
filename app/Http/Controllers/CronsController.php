@@ -20,6 +20,7 @@ use App\Models\MonthlyCaseKm;
 use App\Models\UserBackUpHolidays;
 use App\Notifications\CronMonthlyMissingHoursMail;
 use App\Notifications\CronHoursNotSetMail;
+use App\Notifications\CronReminderProfAssesMail;
 use App\CustomClass\MISFunctions;
 
 class CronsController extends Controller
@@ -631,7 +632,7 @@ class CronsController extends Controller
 		if($mail_body != '')
 		{
 			// lets send the email
-			$user = User::where('id', 1)->select("first_name", "last_name", "email")->first();
+			$user = User::where('id', DEVELOPER_ID)->select("first_name", "last_name", "email")->first();
 			if ((is_object($user)) && ($user->first_name != '')){
 				$greeting_line = "Hello ".$user->first_name.",";				
 				
@@ -643,6 +644,110 @@ class CronsController extends Controller
 		}
 
 		echo "<br/>Cron ran and mail is sent.";
+	}
+	
+
+	public function entries_more_hrs()
+	{
+		$prev_month = date('Y-m', strtotime('-1 month'));
+		$data = DB::table('entries as e')->join('stammdaten as s','e.case_id','=','s.id')->leftJoin('users as u','s.social_worker_id','=','u.id')->leftJoin('tatig as t','e.entry_type','=','t.id')->whereRaw("e.stunden_option!='2' AND date_format( e.date, '%Y-%m' ) LIKE ? AND ((replace( e.hours, ',', '.' ) > 4) OR (replace( e.total_hours, ',', '.' ) > 4))  ",[$prev_month])->select('e.id','e.hours','e.total_hours','e.entry_judge',DB::raw("date_format(e.date, '%d.%m.%Y') AS entry_date"),"s.case_name",DB::raw("CONCAT(u.first_name, ' ', u.last_name) as username"),"e.entry_type","t.name as tatig_name","e.stunden_option","e.sonstiges")->get();
+		
+		$mail_body = "";
+		if (is_object($data)){
+			foreach($data as $item){
+				echo "<br/>*** Id:  ".$item->id."==".$item->entry_judge;
+				$temp_hours 	= '';
+				if ($item->entry_judge == 1){
+					if ($item->total_hours == ""){
+						$temp_hours 	= str_replace(",", ".", $item->hours);
+					}else{
+						$temp_hours 	= str_replace(",", ".", $item->total_hours);
+					}
+				}else{
+					$temp_hours 	= str_replace(",", ".", $item->total_hours);
+				}
+
+				$temp_hours = str_replace(".15", ".25", $temp_hours);
+				$temp_hours = str_replace(".3", ".50", $temp_hours);
+				$temp_hours = str_replace(".30", ".50", $temp_hours);
+				$temp_hours = str_replace(".45", ".75", $temp_hours);
+
+				$tatig = "";
+				if ($item->entry_type > 0)
+				{
+					$tatig = $item->tatig_name;
+				}else{
+					if ($item->entry_type == 0){
+						$tatig = ($item->stunden_option != 2)? "Nicht abrechenbar" : "Fachliche Einschätzung";
+					}else if ($item->entry_type == -1){
+						$tatig = ($item->sonstiges)? $item->sonstiges : "Sonstiges";
+					}
+				}
+
+				if ( (float) $temp_hours > 4){
+					// we need to 
+					$mail_body .= $item->case_name.", ".$item->username.", ".$item->entry_date.", ".$tatig.", ".$temp_hours."\r\n";
+				}
+			}
+
+			if ($mail_body != ''){			
+				// lets send the email to lars
+				$user = User::where('id', LARS_USER_ID)->select("first_name", "last_name", "email")->first();
+				if ((is_object($user)) && ($user->first_name != '')){
+					$greeting_line = "Hello ".$user->first_name.",";				
+					$user->notify(
+						new CronHoursNotSetMail($greeting_line,$mail_body)
+					);
+				}
+			}
+		}else{
+			echo "No records found";
+		}
+
+		
+		echo "<br/>Cron ran";
+	}
+
+
+	public function monthly_hrs_exceeds_max()
+	{
+		$prev_month = date('Y-m', strtotime('-1 month'));
+		$data = DB::table('entries as e')->where('month_year',$prev_month)->select('e.case_id')->get();
+		if (is_object($data)){
+			foreach($data as $item){
+				
+			}
+		}
+	}
+
+	public function reminder_prof_asses()
+	{
+		$prev_month = date('Y-m', strtotime('-1 month'));
+		$data = DB::table('entries as e')->join('stammdaten as s','e.case_id','=','s.id')->leftJoin('users as u','s.social_worker_id','=','u.id')->whereRaw("e.stunden_option ='2' AND date_format( e.date, '%Y-%m' ) LIKE ?  AND ( (motivation = '' OR motivation IS NULL ) OR (prognose = '' OR prognose IS NULL ) )  ",[$prev_month])->groupBy('e.case_id')->select('e.case_id',DB::raw("'1' as existing"),"s.case_name",DB::raw("CONCAT(u.first_name, ' ', u.last_name) as username"))->get();
+
+		$mail_body = "";
+
+		if (is_object($data)){
+			
+			foreach($data as $item){
+				if ($item->existing == 1){
+					$mail_body .= $item->case_name.", ".$item->username."\r\n";
+				}				
+			}
+
+			if ($mail_body != ''){
+				// lets send the email to lars
+				$user = User::where('id', LARS_USER_ID)->select("first_name", "last_name", "email")->first();
+				if ((is_object($user)) && ($user->first_name != '')){
+					$greeting_line = "Hello ".$user->first_name.",";				
+					$user->notify(
+						new CronReminderProfAssesMail($greeting_line,$mail_body)
+					);
+				}
+			}
+		}else{
+			echo "no entries found";
+		}
 	}
 	
    
