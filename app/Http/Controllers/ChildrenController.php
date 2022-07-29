@@ -49,7 +49,7 @@ class ChildrenController extends Controller
 	
 	public function list(Request $request){
         $case_id				=	(is_numeric($request['case_id']))? $request['case_id'] : 0;
-		$Query		=	Child::query()->where('children.case_id',$case_id);
+		$Query		=	Child::query()->where('children.case_id',$case_id)->where('children.status',1);
 
 		$total_data				=	$Query->get(DB::raw('count(children.id) as count_records'));
 

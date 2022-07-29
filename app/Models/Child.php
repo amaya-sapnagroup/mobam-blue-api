@@ -60,10 +60,10 @@ class Child extends Model implements AuthenticatableContract, AuthorizableContra
     public static function delete_model($id){
         $data 					= 	self::find($id);
         if ($data){
-            // $data->status		=	2;
+            $data->status		=	2;
             $data->deleted_by	=	auth()->id();
             $data->save();
-            $data->delete();
+            //$data->delete();
             return array('DELETED',$data->id);
         }else{
             return array('Could not find.');

@@ -47,7 +47,7 @@ class PersonController extends Controller
 	
 	public function list(Request $request){
         $case_id				=	(is_numeric($request['case_id']))? $request['case_id'] : 0;
-		$Query		=	Person::query()->where('persons.case_id',$case_id);
+		$Query		=	Person::query()->where('persons.case_id',$case_id)->where('persons.status',1);
 
 		$total_data				=	$Query->get(DB::raw('count(persons.id) as count_records'));
 
