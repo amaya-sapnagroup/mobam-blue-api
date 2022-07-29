@@ -19,6 +19,9 @@ use App\Models\MonthlyCaseIgnorekunde;
 use App\Models\MonthlyCaseKm;
 use App\Models\UserBackUpHolidays;
 use App\Notifications\CronMonthlyMissingHoursMail;
+use App\Notifications\CronHoursNotSetMail;
+use App\Notifications\CronReminderProfAssesMail;
+use App\CustomClass\MISFunctions;
 
 class CronsController extends Controller
 {
@@ -560,27 +563,190 @@ class CronsController extends Controller
 		$mntTime = mktime(0,0,0,12,1, $year);
 		$last_month = date("m-Y", $mntTime);
 		$last_month_date = date("Y-m-t", $mntTime);
+		list($lastMnt, $lastYre) = explode("-", $last_month);
 
 		$Query = DB::table('users as a');
 		$data = $Query->where('fester',2)->select('id')->get();
+
+		 
 		if (is_object($data)){
 			foreach($data as $item){
-
-				echo "<br/>item: ".$item->id."==".$last_month_date;
 				// we will need to update the holiday_left in user_back_up_holidays
-
 				
 				// we delete old entries
-				UserBackUpHolidays::where('user_id',$item->id)->where('date',$last_month_date)->delete();
-				echo "<br/>rec deleted...";
+				$userHolidayEntry = UserBackUpHolidays::where('user_id', $item->id)->where('date',$last_month_date);	
+				$userHolidayEntry->delete();
+				// exit;
+
+				// this is for previous year for this user
+				$total_leaves = 0;
+				for($im=1; $im<=12; $im++){
+					$month_data = [];
+					list($month_data['working_days'],$month_data['holidays']) = MISFunctions::working_days_of_month( array('month' => $im, 'year' => $year));
+					list($leaves_requested,$o) = MISFunctions::total_leaves_of_user(array('month' => $im, 'year' => $year, 'user_id' => $item->id ,'monthly_holidays' => $month_data['holidays'] ));					
+					$total_leaves += (float) $leaves_requested;
+				}
+				
+				// yearly holidays
+				$yearly_holidays = MISFunctions::user_yearly_holidays_available(array('user_id' => $item->id , 'month' => date('m'), 'year' => date('Y') ,'cron' => 1 ));
+
+				// holidays left
+				$holidays_left = 0;
+				if ((isset($yearly_holidays)) && (isset($total_leaves))){
+					$holidays_left = $yearly_holidays - $total_leaves;
+				}
+				
+				// now lets add the overtime if any for entire previous year
+				$overtime_for_entire_year = DB::table('holiday_req as h')->where('user_id',$item->id)->whereRaw(" DATE_FORMAT( from_date, '%Y' ) = ? ",[$year])->selectRaw("SUM(over_days) as over_days")->first();
+				if ((is_object($overtime_for_entire_year)) && ($overtime_for_entire_year->over_days)) {
+					$holidays_left += $overtime_for_entire_year->over_days;					 
+				}
+				
+				 
 
 				// lets insert new entry
+				$field_array['user_id'] = $item->id;
+				$field_array['holiday_left'] = $holidays_left;
+				$field_array['date'] = $last_month_date;
+				UserBackUpHolidays::create($field_array);
+				echo "<Br/>User: ".$item->id." == ".$holidays_left;
 				
-				exit;
 
-				// get the holidays left
-				// user_back_up_holidays
+				
 			}
+		}
+		echo "Cron ran for all fester=2 users";
+	}
+
+	public function hours_not_set()
+	{
+		$data = Entrie::where('hours','')->where('total_hours_1','')->where('total_hours','!=','')->where('id','>',209815)->select('id','case_id')->get();
+		$mail_body = '';
+		if (is_object($data)){
+			foreach($data as $item){
+				echo "caseid : ".$item->case_id;
+				$mail_body .= "\r\nCase-id: ".$item->case_id."  Entry-id: ".$item->id;
+			}
+		}
+
+		if($mail_body != '')
+		{
+			// lets send the email
+			$user = User::where('id', DEVELOPER_ID)->select("first_name", "last_name", "email")->first();
+			if ((is_object($user)) && ($user->first_name != '')){
+				$greeting_line = "Hello ".$user->first_name.",";				
+				
+				// lets send email.					
+				$user->notify(
+					new CronHoursNotSetMail($greeting_line,$mail_body)
+				);
+			}
+		}
+
+		echo "<br/>Cron ran and mail is sent.";
+	}
+	
+
+	public function entries_more_hrs()
+	{
+		$prev_month = date('Y-m', strtotime('-1 month'));
+		$data = DB::table('entries as e')->join('stammdaten as s','e.case_id','=','s.id')->leftJoin('users as u','s.social_worker_id','=','u.id')->leftJoin('tatig as t','e.entry_type','=','t.id')->whereRaw("e.stunden_option!='2' AND date_format( e.date, '%Y-%m' ) LIKE ? AND ((replace( e.hours, ',', '.' ) > 4) OR (replace( e.total_hours, ',', '.' ) > 4))  ",[$prev_month])->select('e.id','e.hours','e.total_hours','e.entry_judge',DB::raw("date_format(e.date, '%d.%m.%Y') AS entry_date"),"s.case_name",DB::raw("CONCAT(u.first_name, ' ', u.last_name) as username"),"e.entry_type","t.name as tatig_name","e.stunden_option","e.sonstiges")->get();
+		
+		$mail_body = "";
+		if (is_object($data)){
+			foreach($data as $item){
+				echo "<br/>*** Id:  ".$item->id."==".$item->entry_judge;
+				$temp_hours 	= '';
+				if ($item->entry_judge == 1){
+					if ($item->total_hours == ""){
+						$temp_hours 	= str_replace(",", ".", $item->hours);
+					}else{
+						$temp_hours 	= str_replace(",", ".", $item->total_hours);
+					}
+				}else{
+					$temp_hours 	= str_replace(",", ".", $item->total_hours);
+				}
+
+				$temp_hours = str_replace(".15", ".25", $temp_hours);
+				$temp_hours = str_replace(".3", ".50", $temp_hours);
+				$temp_hours = str_replace(".30", ".50", $temp_hours);
+				$temp_hours = str_replace(".45", ".75", $temp_hours);
+
+				$tatig = "";
+				if ($item->entry_type > 0)
+				{
+					$tatig = $item->tatig_name;
+				}else{
+					if ($item->entry_type == 0){
+						$tatig = ($item->stunden_option != 2)? "Nicht abrechenbar" : "Fachliche Einschätzung";
+					}else if ($item->entry_type == -1){
+						$tatig = ($item->sonstiges)? $item->sonstiges : "Sonstiges";
+					}
+				}
+
+				if ( (float) $temp_hours > 4){
+					// we need to 
+					$mail_body .= $item->case_name.", ".$item->username.", ".$item->entry_date.", ".$tatig.", ".$temp_hours."\r\n";
+				}
+			}
+
+			if ($mail_body != ''){			
+				// lets send the email to lars
+				$user = User::where('id', LARS_USER_ID)->select("first_name", "last_name", "email")->first();
+				if ((is_object($user)) && ($user->first_name != '')){
+					$greeting_line = "Hello ".$user->first_name.",";				
+					$user->notify(
+						new CronHoursNotSetMail($greeting_line,$mail_body)
+					);
+				}
+			}
+		}else{
+			echo "No records found";
+		}
+
+		
+		echo "<br/>Cron ran";
+	}
+
+
+	public function monthly_hrs_exceeds_max()
+	{
+		$prev_month = date('Y-m', strtotime('-1 month'));
+		$data = DB::table('entries as e')->where('month_year',$prev_month)->select('e.case_id')->get();
+		if (is_object($data)){
+			foreach($data as $item){
+				
+			}
+		}
+	}
+
+	public function reminder_prof_asses()
+	{
+		$prev_month = date('Y-m', strtotime('-1 month'));
+		$data = DB::table('entries as e')->join('stammdaten as s','e.case_id','=','s.id')->leftJoin('users as u','s.social_worker_id','=','u.id')->whereRaw("e.stunden_option ='2' AND date_format( e.date, '%Y-%m' ) LIKE ?  AND ( (motivation = '' OR motivation IS NULL ) OR (prognose = '' OR prognose IS NULL ) )  ",[$prev_month])->groupBy('e.case_id')->select('e.case_id',DB::raw("'1' as existing"),"s.case_name",DB::raw("CONCAT(u.first_name, ' ', u.last_name) as username"))->get();
+
+		$mail_body = "";
+
+		if (is_object($data)){
+			
+			foreach($data as $item){
+				if ($item->existing == 1){
+					$mail_body .= $item->case_name.", ".$item->username."\r\n";
+				}				
+			}
+
+			if ($mail_body != ''){
+				// lets send the email to lars
+				$user = User::where('id', LARS_USER_ID)->select("first_name", "last_name", "email")->first();
+				if ((is_object($user)) && ($user->first_name != '')){
+					$greeting_line = "Hello ".$user->first_name.",";				
+					$user->notify(
+						new CronReminderProfAssesMail($greeting_line,$mail_body)
+					);
+				}
+			}
+		}else{
+			echo "no entries found";
 		}
 	}
 	
