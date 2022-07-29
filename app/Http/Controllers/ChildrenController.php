@@ -31,8 +31,8 @@ class ChildrenController extends Controller
 {
 	
 	private $dbField_array		=	array('surname'=>'surname', 'first_name'=>'first_name', 'parents'=>'parents', 'organisation'=>'organisation','description'=>'description','dob'=>'dob','mobile'=>'mobile','child_lives_with'=>'child_lives_with','case_id'=>'case_id');
-	private $GridField_array	=	array('GID'=>'id','surname'=>'surname', 'first_name'=>'first_name', 'parents'=>'parents', 'organisation'=>'organisation','description'=>'description','dob'=>'dob','mobile'=>'mobile','child_lives_with'=>'child_lives_with','case_id'=>'case_id');
-	private $GridTitle_array	=	array('surname'=>'surname', 'first_name'=>'first_name', 'parents'=>'parents', 'organisation'=>'organisation','description'=>'description','dob'=>'dob','mobile'=>'mobile','child_lives_with'=>'child_lives_with','case_id'=>'case_id');
+	private $GridField_array	=	array('GID'=>'id','surname'=>'surname', 'first_name'=>'first_name', 'parents'=>'parents', 'organisation'=>'organisation','description'=>'description','dob'=>'dob','mobile'=>'mobile','child_lives_with'=>'child_lives_with','case_id'=>'case_id','child_lebt'=>'child_lebt');
+	private $GridTitle_array	=	array('surname'=>'surname', 'first_name'=>'first_name', 'parents'=>'parents', 'organisation'=>'organisation','description'=>'description','dob'=>'dob','mobile'=>'mobile','child_lives_with'=>'child_lives_with','case_id'=>'case_id','child_lebt'=>'child_lebt');
 	private $Children_Edit_array		=	array('GID'=>'id','surname'=>'surname', 'first_name'=>'first_name','dob'=>'dob','mobile'=>'mobile','child_lives_with'=>'child_lives_with','case_id'=>'case_id');
 
 	public function getDBFields($input)
@@ -49,11 +49,12 @@ class ChildrenController extends Controller
 	
 	public function list(Request $request){
         $case_id				=	(is_numeric($request['case_id']))? $request['case_id'] : 0;
-		$Query		=	Child::query()->where('children.case_id',$case_id)->where('children.status',1);
+
+		$Query		=	Child::query()->leftJoin('child_lebt as cl','children.id', '=', 'cl.child_id')->leftJoin('persons as pl','pl.id', '=', 'cl.parent_id')->where('children.case_id',$case_id)->where('children.status',1);
 
 		$total_data				=	$Query->get(DB::raw('count(children.id) as count_records'));
-
-		$Query->selectRaw('children.*,TRIM(DATE_FORMAT(children.dob, "%d.%m.%Y")) as dob');
+		$Query->groupBy('children.id');
+		$Query->selectRaw('children.*,TRIM(DATE_FORMAT(children.dob, "%d.%m.%Y")) as dob, GROUP_CONCAT(DISTINCT(concat(pl.first_name,\' \',pl.surname)) SEPARATOR "<br/>") as child_lebt');
 
 		// Get the results and return them.
 		$data_array		=	$Query->get();
