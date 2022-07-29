@@ -57,6 +57,10 @@ $router->get('/v1/cron/monthly_case_ignorekunde','CronsController@monthly_case_i
 $router->get('/v1/cron/monthly_case_km','CronsController@monthly_case_km');
 $router->get('/v1/cron/unlock_user','CronsController@unlock_user');
 $router->get('/v1/cron/user_old_holidays','CronsController@user_old_holidays');
+$router->get('/v1/cron/hours_not_set','CronsController@hours_not_set');
+$router->get('/v1/cron/entries_more_hrs','CronsController@entries_more_hrs');
+$router->get('/v1/cron/monthly_hrs_exceeds_max','CronsController@monthly_hrs_exceeds_max');
+$router->get('/v1/cron/reminder_prof_asses','CronsController@reminder_prof_asses');
 
 
 $router->group(['middleware' => 'cors'], function () use ($router) {
@@ -134,6 +138,36 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	
 	$router->options('/v1/stammdaten/data/list', 'StammdatenController@list');
 	$router->post('/v1/stammdaten/data/list','StammdatenController@list');
+
+	$router->options('/v1/persons/data/save','PersonController@save');
+	$router->post('/v1/persons/data/save','PersonController@save');
+
+	$router->options('/v1/persons/data/list', 'PersonController@list');
+	$router->post('/v1/persons/data/list','PersonController@list');
+
+	$router->options('/v1/persons/data/view/{GID}', 'PersonController@view');
+	$router->get('/v1/persons/data/view/{GID}','PersonController@view');
+	
+	$router->options('/v1/persons/data/delete/{GID}','PersonController@delete');
+	$router->get('/v1/persons/data/delete/{GID}','PersonController@delete');
+
+	$router->options('/v1/children/data/save','ChildrenController@save');
+	$router->post('/v1/children/data/save','ChildrenController@save');
+
+	$router->options('/v1/children/data/list', 'ChildrenController@list');
+	$router->post('/v1/children/data/list','ChildrenController@list');
+
+	$router->options('/v1/persons/data/personDropDownList', 'PersonController@personDropDownList');
+	$router->post('/v1/persons/data/personDropDownList','PersonController@personDropDownList');
+
+	$router->options('/v1/persons/data/personCheckboxList', 'PersonController@personCheckboxList');
+	$router->post('/v1/persons/data/personCheckboxList','PersonController@personCheckboxList');
+
+	$router->options('/v1/children/data/view/{GID}', 'ChildrenController@view');
+	$router->get('/v1/children/data/view/{GID}','ChildrenController@view');
+	
+	$router->options('/v1/children/data/delete/{GID}','ChildrenController@delete');
+	$router->get('/v1/children/data/delete/{GID}','ChildrenController@delete');
 
 	$router->options('/v1/stammdaten/data/supervisorDropDown', 'StammdatenController@supervisorDropDown');
 	$router->post('/v1/stammdaten/data/supervisorDropDown','StammdatenController@supervisorDropDown');
@@ -219,8 +253,8 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	$router->options('/v1/entrie/data/delete/{GID}','EntrieController@delete');
 	$router->get('/v1/entrie/data/delete/{GID}','EntrieController@delete');
 	
-	$router->options('/v1/entrie/data/judgdate', 'EntrieController@judgdate');
-	$router->post('/v1/entrie/data/judgdate','EntrieController@judgdate');
+	$router->options('/v1/entrie/data/judgval', 'EntrieController@judgval');
+	$router->post('/v1/entrie/data/judgval','EntrieController@judgval');
 
 	$router->options('/v1/user/loggedin-password-reset', 'PasswordResetController@resetLoggedInUserPassword');
 	$router->post('/v1/user/loggedin-password-reset', 'PasswordResetController@resetLoggedInUserPassword');
