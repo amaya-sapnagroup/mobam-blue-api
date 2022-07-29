@@ -17,6 +17,7 @@ use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 use App\Helpers\AdminHelper;
+use App\Models\Person;
 
 // use App\Traits\FileUploadTrait;
 use App\Models\FileUpload;
@@ -28,10 +29,10 @@ use Illuminate\Support\Facades\Storage;
 class StammdatenController extends Controller
 {
 	
-	private $dbField_array		=	array('case_name'=>'case_name', 'address'=>'address', 'plz'=>'plz', 'postcode'=>'postcode','km_entry'=>'km_entry','rech_status'=>'rech_status','variable_id'=>'variable_id','status'=>1,'km_entry_non'=>'km_entry_non','km_entry'=>'km_entry','stand_der'=>'stand_der','apply_alternate_rates'=>'apply_alternate_rates','sachkosten'=>'sachkosten','letzter'=>'letzter','nachster'=>'nachster','start_date'=>'start_date','approval_until_date'=>'approval_until_date','invoice_show_start_date'=>'invoice_show_start_date','stopped_date'=>'stopped_date','status'=>'status','km_charge'=>'km_charge','start_date'=>'start_date','show_in_km_entry'=>'show_in_km_entry','km_hide'=>'km_hide','ignore_kunde'=>'ignore_kunde','eingestellt_status'=>'eingestellt_status','old_status'=>'old_status','social_worker_id'=>'social_worker_id','admin_id'=>'admin_id','co_worker_id'=>'co_worker_id','co_worker_id2'=>'co_worker_id2','co_worker_id3'=>'co_worker_id3','mod_check'=>'mod_check','sonstiges_note'=>'sonstiges_note');
+	private $dbField_array		=	array('case_name'=>'case_name', 'address'=>'address', 'plz'=>'plz', 'postcode'=>'postcode','km_entry'=>'km_entry','rech_status'=>'rech_status','variable_id'=>'variable_id','status'=>1,'km_entry_non'=>'km_entry_non','km_entry'=>'km_entry','stand_der'=>'stand_der','apply_alternate_rates'=>'apply_alternate_rates','sachkosten'=>'sachkosten','letzter'=>'letzter','nachster'=>'nachster','start_date'=>'start_date','approval_until_date'=>'approval_until_date','invoice_show_start_date'=>'invoice_show_start_date','stopped_date'=>'stopped_date','status'=>'status','km_charge'=>'km_charge','start_date'=>'start_date','show_in_km_entry'=>'show_in_km_entry','km_hide'=>'km_hide','ignore_kunde'=>'ignore_kunde','eingestellt_status'=>'eingestellt_status','old_status'=>'old_status','social_worker_id'=>'social_worker_id','admin_id'=>'admin_id','co_worker_id'=>'co_worker_id','co_worker_id2'=>'co_worker_id2','co_worker_id3'=>'co_worker_id3','mod_check'=>'mod_check','sonstiges_note'=>'sonstiges_note','sachkosten_hide'=>'sachkosten_hide','advice1'=>'advice1','advice2'=>'advice2','advice3'=>'advice3','advice1_name'=>'advice1_name','advice2_name'=>'advice2_name','advice3_name'=>'advice3_name','advice1_hide'=>'advice1_hide','advice2_hide'=>'advice2_hide','advice3_hide'=>'advice3_hide');
 	private $GridField_array	=	array('GID'=>'id', 'cName'=>'case_name', 'cAddress'=>'address', 'cPlz'=>'plz',  'cPostcode'=>'postcode','cSocialWorker'=>'social_worker_name','cAmt'=>'amt','cStartDate'=>'start_end_date','cAsd'=>'asd','Status'=>'status','oldStatus'=>'old_status','km_entry_non'=>'km_entry_non','km_entry'=>'km_entry');
 	private $GridTitle_array	=	array('cName'=>'Case name', 'cAddress'=>'Address', 'cPlz'=>'Plz',  'cPostcode'=>'Postcode','cSocialWorker'=>'Betreuer','cAmt'=>'Amt','cStartDate'=>'Beginn','cAsd'=>'ASD','Status'=>'Status','oldStatus'=>'old_status','km_entry_non'=>'km_entry_non','km_entry'=>'km_entry');
-	private $Stammdaten_Edit_array		=	array('GID'=>'id','case_name'=>'case_name', 'address'=>'address', 'plz'=>'plz', 'postcode'=>'postcode','km_entry'=>'km_entry','rech_status'=>'rech_status','variable_id'=>'variable_id','status'=>1,'cAsd'=>'asd','jugendamtId'=>'jugendamt_id','km_entry_non'=>'km_entry_non','km_entry'=>'km_entry','stand_der'=>'stand_der','apply_alternate_rates'=>'apply_alternate_rates','sachkosten'=>'sachkosten','letzter'=>'letzter','nachster'=>'nachster','start_date'=>'start_date','approval_until_date'=>'approval_until_date','invoice_show_start_date'=>'invoice_show_start_date','stopped_date'=>'stopped_date','status'=>'status','km_charge'=>'km_charge','start_date'=>'start_date','show_in_km_entry'=>'show_in_km_entry','km_hide'=>'km_hide','ignore_kunde'=>'ignore_kunde','eingestellt_status'=>'eingestellt_status','old_status'=>'old_status','social_worker_id'=>'social_worker_id','admin_id'=>'admin_id','createdAt' => 'created_at', 'updatedAt' => 'updated_at','co_worker_id'=>'co_worker_id','co_worker_id2'=>'co_worker_id2','co_worker_id3'=>'co_worker_id3','sonstiges_note'=>'sonstiges_note','mod_check'=>'mod_check');
+	private $Stammdaten_Edit_array		=	array('GID'=>'id','case_name'=>'case_name', 'address'=>'address', 'plz'=>'plz', 'postcode'=>'postcode','km_entry'=>'km_entry','rech_status'=>'rech_status','variable_id'=>'variable_id','status'=>1,'cAsd'=>'asd','jugendamtId'=>'jugendamt_id','km_entry_non'=>'km_entry_non','km_entry'=>'km_entry','stand_der'=>'stand_der','apply_alternate_rates'=>'apply_alternate_rates','sachkosten'=>'sachkosten','letzter'=>'letzter','nachster'=>'nachster','start_date'=>'start_date','approval_until_date'=>'approval_until_date','invoice_show_start_date'=>'invoice_show_start_date','stopped_date'=>'stopped_date','status'=>'status','km_charge'=>'km_charge','start_date'=>'start_date','show_in_km_entry'=>'show_in_km_entry','km_hide'=>'km_hide','ignore_kunde'=>'ignore_kunde','eingestellt_status'=>'eingestellt_status','old_status'=>'old_status','social_worker_id'=>'social_worker_id','admin_id'=>'admin_id','createdAt' => 'created_at', 'updatedAt' => 'updated_at','co_worker_id'=>'co_worker_id','co_worker_id2'=>'co_worker_id2','co_worker_id3'=>'co_worker_id3','sonstiges_note'=>'sonstiges_note','mod_check'=>'mod_check','sachkosten_hide'=>'sachkosten_hide','advice1'=>'advice1','advice2'=>'advice2','advice3'=>'advice3','advice1_name'=>'advice1_name','advice2_name'=>'advice2_name','advice3_name'=>'advice3_name','advice1_hide'=>'advice1_hide','advice2_hide'=>'advice2_hide','advice3_hide'=>'advice3_hide');
 	private $upload_dbField_array		=	array('src_id'=>'src_id','src_table'=>'src_table', 'upload_type'=>'upload_type', 'dir_path'=>'dir_path', 'filename'=>'filename','file_type'=>'file_type','file_size'=>'file_size','slot_no'=>'slot_no','module_name'=>'module_name','status'=>1,'created_by'=>'created_by','created_at'=>'created_at','updated_by'=>'updated_by','file_hash_id'=>'file_hash_id','uname'=>'uname','caption'=>'caption','alt_text'=>'alt_text');
 	private $upload_GridField_array	=	array('GID'=>'id','src_id'=>'src_id','src_table'=>'src_table', 'upload_type'=>'upload_type', 'dir_path'=>'dir_path', 'filename'=>'filename','file_type'=>'file_type','file_size'=>'file_size','slot_no'=>'slot_no','module_name'=>'module_name','status'=>1,'created_by'=>'created_by','created_at'=>'created_at','updated_by'=>'updated_by','file_hash_id'=>'file_hash_id','uname'=>'uname','caption'=>'caption','alt_text'=>'alt_text','case_name'=>'case_name');
 	private $upload_GridTitle_array		=	array('src_id'=>'src_id','src_table'=>'src_table', 'upload_type'=>'upload_type', 'dir_path'=>'dir_path', 'filename'=>'filename','file_type'=>'file_type','file_size'=>'file_size','slot_no'=>'slot_no','module_name'=>'module_name','status'=>1,'created_by'=>'created_by','created_at'=>'created_at','updated_by'=>'updated_by','file_hash_id'=>'file_hash_id','uname'=>'uname','caption'=>'caption','alt_text'=>'alt_text','case_name'=>'case_name');
@@ -150,6 +151,39 @@ class StammdatenController extends Controller
 			return $grid;
 		}
 		
+	}
+
+	public function personList(Request $request){
+		$Query		=	Person::query();
+
+		$total_data				=	$Query->get(DB::raw('count(persons.id) as count_records'));
+
+		$Query->selectRaw('persons.*');
+
+		// Get the results and return them.
+		$data_array		=	$Query->get();
+		$grid_data									=	array();
+		$grid										=	array();
+		$row_count									=	0;
+		
+		foreach($data_array as $k1=>$data)
+			{
+				foreach($this->GridField_array as $grd_field=>$db_field)
+				{
+					
+					$grid_data[$row_count][$grd_field]	=	$data[$db_field];
+				}		
+				$row_count++;
+			}
+			
+			$grid['title']			=	$this->GridTitle_array;
+			$grid['data']			=	$grid_data;
+			$grid['total_records']	=	$total_data[0]['count_records'];
+			
+			return $grid;
+	
+
+
 	}
 
 	public function supervisorDropDown(Request $request)
@@ -589,6 +623,26 @@ public function save(Request $request)
 	}
 	if($input['approval_until_date'] == 'Invalid date' || $input['approval_until_date'] == 'null'){
 		$input['approval_until_date'] = null;
+	}
+
+	//advice1 advice2 advice3 not set or invalid date
+	if(empty($input['advice1'])){
+		$input['advice1'] = null;
+	}
+	if($input['advice1'] == 'Invalid date' || $input['advice1'] == 'null'){
+		$input['advice1'] = null;
+	}
+	if(empty($input['advice2'])){
+		$input['advice2'] = null;
+	}
+	if($input['advice2'] == 'Invalid date' || $input['advice2'] == 'null'){
+		$input['advice2'] = null;
+	}
+	if(empty($input['advice3'])){
+		$input['advice3'] = null;
+	}
+	if($input['advice3'] == 'Invalid date' || $input['advice3'] == 'null'){
+		$input['advice3'] = null;
 	}
 	
 	$validfields_array		=	[

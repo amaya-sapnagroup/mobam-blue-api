@@ -380,7 +380,7 @@ class EntrieController extends Controller
 		
 	}
 
-	public function judgdate(Request $request)
+	public function judgval(Request $request)
 	{
 		$case_id				=	(is_numeric($request['case_id']))? $request['case_id'] : 0;
 		$now = Carbon::now()->format('Y-m-d');
