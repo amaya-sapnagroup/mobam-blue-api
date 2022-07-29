@@ -60,6 +60,16 @@ class StammdatenController extends Controller
 
 		$Query->leftJoin('jugendamt','jugendamt.id', '=', 'judge_monthly_deta.judge');
 		$Query->leftJoin('ansprechpartner','ansprechpartner.id', '=', 'judge_monthly_deta.judgeAsd')->leftJoin('cases_eingestellt_status','cases_eingestellt_status.id', '=', 'stammdaten.eingestellt_status')->leftJoin('cases_old_status','cases_old_status.id', '=', 'stammdaten.old_status')->where('stammdaten.status',1)->orderBy('stammdaten.old_status','asc');//->orderBy('cases_old_status.old_status_title','asc' ); //->where('cases_old_status.id',1 );//->where('deleted_at', NULL);
+
+		$year	=	trim($request['old_status']);
+		if($year > 0)
+		{
+			$Query->where(function ($query) use($year){
+				$query->where(DB::raw('old_status'),'=',$year);
+			});
+			//$Query->where( DB::raw('YEAR(from_date)'),'=',$request['year']);
+		}
+
 		$request['mod_check']	=	trim($request['mod_check']);
 	
 			$Query->where('stammdaten.mod_check', '=', "{$request['mod_check']}");
@@ -93,6 +103,11 @@ class StammdatenController extends Controller
 		{
 			$Query->where('postcode', 'LIKE', "%{$request['cPostcode']}%");
 		}
+		// $request['old_status']	=	trim($request['old_status']);
+		// if($request['old_status'])
+		// {
+		// 	$Query->where('old_status', 'LIKE', "{$request['old_status']}%");
+		// }
 		
 		$total_data				=	$Query->get(DB::raw('count(stammdaten.id) as count_records'));
 		$Query->groupBy('stammdaten.id');
