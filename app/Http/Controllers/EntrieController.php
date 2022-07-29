@@ -49,6 +49,12 @@ class EntrieController extends Controller
 		if($mod_check == '0'){
 			$Query->where('entries.stunden_option','!=',2);
 		}
+		$request['entry_user_id']	=	trim($request['entry_user_id']);
+		if(isset($request['entry_user_id']) && $request['entry_user_id'] > 0)
+		{
+			$Query->where('entries.user_id',$request['entry_user_id']);
+		}
+
 		$request['cTotalhours']	=	trim($request['cTotalhours']);
 		if($request['cTotalhours'])
 		{
