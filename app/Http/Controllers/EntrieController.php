@@ -208,6 +208,28 @@ class EntrieController extends Controller
 				}
 			}
 			$row_count++;
+			foreach($this->GridField_array as $grd_field1=>$db_field1)
+			{
+				if($grd_field1 == 'cDate'){
+					$label = __('months.format_1.'.Str::padLeft($month_field, 2,"0"))." ".$year_field;
+					$grid_data[$row_count][$grd_field1]	=	"Gesamt ".$label;
+				}else if($grd_field1 == 'cTotalhours'){
+					$grid_data[$row_count][$grd_field1]	= '';
+				}else if($grd_field1 == 'cDrive'){
+					$grid_data[$row_count][$grd_field1]	= '';
+				}else if($grd_field1 == 'cHoursNon'){
+					$grid_data[$row_count][$grd_field1]	= '';
+				}else if($grd_field1 == 'cKm'){
+					$grid_data[$row_count][$grd_field1]	= '';
+				}else if($grd_field1 == 'ckmNon'){
+					$grid_data[$row_count][$grd_field1]	= '';
+				}else if($grd_field1 == 'GID'){
+					$grid_data[$row_count][$grd_field1]	=	0;
+				}else{
+					$grid_data[$row_count][$grd_field1]	=	"";
+				}
+			}
+			$row_count++;
 		}
 		
 		$grid['title']			=	$this->GridTitle_array;
