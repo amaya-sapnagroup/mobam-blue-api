@@ -62,7 +62,14 @@ class InvoiceFreelancerFunctions
 		$edDate = date("Y-m-d", mktime(0, 0, 0, $params['month'], date("t", mktime(0, 0, 0, $params['month'], 1, $params['year'])), $params['year']));
 
 		$km_charge = 0;
-		if ($integration == 1){
+		$integration_old_calc = true;
+		// for new invoices the km rate charge will be picked from youth office from “KM-Satz freie Mitarbeiter” and not from case module
+		$live_dt =  env("APP_GO_LIVE_MONTH");
+		if ( ($integration == 1) && ($live_dt != '') && (  strtotime(date("Y-m-d")) >= strtotime($live_dt) ) ) {
+			$integration_old_calc = false;
+		}
+		
+		if (($integration == 1) && ($integration_old_calc)){
 			// Lets first get the km charge saved for a given case + month
 			$Query = DB::table('monthly_case_km')->where('case_id',$params['case_id'])->where('month_id',$params['month_id']);
 			$Query->select('km_charge');
