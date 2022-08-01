@@ -167,7 +167,7 @@ class MISFunctions
 					$Query->whereIn('s.id',array_keys($user_entries['billable_hrs']));
 					$Query->where('s.mod_check', $integration);
 					$Query->orderBy('s.case_name');
-					$Query->select('s.id','s.case_name','s.stundensatz','s.km_charge');
+					$Query->select('s.id','s.case_name','s.stundensatz','s.km_charge','s.show_in_km_entry');
 					$case_details = $Query->get();
 
 					// if user has hours added we show the user irrespective of no_mis checkbox
@@ -307,6 +307,13 @@ class MISFunctions
 							$user_data[$i+1]['case_details'][$j+1]['other_details']['km_charge_for_office_freelancer'] = $km_charge_for_office_freelancer;
 							$user_data[$i+1]['case_details'][$j+1]['other_details']['km_charge_for_office_normal'] = $km_charge_for_office_normal;
 							
+							// Find out if kms need to be shown.
+							$current_date_judge = date("Y-m-d",mktime (0,0,0,$month  ,1,$year)) ;
+							$date_aug_2020 = date("Y-m-d",mktime (0,0,0,07,31,2020));
+							$user_data[$i+1]['case_details'][$j+1]['other_details']['show_in_km_entry'] =  InvoiceFunctions::show_in_km_entry(array('case_id' =>  $case_details[$j]->id, 'month_id' => $month_id, 'show_in_km_entry' => $case_details[$j]->show_in_km_entry, "integration" => $integration, 'jugendamt_id' => $user_entries['case_details'][$case_details[$j]->id]['judge_id'], 'current_date_judge' => $current_date_judge, 'date_aug_2020' => $date_aug_2020 ));
+				
+				
+
 							$laufender_monat +=  $user_data[$i+1]['case_details'][$j+1]['other_details']['monthly_total_hrs'] + $user_data[$i+1]['case_details'][$j+1]['other_details']['entry_case_array_drive'];
 						}
 					}else{

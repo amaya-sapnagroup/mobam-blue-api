@@ -7,7 +7,7 @@ use App\Models\InvoiceNumber;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Log;
-use App\CustomClass\InvoiceFunctions
+use App\CustomClass\InvoiceFunctions;
 
 class InvoiceFreelancerFunctions
 {
