@@ -7,6 +7,7 @@ use App\Models\InvoiceNumber;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Log;
+use App\CustomClass\InvoiceFunctions;
 
 class InvoiceFreelancerFunctions
 {
@@ -57,12 +58,23 @@ class InvoiceFreelancerFunctions
 	 * freelancer = 0,1
 	 */	
 	static function get_youthoffice_km_charge($params){
+
+		return InvoiceFunctions::get_case_km_charge($params);
+		/*
+		// we will call here the same invoice function
 		$integration = ((isset($params['integration'])) && ($params['integration'] == 1)) ? $params['integration'] : 0;
 
 		$edDate = date("Y-m-d", mktime(0, 0, 0, $params['month'], date("t", mktime(0, 0, 0, $params['month'], 1, $params['year'])), $params['year']));
 
 		$km_charge = 0;
-		if ($integration == 1){
+		$integration_old_calc = true;
+		// for new invoices the km rate charge will be picked from youth office from “KM-Satz freie Mitarbeiter” and not from case module
+		$live_dt =  env("APP_GO_LIVE_MONTH");
+		if ( ($integration == 1) && ($live_dt != '') && (  strtotime(date("Y-m-d")) >= strtotime($live_dt) ) ) {
+			$integration_old_calc = false;
+		}
+		
+		if (($integration == 1) && ($integration_old_calc)){
 			// Lets first get the km charge saved for a given case + month
 			$Query = DB::table('monthly_case_km')->where('case_id',$params['case_id'])->where('month_id',$params['month_id']);
 			$Query->select('km_charge');
@@ -107,7 +119,7 @@ class InvoiceFreelancerFunctions
 			}
 			
 		}
-		return (float) str_replace(",", ".", $km_charge);
+		return (float) str_replace(",", ".", $km_charge);*/
 		
 		
 	}

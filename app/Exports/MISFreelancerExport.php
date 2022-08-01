@@ -122,8 +122,11 @@ class MISFreelancerExport implements FromArray,ShouldAutoSize, WithEvents
 
 								
 								// Col F
-								 
-								$row_hours_total1 = ($case_details['other_details']['monthly_billable_hrs'] * $case_details['other_details']['hourly_rate_for_case']) + ($case_details['other_details']['entry_case_array_billable_kms'] * $case_details['other_details']['km_charge_for_office_normal']) ;
+								$row_hours_total1 = ($case_details['other_details']['monthly_billable_hrs'] * $case_details['other_details']['hourly_rate_for_case'])  ;
+								if (($case_details['other_details']['km_charge_for_office_normal'] != '') && ($case_details['other_details']['show_in_km_entry'] == 1)){
+									$row_hours_total1 += ($case_details['other_details']['entry_case_array_billable_kms'] * $case_details['other_details']['km_charge_for_office_normal']);
+								}
+								
 								
 								
 								$row_hours_total2 =  ($monthly_total_hrs * $freelancer_rate) +  ($case_details['other_details']['entry_case_array_nonbillable_kms'] * $case_details['other_details']['km_charge_for_office']) + ($case_details['other_details']['entry_case_array_billable_kms'] * $case_details['other_details']['km_charge_for_office_freelancer']);
