@@ -22,6 +22,9 @@ use App\Notifications\CronMonthlyMissingHoursMail;
 use App\Notifications\CronHoursNotSetMail;
 use App\Notifications\CronReminderProfAssesMail;
 use App\CustomClass\MISFunctions;
+use App\Helpers\AdminHelper;
+use Log;
+use App\CustomClass\InvoiceFunctions;
 
 class CronsController extends Controller
 {
@@ -667,10 +670,7 @@ class CronsController extends Controller
 					$temp_hours 	= str_replace(",", ".", $item->total_hours);
 				}
 
-				$temp_hours = str_replace(".15", ".25", $temp_hours);
-				$temp_hours = str_replace(".3", ".50", $temp_hours);
-				$temp_hours = str_replace(".30", ".50", $temp_hours);
-				$temp_hours = str_replace(".45", ".75", $temp_hours);
+				$temp_hours = AdminHelper::replace_hours($temp_hours);
 
 				$tatig = "";
 				if ($item->entry_type > 0)
@@ -709,32 +709,32 @@ class CronsController extends Controller
 	}
 
 
-	public function monthly_hrs_exceeds_max()
-	{
-		$prev_month = date('Y-m', strtotime('-1 month'));
-		$data = DB::table('entries as e')->where('month_year',$prev_month)->select('e.case_id')->get();
-		if (is_object($data)){
-			foreach($data as $item){
-				
-			}
-		}
-	}
-
 	public function reminder_prof_asses()
 	{
 		$prev_month = date('Y-m', strtotime('-1 month'));
-		$data = DB::table('entries as e')->join('stammdaten as s','e.case_id','=','s.id')->leftJoin('users as u','s.social_worker_id','=','u.id')->whereRaw("e.stunden_option ='2' AND date_format( e.date, '%Y-%m' ) LIKE ?  AND ( (motivation = '' OR motivation IS NULL ) OR (prognose = '' OR prognose IS NULL ) )  ",[$prev_month])->groupBy('e.case_id')->select('e.case_id',DB::raw("'1' as existing"),"s.case_name",DB::raw("CONCAT(u.first_name, ' ', u.last_name) as username"))->get();
+		$data1 = DB::table('entries as e')->join('stammdaten as s','e.case_id','=','s.id')->leftJoin('users as u','s.social_worker_id','=','u.id')->whereRaw("e.stunden_option ='2' AND date_format( e.date, '%Y-%m' ) LIKE ?  AND ( (motivation = '' OR motivation IS NULL ) OR (prognose = '' OR prognose IS NULL ) )  ",[$prev_month])->select('e.case_id',DB::raw("'1' as existing"),"s.case_name",DB::raw("CONCAT(u.first_name, ' ', u.last_name) as username"), DB::raw(" '' as option_str") )->groupBy('case_id');
 
+		$data2 = DB::table('entries as e')->join('stammdaten as s','e.case_id','=','s.id')->leftJoin('users as u','s.social_worker_id','=','u.id')->join('judge_monthly_deta  as m','e.case_id','=','m.user_id')->join('jugendamt  as j','m.judge','=','j.id')->whereRaw("j.id =1 AND date_format( e.date, '%Y-%m' ) LIKE ? ",[$prev_month])->select('e.case_id',DB::raw("'0' as existing"),"s.case_name",DB::raw("CONCAT(u.first_name, ' ', u.last_name) as username"), DB::raw("group_concat( DISTINCT e.stunden_option ) as option_str") )->groupBy('case_id');
+
+		$data = $data1->union($data2)->get();		
+		
 		$mail_body = "";
+		$case_included = [];
 
 		if (is_object($data)){
 			
 			foreach($data as $item){
-				if ($item->existing == 1){
+				if ( ($item->existing == 1) && (!isset($case_included[$item->case_id]))) {
 					$mail_body .= $item->case_name.", ".$item->username."\r\n";
-				}				
+					$case_included[$item->case_id] = $item->case_name;
+				}else{
+					if ((strstr($item->option_str,2)) && (!isset($case_included[$item->case_id]))){
+						$mail_body .= $item->case_name.", ".$item->username."\r\n";
+						$case_included[$item->case_id] = $item->case_name;
+					}
+				}			
 			}
-
+			
 			if ($mail_body != ''){
 				// lets send the email to lars
 				$user = User::where('id', LARS_USER_ID)->select("first_name", "last_name", "email")->first();
@@ -744,10 +744,111 @@ class CronsController extends Controller
 						new CronReminderProfAssesMail($greeting_line,$mail_body)
 					);
 				}
+				echo "Mail triggered";
 			}
 		}else{
 			echo "no entries found";
 		}
+	}
+
+	public function monthly_hrs_exceeds_max()
+	{
+		$prev_month = date('Y-m', strtotime('-6 month'));
+
+		$data = DB::table('entries as e')->join('stammdaten as s','e.case_id','=','s.id')->whereRaw("date_format( e.date, '%Y-%m' ) = ?",[$prev_month])->where('case_id',2457)->select('case_id',DB::raw("date_format(e.date, '%d.%m.%Y') AS entry_date"),'e.hours', 'e.total_hours', 'e.total_hours_1')->get();
+
+		$monthHoursArr = [];
+		if (is_object($data)){
+			
+			foreach($data as $item){
+
+				if ($item->hours != ''){					
+					$hours = (strstr($item->hours,","))? str_replace(",",".",$item->hours) : $item->hours;					
+				}else{
+					$hours = (strstr($item->total_hours_1,","))? str_replace(",",".",$item->total_hours_1) : $item->total_hours_1;
+				}
+
+				$hours = AdminHelper::replace_hours($hours);
+				
+				$monthHoursArr[$item->case_id] = (!isset($monthHoursArr[$item->case_id])) ?  (float) $hours : $monthHoursArr[$item->case_id] + (float) $hours;
+			}
+		}
+		
+		// loop through
+		DB::enableQueryLog();
+		list($curYre,$curMnt) = explode("-", $prev_month);		
+		$edDateStart = date("Y-m-d", mktime(0, 0, 0, $curMnt, 1, $curYre));
+		$edDate = date("Y-m-d", mktime(0, 0, 0, $curMnt, date("t", mktime(0, 0, 0, $curMnt, 1, $curYre)), $curYre));
+		$data = DB::table("case_monthly_deta as c")->join('stammdaten as s','c.user_id','=','s.id')->join('users as u','s.social_worker_id','=','u.id')->whereRaw(" (( ? between date_from and date_till ) or (date_from <= ? and (date_till = '0000-00-00' or date_till IS NULL) )) and s.id=734 ",[$edDateStart,$edDate])->orderBy('c.date_from','DESC')->groupBy('s.id')->select('c.month_hours_user as hours','c.case_studen','s.id as case_id',DB::raw("CONCAT(u.first_name, ' ', u.last_name) as username") ,'c.date_from','c.date_till','s.case_name' )->get();
+		$caseDataArr = [];
+		if (is_object($data)){			
+			foreach($data as $item){
+				if (!isset($caseDataArr[$item->case_id]['case_name'])){
+					$caseDataArr[$item->case_id]['case_name'] = $item->case_name;
+					$caseDataArr[$item->case_id]['username'] = $item->username;
+					$caseDataArr[$item->case_id]['case_studen'] = $item->case_studen;
+					
+					$case_hrs	= str_replace('.', '', $item->hours);
+					$case_hrs	= str_replace(',', '.', $case_hrs);
+					$case_hrs	= (float)($case_hrs);
+					if ($item->case_studen == "Wochenstunden")
+						$case_hrs = (4.3)*($case_hrs);
+					$caseDataArr[$item->case_id]['case_hrs'] = $case_hrs;
+					
+					
+					if ($item->date_till == ''){						
+						echo "<Br/>". $item->date_from."==".$date_till = date("Y-m-d", mktime(0, 0, 0, date('m'), date("t", mktime(0, 0, 0, date('m'), 1, date('Y'))), date('Y')));
+					}else{
+						echo "<Br/>".$date_till =  $item->date_till;
+					}
+					
+					$entry_hrs = InvoiceFunctions::get_invoice_entries(array('case_id' => $item->case_id, 'date_range' => array('date_from' => $item->date_from, 'date_till' => $date_till) ,'join_with_tatig' => 0, 'integration' => 0 ,'invoice_layout_type' => 0));
+					
+					//echo "<pre>";
+					//print_r($entry_hrs);
+
+					if (is_array($entry_hrs['entry_array'])){
+						foreach($entry_hrs['entry_array'] as $entry_id=>$entry_item){
+							if ($entry_item['hours'] != ''){					
+								$hours = (strstr($entry_item['hours'],","))? str_replace(",",".",$entry_item['hours']) : $entry_item['hours'];					
+							}else{
+								$hours = (strstr($entry_item['total_hours_1'],","))? str_replace(",",".",$entry_item['total_hours_1']) : $entry_item['total_hours_1'];
+							}
+			
+							$hours = AdminHelper::replace_hours($hours);
+
+							if ($item->case_studen == "Gesamtstunden")
+								$caseDataArr[$item->case_id]['monthly_hrs'] = (!isset($caseDataArr[$item->case_id]['monthly_hrs'])) ?  (float) $hours : $caseDataArr[$item->case_id]['monthly_hrs'] + (float) $hours;
+
+
+						}
+					}
+					
+				}				
+			}
+		}
+		Log::info((DB::getQueryLog()));
+		echo "sss<pre>";
+		print_r($caseDataArr);
+
+		$mail_body = '';
+		if (is_array($caseDataArr)){
+			foreach($caseDataArr as $key => $value)
+			{
+				if(isset($caseDataArr[$key]['monthly_hrs']))
+				{
+					$temp_month_hrs = 0;
+					$temp_month_hrs = (float)($caseDataArr[$key]['monthly_hrs']) - (float)($caseDataArr[$key]['case_hrs']);
+					
+					if($temp_month_hrs > 2)
+					{
+						$temp_month_hrs = str_replace('.', ',', $temp_month_hrs);
+						echo "<br/>".$mail_body .= $value['case_name'].', '.$value['username'].', '.$temp_month_hrs.'<br/>';
+					}
+				}
+			}
+		}
+
 	}
 	
    

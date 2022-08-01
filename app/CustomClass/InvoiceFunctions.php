@@ -329,9 +329,9 @@ class InvoiceFunctions
 					$total_hours_1 = (float) str_replace(",",".",(($entry_values->total_hours_1 != '')) ? $entry_values->total_hours_1 : 0);
 					if(!empty($total_hours_1)){
 						$entry_array[$entry_values->id]['total_hours_1_extra'] = $total_hours_1;
-						$total_hours_1 = str_replace(".15", ".25", $total_hours_1);
-						$total_hours_1 = str_replace(".30", ".50", $total_hours_1);					
-						$total_hours_1 = str_replace(".45", ".75", $total_hours_1);	
+						
+						$total_hours_1 = AdminHelper::replace_hours($total_hours_1);
+						
 						$entry_array[$entry_values->id]['hours'] = 	$total_hours_1;
 					}else{
 						$entry_array[$entry_values->id]['hours'] = (float) str_replace(",",".", ((isset($entry_values->hours)) && ($entry_values->hours != '')) ? $entry_values->hours : 0);
@@ -348,10 +348,7 @@ class InvoiceFunctions
 					if((isset($params['mis_report'])) && ($params['mis_report'] == 1)){
 						//no replace hpurs
 					}else{
-						$entry_array[$entry_values->id]['hours'] = str_replace(".15", ".25", $entry_array[$entry_values->id]['hours']);
-						$entry_array[$entry_values->id]['hours'] = str_replace(".3", ".50", $entry_array[$entry_values->id]['hours']);					
-						$entry_array[$entry_values->id]['hours'] = str_replace(".30", ".50", $entry_array[$entry_values->id]['hours']);					
-						$entry_array[$entry_values->id]['hours'] = str_replace(".45", ".75", $entry_array[$entry_values->id]['hours']);
+						$entry_array[$entry_values->id]['hours'] = AdminHelper::replace_hours($entry_array[$entry_values->id]['hours']);						
 					}
 				//}
 
@@ -362,10 +359,7 @@ class InvoiceFunctions
 				if((isset($params['mis_report'])) && ($params['mis_report'] == 1)){
 					//no replace hpurs
 				}else{
-					$entry_array[$entry_values->id]['hours_non'] = str_replace(".15", ".25", $entry_array[$entry_values->id]['hours_non']);
-					$entry_array[$entry_values->id]['hours_non'] = str_replace(".3", ".50", $entry_array[$entry_values->id]['hours_non']);					
-					$entry_array[$entry_values->id]['hours_non'] = str_replace(".30", ".50", $entry_array[$entry_values->id]['hours_non']);					
-					$entry_array[$entry_values->id]['hours_non'] = str_replace(".45", ".75", $entry_array[$entry_values->id]['hours_non']);
+					$entry_array[$entry_values->id]['hours_non'] = AdminHelper::replace_hours($entry_array[$entry_values->id]['hours_non']);					
 				}
 				
 				$entry_array[$entry_values->id]['km'] =  (float) str_replace(",",".",( ($entry_values->km) ? $entry_values->km : 0));
