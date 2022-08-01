@@ -954,6 +954,7 @@ class InvoiceFunctions
 	 * integration = 0, 1
 	 * jugendamt_id - jugendamt Id
 	 * jugendamt_km_judge - youth office charge
+	 * * freelancer = 0,1
 	 */	
 	static function get_case_km_charge($params){
 		$integration = ((isset($params['integration'])) && ($params['integration'] == 1)) ? $params['integration'] : 0;
@@ -986,8 +987,12 @@ class InvoiceFunctions
 			
 		}else{
 			$Query = Db::table('rates_km');
-			$Query->where('main_id',$params['jugendamt_id']);	
-			$Query->where('rate_for',1); // 1 - Jugement
+			$Query->where('main_id',$params['jugendamt_id']);			
+			if ((isset($params['freelancer'])) && ($params['freelancer'] == 1)){
+				$Query->where('rate_for',2); // 2 - User
+			}else{
+				$Query->where('rate_for',1); // 1 - Jugement
+			}	
 			$Query->whereRaw(' (valid_from <= ?)',[$edDate]);
 			$Query->orderBy('valid_from','DESC');
 			$Query->select("rate_val");

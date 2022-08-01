@@ -7,6 +7,7 @@ use App\Models\InvoiceNumber;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Log;
+use App\CustomClass\InvoiceFunctions
 
 class InvoiceFreelancerFunctions
 {
@@ -57,6 +58,10 @@ class InvoiceFreelancerFunctions
 	 * freelancer = 0,1
 	 */	
 	static function get_youthoffice_km_charge($params){
+
+		return InvoiceFunctions::get_case_km_charge($params);
+		/*
+		// we will call here the same invoice function
 		$integration = ((isset($params['integration'])) && ($params['integration'] == 1)) ? $params['integration'] : 0;
 
 		$edDate = date("Y-m-d", mktime(0, 0, 0, $params['month'], date("t", mktime(0, 0, 0, $params['month'], 1, $params['year'])), $params['year']));
@@ -114,7 +119,7 @@ class InvoiceFreelancerFunctions
 			}
 			
 		}
-		return (float) str_replace(",", ".", $km_charge);
+		return (float) str_replace(",", ".", $km_charge);*/
 		
 		
 	}
