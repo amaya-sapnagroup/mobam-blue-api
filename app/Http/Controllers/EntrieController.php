@@ -208,9 +208,19 @@ class EntrieController extends Controller
 				}
 			}
 			$row_count++;
+
+		$now = Carbon::now()->format('Y-m-d');
+		$Query1 = DB::table('judge_monthly_deta')->where('user_id',$case_id)->where('judge_monthly_deta.date_from','<=',$now)->orderBy('judge_monthly_deta.date_from', 'DESC');
+
+		$Query1->selectRaw('judge_monthly_deta.judge');
+		// Get the results and return them.
+		$data_array1		=	$Query1->first(); 
+if($data_array1->judge == 1){
+	// mail("q","q",print_r("hhhh",1));
+
 			foreach($this->GridField_array as $grd_field1=>$db_field1)
 			{
-				if($grd_field1 =='cEntryType'){
+				if($grd_field1 =='cDate'){
 					$label = $month_field."/".$year_field;
 					$grid_data[$row_count][$grd_field1]	="Fachliche Einschätzung"." ".$label;
 				}else if($grd_field1 == 'GID'){
@@ -220,6 +230,7 @@ class EntrieController extends Controller
 				}
 			}
 			$row_count++;
+          }
 		}
 		
 		$grid['title']			=	$this->GridTitle_array;
