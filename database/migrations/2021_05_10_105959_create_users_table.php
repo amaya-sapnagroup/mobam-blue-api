@@ -53,6 +53,7 @@ class CreateUsersTable extends Migration
             $table->tinyInteger('fester')->default(0);   
             $table->integer('year_holiday')->default(0);
             $table->smallInteger('no_mis')->default(0);
+            $table->smallInteger('send_no_emails')->default(0);
             $table->bigInteger('deleted_by')->default(0);    
             $table->tinyInteger('user_role')->default(0);    
             $table->tinyInteger('mod_check')->default(0);             			
