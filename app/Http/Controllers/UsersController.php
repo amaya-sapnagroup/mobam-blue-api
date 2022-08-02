@@ -446,14 +446,14 @@ class UsersController extends Controller
 					$view_data['sal_details'][$data1['sal_date_from']]	=	array('sallery'=>$data1['sal_data'],'date_from'=>$data1['sal_date_from'],'date_till'=>$data1['sal_date_till']);
 				}
 				if(!empty($data1['for_task'] === 1)){
-					if(!empty($data1['week_hours_user'])){
+					//if(!empty($data1['week_hours_user'])){
 						$view_data['Wochenstd_details'][$data1['umd_date_till']]	=	array('week_hours_user'=>$data1['week_hours_user'],'umd_date_till'=>$data1['umd_date_till']);
-					}
+					//}
 				}
 				if(!empty($data1['for_task'] === 2)){
-					if(!empty($data1['year_holiday_user'])){
+					//if(!empty($data1['year_holiday_user'])){
 						$view_data['Urlaubstage_details'][$data1['umd_date_till']]	=	array('year_holiday_user'=>$data1['year_holiday_user'],'umd_date_till'=>$data1['umd_date_till']);
-					}
+					//}
 				}
 				$view_data['user_role_label']	=	$data1['role_name'];
 			}
