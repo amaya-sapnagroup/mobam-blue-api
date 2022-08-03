@@ -19,8 +19,10 @@ class CreateRatesKmTable extends Migration
             $table->date('valid_from')->nullable();
             $table->string('rate_val');                        
             $table->tinyInteger('rate_for')->comment('1:Judgement; 2:Users');
-            $table->integer('modified_by');
-            $table->integer('created_by');
+            $table->integer('modified_by')->default(0);
+            $table->integer('created_by')->default(0);
+            $table->date('created_date')->nullable()->comment('Used in old system. Not needed in Mobam 2.0');
+            $table->date('modified_date')->nullable()->comment('Used in old system. Not needed in Mobam 2.0');
             $table->timestamps();
         });
     }
