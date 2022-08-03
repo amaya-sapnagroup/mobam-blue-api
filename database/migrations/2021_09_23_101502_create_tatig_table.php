@@ -15,8 +15,8 @@ class CreateTatigTable extends Migration
     {
         Schema::create('tatig', function (Blueprint $table) {
             $table->increments('id')->index;
-            $table->string('name');
-            $table->integer('judgement_id');
+            $table->string('name')->default('');
+            $table->integer('judgement_id')->default(0);
             $table->string('judgement_name_save')->default(0);
             $table->tinyInteger('active')->default(1);
             $table->timestamps();
