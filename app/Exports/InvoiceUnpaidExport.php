@@ -52,7 +52,7 @@ class InvoiceUnpaidExport implements FromArray,ShouldAutoSize,WithHeadings,WithE
 			$jugId = $params['jugId'];
 			$jugId = ((isset($params['jugId'])) && ($params['jugId'] > 0)) ? $params['jugId'] : 0;
 			
-			$Query = Stammdaten::query()->where('stammdaten.status',1);
+			$Query = Stammdaten::query()->where('stammdaten.active',1);
 			$Query->join('entries as e','stammdaten.id','=','e.case_id');
 			$Query->leftJoin('jugendamt as j','e.entry_judge','=','j.id');
 			$Query->leftJoin('invoice_number as inv',function($join){

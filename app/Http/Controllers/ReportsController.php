@@ -45,7 +45,7 @@ class ReportsController extends Controller
 
 	public function approvalPeriodlist(Request $request)
 	{
-		$Query				=	Stammdaten::query()->where('stammdaten.status',1)->where('stammdaten.old_status',1);
+		$Query				=	Stammdaten::query()->where('stammdaten.active',1)->where('stammdaten.old_status',1);
 		$request['mod_check']	=	trim($request['mod_check']);
 	
 		$Query->where('stammdaten.mod_check', '=', "{$request['mod_check']}");
@@ -402,7 +402,7 @@ class ReportsController extends Controller
 		$integration = $request['mod_check'];
 		$jugId = $request['jugId'];
 	    $jugId = ((isset($request['jugId'])) && ($request['jugId'] > 0)) ? $request['jugId'] : 0;
-		$Query = Stammdaten::query()->where('stammdaten.status',1);
+		$Query = Stammdaten::query()->where('stammdaten.active',1);
 		$Query->join('entries as e','stammdaten.id','=','e.case_id');
 		$Query->leftJoin('jugendamt as j','e.entry_judge','=','j.id');
 		$Query->where('stammdaten.mod_check','=',$integration);	
@@ -555,7 +555,7 @@ class ReportsController extends Controller
 			if ($user_id > 0){
 				$Query->where('stammdaten.social_worker_id','=',$user_id);
 			}
-			$Query->where('stammdaten.status',1);
+			$Query->where('stammdaten.active',1);
 			//$Query->where('stammdaten.old_status',1);
 			$total_data				=	$Query->get(DB::raw('count(stammdaten.id) as count_records'));
 			

@@ -60,7 +60,7 @@ class MonthlyCheckInvExport implements FromArray,ShouldAutoSize,WithHeadings,Wit
 			//->where('inv.month_year_num',$month_year);
 		});
 		$Query->where('stammdaten.mod_check', '=', $params['mod_check']);
-		$Query->where('stammdaten.status',1);
+		$Query->where('stammdaten.active',1);
 		if(isset($params['month_year']) && $month > 0 && $year > 0){			
 			$Query->whereRaw('entries.month_year in (\''.$params['month_year'].'\', \''.$lastMonthYear.'\', \''.$lastMonthYear1.'\')');
 		}
