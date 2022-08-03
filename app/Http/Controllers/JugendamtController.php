@@ -327,7 +327,7 @@ class JugendamtController extends Controller
 							$tatigData_array = array();
 							$tatigData_array['name']=$mVal['tatig_name'];
 							$tatigData_array['judgement_id']=$workOffice->id;
-							$tatigData_array['judgement_name']=$workOffice->name;
+							$tatigData_array['judgement_name_save']=$workOffice->name;
 							$tatig_id = Tatig::create($tatigData_array);
 						}
 					}
@@ -398,7 +398,7 @@ class JugendamtController extends Controller
 							$tatigData_array = array();
 							$tatigData_array['name']=$mVal['tatig_name'];
 							$tatigData_array['judgement_id']=$workOffice->id;
-							$tatigData_array['judgement_name']=$workOffice->name;
+							$tatigData_array['judgement_name_save']=$workOffice->name;
 							$tatig_id = Tatig::create($tatigData_array);
 						}
 					}

@@ -18,6 +18,6 @@ class Tatig extends Model implements AuthenticatableContract, AuthorizableContra
     use HasApiTokens, Authenticatable, Authorizable, HasFactory, Notifiable;
 	protected $table = 'tatig';
 	protected $fillable = [
-       'name', 'judgement_id', 'judgement_name'
+       'name', 'judgement_id', 'judgement_name_save'
     ];
 }
