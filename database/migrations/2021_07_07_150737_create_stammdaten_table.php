@@ -45,9 +45,11 @@ class CreateStammdatenTable extends Migration
             $table->unsignedBigInteger('co_worker_id2')->default(0);
             $table->unsignedBigInteger('co_worker_id3')->default(0);  
             $table->unsignedBigInteger('admin_id')->default(0)->index();
-            $table->tinyInteger('status')->default(1);
+            $table->string('status')->default('')->comment('Old system field. Not used in Mobam 2.0');
             $table->tinyInteger('old_status')->default(0);
-            $table->tinyInteger('eingestellt_status')->default(0);
+            $table->string('eingestellt_status')->default('')->comment('Old system field. Not used in Mobam 2.0');
+            $table->tinyInteger('active')->default(1);
+            $table->tinyInteger('eingestellt_status_2')->default(0);
             $table->string('sachkosten')->nullable();
             $table->tinyInteger('studen1')->default(0);
             $table->tinyInteger('studen2')->default(0);
