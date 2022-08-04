@@ -15,8 +15,8 @@ class CreatePersonsTable extends Migration
     {
         Schema::create('persons', function (Blueprint $table) {
             $table->increments('id')->index();
-            $table->string('surname');
-            $table->string('first_name');
+            $table->string('surname')->default('');
+            $table->string('first_name')->default('');
             $table->tinyInteger('parents')->default(0);
             $table->string('organisation',100)->nullable();
             $table->string('description')->nullable();
@@ -31,7 +31,7 @@ class CreatePersonsTable extends Migration
             $table->string('email')->nullable();
             $table->text('comments')->nullable();
             $table->tinyInteger('mother')->default(0);
-            $table->integer('case_id')->index();
+            $table->integer('case_id')->index()->default(0);
             $table->tinyInteger('status')->default(1)->comment("1:Active,2-Deleted");
             $table->bigInteger('created_by')->nullable();
 			$table->bigInteger('updated_by')->nullable();

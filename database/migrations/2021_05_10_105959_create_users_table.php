@@ -15,14 +15,14 @@ class CreateUsersTable extends Migration
     {
         Schema::create('users', function (Blueprint $table) {
             $table->increments('id');
-            $table->string('first_name');
-            $table->string('last_name');
-            $table->string('email')->index();
-            $table->string('password');
+            $table->string('first_name')->default('');
+            $table->string('last_name')->default('');
+            $table->string('email')->index()->default('');
+            $table->string('password')->default('');
             $table->rememberToken();
             $table->tinyInteger('status')->default(0)->comment("1:Active,0:Inactive,2-Deleted");
 			$table->tinyInteger('case_accompany')->default(0);
-            $table->tinyInteger('user_type')->comment("1:Administrator, 2:Mitarbeiter");
+            $table->tinyInteger('user_type')->default(0)->comment("1:Administrator, 2:Mitarbeiter");
 			$table->tinyInteger('login_attempts')->default(0);
 			$table->enum('locked', ['N', 'Y'])->default('N');
 			$table->datetime('locked_datetime')->nullable();

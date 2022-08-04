@@ -16,8 +16,8 @@ class CreateModulesTable extends Migration
         Schema::create('modules', function (Blueprint $table) {
 			$table->increments('id')->index();
 
-			$table->string('name');
-			$table->string('webpath')->index();
+			$table->string('name')->default('');
+			$table->string('webpath')->index()->default('');
 
 			$table->timestamps();
         });

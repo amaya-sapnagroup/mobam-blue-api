@@ -15,7 +15,7 @@ class CreateBankHolidayTable extends Migration
     {
         Schema::create('bank_holiday', function (Blueprint $table) {
             $table->increments('id')->index();
-            $table->string('event');
+            $table->string('event')->default('');
             $table->date('holiday')->nullable();
             $table->tinyInteger('half_day')->default(0);
             $table->tinyInteger('yearly')->default(0);
