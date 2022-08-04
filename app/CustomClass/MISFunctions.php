@@ -143,7 +143,7 @@ class MISFunctions
 
 	
 		$month_data = [];
-		list($month_data['working_days'],$month_data['holidays']) = self::working_days_of_month( array('month' => $month, 'year' => $year));
+		list($month_data['working_days'],$month_data['holidays'],$month_data['all_month_days']) = self::working_days_of_month( array('month' => $month, 'year' => $year));
 		
 		$user_data = [];
 		$user_count = 0;
@@ -215,8 +215,7 @@ class MISFunctions
 					
 					
 				
-					$working_days_of_user = (float)  self::working_days_of_user(array('month' => $month, 'year' => $year, 'user_id' => $users[$i]->id, 'month_working_days' => $month_data['working_days'] , 'monthly_holidays' => $month_data['holidays'] , 'include_sick_leaves' => 1 ));
- 
+					$working_days_of_user = (float)  self::working_days_of_user(array('month' => $month, 'year' => $year, 'user_id' => $users[$i]->id, 'month_working_days' => $month_data['working_days'] , 'monthly_holidays' => $month_data['holidays'] , 'include_sick_leaves' => 1 , 'all_month_days' => $month_data['all_month_days']));
 					
 					$weekdays = ($users[$i]->week_days == 0) ? 5 : 6;
 					$monatsstd =  ((float) $week_hours / $weekdays) * $working_days_of_user;
@@ -356,12 +355,15 @@ class MISFunctions
 	{
 		$total_days = date("t", mktime(0,0,0,$params['month'],1, $params['year']));
 		$curMY = date("Y-m", mktime(0, 0, 0, $params['month'] , 1, $params['year']));
+		$all_month_days = [];
 
 		// lets remove the weekends
 		$count_sat_sun = 0;
-		for($i=1; $i<=$total_days; $i++){		
+		for($i=1; $i<=$total_days; $i++){
 			if(date("w", mktime(0,0,0, $params['month'] ,$i, $params['year']))==0 || date("w", mktime(0,0,0, $params['month'] ,$i, $params['year']))==6){
 				$count_sat_sun++;	
+			}else{
+				$all_month_days[date("Y-m-d", mktime(0, 0, 0, $params['month'] , $i, $params['year']))] = date("Y-m-d", mktime(0, 0, 0, $params['month'] , $i, $params['year']));
 			}
 		}
 		$total_days = $total_days - $count_sat_sun;
@@ -384,6 +386,8 @@ class MISFunctions
 					$half_day_calc = 0.5;
 				}
 				$monthly_holidays[$holiday_data[$i]->hday] = $half_day_calc;
+				if (isset($all_month_days[$holiday_data[$i]->hday]))
+					unset($all_month_days[$holiday_data[$i]->hday]);
 				$holidays += $half_day_calc;
 			}
 		}
@@ -391,7 +395,7 @@ class MISFunctions
 		$total_days = $total_days - $holidays;
 
 		// return back total number of working days
-		return array($total_days,$monthly_holidays);
+		return array($total_days,$monthly_holidays,$all_month_days);
 	}
 
 	/**
@@ -417,10 +421,10 @@ class MISFunctions
 			}
 		}else{
 			$params['month'] = (!$params['month']) ? 1 : $params['month'];
-			list($total_days,$monthly_holidays) = self::calc_working_days_of_month($params);
+			list($total_days,$monthly_holidays,$all_month_days) = self::calc_working_days_of_month($params);
 		}
 
-		return array($total_days,$monthly_holidays);
+		return array($total_days,$monthly_holidays,$all_month_days);
 		
 		
 	}
@@ -516,7 +520,41 @@ class MISFunctions
 		$params['year'] = (int) $params['year'];
 		$days_count = 0;
 		list($total_leaves, $total_overdays) = self::total_leaves_of_user($params);
-		$days_count = $params['month_working_days'] - $total_leaves + $total_overdays;	 
+
+		$consider_only_days_from_user_start_dt = 0;
+
+		if ((isset($params['all_month_days'])) && (is_array($params['all_month_days']))) {
+			// lets check and log the days here
+			Log::info("FUNC: working_days_of_user: ".print_r($params['all_month_days'],1));
+
+			$Query = DB::table('user_monthly_deta as u');
+			$Query->where('user_id',$params['user_id']);
+			$Query->where('for_task',1);
+			//$Query->where('u.date_till','<=',$edDate);
+			$Query->select('date_till');
+			$Query->orderBy('date_till', 'DESC');
+			$user = $Query->first();
+			if ((is_object($user)) && ($user->date_till) ){
+				
+				Log::info("Date till: ".$user->date_till."==".strtotime($user->date_till));
+				foreach ($params['all_month_days'] as $dt){
+					if (strtotime($dt) >= strtotime($user->date_till)){
+						Log::info("Date: ".$dt."==greater than ".$user->date_till);
+						$consider_only_days_from_user_start_dt++;
+					}else{
+						Log::info("Date: ".$dt."==less  than ".$user->date_till);
+					}
+				}
+			}
+			Log::info("consider_only_days_from_user_start_dt: ".$consider_only_days_from_user_start_dt."==".$total_leaves."==".$total_overdays);
+			$days_count = $consider_only_days_from_user_start_dt - $total_leaves + $total_overdays;
+		}else{
+			$days_count = $params['month_working_days'] - $total_leaves + $total_overdays;	
+		}
+		
+		
+		
+		
 		return $days_count;
 	}
 
