@@ -20,7 +20,7 @@ class CreateStammdatenTable extends Migration
             $table->string('company')->nullable();
             $table->string('address')->nullable();
             $table->string('plz')->nullable();
-            $table->char('postcode',50);
+            $table->char('postcode',50)->nullable();
             $table->string('km_entry')->nullable();
             $table->tinyInteger('show_in_km_entry')->default(0);
             $table->string('tel_privat')->nullable();

@@ -15,8 +15,8 @@ class CreateMonthsAltrates extends Migration
     {
         Schema::create('months_altrates', function (Blueprint $table) {
             $table->id();
-            $table->bigInteger('case_id')->index();
-            $table->string('month_year')->index();
+            $table->bigInteger('case_id')->index()->default(0);
+            $table->string('month_year')->index()->default('');
         });
     }
 
