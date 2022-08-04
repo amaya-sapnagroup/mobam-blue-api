@@ -21,7 +21,7 @@ class CreateHolidayReqTable extends Migration
             $table->date('to_date')->nullable();
             $table->tinyInteger('first_half')->default(0);
             $table->tinyInteger('last_half')->default(0);
-            $table->float('total_days')->default(1.00);
+            $table->float('total_days')->default(0.00);
             $table->integer('type')->default(0);
             $table->float('over_days')->nullable();
             $table->tinyInteger('met_leave_cal')->nullable();

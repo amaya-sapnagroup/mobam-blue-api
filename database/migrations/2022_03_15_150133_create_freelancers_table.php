@@ -23,7 +23,7 @@ class CreateFreelancersTable extends Migration
             $table->string('hours_non')->nullable();
             $table->integer('entry_type')->nullable()->index();
             $table->bigInteger('case_id')->nullable()->index();
-            $table->date('date');
+            $table->date('date')->nullable();
             $table->string('sonstiges')->nullable();
             $table->tinyInteger('red_stage')->nullable();
             $table->string('drive')->nullable();

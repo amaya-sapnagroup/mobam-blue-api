@@ -18,7 +18,7 @@ class CreateMabMonthlyDataTable extends Migration
             $table->integer('user_id')->default(0)->index();
             $table->date('date_from')->nullable();
             $table->integer('mab')->default(0)->index();
-            $table->integer('admin_id');
+            $table->integer('admin_id')->default(0);
             $table->timestamps();
         });
     }

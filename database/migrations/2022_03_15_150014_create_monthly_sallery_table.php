@@ -16,10 +16,10 @@ class CreateMonthlySalleryTable extends Migration
         Schema::create('monthly_sallery', function (Blueprint $table) {
             $table->increments('id')->index;
             $table->bigInteger('user_id')->default(0)->index();
-            $table->string('month');
-            $table->string('sallery');
-            $table->string('satz');
-            $table->string('month_id')->index();
+            $table->string('month')->default('');
+            $table->string('sallery')->default('');
+            $table->string('satz')->default('');
+            $table->string('month_id')->index()->default('');
         });
     }
 

@@ -17,13 +17,13 @@ class CreateAnsprechpartnerTable extends Migration
             $table->increments('id')->index;
             $table->integer('jugendamt_id')->default(0)->index;
             $table->string('category')->default(0);
-            $table->string('surname');
-            $table->string('first_name');
-            $table->string('direct_number');
-            $table->string('mobile');
-            $table->string('email');
-            $table->string('fax');
-            $table->tinyInteger('active');
+            $table->string('surname')->default('');
+            $table->string('first_name')->default('');
+            $table->string('direct_number')->default('');
+            $table->string('mobile')->default('');
+            $table->string('email')->default('');
+            $table->string('fax')->default('');
+            $table->tinyInteger('active')->default(0);
             $table->timestamps();
         });
     }

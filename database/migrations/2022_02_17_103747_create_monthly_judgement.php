@@ -15,10 +15,10 @@ class CreateMonthlyJudgement extends Migration
     {
         Schema::create('monthly_judgement', function (Blueprint $table) {
             $table->id();
-            $table->bigInteger('judg_id');
-            $table->string('month');            
-            $table->string('satz'); 
-            $table->string('month_id')->index();           
+            $table->bigInteger('judg_id')->default(0);
+            $table->string('month')->default('');            
+            $table->string('satz')->default(''); 
+            $table->string('month_id')->index()->default('');           
         });
     }
 

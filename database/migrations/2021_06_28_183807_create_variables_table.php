@@ -15,11 +15,11 @@ class CreateVariablesTable extends Migration
     {
         Schema::create('variables', function (Blueprint $table) {
             $table->increments('id')->index();
-			$table->string('name');
-			$table->tinyInteger('active');
-			$table->string('booking_acc_er',20);
-			$table->string('booking_acc_ar',20);
-            $table->tinyInteger('mod_check');
+			$table->string('name')->default('');
+			$table->tinyInteger('active')->default(0);
+			$table->string('booking_acc_er',20)->default('');
+			$table->string('booking_acc_ar',20)->default('');
+            $table->tinyInteger('mod_check')->default(0);
 			$table->timestamps();
             $table->bigInteger('created_by')->default(0);
 			$table->bigInteger('updated_by')->default(0);
