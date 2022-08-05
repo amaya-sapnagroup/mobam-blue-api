@@ -122,7 +122,12 @@ class PasswordResetController extends Controller
                 'message' => 'Incorrect details!'
             ], 200);
         $user->password 	= 	Hash::make($request->password);
-		
+		if($user->locked=='Y')
+		{
+			$user->locked	=	'N';
+            $user->login_attempts	= 0;
+		}
+
 		if($user->pwd_set=='N')
 		{
 			$user->pwd_set	=	'Y';
