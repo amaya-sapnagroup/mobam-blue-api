@@ -25,6 +25,9 @@ class CreateSickreqFreieTable extends Migration
             $table->float('total_days')->default(0.00);
             $table->integer('type')->default(0);
             $table->bigInteger('created_by')->default(0)->index();
+            $table->date('created_on')->nullable()->comment('Not needed in Mobam 2.0');
+            $table->bigInteger('modified_by')->default(0)->index()->comment('Not needed in Mobam 2.0');
+            $table->date('modified_on')->nullable()->comment('Not needed in Mobam 2.0');
             $table->bigInteger('updated_by')->default(0)->index();
             $table->bigInteger('deleted_by')->default(0);
             $table->softDeletes();

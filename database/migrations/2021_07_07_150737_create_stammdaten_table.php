@@ -42,14 +42,10 @@ class CreateStammdatenTable extends Migration
             $table->string('asd')->nullable()->index();
             $table->unsignedBigInteger('social_worker_id')->default(0)->index();
             $table->unsignedBigInteger('co_worker_id')->default(0)->index();
-            $table->unsignedBigInteger('co_worker_id2')->default(0);
-            $table->unsignedBigInteger('co_worker_id3')->default(0);  
-            $table->unsignedBigInteger('admin_id')->default(0)->index();
-            $table->string('status')->default('')->comment('Old system field. Not used in Mobam 2.0');
-            $table->tinyInteger('old_status')->default(0);
+            $table->unsignedBigInteger('co_worker_id2')->default(0);            
+            $table->unsignedBigInteger('admin_id')->default(0)->index();            
+            $table->string('status')->default('')->comment('Old system field. Not used in Mobam 2.0');            
             $table->string('eingestellt_status')->default('')->comment('Old system field. Not used in Mobam 2.0');
-            $table->tinyInteger('active')->default(1);
-            $table->tinyInteger('eingestellt_status_2')->default(0);
             $table->string('sachkosten')->nullable();
             $table->tinyInteger('studen1')->default(0);
             $table->tinyInteger('studen2')->default(0);
@@ -86,11 +82,16 @@ class CreateStammdatenTable extends Migration
             $table->string('mab_text')->nullable();
             $table->string('user_id_text')->nullable();
             $table->date('approval_until_date')->nullable();
+            $table->unsignedBigInteger('co_worker_id3')->default(0); 
+            $table->tinyInteger('old_status')->default(0)->comment('Used in Mobam 2.0. To store the ID of status field. FK from cases_old_status tbl');
+            $table->tinyInteger('active')->default(1);
+            $table->tinyInteger('eingestellt_status_2')->default(0)->comment('Used in Mobam 2.0. FK from cases_eingestellt_status tbl');
             $table->softDeletes();
             $table->bigInteger('created_by')->default(0)->index();
             $table->bigInteger('updated_by')->default(0)->index();
             $table->bigInteger('deleted_by')->default(0);
             $table->timestamps();
+            
         });
     }
 
