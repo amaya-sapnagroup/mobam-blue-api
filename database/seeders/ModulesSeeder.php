@@ -606,6 +606,16 @@ class ModulesSeeder extends Seeder
 						'apipath' => 'freelancers/data/list',
 						'status'=> 1
 					],
+					[ 
+						'name' => 'Zahlungen eingeben',
+						'webpath' => '/Normal/exports/PaymentStatus',
+						'modulepath' => '/PaymentStatus',
+						'icon' => 'university',
+						'order' => 47,
+						'parent_module_id' => 27,
+						'apipath' => '',
+						'status'=> 1
+					],
 				];
 
 	  foreach($modules as $module)

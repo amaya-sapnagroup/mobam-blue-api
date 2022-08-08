@@ -22,8 +22,8 @@ use App\Exports\CaseDetailsExport;
 use App\Exports\CaseAgentDetailsExport;
 use App\Exports\CaseStatisticsExport;
 use App\Exports\CaseStatisticsOfficesExport;
+use App\Exports\PaymentStatusExport;
 use Maatwebsite\Excel\Facades\Excel;
-
 
 class ReportsController extends Controller
 {
@@ -835,4 +835,31 @@ class ReportsController extends Controller
         $excel =  Excel::store(new CaseStatisticsOfficesExport, $filename);
 		return response(['message' => 'SUCCESS', 'path' => $filename ], 200);
     }
+
+	public function paymentStatuslist(Request $request)
+	{
+		$grid = PaymentStatusExport::paymentStatuslist(['invoice_number'=>$request['invoice_number'],'mod_check'=>$request['mod_check'],'Order'=>$request['Order'],'OrderBy'=>$request['OrderBy'],'Page'=>$request['Page']]);
+		return $grid;
+	}
+
+	public function updatePaymentStatus(Request $request){
+		$input 					= 	$request->all();
+		$validfields_array		=	[
+			'payment_status' => 'required|string|max:255'
+		];
+
+		$validator 				= 	Validator::make($input, $validfields_array);
+		if($validator->fails())
+		{
+			return response(['message' => 'Please enter required fields', 'errors' =>  $validator->errors(), 'status' => false], 422);
+		}else{
+			$invNumber = InvoiceNumber::find($input['GID']);
+			$invNumber->payment_status 	=	$input['payment_status'];
+			if($input['payment_status'] == 1){
+				$invNumber->payment_date 	= Carbon::now();
+			}
+			$invNumber->save();
+			return response()->json(['GID' => $invNumber->id, 'message' => 'updated', 'smessage' => __('general_messages.SuccesMessage')], 201);
+		}
+	}
 }   
