@@ -838,7 +838,7 @@ class ReportsController extends Controller
 
 	public function paymentStatuslist(Request $request)
 	{
-		$grid = PaymentStatusExport::paymentStatuslist(['invoice_number'=>$request['invoice_number'],'mod_check'=>$request['mod_check'],'Order'=>$request['Order'],'OrderBy'=>$request['OrderBy'],'Page'=>$request['Page']]);
+		$grid = PaymentStatusExport::paymentStatuslist(['invoice_number'=>$request['invoice_number'],'mod_check'=>$request['mod_check'],'Order'=>$request['Order'],'OrderBy'=>$request['OrderBy'],'Page'=>$request['Page'],'jugId'=>$request['jugId']]);
 		return $grid;
 	}
 
