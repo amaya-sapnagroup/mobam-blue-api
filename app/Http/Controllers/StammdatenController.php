@@ -460,7 +460,7 @@ class StammdatenController extends Controller
 
 	//////////download
 	public function download (Request $request){
-		$destination_path = 'public/';
+		$destination_path = 'file-uploads/';
 		return Storage::download($destination_path.$request->file);
 
 	}
@@ -481,7 +481,7 @@ class StammdatenController extends Controller
 			$full_file_name = $filename."_".time().'.'.$extension;
 		}
 
-		$path = Storage::putFileAs($directory.'/public', $fileData,$full_file_name);
+		$path = Storage::putFileAs($directory, $fileData,$full_file_name);
         $caseValueArr[] = $case_id;
 		if((isset($assign_case) && !empty($assign_case))){
 			$caseValueArr = isset($assign_case) ? array_map('intval', explode(',', $assign_case)) : [];
@@ -564,7 +564,7 @@ if(empty($request['case_id'])){
 }
 // mail('case_id', 'case_id', print_r($case_id, 1));
 
-$uploadStatus = $this->verifyAndStoreDocumentDynamics($fileName,$case_id , '', $counter,'stammdaten', $alt_name,$assign_case);
+$uploadStatus = $this->verifyAndStoreDocumentDynamics($fileName,$case_id , 'file-uploads', $counter,'stammdaten', $alt_name,$assign_case);
 
 $counter++;
 $i++;
