@@ -16,15 +16,18 @@ class CreateSickreqFreieTable extends Migration
         
         Schema::create('sickday_req', function (Blueprint $table) {
             $table->increments('id')->index();
-            $table->integer('user_id')->index();
+            $table->integer('user_id')->index()->default(0);
             $table->char('approved')->default(1);
             $table->date('from_date')->nullable();
             $table->date('to_date')->nullable();
-            $table->tinyInteger('first_half');
-            $table->tinyInteger('last_half');
-            $table->float('total_days')->default(1.00);
+            $table->tinyInteger('first_half')->default(0);
+            $table->tinyInteger('last_half')->default(0);
+            $table->float('total_days')->default(0.00);
             $table->integer('type')->default(0);
             $table->bigInteger('created_by')->default(0)->index();
+            $table->date('created_on')->nullable()->comment('Not needed in Mobam 2.0');
+            $table->bigInteger('modified_by')->default(0)->index()->comment('Not needed in Mobam 2.0');
+            $table->date('modified_on')->nullable()->comment('Not needed in Mobam 2.0');
             $table->bigInteger('updated_by')->default(0)->index();
             $table->bigInteger('deleted_by')->default(0);
             $table->softDeletes();

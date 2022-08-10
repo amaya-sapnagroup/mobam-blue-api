@@ -43,7 +43,7 @@ class CaseAgentDetailsExport implements FromArray,ShouldAutoSize,WithHeadings,Wi
 		if ($jugId > 0){
 			$Query->where('e.entry_judge','=',$jugId);
 		}
-		$Query->where('stammdaten.status',1)->where('stammdaten.old_status',1);
+		$Query->where('stammdaten.active',1)->where('stammdaten.old_status',1);
 		$Query->where('stammdaten.mod_check','=',"{$params['mod_check']}");
 		
 		if(!isset($params['btn_export'])){

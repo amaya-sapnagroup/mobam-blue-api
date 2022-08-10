@@ -50,7 +50,7 @@ class CaseDetailsExport implements FromArray,ShouldAutoSize,WithHeadings,WithEve
 		if ($jugId > 0){
 			$Query->where('e.entry_judge','=',$jugId);
 		}
-		$Query->where('stammdaten.status',1);
+		$Query->where('stammdaten.active',1);
 		$Query->where('stammdaten.mod_check',$mod_check);
 		if(count($statusArr) > 0)	{
 			$Query->whereIn('stammdaten.old_status',$statusArr);

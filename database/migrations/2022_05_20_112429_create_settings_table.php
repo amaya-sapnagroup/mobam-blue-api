@@ -17,6 +17,7 @@ class CreateSettingsTable extends Migration
             $table->id();
             $table->string('value');
             $table->string('var_type');
+            $table->date('updated_date')->nullable()->comment('Used in old system. Not needed in Mobam 2.0');
             $table->bigInteger('updated_by');
             $table->timestamps();
         });

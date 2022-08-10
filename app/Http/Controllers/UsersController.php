@@ -22,11 +22,11 @@ use App\Notifications\PasswordResetRequest;
 class UsersController extends Controller
 {
 	
-	private $User_DbField_array		=	array('first_name'=>'first_name', 'last_name'=>'last_name', 'address'=>'address','postcode'=>'postcode','password'=>'password','tel_private'=>'tel_private','town'=>'town','tel_office'=>'tel_office','mobile'=>'mobile','fax'=>'fax','email'=>'email','sallery'=>'sallery','satz'=>'satz','satz_team'=>'satz_team','status'=>'status','gender'=>'gender','vendor_account'=>'vendor_account','week_days'=>'week_days','user_type'=>'user_type','case_accompany'=>'case_accompany','fester'=>'fester','user_role'=>'user_role','mod_check'=>'mod_check','bic'=>'bic','iban'=>'iban','orange_login_type'=>'orange_login_type','no_mis'=>'no_mis','year_holiday'=>'year_holiday','week_hours'=>'week_hours');
+	private $User_DbField_array		=	array('first_name'=>'first_name', 'last_name'=>'last_name', 'address'=>'address','postcode'=>'postcode','password'=>'password','tel_private'=>'tel_private','town'=>'town','tel_office'=>'tel_office','mobile'=>'mobile','fax'=>'fax','email'=>'email','sallery'=>'sallery','satz'=>'satz','satz_team'=>'satz_team','status'=>'status','gender'=>'gender','vendor_account'=>'vendor_account','week_days'=>'week_days','user_type'=>'user_type','case_accompany'=>'case_accompany','fester'=>'fester','user_role'=>'user_role','mod_check'=>'mod_check','bic'=>'bic','iban'=>'iban','orange_login_type'=>'orange_login_type','no_mis'=>'no_mis','year_holiday'=>'year_holiday','week_hours'=>'week_hours','send_no_emails'=>'send_no_emails','locked'=>'locked','login_attempts'=>'login_attempts');
 	
-	private $User_GridField_array	=	array('GID'=>'id', 'FName'=>'uname','last_name'=>'last_name','UName'=>'email','RoleName'=>'role_name','Status'=>'status','fester'=>'fester','mod_check'=>'mod_check');
-	private $User_GridTitle_array	=	array('FName'=>'First name','last_name'=>'last_name','UName'=>'Email','RoleName'=>'Role Name','Status'=>'Status','fester'=>'fester','mod_check'=>'mod_check');
-	private $User_Edit_array		=	array('GID'=>'id','first_name'=>'first_name', 'last_name'=>'last_name', 'address'=>'address','postcode'=>'postcode','password'=>'password','tel_private'=>'tel_private','town'=>'town','tel_office'=>'tel_office','mobile'=>'mobile','fax'=>'fax','email'=>'email','sallery'=>'sallery','satz'=>'satz','satz_team'=>'satz_team','status'=>'status','gender'=>'gender','vendor_account'=>'vendor_account','week_days'=>'week_days','user_type'=>'user_type','case_accompany'=>'case_accompany','createdAt' => 'created_at', 'updatedAt' => 'updated_at','fester'=>'fester','user_role'=>'user_role','bic'=>'bic','iban'=>'iban','orange_login_type'=>'orange_login_type','mod_check'=>'mod_check','no_mis'=>'no_mis');
+	private $User_GridField_array	=	array('GID'=>'id', 'FName'=>'uname','last_name'=>'last_name','UName'=>'email','RoleName'=>'role_name','Status'=>'status','fester'=>'fester','mod_check'=>'mod_check','locked'=>'locked');
+	private $User_GridTitle_array	=	array('FName'=>'First name','last_name'=>'last_name','UName'=>'Email','RoleName'=>'Role Name','Status'=>'Status','fester'=>'fester','mod_check'=>'mod_check','locked'=>'locked');
+	private $User_Edit_array		=	array('GID'=>'id','first_name'=>'first_name', 'last_name'=>'last_name', 'address'=>'address','postcode'=>'postcode','password'=>'password','tel_private'=>'tel_private','town'=>'town','tel_office'=>'tel_office','mobile'=>'mobile','fax'=>'fax','email'=>'email','sallery'=>'sallery','satz'=>'satz','satz_team'=>'satz_team','status'=>'status','gender'=>'gender','vendor_account'=>'vendor_account','week_days'=>'week_days','user_type'=>'user_type','case_accompany'=>'case_accompany','createdAt' => 'created_at', 'updatedAt' => 'updated_at','fester'=>'fester','user_role'=>'user_role','bic'=>'bic','iban'=>'iban','orange_login_type'=>'orange_login_type','mod_check'=>'mod_check','no_mis'=>'no_mis','send_no_emails'=>'send_no_emails','locked'=>'locked');
 
 	public function getDBFields($input)
 	{
@@ -302,7 +302,9 @@ class UsersController extends Controller
 				$field_array['created_by'] 	= 	Auth::id();
 				$field_array['updated_by'] 	= 	Auth::id();
 				$user 					= 	User::create($field_array);	
-				$this->set_pwd_request($user->email);			
+				if($input['send_no_emails'] == '0'){
+					$this->set_pwd_request($user->email);
+				}		
 				$msg	=	'CREATED';
 				$sal_details = $input['sal_details'];
 				$sal_details = json_decode($sal_details, true);
@@ -446,14 +448,14 @@ class UsersController extends Controller
 					$view_data['sal_details'][$data1['sal_date_from']]	=	array('sallery'=>$data1['sal_data'],'date_from'=>$data1['sal_date_from'],'date_till'=>$data1['sal_date_till']);
 				}
 				if(!empty($data1['for_task'] === 1)){
-					if(!empty($data1['week_hours_user'])){
+					//if(!empty($data1['week_hours_user'])){
 						$view_data['Wochenstd_details'][$data1['umd_date_till']]	=	array('week_hours_user'=>$data1['week_hours_user'],'umd_date_till'=>$data1['umd_date_till']);
-					}
+					//}
 				}
 				if(!empty($data1['for_task'] === 2)){
-					if(!empty($data1['year_holiday_user'])){
+					//if(!empty($data1['year_holiday_user'])){
 						$view_data['Urlaubstage_details'][$data1['umd_date_till']]	=	array('year_holiday_user'=>$data1['year_holiday_user'],'umd_date_till'=>$data1['umd_date_till']);
-					}
+					//}
 				}
 				$view_data['user_role_label']	=	$data1['role_name'];
 			}

@@ -44,7 +44,7 @@ class MonthlyDriveExport implements FromArray,ShouldAutoSize,WithHeadings,WithEv
 		$grid										=	array();
 		$row_count									=	0;
 		if($user_id > 0){
-			$Query = Stammdaten::query()->where('stammdaten.status',1);
+			$Query = Stammdaten::query()->where('stammdaten.active',1);
 			
 			$Query->join('entries as e','stammdaten.id','=','e.case_id');
 			$Query->where('stammdaten.mod_check', '=', $params['mod_check']);

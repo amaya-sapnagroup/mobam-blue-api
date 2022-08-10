@@ -79,7 +79,7 @@ class CaseStatisticsExport implements FromArray,ShouldAutoSize,WithHeadings,With
 		$grandMonthHoursNonFinal = 0;
 		$grandMonthKmNonFinal = 0;
 		$grandTotalDriveFinal = 0;
-		$Query = Stammdaten::query()->where('stammdaten.status',1);
+		$Query = Stammdaten::query()->where('stammdaten.active',1);
 		$Query->join('entries as e','stammdaten.id','=','e.case_id');
 		$Query->leftJoin('jugendamt as j','e.entry_judge','=','j.id');
 		$Query->where('stammdaten.mod_check','=',$integration);				

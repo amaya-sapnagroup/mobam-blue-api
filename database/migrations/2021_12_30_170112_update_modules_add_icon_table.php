@@ -15,7 +15,7 @@ class UpdateModulesAddIconTable extends Migration
     {
          //
          Schema::table('modules', function ($table){
-            $table->string('module_icon');
+            $table->string('module_icon')->default('');
             $table->bigInteger('parent_module_id')->default(0);
             $table->string('apipath')->nullable();
             $table->integer('order_no')->default(0);
