@@ -258,7 +258,7 @@ class ModulesSeeder extends Seeder
 					],					
 					[ 
 						'name' => 'MIS Exports',
-						'webpath' => '/exports',
+						'webpath' => '/exports_module',
 						'modulepath' => '/exports_module',
 						'icon' => 'file-export',
 						'order' => 31,
@@ -612,6 +612,26 @@ class ModulesSeeder extends Seeder
 						'modulepath' => '/PaymentStatus',
 						'icon' => 'university',
 						'order' => 47,
+						'parent_module_id' => 27,
+						'apipath' => '',
+						'status'=> 1
+					],
+					[ 
+						'name' => 'Offen Posten',
+						'webpath' => '/Normal/exports/PaymentList',
+						'modulepath' => '/PaymentList',
+						'icon' => 'university',
+						'order' => 48,
+						'parent_module_id' => 27,
+						'apipath' => '',
+						'status'=> 1
+					],
+					[ 
+						'name' => 'Listen',
+						'webpath' => '/Normal/exports/ExportList',
+						'modulepath' => '/ExportList',
+						'icon' => 'university',
+						'order' => 49,
 						'parent_module_id' => 27,
 						'apipath' => '',
 						'status'=> 1

@@ -514,4 +514,14 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	$router->options('/v1/reports/data/updatePaymentStatus', 'ReportsController@updatePaymentStatus');
 	$router->post('/v1/reports/data/updatePaymentStatus','ReportsController@updatePaymentStatus');
 
+	$router->options('/v1/generate_payment_export','ReportsController@generate_payment_export');
+	$router->post('/v1/generate_payment_export','ReportsController@generate_payment_export');
+
+	$router->options('/v1/reports/data/exportList', 'ReportsController@exportList');
+	$router->post('/v1/reports/data/exportList','ReportsController@exportList');
+
+	$router->options('/v1/generate_export_list','ReportsController@generate_export_list');
+	$router->post('/v1/generate_export_list','ReportsController@generate_export_list');
+
+
 });

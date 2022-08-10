@@ -21,7 +21,7 @@ class PaymentStatusExport implements FromArray,ShouldAutoSize,WithHeadings,WithE
     public function array():array
     {
         $request = request()->all();
-		$returnArr =  self::paymentStatuslist(['invoice_number'=>$request['invoice_number'],'mod_check'=>$request['mod_check'],'Order'=>$request['Order'],'OrderBy'=>$request['OrderBy'],'Page'=>$request['Page'],'btn_export'=>$request['btn_export'],'jugId'=>$request['jugId']]);
+		$returnArr =  self::paymentStatuslist(['mod_check'=>$request['mod_check'],'btn_export'=>$request['btn_export'],'show_paid'=>$request['show_paid'],'jugId'=>$request['jugId']]);
 		$this->tot_rows = count($returnArr);
         return $returnArr;
     }
@@ -31,7 +31,7 @@ class PaymentStatusExport implements FromArray,ShouldAutoSize,WithHeadings,WithE
 
 		$PaymentStatusGridTitle_array	=	array('GID'=>'id','invoice'=>'Rechnungsnummer','month_val'=>'Datum','jud_name'=>'Jugendamt','case_name'=>'Fall','invoice_amount'=>'Betrag','payment_status'=>'Bezahlt','payment_det'=>'Bezahlt');
 
-		$PaymentStatusGridFieldExport_array	=	array('entry_date'=>'entry_date','case_name'=>'case_name','postcode'=>'postcode','km_entry'=>'km_entry','km'=>'km','km_non'=>'km_non','hrs_from'=>'hrs_from','hrs_to'=>'hrs_to','month_hours'=>'month_hours','hours_non'=>'hours_non','drive'=>'drive');
+		$PaymentStatusGridFieldExport_array	=	array('invoice'=>'invoice','month_val'=>'month_val','jud_name'=>'jud_name','case_name'=>'case_name','invoice_amount'=>'invoice_amount','payment_det'=>'payment_det');
 
 		$invoice_number = ((isset($params['invoice_number'])) && ($params['invoice_number'] > 0)) ? $params['invoice_number'] : 0;
 		$jugId = ((isset($params['jugId'])) && ($params['jugId'] > 0)) ? $params['jugId'] : 0;
@@ -49,21 +49,21 @@ class PaymentStatusExport implements FromArray,ShouldAutoSize,WithHeadings,WithE
 		if($jugId > 0){
 			$Query->where('j.id', '=', $jugId);
 		}
-		
+		if(isset($params['show_paid'])){
+			if($params['show_paid'] == 1){
+				$Query->where('invoice_number.payment_status', '=', 1);
+			}else{
+				$Query->where('invoice_number.payment_status', '=', 0);
+			}
+		}
+
 		if(!isset($params['btn_export'])){
 			$total_data				=	$Query->get(DB::raw('count(invoice_number.id) as count_records'));
 		}
 
-		$params['Order']		=	(isset($params['Order']) && $params['Order']=='DESC')?'DESC':'ASC';
-		if(isset($params['OrderBy']))
-		{
-			$Query->orderBy($params['OrderBy'], $params['Order']);
-		}
-		else
-		{
-			$Query->orderBy('invoice_number.id', 'asc');
-			$Query->orderBy('invoice_number.case_name', 'asc');
-		}
+		$Query->orderBy('invoice_number.id', 'asc');
+		$Query->orderBy('invoice_number.case_name', 'asc');
+
 		$Query->groupBy('invoice_number.id');
 		if(!isset($params['btn_export'])){
 			$page =	(is_numeric($params['Page']))? $params['Page'] : 1;
@@ -107,12 +107,11 @@ class PaymentStatusExport implements FromArray,ShouldAutoSize,WithHeadings,WithE
     public function headings(): array
     {
 		$request = request()->all();
-		$header_arr =  ['Datum','Fall','Ort','Km','Km Abrechnenbar','Km Nicht Abrechenbar','Anfangszeit','Endzeit','Abrechenbare Stunden','Nicht abrechenbare Stunden','Fahrzeit'];
+		$header_arr =  ['Rechnungsnummer','Datum','Jugendamt','Fall','Betrag','Bezahlt'];
         //return $header_arr;
 
 		return [
-			['Stunden per Mitarbeiter -'.$request['month_name'].' '.$request['year']],
-			['Betreuer -'.$request['user_name']],
+			['Jugendamt -'.$request['jud_name']],
 			[''],
 			$header_arr,
 		  ];
@@ -123,27 +122,23 @@ class PaymentStatusExport implements FromArray,ShouldAutoSize,WithHeadings,WithE
         return [
 
             AfterSheet::class    => function(AfterSheet $event) {
-                $event->sheet->getDelegate()->getStyle('A4:K4')
+                $event->sheet->getDelegate()->getStyle('A3:F3')
                         ->getFill()
                         ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
                         ->getStartColor()
                         ->setARGB('c0c0c0');
                // $event->sheet->getStyle("A1:M10000")->getAlignment()->setWrapText(true)->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
 			   //$lastrow = $event->sheet->getActiveSheet()->getHighestRow();
-			   $this->tot_rows += 4;
-			   $event->sheet->getDelegate()->getStyle('A4:K'.$this->tot_rows)
+			   $this->tot_rows += 3;
+			   $event->sheet->getDelegate()->getStyle('A3:F'.$this->tot_rows)
 			   ->getAlignment()
 			   ->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
 
-				$event->sheet->getDelegate()->getStyle('A4:K4')
+				$event->sheet->getDelegate()->getStyle('A3:F3')
 				->getFont()
 				->setBold(true);
 
 				$event->sheet->getDelegate()->getStyle('A1')
-				->getFont()
-				->setBold(true);
-
-				$event->sheet->getDelegate()->getStyle('A2')
 				->getFont()
 				->setBold(true);
             },
