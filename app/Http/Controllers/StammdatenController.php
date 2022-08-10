@@ -299,7 +299,7 @@ class StammdatenController extends Controller
 		$page					=	(is_numeric($request['Page']))? $request['Page'] : 1;
 		$page_limit				=	(is_numeric($request['Page_Limit']))? $request['Page_Limit'] : 100;
 		$Query->offset(($page-1) * $page_limit)->limit($page_limit);
-		$Query->groupBy('file_uploads.caption');
+		$Query->groupBy('file_uploads.id');
 		$Query->selectRaw('file_uploads.*,GROUP_CONCAT(DISTINCT(stammdaten.case_name) SEPARATOR "<br/>") as case_name,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as uname');
 	
 		// Get the results and return them.
