@@ -26,7 +26,7 @@ class CreateJugendamtTable extends Migration
             $table->string('km_judge')->nullable();
             $table->unsignedBigInteger('customer_account')->default(0);
             $table->string('name1')->nullable()->index;
-            $table->tinyInteger('mod_check')->default(1);
+            $table->tinyInteger('mod_check')->default(0);
             $table->tinyInteger('km_selecttick')->default(0);
             $table->tinyInteger('active')->default(1);
             $table->timestamps();
