@@ -26,9 +26,12 @@ class CreateHolidayReqTable extends Migration
             $table->float('over_days')->nullable();
             $table->tinyInteger('met_leave_cal')->nullable();
             $table->tinyInteger('met_leave')->nullable();
-            $table->softDeletes();
-            $table->tinyInteger('status')->default(1)->comment('1-Active,0-Inactive,2-Deleted');
             $table->bigInteger('created_by')->default(0)->index();
+            $table->date('created_on')->nullable()->comment('Not needed in Mobam 2.0');
+            $table->bigInteger('modified_by')->default(0)->index()->comment('Not needed in Mobam 2.0');
+            $table->date('modified_on')->nullable()->comment('Not needed in Mobam 2.0');
+            $table->softDeletes();
+            $table->tinyInteger('status')->default(1)->comment('1-Active,0-Inactive,2-Deleted');            
             $table->bigInteger('updated_by')->default(0)->index();
             $table->bigInteger('deleted_by')->default(0);
             $table->timestamps();

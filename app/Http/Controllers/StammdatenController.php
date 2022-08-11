@@ -299,7 +299,7 @@ class StammdatenController extends Controller
 		$page					=	(is_numeric($request['Page']))? $request['Page'] : 1;
 		$page_limit				=	(is_numeric($request['Page_Limit']))? $request['Page_Limit'] : 100;
 		$Query->offset(($page-1) * $page_limit)->limit($page_limit);
-		$Query->groupBy('file_uploads.caption');
+		$Query->groupBy('file_uploads.id');
 		$Query->selectRaw('file_uploads.*,GROUP_CONCAT(DISTINCT(stammdaten.case_name) SEPARATOR "<br/>") as case_name,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as uname');
 	
 		// Get the results and return them.
@@ -460,7 +460,7 @@ class StammdatenController extends Controller
 
 	//////////download
 	public function download (Request $request){
-		$destination_path = 'public/';
+		$destination_path = 'file-uploads/';
 		return Storage::download($destination_path.$request->file);
 
 	}
@@ -481,7 +481,7 @@ class StammdatenController extends Controller
 			$full_file_name = $filename."_".time().'.'.$extension;
 		}
 
-		$path = Storage::putFileAs($directory.'/public', $fileData,$full_file_name);
+		$path = Storage::putFileAs($directory, $fileData,$full_file_name);
         $caseValueArr[] = $case_id;
 		if((isset($assign_case) && !empty($assign_case))){
 			$caseValueArr = isset($assign_case) ? array_map('intval', explode(',', $assign_case)) : [];
@@ -564,7 +564,7 @@ if(empty($request['case_id'])){
 }
 // mail('case_id', 'case_id', print_r($case_id, 1));
 
-$uploadStatus = $this->verifyAndStoreDocumentDynamics($fileName,$case_id , '', $counter,'stammdaten', $alt_name,$assign_case);
+$uploadStatus = $this->verifyAndStoreDocumentDynamics($fileName,$case_id , 'file-uploads', $counter,'stammdaten', $alt_name,$assign_case);
 
 $counter++;
 $i++;
