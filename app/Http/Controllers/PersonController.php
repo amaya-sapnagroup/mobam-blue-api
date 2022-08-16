@@ -29,8 +29,8 @@ class PersonController extends Controller
 {
 	
 	private $dbField_array		=	array('surname'=>'surname', 'first_name'=>'first_name', 'parents'=>'parents', 'organisation'=>'organisation','description'=>'description','dob'=>'dob','address'=>'address','postcode'=>'postcode','town'=>'town','telprivat'=>'telprivat','teloffice'=>'teloffice','mobile'=>'mobile','fax'=>'fax','email'=>'email','comments'=>'comments','mother'=>'mother','case_id'=>'case_id');
-	private $GridField_array	=	array('GID'=>'id', 'surname'=>'surname', 'first_name'=>'first_name', 'parents'=>'parents', 'organisation'=>'organisation','description'=>'description','dob'=>'dob','address'=>'address','postcode'=>'postcode','town'=>'town','telprivat'=>'telprivat','teloffice'=>'teloffice','mobile'=>'mobile','fax'=>'fax','email'=>'email','comments'=>'comments','mother'=>'mother','case_id'=>'case_id');
-	private $GridTitle_array	=	array('surname'=>'surname', 'first_name'=>'first_name', 'parents'=>'parents', 'organisation'=>'organisation','description'=>'description','dob'=>'dob','address'=>'address','postcode'=>'postcode','town'=>'town','telprivat'=>'telprivat','teloffice'=>'teloffice','mobile'=>'mobile','fax'=>'fax','email'=>'email','comments'=>'comments','mother'=>'mother','case_id'=>'case_id');
+	private $GridField_array	=	array('GID'=>'id', 'surname'=>'surname', 'first_name'=>'first_name', 'parents'=>'parents', 'organisation'=>'organisation','description'=>'description','dob'=>'dob','address'=>'address','postcode'=>'postcode','town'=>'town','telprivat'=>'telprivat','teloffice'=>'teloffice','mobile'=>'mobile','fax'=>'fax','email'=>'email','comments'=>'comments','mother'=>'mother','case_id'=>'case_id','del_check' =>'del_check');
+	private $GridTitle_array	=	array('surname'=>'surname', 'first_name'=>'first_name', 'parents'=>'parents', 'organisation'=>'organisation','description'=>'description','dob'=>'dob','address'=>'address','postcode'=>'postcode','town'=>'town','telprivat'=>'telprivat','teloffice'=>'teloffice','mobile'=>'mobile','fax'=>'fax','email'=>'email','comments'=>'comments','mother'=>'mother','case_id'=>'case_id','del_check' =>'del_check');
 	private $Persons_Edit_array		=	array('GID'=>'id','surname'=>'surname', 'first_name'=>'first_name', 'parents'=>'parents', 'organisation'=>'organisation','description'=>'description','dob'=>'dob','address'=>'address','postcode'=>'postcode','town'=>'town','telprivat'=>'telprivat','teloffice'=>'teloffice','mobile'=>'mobile','fax'=>'fax','email'=>'email','comments'=>'comments','mother'=>'mother','case_id'=>'case_id');
 
 	public function getDBFields($input)
@@ -48,11 +48,14 @@ class PersonController extends Controller
 	public function list(Request $request){
         $case_id				=	(is_numeric($request['case_id']))? $request['case_id'] : 0;
 		$Query		=	Person::query()->where('persons.case_id',$case_id)->where('persons.status',1);
+		$Query->leftJoin('child_parents as cp','persons.id', '=', 'cp.parent_id');
+		$Query->leftJoin('child_lebt as cl','persons.id', '=', 'cl.parent_id');
+		
+		$total_data	= $Query->get(DB::raw('count(persons.id) as count_records'));
 
-		$total_data				=	$Query->get(DB::raw('count(persons.id) as count_records'));
-
-		$Query->selectRaw('persons.*');
-
+		$Query->groupBy('persons.id');
+		$Query->selectRaw('persons.*,if((count(cp.id) > 0 or count(cl.id) > 0), 1, 0) as del_check');
+        
 		// Get the results and return them.
 		$data_array		=	$Query->get();
 		$grid_data									=	array();
@@ -60,23 +63,19 @@ class PersonController extends Controller
 		$row_count									=	0;
 		
 		foreach($data_array as $k1=>$data)
-			{
+	    {
 				foreach($this->GridField_array as $grd_field=>$db_field)
 				{
-					
 					$grid_data[$row_count][$grd_field]	=	$data[$db_field];
 				}		
 				$row_count++;
-			}
+		}
 			
-			$grid['title']			=	$this->GridTitle_array;
-			$grid['data']			=	$grid_data;
-			$grid['total_records']	=	$total_data[0]['count_records'];
-			
-			return $grid;
-	
-
-
+		$grid['title']			=	$this->GridTitle_array;
+		$grid['data']			=	$grid_data;
+		$grid['total_records']	=	$total_data[0]['count_records'];
+		
+		return $grid;
 	}
 
 	public function save(Request $request)
