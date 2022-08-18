@@ -324,6 +324,7 @@ class SickDayReqController extends Controller
 		]);//->where('deleted_at', NULL);
 		$Query->selectRaw('to_date,substr(to_date,1, 4) as year');
 		$Query->orderBy('to_date', 'desc');
+		$Query->groupBy('year');
 
 		$request['fester']	=	trim($request['fester']);
 		if($request['fester'])
@@ -336,7 +337,7 @@ class SickDayReqController extends Controller
 		$dropdown_data	=	array();
 		foreach($data_array as $k1=>$data)
 		{
-			$dropdown_data[$data['year']]	=	$data['year'];	
+			$dropdown_data[] = ['label' => $data['year'], 'value' => $data['year'] ];
 		}
 		
 		return $dropdown_data;	

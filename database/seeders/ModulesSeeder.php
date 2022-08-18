@@ -257,8 +257,8 @@ class ModulesSeeder extends Seeder
 						'status'=> 1
 					],					
 					[ 
-						'name' => 'MIS Exports',
-						'webpath' => '/exports',
+						'name' => 'MIS-Exporte',
+						'webpath' => '/Normal/exports',
 						'modulepath' => '/exports_module',
 						'icon' => 'file-export',
 						'order' => 31,
@@ -287,7 +287,7 @@ class ModulesSeeder extends Seeder
 						'status'=> 1
 					],
 					[ 
-						'name' => 'MIS-Statistics',
+						'name' => 'MIS-Statistik',
 						'webpath' => '/Integration/exports/misIntegrationStatisticsReport',
 						'modulepath' => '/misIntegrationStatisticsReport',
 						'icon' => 'file-export',
@@ -297,7 +297,7 @@ class ModulesSeeder extends Seeder
 						'status'=> 1
 					],
 					[ 
-						'name' => 'MIS-Statistics',
+						'name' => 'MIS-Statistik',
 						'webpath' => '/exports/misStatisticsReport',
 						'modulepath' => '/misStatisticsReport',
 						'icon' => 'file-export',
@@ -417,7 +417,7 @@ class ModulesSeeder extends Seeder
 						'status'=> 1
 					],
 					[ 
-						'name' => 'MIS-Exports',
+						'name' => 'MIS-Exporte',
 						'webpath' => '/Integration/exports/',
 						'modulepath' => '/int_exports_module',
 						'icon' => 'file-export',
@@ -604,6 +604,66 @@ class ModulesSeeder extends Seeder
 						'order' => 60,
 						'parent_module_id' => 0,
 						'apipath' => 'freelancers/data/list',
+						'status'=> 1
+					],
+					[ 
+						'name' => 'Zahlungen eingeben',
+						'webpath' => '/Normal/PaymentStatus',
+						'modulepath' => '/Normal/PaymentStatus',
+						'icon' => 'search',
+						'order' => 47,
+						'parent_module_id' => 27,
+						'apipath' => '',
+						'status'=> 1
+					],
+					[ 
+						'name' => 'Offen Posten',
+						'webpath' => '/Normal/PaymentList',
+						'modulepath' => '/Normal/PaymentList',
+						'icon' => 'file-export',
+						'order' => 48,
+						'parent_module_id' => 27,
+						'apipath' => '',
+						'status'=> 1
+					],
+					[ 
+						'name' => 'Listen',
+						'webpath' => '/Normal/ExportList',
+						'modulepath' => '/Normal/ExportList',
+						'icon' => 'file-export',
+						'order' => 49,
+						'parent_module_id' => 27,
+						'apipath' => '',
+						'status'=> 1
+					],
+					[ 
+						'name' => 'Zahlungen eingeben',
+						'webpath' => '/Integration/PaymentStatus',
+						'modulepath' => '/Integration/PaymentStatus',
+						'icon' => 'search',
+						'order' => 23,
+						'parent_module_id' => 1,
+						'apipath' => '',
+						'status'=> 1
+					],
+					[ 
+						'name' => 'Offen Posten',
+						'webpath' => '/Integration/PaymentList',
+						'modulepath' => '/Integration/PaymentList',
+						'icon' => 'file-export',
+						'order' => 24,
+						'parent_module_id' => 1,
+						'apipath' => '',
+						'status'=> 1
+					],
+					[ 
+						'name' => 'Listen',
+						'webpath' => '/Integration/ExportList',
+						'modulepath' => '/Integration/ExportList',
+						'icon' => 'file-export',
+						'order' => 25,
+						'parent_module_id' => 1,
+						'apipath' => '',
 						'status'=> 1
 					],
 				];

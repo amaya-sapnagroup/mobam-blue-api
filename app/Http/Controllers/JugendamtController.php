@@ -324,10 +324,13 @@ class JugendamtController extends Controller
                     $tatigDel->delete();
 					foreach($tatig_details as $mKey=>$mVal){
 						if(!empty($mVal['tatig_name'])){
+							$judgement_name_save = str_replace("\r\n", " ", $workOffice->name);
+							$judgement_name_save = str_replace("\n", " ", $judgement_name_save);
+							$judgement_name_save = str_replace("\r", " ", $judgement_name_save);
 							$tatigData_array = array();
 							$tatigData_array['name']=$mVal['tatig_name'];
 							$tatigData_array['judgement_id']=$workOffice->id;
-							$tatigData_array['judgement_name_save']=$workOffice->name;
+							$tatigData_array['judgement_name_save']=$judgement_name_save;
 							$tatig_id = Tatig::create($tatigData_array);
 						}
 					}
@@ -395,10 +398,14 @@ class JugendamtController extends Controller
 				{
 					foreach($tatig_details as $mKey=>$mVal){
 						if(!empty($mVal['tatig_name'])){
+							$judgement_name_save = str_replace("\r\n", " ", $workOffice->name);
+							$judgement_name_save = str_replace("\n", " ", $judgement_name_save);
+							$judgement_name_save = str_replace("\r", " ", $judgement_name_save);
+
 							$tatigData_array = array();
 							$tatigData_array['name']=$mVal['tatig_name'];
 							$tatigData_array['judgement_id']=$workOffice->id;
-							$tatigData_array['judgement_name_save']=$workOffice->name;
+							$tatigData_array['judgement_name_save']= $judgement_name_save;
 							$tatig_id = Tatig::create($tatigData_array);
 						}
 					}

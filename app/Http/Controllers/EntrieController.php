@@ -102,8 +102,8 @@ class EntrieController extends Controller
 		//$Query->offset(($page-1) * $page_limit)->limit($page_limit);
 		
 		// Get the results and return them.
-		$Query->selectRaw('entries.*,TRIM(DATE_FORMAT(entries.date, "%d.%m.%Y")) as date,tatig.name as entry_type_label, REPLACE(entries.hours, ",",".") as chours, REPLACE(entries.hours_non, ",",".") as chours_non,REPLACE(entries.total_hours, ",",".") as ctotal_hours,REPLACE(entries.km, ",",".") as ckm,REPLACE(entries.km_non, ",",".") as ckm_non,REPLACE(entries.drive, ",",".") as cdrive,SUBSTRING(a.first_name,1, 1) as stam_fname, SUBSTRING(a.last_name,1, 1) as stam_lname,    
-		SUBSTRING(a1.first_name,1, 1) as entry_fname, SUBSTRING(a1.last_name,1, 1) as entry_lname,entries.date as entry_date');
+		$Query->selectRaw('entries.*,TRIM(DATE_FORMAT(entries.date, "%d.%m.%Y")) as date,tatig.name as entry_type_label, REPLACE(entries.hours, ",",".") as chours, REPLACE(entries.hours_non, ",",".") as chours_non,REPLACE(entries.total_hours, ",",".") as ctotal_hours,REPLACE(entries.km, ",",".") as ckm,REPLACE(entries.km_non, ",",".") as ckm_non,REPLACE(entries.drive, ",",".") as cdrive,SUBSTRING(a.first_name,1, 3) as stam_fname, SUBSTRING(a.last_name,1, 3) as stam_lname,    
+		SUBSTRING(a1.first_name,1, 3) as entry_fname, SUBSTRING(a1.last_name,1, 3) as entry_lname,entries.date as entry_date');
 		
 		$data_array									=	$Query->get();
 		$grid_data									=	array();

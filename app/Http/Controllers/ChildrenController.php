@@ -158,7 +158,7 @@ class ChildrenController extends Controller
 					foreach($child_parents as $parent_id){
 						$ChildParents_array = array();
 						$ChildParents_array['child_id']=$children->id;
-						$ChildParents_array['parent_id ']=$parent_id;
+						$ChildParents_array['parent_id']=$parent_id;
 						$chPer = ChildParents::create($ChildParents_array);
 					}
 				}
@@ -173,7 +173,7 @@ class ChildrenController extends Controller
 						if($mVal['childlebt_check'] == 1){
 							$ChildLebt_array = array();
 							$ChildLebt_array['child_id']=$children->id;
-							$ChildLebt_array['parent_id ']=$mVal['person_id'];
+							$ChildLebt_array['parent_id']=$mVal['person_id'];
 							$ChildLebt_array['comment ']=$mVal['childlebt_comment'];
 							$chLebt = ChildLebt::create($ChildLebt_array);
 						}
