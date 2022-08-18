@@ -18,13 +18,12 @@ use App\CustomClass\ExportFunctions;
 class EntrieController extends Controller
 {
 	
-	private $dbField_array		=	array('total_hours'=>'total_hours', 'name'=>'name', 'drive'=>'drive', 'km'=>'km','km_non'=>'km_non', 'hours_non'=>'hours_non', 'description'=>'description', 'date'=>'date', 'entry_type'=>'entry_type', 'hrs_from'=>'hrs_from', 'mins_from'=>'mins_from', 'hrs_to'=>'hrs_to', 'mins_to'=>'mins_to','case_id'=>'case_id','month_year'=>'month_year','user_id'=>'user_id','hours'=>'hours','total_hours_1'=>'total_hours_1','bamberg_date'=>'bamberg_date','entry_judge'=>'entry_judge','motivation'=>'motivation','prognose'=>'prognose','particular'=>'particular','stunden_option' => 'stunden_option','sonstiges' => 'sonstiges');
-
+	private $dbField_array		=	array('total_hours'=>'total_hours', 'name'=>'name', 'drive'=>'drive', 'km'=>'km','km_non'=>'km_non', 'hours_non'=>'hours_non', 'description'=>'description', 'date'=>'date', 'entry_type'=>'entry_type', 'hrs_from'=>'hrs_from', 'mins_from'=>'mins_from', 'hrs_to'=>'hrs_to', 'mins_to'=>'mins_to','case_id'=>'case_id','month_year'=>'month_year','user_id'=>'user_id','hours'=>'hours','total_hours_1'=>'total_hours_1','bamberg_date'=>'bamberg_date','entry_judge'=>'entry_judge','motivation'=>'motivation','prognose'=>'prognose','particular'=>'particular','stunden_option'=>'stunden_option','sonstiges' => 'sonstiges');
 	
-	private $GridField_array	=	array('GID'=>'id', 'cTotalhours'=>'total_hours','cDate'=>'date','cDrive'=>'drive','cHoursNon'=>'hours_non','cKm'=>'km','ckmNon'=>'km_non','cEntryType'=>'entry_type_label','cInitial'=>'initial','entry_date'=>'entry_date');
+	private $GridField_array	=	array('GID'=>'id', 'cTotalhours'=>'total_hours','cDate'=>'date','cDrive'=>'drive','cHoursNon'=>'hours_non','cKm'=>'km','ckmNon'=>'km_non','cEntryType'=>'entry_type_label','cInitial'=>'initial','entry_date'=>'entry_date','stunden_option'=>'stunden_option');
 	
-	private $GridTitle_array	=	array('cTotalhours'=>'Hrs','cDate'=>'Datum','cDrive'=>'Fahrtzeit','cHoursNon'=>'Nicht abrechb. Hrs','cKm'=>'KM','ckmNon'=>'Nicht abrechb.','cEntryType'=>'Tätigkeit','cInitial'=>'MA','entry_date'=>'entry_date');
-	private $Entrie_Edit_array		=	array('GID'=>'id','total_hours'=>'total_hours', 'name'=>'name', 'drive'=>'drive', 'km'=>'km','km_non'=>'km_non', 'hours_non'=>'hours_non', 'description'=>'description', 'date'=>'date', 'entry_type'=>'entry_type', 'hrs_from'=>'hrs_from', 'mins_from'=>'mins_from', 'hrs_to'=>'hrs_to', 'mins_to'=>'mins_to','case_id'=>'case_id','month_year'=>'month_year','user_id'=>'user_id','hours'=>'hours','total_hours_1'=>'total_hours_1','bamberg_date'=>'bamberg_date','entry_judge'=>'entry_judge','createdAt' => 'created_at', 'updatedAt' => 'updated_at','sonstiges' => 'sonstiges');
+	private $GridTitle_array	=	array('cTotalhours'=>'Hrs','cDate'=>'Datum','cDrive'=>'Fahrtzeit','cHoursNon'=>'Nicht abrechb. Hrs','cKm'=>'KM','ckmNon'=>'Nicht abrechb.','cEntryType'=>'Tätigkeit','cInitial'=>'MA','entry_date'=>'entry_date','stunden_option'=>'stunden_option');
+	private $Entrie_Edit_array		=	array('GID'=>'id','total_hours'=>'total_hours', 'name'=>'name', 'drive'=>'drive', 'km'=>'km','km_non'=>'km_non', 'hours_non'=>'hours_non', 'description'=>'description', 'date'=>'date', 'entry_type'=>'entry_type', 'hrs_from'=>'hrs_from', 'mins_from'=>'mins_from', 'hrs_to'=>'hrs_to', 'mins_to'=>'mins_to','case_id'=>'case_id','month_year'=>'month_year','user_id'=>'user_id','hours'=>'hours','total_hours_1'=>'total_hours_1','bamberg_date'=>'bamberg_date','entry_judge'=>'entry_judge','createdAt' => 'created_at', 'updatedAt' => 'updated_at','sonstiges' => 'sonstiges','motivation'=>'motivation','prognose'=>'prognose','particular'=>'particular','stunden_option'=> 'stunden_option');
 
 	public function getDBFields($input)
 	{
@@ -46,9 +45,9 @@ class EntrieController extends Controller
 		$Query ->leftJoin('tatig','entries.entry_type', '=', 'tatig.id');
 		$Query->whereNotNull('entries.date');
 		$mod_check	=	trim($request['mod_check']);
-		if($mod_check == '0'){
-			$Query->where('entries.stunden_option','!=',2);
-		}
+		// if($mod_check == '0'){
+			// $Query->where('entries.stunden_option','!=',2);
+		// }
 		$request['entry_user_id']	=	trim($request['entry_user_id']);
 		if(isset($request['entry_user_id']) && $request['entry_user_id'] > 0)
 		{
@@ -77,8 +76,7 @@ class EntrieController extends Controller
 		if($request['cDrive'])
 		{
 			$Query->where('drive', 'LIKE', "%{$request['cDrive']}%");
-		}
-		
+		}	
 		
 		
 		$total_data				=	$Query->get(DB::raw('count(entries.id) as count_records'));
@@ -130,6 +128,7 @@ class EntrieController extends Controller
 			$entries[$data['month_year']][$data['id']]['ckm_non'] = $data['ckm_non'];
 			$entries[$data['month_year']][$data['id']]['cdrive'] = $data['cdrive'];
 			$entries[$data['month_year']][$data['id']]['entry_date'] = $data['entry_date'];
+			$entries[$data['month_year']][$data['id']]['stunden_option'] = $data['stunden_option'];
 			$entries[$data['month_year']][$data['id']]['entry_type_label'] = "";
 			if($data['entry_type'] === 0){
 				$entries[$data['month_year']][$data['id']]['entry_type_label'] = "Nicht abrechenbar";
@@ -166,22 +165,26 @@ class EntrieController extends Controller
 			foreach($value1 as $key => $value){
 				//$month_field = $data['month'];
 				//$year_field = $data['year'];
-				foreach($this->GridField_array as $grd_field=>$db_field)
-				{
-					$grid_data[$row_count][$grd_field]	=	$value[$db_field];
+				if($value['stunden_option'] != 2){
+
+						foreach($this->GridField_array as $grd_field=>$db_field)
+							{	
+								$grid_data[$row_count][$grd_field]	=	$value[$db_field];
+									
+							}
+
+						$value['ctotal_hours'] = str_replace(".15", ".25", $value['ctotal_hours']);
+						$value['ctotal_hours'] = str_replace(".30", ".50", $value['ctotal_hours']);
+						$value['ctotal_hours'] = str_replace(".45", ".75", $value['ctotal_hours']);
+
+						$chours += (isset($value['chours']) && $value['chours'] != '') ? (float)$value['chours'] : 0 ;
+						$chours_non += (isset($value['chours_non']) && $value['chours_non'] != '') ? (float)$value['chours_non'] : 0 ;
+						$ctotal_hours += (isset($value['ctotal_hours']) && $value['ctotal_hours'] != '') ? (float)$value['ctotal_hours'] : 0 ;
+						$ckm += (isset($value['ckm']) && $value['ckm'] != '') ? (float)$value['ckm'] : 0;
+						$ckm_non += (isset($value['ckm_non']) && $value['ckm_non'] != '') ? (float)$value['ckm_non'] : 0;
+						$cdrive += (isset($value['cdrive']) && $value['cdrive'] != '') ? (float)$value['cdrive'] : 0;
+						$row_count++;
 				}
-
-				$value['ctotal_hours'] = str_replace(".15", ".25", $value['ctotal_hours']);
-				$value['ctotal_hours'] = str_replace(".30", ".50", $value['ctotal_hours']);
-				$value['ctotal_hours'] = str_replace(".45", ".75", $value['ctotal_hours']);
-
-				$chours += (isset($value['chours']) && $value['chours'] != '') ? (float)$value['chours'] : 0 ;
-				$chours_non += (isset($value['chours_non']) && $value['chours_non'] != '') ? (float)$value['chours_non'] : 0 ;
-				$ctotal_hours += (isset($value['ctotal_hours']) && $value['ctotal_hours'] != '') ? (float)$value['ctotal_hours'] : 0 ;
-				$ckm += (isset($value['ckm']) && $value['ckm'] != '') ? (float)$value['ckm'] : 0;
-				$ckm_non += (isset($value['ckm_non']) && $value['ckm_non'] != '') ? (float)$value['ckm_non'] : 0;
-				$cdrive += (isset($value['cdrive']) && $value['cdrive'] != '') ? (float)$value['cdrive'] : 0;
-				$row_count++;
 			}
 			$month_split = explode("-",$key1);
 			$month_field = $month_split[0];
@@ -209,28 +212,33 @@ class EntrieController extends Controller
 			}
 			$row_count++;
 
-		$now = Carbon::now()->format('Y-m-d');
-		$Query1 = DB::table('judge_monthly_deta')->where('user_id',$case_id)->where('judge_monthly_deta.date_from','<=',$now)->orderBy('judge_monthly_deta.date_from', 'DESC');
+				$now = Carbon::now()->format('Y-m-d');
+				$Query1 = DB::table('judge_monthly_deta')->where('user_id',$case_id)->where('judge_monthly_deta.date_from','<=',$now)->orderBy('judge_monthly_deta.date_from', 'DESC');
 
-		$Query1->selectRaw('judge_monthly_deta.judge');
-		// Get the results and return them.
-		$data_array1		=	$Query1->first(); 
-if($data_array1->judge == 1){
-	// mail("q","q",print_r("hhhh",1));
+				$Query1->selectRaw('judge_monthly_deta.judge');
+				// Get the results and return them.
+				$data_array1 = $Query1->first(); 
+		
+			if(($data_array1->judge == 1) && ($value['stunden_option'] == 2)){
 
-			foreach($this->GridField_array as $grd_field1=>$db_field1)
-			{
-				if($grd_field1 =='cDate'){
-					$label = $month_field."/".$year_field;
-					$grid_data[$row_count][$grd_field1]	="Fachliche Einschätzung"." ".$label;
-				}else if($grd_field1 == 'GID'){
-					$grid_data[$row_count][$grd_field1]	=	0;
-				}else{
-					$grid_data[$row_count][$grd_field1]	=	"";
-				}
-			}
-			$row_count++;
-          }
+					foreach($this->GridField_array as $grd_field1=>$db_field1)
+					{
+						if($grd_field1 =='cDate'){
+							$label = $month_field."/".$year_field;
+							$grid_data[$row_count][$grd_field1]	="Fachliche Einschätzung"." ".$label;
+						}else if($grd_field1 == 'cInitial'){
+							$grid_data[$row_count][$grd_field1]	= $value['initial'];
+						}else if($grd_field1 == 'stunden_option'){
+							$grid_data[$row_count][$grd_field1]	= $value['stunden_option'];
+						}else if($grd_field1 == 'GID'){
+							$grid_data[$row_count][$grd_field1]	= $value['id'];
+						}
+						else{
+							$grid_data[$row_count][$grd_field1]	="";
+						}
+					}
+					$row_count++;
+          	}
 		}
 		
 		$grid['title']			=	$this->GridTitle_array;
