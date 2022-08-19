@@ -16,6 +16,7 @@ use Maatwebsite\Excel\Events\AfterSheet;
 use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Concerns\WithStyles;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
+use Log;
 
 class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 {
@@ -43,7 +44,9 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 	function get_excel_rows_data($params)
 	{
 		list($user_data,$month_data) = MISFunctions::user_data(array('month' => $params['month'], 'year' => $params['year'], 'user_id' => $params['user_id'], 'jud_id' => $params['jud_id'] ,'cached' => $this->cached, 'integration' => $this->integration  ));		
-
+		Log::info("get_excel_rows_data: month-year: ".$params['month']."=".$params['year']);
+		Log::info("month_data: ".print_r($month_data,1));
+		
 		$returnArr = [];
 		$start_row = $params['start_row'];
 		$next_row = $start_row; 
@@ -59,8 +62,8 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 			$this->cell_with_black_bottom_border[] = "A".$next_row.":M".$next_row;
 			$this->cell_merge[] = array('A'.$next_row.':M'.$next_row);
 			$next_row++;
-
-			$returnArr[] = ["Gesamt Arbeitstage" , str_replace(".",",",$month_data['working_days']) ];
+			
+			$returnArr[] = ["Gesamt Arbeitstage" , AdminHelper::format_number($month_data['working_days'])  ];
 			$this->cell_with_black_border[] = array("A".$next_row.":M".$next_row);
 			$this->cell_merge[] = array('B'.$next_row.':M'.$next_row);
 			$this->cell_with_bold[] = array("A".$next_row.":M".$next_row);
@@ -101,7 +104,7 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 					$c = 1; $d=2;
 					$row = null;
 					$row[$d++] = "Arbeitstage:    ".str_replace(".",",",$user_details['working_days_of_user']);
-					if (isset($user_details['week_hours_of_user']))									$row[$d++] = "Wochenstd:    ".AdminHelper::format_number($user_details['week_hours_of_user']);
+					if (isset($user_details['week_hours_of_user']))									$row[$d++] = "Wochenstd:    ".$user_details['week_hours_of_user'];
 					if (isset($user_details['monatsstd'])) 											$row[$d++] = "Monatsstd:    ".AdminHelper::format_number($user_details['monatsstd']);
 					if ((isset($user_details['kug_hrs'])) && ($user_details['kug_hrs'] > 0)) 		$row[$d++] = "Stunden Kurzarbeit:    ".AdminHelper::format_number($user_details['kug_hrs']);
 					if (isset($user_details['laufender_monat']))									$row[$d++] = $user_details['laufender_monat_label'].":    ".AdminHelper::format_number($user_details['laufender_monat']);
