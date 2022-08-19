@@ -556,6 +556,7 @@ class MISFunctions
 		$consider_only_days_from_user_start_dt = 0;
 
 		$all_month_days_mod = [];
+		$date_ranges_mod = [];
 
 		if ((isset($params['all_month_days'])) && (is_array($params['all_month_days']))) {
 			// lets check and log the days here
@@ -590,53 +591,65 @@ class MISFunctions
 						$date_ranges_hrs[] = $user_data->week_hours_user;
 					}
 				}
-
-				$date_ranges_mod = [];
-				$counter = 0;
-				// since we enter only single date, we need to build date ranges. e.g. we have two dates 8.7.22 and 25.7.22
-				// date ranges will be 8.7.22 - 24.7.22 and 25.7.22 to 31.7.22
-				if ( (is_array($date_ranges)) && (count($date_ranges) > 0) ){
-					foreach ($date_ranges as $k=>$date_range){
-						if ($counter > 0){
-							$previous_day = date('Y-m-d',strtotime('-1 day' , strtotime($date_range)));
-							$date_ranges_mod[$counter-1]['end'] = $previous_day;
-							//Log::info("previous_day".$previous_day);
-						}
-						$date_ranges_mod[$counter]['start'] = $date_range;
-						$date_ranges_mod[$counter]['hrs'] = $date_ranges_hrs[$k];// we also need to store these hours to show it in report for each date range
-						$counter++;
-					}
-					$date_ranges_mod[$counter-1]['end'] = $monthEndDate;
-					//Log::info("date_ranges_mod".print_r($date_ranges_mod,1));
-				}
-
 				
-				// for each date range that we created, we need to check if the month dates falls in that range
-				// else not consider
-				$each_dt_range_count_days = 0;
-				if ( (is_array($date_ranges_mod)) && (count($date_ranges_mod) > 0) ){
-					foreach ($date_ranges_mod as $key=>$date_range){
-						$each_dt_range_count_days = 0;
-						// loop through each month date (excludes weekdays and holidays already)
-						foreach ($params['all_month_days'] as $dt){
-							if ((strtotime($dt) >= strtotime($date_range['start'])) && (strtotime($dt) <= strtotime($date_range['end']))){
-								$all_month_days[$dt] = $dt;
-								$consider_only_days_from_user_start_dt++; 
-								$each_dt_range_count_days++;
+				
+
+				if ((is_array($date_ranges)) && (count($date_ranges) > 0)){
+					
+					$counter = 0;
+					// since we enter only single date, we need to build date ranges. e.g. we have two dates 8.7.22 and 25.7.22
+					// date ranges will be 8.7.22 - 24.7.22 and 25.7.22 to 31.7.22
+					if ( (is_array($date_ranges)) && (count($date_ranges) > 0) ){
+						foreach ($date_ranges as $k=>$date_range){
+							if ($counter > 0){
+								$previous_day = date('Y-m-d',strtotime('-1 day' , strtotime($date_range)));
+								$date_ranges_mod[$counter-1]['end'] = $previous_day;
+								//Log::info("previous_day".$previous_day);
 							}
+							$date_ranges_mod[$counter]['start'] = $date_range;
+							$date_ranges_mod[$counter]['hrs'] = $date_ranges_hrs[$k];// we also need to store these hours to show it in report for each date range
+							$counter++;
 						}
-
-						$date_ranges_mod[$key]['tot_days'] = $each_dt_range_count_days;
-						
-						//$d = round((strtotime($date_range['end']) - strtotime($date_range['start'])) / (60 * 60 * 24));
-						//$consider_only_days_from_user_start_dt += $d; 
-						//Log::info("strtotime 1".$date_range['end']."==".$date_range['start']."==d: ".$d);
+						$date_ranges_mod[$counter-1]['end'] = $monthEndDate;
+						//Log::info("date_ranges_mod".print_r($date_ranges_mod,1));
 					}
-				}
 
-				$days_count = $consider_only_days_from_user_start_dt - $total_leaves + $total_overdays;
+					
+					// for each date range that we created, we need to check if the month dates falls in that range
+					// else not consider
+					$each_dt_range_count_days = 0;
+					if ( (is_array($date_ranges_mod)) && (count($date_ranges_mod) > 0) ){
+						foreach ($date_ranges_mod as $key=>$date_range){
+							$each_dt_range_count_days = 0;
+							// loop through each month date (excludes weekdays and holidays already)
+							foreach ($params['all_month_days'] as $dt){
+								if ((strtotime($dt) >= strtotime($date_range['start'])) && (strtotime($dt) <= strtotime($date_range['end']))){
+									$all_month_days[$dt] = $dt;
+									$consider_only_days_from_user_start_dt++; 
+									$each_dt_range_count_days++;
+								}
+							}
+
+							$date_ranges_mod[$key]['tot_days'] = $each_dt_range_count_days;
+							
+							//$d = round((strtotime($date_range['end']) - strtotime($date_range['start'])) / (60 * 60 * 24));
+							//$consider_only_days_from_user_start_dt += $d; 
+							//Log::info("strtotime 1".$date_range['end']."==".$date_range['start']."==d: ".$d);
+						}
+					}
+
+					$days_count = $consider_only_days_from_user_start_dt - $total_leaves + $total_overdays;
+					//Log::info("Pass 1: ".$days_count."=".$consider_only_days_from_user_start_dt."-".$total_leaves."+".$total_overdays);
+					//Log::info("date_ranges: ".print_r($date_ranges,1)); 
+				}else{
+					$days_count = $params['month_working_days'] - $total_leaves + $total_overdays;	
+					//Log::info("Pass 1a: ".$days_count."=".$params['month_working_days']."-".$total_leaves."+".$total_overdays);
+					//Log::info("date_ranges: ".print_r($date_ranges,1)); 
+				}
+				
 			}else{
 				$days_count = $params['month_working_days'] - $total_leaves + $total_overdays;	
+				//Log::info("Pass 2: ".$days_count);
 			}
 
 			//Log::info("final d: ".$consider_only_days_from_user_start_dt);
@@ -677,6 +690,7 @@ class MISFunctions
 			//Log::info("days_count".$days_count);
 		}else{
 			$days_count = $params['month_working_days'] - $total_leaves + $total_overdays;	
+			//Log::info("Pass 3: ".$days_count);
 		}
 		
 		
