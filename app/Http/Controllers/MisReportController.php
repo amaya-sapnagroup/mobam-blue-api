@@ -288,7 +288,7 @@ class MisReportController extends Controller
 		$cached = ((isset($request->cached)) && ($request->cached == 1))? 1: 0;
 		$integration = ((isset($request->integration)) && ($request->integration == 1))? 1: 0;
 
-		if ($this->log_sqls) Log::info("START OF EXPORT");
+		//if ($this->log_sqls) Log::info("START OF EXPORT");
  
 
         $excel =  Excel::store(new MISExport( array(
@@ -300,8 +300,8 @@ class MisReportController extends Controller
 				'integration' => (int) $integration
 			)), $filename);
 
-			if ($this->log_sqls) Log::info((DB::getQueryLog()));
-			if ($this->log_sqls) Log::info("END OF EXPORT");
+			//if ($this->log_sqls) Log::info((DB::getQueryLog()));
+			//if ($this->log_sqls) Log::info("END OF EXPORT");
 		return response(['message' => 'SUCCESS', 'path' => $filename ], 200);
 
 		

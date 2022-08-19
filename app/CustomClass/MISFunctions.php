@@ -223,18 +223,32 @@ class MISFunctions
 					// these are all the days of a given month. Also they consider "Wochenstd" date ranges added in users module.
 					// e.g. Gültig von: 08.07.2022, Wochenstd:25,
 					// then working days: 16 days (excluding sundays and sats in July 2022)
-					$working_days_of_user = (float)  self::working_days_of_user(array('month' => $month, 'year' => $year, 'user_id' => $users[$i]->id, 'month_working_days' => $month_data['working_days'] , 'monthly_holidays' => $month_data['holidays'] , 'include_sick_leaves' => 1 , 'all_month_days' => $month_data['all_month_days']));
+					list($working_days_of_user,$date_ranges_mod)  = self::working_days_of_user(array('month' => $month, 'year' => $year, 'user_id' => $users[$i]->id, 'month_working_days' => $month_data['working_days'] , 'monthly_holidays' => $month_data['holidays'] , 'include_sick_leaves' => 1 , 'all_month_days' => $month_data['all_month_days'] ,'return_date_ranges_mod' => 1 ));
 					
 					// In new system currently the weeekdays are set to 5. But we allow that flecibility to have 6 as well.
 					$weekdays = ($users[$i]->week_days == 0) ? 5 : 6;
 
+					
+					// total weekhours
+					$week_hours_v = AdminHelper::format_number($week_hours); // this is the default same as month incase the dates are not set in users module for Wochenstd
+					$monatsstd = 0;
+					if ( (is_array($date_ranges_mod)) && (count($date_ranges_mod) > 0) ){
+						$week_hours_v = "";
+						foreach ($date_ranges_mod as $key=>$date_range){
+							$week_hours_v .= "\r\n".$date_range['start']." - ".$date_range['end'].": ".AdminHelper::format_number($date_range['hrs']);
+							$monatsstd +=  ((float) $date_range['hrs'] / $weekdays) * (float) $date_range['tot_days'];
+
+						}
+					}
+
 					// e.g. Wochenstd (25) / Weekdays (5) * working days of user (16) = 5 * 16 = 80
-					$monatsstd =  ((float) $week_hours / $weekdays) * $working_days_of_user;
+					//$monatsstd =  ((float) $week_hours / $weekdays) * (float) $working_days_of_user;
 
 					$user_data[$i+1]['user_id'] = $users[$i]->id;
 					$user_data[$i+1]['user_name'] = ((isset($users[$i]->user_name)) ? $users[$i]->user_name : '');
 					$user_data[$i+1]['working_days_of_user'] =  $working_days_of_user; // calculated based on "Wochenstd: Gültig von (date_till) for a given month"
-					$user_data[$i+1]['week_hours_of_user'] = $week_hours; //Wochenstd hours entered in users module. Can be multiple
+					
+					$user_data[$i+1]['week_hours_of_user'] = $week_hours_v; //Wochenstd hours entered in users module. Can be multiple
 					$user_data[$i+1]['monatsstd'] = $monatsstd;			// calculated		
 					$user_data[$i+1]['kug_hrs'] = self::freelancers_kug_hours(array('month_id' => $month_id, 'user_id' => $users[$i]->id));
 					$user_data[$i+1]['user_freelancer_entries'] = $user_freelancer_entries;
@@ -437,7 +451,7 @@ class MISFunctions
 			$params['month'] = (!$params['month']) ? 1 : $params['month'];
 			list($total_days,$monthly_holidays,$all_month_days) = self::calc_working_days_of_month($params);
 		}
-
+		
 		return array($total_days,$monthly_holidays,$all_month_days);
 		
 		
@@ -532,6 +546,10 @@ class MISFunctions
 	{
 		$params['month'] = (int) $params['month'];
 		$params['year'] = (int) $params['year'];
+		$return_date_ranges_mod = ((isset($params['return_date_ranges_mod'])) && ($params['return_date_ranges_mod'] == 1))? 1 : 0;
+
+		//Log::info("FUNC: return_date_ranges_mod: ".$params['return_date_ranges_mod']."==".$return_date_ranges_mod);
+
 		$days_count = 0;
 		list($total_leaves, $total_overdays) = self::total_leaves_of_user($params);
 
@@ -563,22 +581,29 @@ class MISFunctions
 
 			// if there exists anotehr record within same month we need to calculate days for each range
 			$date_ranges = [];
+			$date_ranges_hrs = [];
 			 
 			if (is_object($user)){
 				foreach ($user as $user_data){
-					if ($user_data->date_till != '') $date_ranges[] = $user_data->date_till;
+					if ($user_data->date_till != '') {
+						$date_ranges[] = $user_data->date_till;
+						$date_ranges_hrs[] = $user_data->week_hours_user;
+					}
 				}
 
 				$date_ranges_mod = [];
 				$counter = 0;
+				// since we enter only single date, we need to build date ranges. e.g. we have two dates 8.7.22 and 25.7.22
+				// date ranges will be 8.7.22 - 24.7.22 and 25.7.22 to 31.7.22
 				if ( (is_array($date_ranges)) && (count($date_ranges) > 0) ){
-					foreach ($date_ranges as $date_range){
+					foreach ($date_ranges as $k=>$date_range){
 						if ($counter > 0){
 							$previous_day = date('Y-m-d',strtotime('-1 day' , strtotime($date_range)));
 							$date_ranges_mod[$counter-1]['end'] = $previous_day;
-							Log::info("previous_day".$previous_day);
+							//Log::info("previous_day".$previous_day);
 						}
 						$date_ranges_mod[$counter]['start'] = $date_range;
+						$date_ranges_mod[$counter]['hrs'] = $date_ranges_hrs[$k];// we also need to store these hours to show it in report for each date range
 						$counter++;
 					}
 					$date_ranges_mod[$counter-1]['end'] = $monthEndDate;
@@ -588,17 +613,20 @@ class MISFunctions
 				
 				// for each date range that we created, we need to check if the month dates falls in that range
 				// else not consider
-
+				$each_dt_range_count_days = 0;
 				if ( (is_array($date_ranges_mod)) && (count($date_ranges_mod) > 0) ){
 					foreach ($date_ranges_mod as $key=>$date_range){
-
+						$each_dt_range_count_days = 0;
 						// loop through each month date (excludes weekdays and holidays already)
 						foreach ($params['all_month_days'] as $dt){
 							if ((strtotime($dt) >= strtotime($date_range['start'])) && (strtotime($dt) <= strtotime($date_range['end']))){
 								$all_month_days[$dt] = $dt;
 								$consider_only_days_from_user_start_dt++; 
+								$each_dt_range_count_days++;
 							}
 						}
+
+						$date_ranges_mod[$key]['tot_days'] = $each_dt_range_count_days;
 						
 						//$d = round((strtotime($date_range['end']) - strtotime($date_range['start'])) / (60 * 60 * 24));
 						//$consider_only_days_from_user_start_dt += $d; 
@@ -613,7 +641,7 @@ class MISFunctions
 
 			//Log::info("final d: ".$consider_only_days_from_user_start_dt);
 			//Log::info("all month days".print_r($params['all_month_days'],1));
-			//Log::info("final user days".print_r($all_month_days,1));
+			//Log::info("final user days".print_r($date_ranges_mod,1));
 			
 
 			/*$no_days = [];
@@ -652,9 +680,13 @@ class MISFunctions
 		}
 		
 		
+		if ($return_date_ranges_mod == 1){
+			return array($days_count, $date_ranges_mod);
+		}else{
+			return $days_count;
+		}
 		
 		
-		return $days_count;
 	}
 
 	/**
