@@ -150,8 +150,14 @@ class JugendamtController extends Controller
 					$view_data['tatig_details'][$data1['tatig_id']]	=	array('tatig_name'=>$data1['tatig_name']);
 				}
 				if(!empty($data1['rate_km_val'])){
+					if($data1['rate_for'] === 1 ){
 					$view_data['rate_km_details'][$data1['km_valid_from']]	=	array('valid_from'=>$data1['km_valid_from'],
 					'rate_val'=>$data1['rate_km_val'],'rate_for'=>$data1['rate_for']);
+					}
+					if($data1['rate_for'] === 2 ){
+						$view_data['rate_km_details1'][$data1['km_valid_from']]	=	array('valid_from'=>$data1['km_valid_from'],
+						'rate_val'=>$data1['rate_km_val'],'rate_for'=>$data1['rate_for']);
+						}
 				}
 				
 			}
