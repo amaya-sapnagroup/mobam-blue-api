@@ -852,7 +852,7 @@ class MISFunctions
 			$total = 0;
 			if ( (is_object($user_hours)) && (count($user_hours)) ){
 				foreach ($user_hours as $user_hour){
-					$total += str_replace(",",".",$user_hour->hours);
+					$total += (float) str_replace(",",".",$user_hour->hours);
 				}
 			}
 			return $total;
