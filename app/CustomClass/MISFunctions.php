@@ -76,10 +76,25 @@ class MISFunctions
 				$week_hours = self::user_week_hours(array('month' => $month, 'year' => $year, 'user_id' => $params['user_id'] , 'week_hours' => $params['week_hours']));
 				$weekdays = ($params['week_days'] == 0) ? 5 : 6;
 
-	
-				$working_days_of_user = (float)  self::working_days_of_user(array('month' => $month, 'year' => $year, 'user_id' => $params['user_id'], 'month_working_days' => $month_data['working_days'] , 'monthly_holidays' => $month_data['holidays'], 'include_sick_leaves' => 1 , 'all_month_days' => $month_data['all_month_days'] ));
+							
 
-				$monatsstd =  ((float) $week_hours / $weekdays) * $working_days_of_user;
+				list($working_days_of_user,$date_ranges_mod) =    self::working_days_of_user(array('month' => $month, 'year' => $year, 'user_id' => $params['user_id'], 'month_working_days' => $month_data['working_days'] , 'monthly_holidays' => $month_data['holidays'], 'include_sick_leaves' => 1 , 'all_month_days' => $month_data['all_month_days'],'return_date_ranges_mod' => 1  ));
+
+				//echo "<pre>";
+				//print_r($date_ranges_mod);
+
+				// total weekhours
+				$monatsstd = 0;
+				if ( (is_array($date_ranges_mod)) && (count($date_ranges_mod) > 0) ){
+					$week_hours_v = "";
+					foreach ($date_ranges_mod as $key=>$date_range){
+						$monatsstd +=  ((float) $date_range['hrs'] / $weekdays) * (float) $date_range['tot_days'];
+					}
+				}else{
+					$monatsstd =  ((float) $week_hours / $weekdays) * $working_days_of_user;
+				}
+				
+				
 
 				 
 				// also find the freelancer hours
@@ -97,13 +112,16 @@ class MISFunctions
 						$grand_total += $total_hrs + $entry_case_array['drive'][$case_id];						
 					}
 				} 
-
+				 
 				$difference = $monatsstd - $grand_total;
+				 
 				if ($difference > 0){
 					$unter += (0 - $difference);
 				}else{
 					$unter += abs($difference);
 				}
+
+				 
 				
 			}
 			
@@ -239,10 +257,12 @@ class MISFunctions
 							$monatsstd +=  ((float) $date_range['hrs'] / $weekdays) * (float) $date_range['tot_days'];
 
 						}
+					}else{
+						// e.g. Wochenstd (25) / Weekdays (5) * working days of user (16) = 5 * 16 = 80
+						$monatsstd =  ((float) $week_hours / $weekdays) * (float) $working_days_of_user;
 					}
 
-					// e.g. Wochenstd (25) / Weekdays (5) * working days of user (16) = 5 * 16 = 80
-					//$monatsstd =  ((float) $week_hours / $weekdays) * (float) $working_days_of_user;
+					
 
 					$user_data[$i+1]['user_id'] = $users[$i]->id;
 					$user_data[$i+1]['user_name'] = ((isset($users[$i]->user_name)) ? $users[$i]->user_name : '');
