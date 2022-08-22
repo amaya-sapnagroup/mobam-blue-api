@@ -253,7 +253,7 @@ class MISFunctions
 					if ( (is_array($date_ranges_mod)) && (count($date_ranges_mod) > 0) ){
 						$week_hours_v = "";
 						foreach ($date_ranges_mod as $key=>$date_range){
-							$week_hours_v .= "\r\n".$date_range['start']." - ".$date_range['end'].": ".AdminHelper::format_number($date_range['hrs']);
+							$week_hours_v .= "\r\n".date("d.m.Y",strtotime($date_range['start']))." - ".date("d.m.Y",strtotime($date_range['end'])).": ".AdminHelper::format_number($date_range['hrs']);
 							$monatsstd +=  ((float) $date_range['hrs'] / $weekdays) * (float) $date_range['tot_days'];
 
 						}
