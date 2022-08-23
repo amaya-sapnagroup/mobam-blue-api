@@ -333,13 +333,14 @@ class EntrieController extends Controller
 	{
 		// mail("1","1",print_r($request['entry_type'],1));
 		$case_id				=	(is_numeric($request['case_id']))? $request['case_id'] : 0;
+		// mail("1","1",print_r($case_id,1));
 		$current_month = Carbon::now()->format('m');
 		$year = Carbon::now()->format('y');
 		$month_year = $current_month.'-'.$year;
 		$integration = (isset($request['mod_check'])) ? $request['mod_check'] : 0;
 		$Que = DB::table('entries')->where('case_id',$case_id)->selectRaw('entries.mod_check,entries.entry_judge,entries.entry_type');
 		$que = $Que->first();
-
+		$entry_judge = "";
 		if(isset($que->mod_check) && (is_object($que))){	
 			$integration = $que->mod_check;
 			$entry_judge= $que->entry_judge;	
@@ -368,13 +369,30 @@ class EntrieController extends Controller
 		//
 		// $jugendamt_found = 0;	
 		$actual_judge_value = $entry_judge;
+
 		$mabname = ExportFunctions::caseMabnahmeSageXML(['case_id' => $case_id, "month_id" => $month_year]);		
 		if(isset($mabname['mabnahme'])){
 			$variable_id_entries = $mabname['mabnahme'];
 		}
 
-		$Query	=	Tatig::query()->join('entries','entries.entry_judge', '=', 'tatig.judgement_id')->where('entries.case_id',$case_id)->where('tatig.judgement_id','=',$entry_judge)->whereNotIn('tatig.id', [11,10,18,23,24,44]);
+		$Que1 = DB::table('entries')->where('entry_judge',$entry_judge)->selectRaw('entries.case_id,entries.entry_judge');
+		$que1 = $Que1->distinct()->get();
 
+		foreach($que1 as $k2=>$data2)
+		{
+			$ecase[]	=	$data2->case_id;		
+		}
+		// mail("11","11",print_r($ecase,1));
+
+		if(in_array($case_id, $ecase)){
+			$Query	=	Tatig::query()->join('entries','entries.entry_judge', '=', 'tatig.judgement_id')->where('entries.case_id',$case_id)->where('tatig.judgement_id','=',$entry_judge)->whereNotIn('tatig.id', [11,10,18,23,24,44]);
+					// mail("1","1",print_r($Query,1));
+		}else {
+		$Query	=	Tatig::query()->join('entries','entries.entry_judge', '=', 'tatig.judgement_id')->where('tatig.judgement_id','=',$entry_judge)->whereNotIn('tatig.id', [11,10,18,23,24,44]);
+		// mail("2","2","in");
+
+		}
+		
 			if(isset($entry_type) && $entry_type > 0){
 				$Query->whereRaw("(tatig.active ='1' or tatig.id in ($entry_type))");
 			}else{
@@ -406,7 +424,7 @@ class EntrieController extends Controller
 		$Query->selectRaw('tatig.*');
 		
 		$data_array		=	$Query->get();
-		
+		// mail("11","11",print_r($data_array,1));
 		$dropdown_data	=	array();
 		foreach($data_array as $k1=>$data)
 		{
@@ -506,7 +524,7 @@ class EntrieController extends Controller
 									$MabData_array['hours_non']=$mVal['entry_hours_non'];
 									$MabData_array['km']=$mVal['entry_km'];
 									$MabData_array['km_non']=$mVal['entry_km_non'];
-									$MabData_array['drive']=$mVal['entry_drive'];;
+									$MabData_array['drive']=$mVal['entry_drive'];
 									$MabData_array['hrs_from']=0;
 									$MabData_array['mins_from']=0;
 									$MabData_array['hrs_to']=0;
