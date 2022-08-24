@@ -371,7 +371,7 @@ class StammdatenController extends Controller
 				}
 				if(!empty($data1['judgeId'])){
 					$view_data['judge_details'][$data1['date_till_judge']]	=	array('date_till_judge'=>$data1['date_till_judge'],
-					'case_judge'=>$data1['judge'],'case_judge_label'=>$data1['case_judge_label'],'case_asd'=>$data1['judgeAsd'],'case_asd_label'=>$data1['case_asd_label']);
+					'case_judge'=>$data1['judgeId'],'case_judge_label'=>$data1['case_judge_label'],'case_asd'=>$data1['judgeAsd'],'case_asd_label'=>$data1['case_asd_label']);
 				}
 				if(!empty($data1['case_agent'])){
 					$view_data['agent_details'][$data1['date_from_agent']]	=	array('date_from_agent'=>$data1['date_from_agent'],
@@ -740,7 +740,7 @@ public function save(Request $request)
 						$JudgeData_array['user_id']=$cases->id;
 						$JudgeData_array['date_from']=$mVal['date_till_judge_p'];
 						$JudgeData_array['judge']=$mVal['case_judge'];
-						$JudgeData_array['judgeAsd']= (!empty($mVal['case_asd'])) ? $mVal['case_asd']:null;
+						$JudgeData_array['judgeAsd']= (!empty($mVal['case_asd'])) ? $mVal['case_asd']:0;
 						$JudgeData_array['admin_id']=$input['user_id'];
 						$judgeMon = JudgeMonthlyData::create($JudgeData_array);
 					}
