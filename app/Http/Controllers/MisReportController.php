@@ -378,6 +378,7 @@ class MisReportController extends Controller
 		$Query = DB::table('users as a');
 		$Query->select('a.id',DB::raw("concat(a.first_name, ' ', a.last_name) as user_name"),"a.week_hours","a.week_days","a.sallery");
 		$Query->where('a.fester',2);
+		//$Query->where('a.id',177);
 		$Query->orderBy('a.first_name');		
 		$users = $Query->get();
 		$total_users = count($users);
@@ -385,12 +386,12 @@ class MisReportController extends Controller
 
 		$from_year = date("Y",strtotime("-2 months"));
 		$from_month =  date("m",strtotime("-2 months"));
-		//$from_year = 2021;
-		//$from_month =  11;
+		//$from_year = 2022;
+		//$from_month =  1;
 		$from_dt = date("Y-m-d", mktime(0, 0, 0, $from_month , 1, $from_year));
 		$to_month = date("m");
 		$to_year= date("Y");
-		//$to_month = 01;
+		//$to_month = 9;
 		//$to_year= 2022;
 		$to_dt = date("Y-m-d", mktime(0, 0, 0, $to_month , 1, $to_year));
 		$dts = self::date_range($from_dt, $to_dt, "+1 month", "m/d/Y");
