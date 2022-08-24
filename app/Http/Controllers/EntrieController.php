@@ -219,7 +219,7 @@ class EntrieController extends Controller
 				// Get the results and return them.
 				$data_array1 = $Query1->first(); 
 		
-			if(($data_array1->judge == 1) && ($value['stunden_option'] == 2)){
+			if(((isset($data_array1->judge))&&($data_array1->judge == 1)) && ($value['stunden_option'] == 2)){
 
 					foreach($this->GridField_array as $grd_field1=>$db_field1)
 					{
@@ -375,23 +375,22 @@ class EntrieController extends Controller
 			$variable_id_entries = $mabname['mabnahme'];
 		}
 
-		$Que1 = DB::table('entries')->where('entry_judge',$entry_judge)->selectRaw('entries.case_id,entries.entry_judge');
-		$que1 = $Que1->distinct()->get();
+		// $Que1 = DB::table('entries')->where('entry_judge',$entry_judge)->selectRaw('entries.case_id,entries.entry_judge');
+		// $que1 = $Que1->distinct()->get();
 
-		foreach($que1 as $k2=>$data2)
-		{
-			$ecase[]	=	$data2->case_id;		
-		}
+		// foreach($que1 as $k2=>$data2)
+		// {
+		// 	$ecase[]	=	$data2->case_id;		
+		// }
 		// mail("11","11",print_r($ecase,1));
 
-		if(in_array($case_id, $ecase)){
-			$Query	=	Tatig::query()->join('entries','entries.entry_judge', '=', 'tatig.judgement_id')->where('entries.case_id',$case_id)->where('tatig.judgement_id','=',$entry_judge)->whereNotIn('tatig.id', [11,10,18,23,24,44]);
-					// mail("1","1",print_r($Query,1));
-		}else {
-		$Query	=	Tatig::query()->join('entries','entries.entry_judge', '=', 'tatig.judgement_id')->where('tatig.judgement_id','=',$entry_judge)->whereNotIn('tatig.id', [11,10,18,23,24,44]);
+		// if(in_array($case_id, $ecase)){
+		// 	$Query	=	Tatig::query()->join('entries','entries.entry_judge', '=', 'tatig.judgement_id')->where('entries.case_id',$case_id)->where('tatig.judgement_id','=',$entry_judge)->whereNotIn('tatig.id', [11,10,18,23,24,44]);
+		// 			// mail("1","1",print_r($Query,1));
+		// }else {
+		$Query	=	Tatig::query()->where('tatig.judgement_id','=',$entry_judge)->whereNotIn('tatig.id', [11,10,18,23,24,44]);
 		// mail("2","2","in");
-
-		}
+		// }
 		
 			if(isset($entry_type) && $entry_type > 0){
 				$Query->whereRaw("(tatig.active ='1' or tatig.id in ($entry_type))");
@@ -482,6 +481,8 @@ class EntrieController extends Controller
 				}
 				$variable->save();
 				
+				$entry_judge = 0;
+
 				$data 	= JudgeMonthlyData::query()->leftJoin('jugendamt','jugendamt.id', '=', 'judge_monthly_deta.judge')->leftJoin('ansprechpartner','ansprechpartner.id', '=', 'judge_monthly_deta.judgeAsd')->where("judge_monthly_deta.user_id",$input['case_id'])->where('judge_monthly_deta.date_from', '<=', $endOfMonth)->selectRaw('jugendamt.id as entry_judge')->get();
 				if($data){
 					foreach($data as $k1=>$data1){
@@ -499,10 +500,12 @@ class EntrieController extends Controller
 			}
 			else
 			{
+				$entry_judge = 0;
 				$ent_details = $input['ent_details'];
 				$ent_details = json_decode($ent_details, true);
 				if (is_array($ent_details) || is_object($ent_details))
 				{
+					
 					$data 	= JudgeMonthlyData::query()->leftJoin('jugendamt','jugendamt.id', '=', 'judge_monthly_deta.judge')->leftJoin('ansprechpartner','ansprechpartner.id', '=', 'judge_monthly_deta.judgeAsd')->where("judge_monthly_deta.user_id",$input['case_id'])->where('judge_monthly_deta.date_from', '<=', $endOfMonth)->selectRaw('jugendamt.id as entry_judge')->get();
 					if($data){
 						foreach($data as $k1=>$data1){
