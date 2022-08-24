@@ -17,11 +17,11 @@ use Illuminate\Support\Facades\Auth;
 class JugendamtController extends Controller
 {
 	
-	private $dbField_array		=	array('name'=>'name', 'address'=>'address', 'postcode'=>'postcode', 'town'=>'town','tel_office'=>'tel_office','fax'=>'fax','comments'=>'comments','satz'=>'satz','km_judge'=>'km_judge','customer_account'=>'customer_account','name1'=>'name1','mod_check'=>'mod_check','km_selecttick'=>'km_selecttick','active'=>'active');
+	private $dbField_array		=	array('name'=>'name', 'address'=>'address', 'postcode'=>'postcode', 'town'=>'town','tel_office'=>'tel_office','fax'=>'fax','comments'=>'comments','satz'=>'satz','km_judge'=>'km_judge','customer_account'=>'customer_account','name1'=>'name1','mod_check'=>'mod_check','km_selecttick'=>'km_selecttick','active'=>'active','apply_setting'=>'apply_setting','percent_judge'=>'percent_judge','apply_from'=>'apply_from');
 	private $GridField_array	=	array('GID'=>'id', 'name'=>'name', 'address'=>'address', 'postcode'=>'postcode','Active'=>'active','mod_check'=>'mod_check');
 	private $GridTitle_array	=	array('name'=>'Jugendamt', 'address'=>'Adresse', 'postcode'=>'Postleitzahl','Active'=>'Active','mod_check'=>'mod_check');
 	//private $Va_Edit_array = =	array('GID'=>'id','name'=>'name', 'address'=>'address', 'postcode'=>'postcode', 'town'=>'town','tel_office'=>'tel_office','fax'=>'fax','comments'=>'comments','satz'=>'satz','km_judge'=>'km_judge','customer_account'=>'customer_account','name1'=>'name1','mod_check'=>'mod_check','km_selecttick'=>'km_selecttick','active'=>'active','createdAt' => 'created_at', 'updatedAt' => 'updated_at');
-	private $Jugendamt_Edit_array =	array('GID'=>'id', 'name'=>'name', 'address'=>'address', 'postcode'=>'postcode', 'town'=>'town','tel_office'=>'tel_office','fax'=>'fax','comments'=>'comments','satz'=>'satz','km_judge'=>'km_judge','customer_account'=>'customer_account','name1'=>'name1','mod_check'=>'mod_check','km_selecttick'=>'km_selecttick','active'=>'active','createdAt' => 'created_at', 'updatedAt' => 'updated_at');
+	private $Jugendamt_Edit_array =	array('GID'=>'id', 'name'=>'name', 'address'=>'address', 'postcode'=>'postcode', 'town'=>'town','tel_office'=>'tel_office','fax'=>'fax','comments'=>'comments','satz'=>'satz','km_judge'=>'km_judge','customer_account'=>'customer_account','name1'=>'name1','mod_check'=>'mod_check','km_selecttick'=>'km_selecttick','active'=>'active','createdAt' => 'created_at', 'updatedAt' => 'updated_at','apply_setting'=>'apply_setting','percent_judge'=>'percent_judge','apply_from'=>'apply_from');
 	public function getDBFields($input) 
 	{
 		foreach($input as $key=>$value)

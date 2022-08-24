@@ -26,7 +26,7 @@ class ExportFunctions
 			$Query->join('judge_monthly_deta as m','m.judge','=','j.id');
 			$Query->leftJoin('ansprechpartner as a','m.judgeAsd','=','a.id');
 			$Query->select('j.id as judgeId', 'j.name', 'j.address', 'j.postcode', 'j.town',
-            'j.tel_office', 'j.fax', 'j.satz', 'j.km_judge', 'j.name1', 'j.customer_account', 'j.km_selecttick', 'm.judgeAsd', DB::raw('concat(a.first_name,\' \', a.surname) as asdName'),DB::raw('DATE_FORMAT(m.date_from, "%d.%m.%Y") as from_date_1'));
+            'j.tel_office', 'j.fax', 'j.satz', 'j.km_judge', 'j.name1', 'j.customer_account', 'j.km_selecttick', 'm.judgeAsd','j.apply_setting','j.percent_judge','j.apply_from', DB::raw('concat(a.first_name,\' \', a.surname) as asdName'),DB::raw('DATE_FORMAT(m.date_from, "%d.%m.%Y") as from_date_1'));
 			$Query->where("m.user_id",$case_id);
 			$Query->where("m.date_from","<=",$edDate);
 			$Query->orderBy("m.date_from","DESC");
@@ -44,8 +44,11 @@ class ExportFunctions
                 $judgeDetails['name1'] = $judge_data->name1;	
                 $judgeDetails['asdName'] = $judge_data->asdName;	
                 $judgeDetails['judgeAsd'] = $judge_data->judgeAsd;	
-                $judgeDetails['from_date_1'] = $judge_data->from_date_1;	
+                $judgeDetails['from_date_1'] = $judge_data->from_date_1;
                 $judgeDetails['customer_account'] = $judge_data->customer_account;	
+                $judgeDetails['apply_setting'] = $judge_data->apply_setting;	
+                $judgeDetails['percent_judge'] = $judge_data->percent_judge;	
+                $judgeDetails['apply_from'] = $judge_data->apply_from;	
             }
             return $judgeDetails;
 	}
@@ -277,12 +280,12 @@ class ExportFunctions
 		$return_array['month_hours_total'] 	= $month_hours_total;
 		$return_array['month_km_total'] 	= $month_km_total;
 		$return_array['month_addi_percent'] = 0;		
-		if ( (isset($params['judge_id'])) && (isset($params['current_date_judge'])) && (isset($params['date_nov_2021']))){
-			if($params['judge_id'] == 4 && $params['current_date_judge'] > $params['date_nov_2021']){
+		/*if ( (isset($params['apply_setting'])) && (isset($params['current_date_judge'])) && (isset($params['apply_from']))){
+			if($params['apply_setting'] == 1 && $params['current_date_judge'] >= $params['apply_from']){
 				$return_array['month_addi_percent'] = bcdiv( $return_array['month_hours_total'] / 10,1,2);		
 				$return_array['month_hours_total'] 	= $return_array['month_hours_total'] + $return_array['month_addi_percent'];
 			}
-		}
+		}*/
 		$return_array['month_addi_percent_total'] = ($return_array['month_addi_percent'] > 0) ?  $month_hours_total + $return_array['month_addi_percent'] : 0;
 
 		return $return_array;

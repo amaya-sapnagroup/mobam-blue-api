@@ -19,6 +19,9 @@ class UpdateJugendamtTable extends Migration
             $table->bigInteger('created_by')->default(0)->index();
             $table->bigInteger('updated_by')->default(0)->index();
             $table->bigInteger('deleted_by')->default(0);
+            $table->tinyInteger('apply_setting')->default(0);
+            $table->bigInteger('percent_judge')->default(0);
+            $table->date('apply_from')->nullable();
         });
     }
 

@@ -96,7 +96,7 @@ class InvoiceUnpaidExport implements FromArray,ShouldAutoSize,WithHeadings,WithE
 			$Query->selectRaw("stammdaten.id, stammdaten.case_name,
 			sum(REPLACE (e.hours, ',','.')) as sum_hours, sum(REPLACE (total_hours_1, ',','.')) as sum_hours_none,
 			stammdaten.jugendamt_id, stammdaten.km_charge, j.id as actual_judge,  
-			j.satz, j.id as j_id,j.km_judge,j.name,DATE_FORMAT(e.date, '%Y-%c') as month,inv.id as inv_id,inv.invoice, REPLACE(inv.paid_amount, ',','.') as paid_amount,stammdaten.stundensatz,stammdaten.km_charge,j.name as jud_name,e.month_year");
+			j.satz, j.id as j_id,j.km_judge,j.name,DATE_FORMAT(e.date, '%Y-%c') as month,inv.id as inv_id,inv.invoice, REPLACE(inv.paid_amount, ',','.') as paid_amount,stammdaten.stundensatz,stammdaten.km_charge,j.name as jud_name,e.month_year,j.apply_setting,j.percent_judge,j.apply_from");
 
 			$data_array									=	$Query->get();
 			$grid_data									=	array();
@@ -126,12 +126,18 @@ class InvoiceUnpaidExport implements FromArray,ShouldAutoSize,WithHeadings,WithE
 						$j_satz = str_replace(",", ".", $j_satz);
 						$j_name = $judgeDetails['name'];
 						$j_km_judge = $judgeDetails['km_judge'];
+						$apply_setting = $judgeDetails['apply_setting'];
+						$percent_judge = $judgeDetails['percent_judge'];
+						$apply_from = $judgeDetails['apply_from'];
 					}else{
 						$actual_judge = $data['actual_judge'];	
 						$j_satz = ((isset($data['satz']) && $data['satz'] > 0)? $data['satz'] : 0);
 						$j_satz = str_replace(",", ".", $j_satz);
 						$j_name = $data['name'];
 						$j_km_judge =  $data['km_judge'];
+						$apply_setting = $data['apply_setting'];
+						$percent_judge = $data['percent_judge'];
+						$apply_from = $data['apply_from'];
 					}
 					$hourly_rate = InvoiceFunctions::get_hourly_rate(['judge_id'=>$actual_judge,'month'=>$month,'year'=>$year,'case_id'=>$case_id,'integration'=>$integration,'case_satz' => $stundensatz ,'jugendamt_satz' => $j_satz]);
 					if(isset($hourly_rate['rate'])){
@@ -140,12 +146,14 @@ class InvoiceUnpaidExport implements FromArray,ShouldAutoSize,WithHeadings,WithE
 
 					$km_charge = InvoiceFunctions::get_case_km_charge(['jugendamt_id'=>$actual_judge,'month_id'=>$month_year,'month'=>$month,'year'=>$year,'case_id'=>$case_id,'integration'=>$integration,'jugendamt_km_judge'=>$j_km_judge,'km_charge' => $km_charge]);
 
+					$current_date_judge = date("Y-m-d",mktime (0,0,0,$month  ,1,$year));
+
 					if($actual_judge == '1'){
-						$retArr = InvoiceFunctions::get_invoice_entries(['integration'=>$integration,'replace_hours'=>1,'judge_id'=>$actual_judge,'join_with_tatig' => 1,'agenda_export'=> 1,'month_id'=>$month_year,'case_id'=>$case_id]);
+						$retArr = InvoiceFunctions::get_invoice_entries(['integration'=>$integration,'replace_hours'=>1,'judge_id'=>$actual_judge,'join_with_tatig' => 1,'agenda_export'=> 1,'month_id'=>$month_year,'case_id'=>$case_id,'apply_setting' => $apply_setting,'percent_judge' => $percent_judge,'apply_from' => $apply_from,'current_date_judge' => $current_date_judge]);
 						$handgeld =  0;
 					}else{
 						$handgeld = InvoiceFunctions::get_handgeld_value(array('case_id' => $case_id, 'month_id' => $month_year));
-						$retArr = InvoiceFunctions::get_invoice_entries(['integration'=>$integration,'replace_hours'=>1,'judge_id'=>$actual_judge,'join_with_tatig' => 0,'agenda_export'=> 1,'month_id'=>$month_year,'case_id'=>$case_id]);
+						$retArr = InvoiceFunctions::get_invoice_entries(['integration'=>$integration,'replace_hours'=>1,'judge_id'=>$actual_judge,'join_with_tatig' => 0,'agenda_export'=> 1,'month_id'=>$month_year,'case_id'=>$case_id,'apply_setting' => $apply_setting,'percent_judge' => $percent_judge,'apply_from' => $apply_from,'current_date_judge' => $current_date_judge]);
 					}
 				
 					if(isset($retArr['month_hours_total'])){
