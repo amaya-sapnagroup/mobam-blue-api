@@ -225,7 +225,8 @@ class JugendamtController extends Controller
 		$dropdown_data	=	array();
 		foreach($data_array as $k1=>$data)
 		{
-			$dropdown_data[$data['id']]	=	$data['name'];	
+			//$dropdown_data[$data['id']]	=	$data['name'];	
+			$dropdown_data[] = ['label' => $data['name'], 'value' => $data['id'] ];
 		}
 		
 		return $dropdown_data;
