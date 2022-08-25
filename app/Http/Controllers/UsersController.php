@@ -573,7 +573,8 @@ class UsersController extends Controller
 		$dropdown_data	=	array();
 		foreach($data_array as $k1=>$data)
 		{
-			$dropdown_data[$data['id']]	=	$data['first_name']." ".$data['last_name'];	
+			//$dropdown_data[$data['id']]	=	$data['first_name']." ".$data['last_name'];
+			$dropdown_data[] = ['label' => $data['first_name']." ".$data['last_name'], 'value' => $data['id'] ];		
 		}
 		
 		return $dropdown_data;

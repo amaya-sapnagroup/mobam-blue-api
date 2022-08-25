@@ -152,7 +152,8 @@ class ContactPartnerController extends Controller
 		$dropdown_data	=	array();
 		foreach($data_array as $k1=>$data)
 		{
-			$dropdown_data[$data['id']]	=	$data['first_name']." ".$data['surname'];	
+			//$dropdown_data[$data['id']]	=	$data['first_name']." ".$data['surname'];
+			$dropdown_data[] = ['label' => $data['first_name']." ".$data['surname'], 'value' => $data['id'] ];	
 		}
 		
 		return $dropdown_data;
