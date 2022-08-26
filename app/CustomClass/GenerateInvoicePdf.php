@@ -908,7 +908,7 @@ class GenerateInvoicePdf extends GeneratePdf
         $this->SetAligns(array('C','C'));
         $this->setStyle("black", "white", '', 9,'B');
         $this->SetXY($this->x, $this->GetY()+15);
-        $this->Row(array("Honorarstunden Gesamt",$this->format_number($params['entries']['month_hours_total']) ),array('TB','TB' ));
+        $this->Row(array("Honorarstunden Gesamt",$this->format_number($params['entries']['month_hours_total_actual']) ),array('TB','TB' ));
         if($params['entries']['month_addi_percent'] > 0){           
             $this->SetXY($this->x, $this->GetY());
             $this->Row(array("10% Vor-/Nachbereitung",$this->format_number($params['entries']['month_addi_percent']) ),array('TB','TB' ));
