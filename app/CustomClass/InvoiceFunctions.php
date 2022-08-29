@@ -462,10 +462,12 @@ class InvoiceFunctions
 		$return_array['month_km_non_total'] 	= $month_km_non_total;
 		$return_array['month_drive_total'] 	= $month_drive_total;		
 		$return_array['month_addi_percent'] = 0;		
+		$return_array['percent_judge_display'] = "";		
 		if ( (isset($params['apply_setting'])) && (isset($params['current_date_judge'])) && (isset($params['apply_from']))){
+			$return_array['percent_judge_display'] = $params['percent_judge']."% Vor-/Nachbereitung";	
 			//if($params['judge_id'] == 4 && $params['current_date_judge'] > $params['date_nov_2021']){
 			if($params['apply_setting'] == 1 && $params['current_date_judge'] >= $params['apply_from']){
-				$return_array['month_addi_percent'] = bcdiv( $return_array['month_hours_total'] / $params['percent_judge'],1,2);		
+				$return_array['month_addi_percent'] = bcdiv((($params['percent_judge']/100) * $return_array['month_hours_total']),1,2);		
 				$return_array['month_hours_total'] 	= $return_array['month_hours_total'] + $return_array['month_addi_percent'];
 			}
 		}

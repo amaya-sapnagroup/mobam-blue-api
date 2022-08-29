@@ -236,6 +236,9 @@ class JugendamtController extends Controller
     public function save(Request $request)
     {
 		$input 					= 	$request->all();
+		if(empty($input['apply_from'])){
+			$input['apply_from'] = null;
+		}
 		$validfields_array		=	[
 									    'name' => 'required|string|max:255'
 									];
