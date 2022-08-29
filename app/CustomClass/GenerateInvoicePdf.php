@@ -672,7 +672,22 @@ class GenerateInvoicePdf extends GeneratePdf
             $this->Row(array("Betreuungszeit","Fachleistungsstundensatz","Gegenstand der Betreuung","Betrag"),array('TB','TB','TB','TB'));
             $this->setStyle("black", "white", '', 9,'');
             $this->SetXY($this->x, $this->y+5);
-            $this->Row(array($this->format_number($params['entries']['month_hours_total']) ,$this->format_number($params['hourly_rate']['rate'])." ".$this->euro_sign(),utf8_decode($params['case_data']->case_name), $this->format_number($params['invoice_amount_row'])." ".$this->euro_sign() ));
+
+            $live_dt =  env("APP_GO_LIVE_MONTH");
+            if (  ($live_dt != '') && (  strtotime(date("Y-m-d")) >= strtotime($live_dt) ) ) {
+                // in new invoices there could be multiple rates in given month
+                if (is_array($params['entries']['invoice_table_1_hours'])){
+                    foreach ($params['entries']['invoice_table_1_hours'] as $k=>$v){
+                        $this->Row(array($this->format_number($v), $this->format_number( (float) str_replace("'","",$k))." ".$this->euro_sign(),utf8_decode($params['case_data']->case_name), ((isset($params['invoice_amount_row'][$k])) ?  $this->format_number( $params['invoice_amount_row'][$k]  )  : "0")." ".$this->euro_sign()    ));
+                        
+                    }
+                }
+            }else{
+                // old way to display only one rate
+                $this->Row(array($this->format_number($params['entries']['month_hours_total']) ,$this->format_number($params['hourly_rate']['rate'])." ".$this->euro_sign(),utf8_decode($params['case_data']->case_name), $this->format_number($params['invoice_amount_row'])." ".$this->euro_sign() ));
+            }
+
+            
 
             if (($params['km_charge'] != '') && ($params['show_in_km_entry'] == 1)){
                // $this->SetXY($this->x, $this->y);
@@ -730,9 +745,9 @@ class GenerateInvoicePdf extends GeneratePdf
                 $this->SetXY($this->x, $this->GetY());
                 if (isset($entry_values['entry_name'])){
                     if ($params['case_km_hide'] == 1){
-                        $this->Row(array($entry_values['date'],utf8_decode($entry_values['entry_name']),$this->format_number($entry_values['hours']) ));
+                        $this->Row(array($entry_values['date'],utf8_decode($entry_values['entry_name']),$this->format_number($entry_values['hours'])." @ " .$this->format_number($entry_values['entry_hourly_rate'])." ".$this->euro_sign()));
                     }else{
-                        $this->Row(array($entry_values['date'],utf8_decode($entry_values['entry_name']),$this->format_number($entry_values['hours']),$this->format_number($entry_values['km']) ));
+                        $this->Row(array($entry_values['date'],utf8_decode($entry_values['entry_name']),$this->format_number($entry_values['hours']) ." @ ".$this->format_number($entry_values['entry_hourly_rate'])." ".$this->euro_sign(),$this->format_number($entry_values['km']) ));
                     }
                     $params['total_hrs'] += $entry_values['hours'];
                 }

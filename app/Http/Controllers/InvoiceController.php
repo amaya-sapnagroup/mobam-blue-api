@@ -324,7 +324,7 @@ class InvoiceController extends Controller
 		//Log::info($Query->toSql());
 		if ($this->log_sqls) Log::info((DB::getQueryLog()));
 
-		// return $invoice_data ;
+		 return $invoice_data ;
 
 		if ((isset($case_data)) && (is_object($case_data)) && count($case_data) ){
 
@@ -389,7 +389,7 @@ class InvoiceController extends Controller
 						$params['variable_name'] =  (isset($case_judge_entries['variable_name'])) ? $case_judge_entries['variable_name'] : 0;
 						$params['other_hours'] = InvoiceFunctions::second_page_other_hours(array('jud_id' => $jud_id, 'variable_name' => $params['variable_name']));
 						$params['entries'] = (isset($case_judge_entries['entries'])) ? $case_judge_entries['entries'] : null;
-						$params['invoice_amount_row'] = (isset($case_judge_entries['invoice_amount_row'])) ? $case_judge_entries['invoice_amount_row'] : 0;
+						$params['invoice_amount_row'] = (isset($case_judge_entries['invoice_amount_row'])) ? $case_judge_entries['invoice_amount_row'] : 0; // when there was only one rate for entire month we would use this... for new invoices we can have multiple rates in given month
 						$params['invoice_number'] = (isset($case_judge_entries['invoice_number'])) ? $case_judge_entries['invoice_number'] : '';
 						$params['invoice_amount_grand_total'] = (isset($case_judge_entries['invoice_amount_grand_total'])) ? $case_judge_entries['invoice_amount_grand_total'] : 0;
 						$params['case_studen'] = (isset($case_judge_entries['case_studen'])) ? $case_judge_entries['case_studen'] : null;
@@ -404,7 +404,7 @@ class InvoiceController extends Controller
 						$params['handgeld'] = (isset($case_judge_entries['handgeld'])) ? $case_judge_entries['handgeld'] : 0;
 						$params['betreuer'] = InvoiceFunctions::betreuer_name(array('integration' => $integration , 'betreuer' => $params['case_data']->betreuer , 'betreuer_from_entries' => $params['betreuer_from_entries'] ,'hourly_rate_username' => $params['hourly_rate']['user_name'] ));
 						$params['secondPage'] = $second_page;
-						 
+						$params['hourly_rate_daily'] = (isset($case_judge_entries['hourly_rate_daily'])) ? $case_judge_entries['hourly_rate_daily'] : null;
 
 						
 						// mark the invoice as opened
