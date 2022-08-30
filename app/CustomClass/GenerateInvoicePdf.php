@@ -420,6 +420,7 @@ class GenerateInvoicePdf extends GeneratePdf
 
             case 3:
                 //E.g. Rebecca Fuchs, Sep 2007
+                // layout is taken mostly by cases before 2010 and those that have jug-id=1
 
                 list($yout_office_address_yAxis) = $this->top_header_type1($params);
 
