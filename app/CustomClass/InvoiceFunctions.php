@@ -138,7 +138,7 @@ class InvoiceFunctions
 		$Query->select( (($fetch_alt_rate == 1) ? "rate_val_alt as rate_val" : "rate_val"),"valid_from");
 		$hourly_rate_base = $Query->first();
 		if ((is_object($hourly_rate_base)) && ($hourly_rate_base->rate_val != '') && ( (float)  $hourly_rate_base->rate_val > 0) ){
-			$daily_rates_tmp[$startDate] = $hourly_rate_base->rate_val; // this will form the base rate and can get overwritten in the code below.
+			$daily_rates_tmp[$startDate] = (float) $hourly_rate_base->rate_val; // this will form the base rate and can get overwritten in the code below.
 		}
 
 		// now lets check for date ranges in given month e.g. 7-19, 20-31 etc
@@ -450,13 +450,22 @@ class InvoiceFunctions
 				
 				$live_dt =  env("APP_GO_LIVE_MONTH");
 				if (  ($live_dt != '') && (  strtotime(date("Y-m-d")) >= strtotime($live_dt) ) ) {
+					// Hourly rate
 					if ( (isset($params['hourly_rate_daily']['daily_rates_for_a_month'][$entry_values->db_date])) && ($params['hourly_rate_daily']['daily_rates_for_a_month'][$entry_values->db_date] > 0)) {
 						$entry_array[$entry_values->id]['entry_hourly_rate'] = (float) $params['hourly_rate_daily']['daily_rates_for_a_month'][$entry_values->db_date];
 					}else{
-						$entry_array[$entry_values->id]['entry_hourly_rate'] = 0;
+						$entry_array[$entry_values->id]['entry_hourly_rate'] = 0;						
+					}
+
+					// km charge
+					if ( (isset($params['km_charge_daily']['daily_rates_for_a_month'][$entry_values->db_date])) && ($params['km_charge_daily']['daily_rates_for_a_month'][$entry_values->db_date] > 0)) {
+						$entry_array[$entry_values->id]['entry_km_charge'] = (float) $params['km_charge_daily']['daily_rates_for_a_month'][$entry_values->db_date];
+					}else{
+						$entry_array[$entry_values->id]['entry_km_charge'] = 0;						
 					}
 				}else{
 					$entry_array[$entry_values->id]['entry_hourly_rate'] = 0;
+					$entry_array[$entry_values->id]['entry_km_charge'] = 0;
 				}
 
 				
@@ -585,6 +594,9 @@ class InvoiceFunctions
 				}*/
 				
 				$invoice_table_1_hours_tmp["'".$entry_array[$entry_values->id]['entry_hourly_rate'] ."'"][] = (float) str_replace(",",".",$entry_array[$entry_values->id]['hours']);
+				$invoice_table_1_kms_tmp["'".$entry_array[$entry_values->id]['entry_km_charge'] ."'"][] = (float) str_replace(",",".",$entry_array[$entry_values->id]['km']);
+
+				
 /*
 				// for daily rates
 				if (isset($invoice_table_1_hours[$params['hourly_rate_daily']['daily_rates_for_a_month'][$entry_values->db_date]]))
@@ -622,15 +634,26 @@ class InvoiceFunctions
 		}
 		$return_array['month_addi_percent_total'] = ($return_array['month_addi_percent'] > 0) ?  $month_hours_total + $return_array['month_addi_percent'] : 0;
 
+		// for hourly rates
+		$invoice_table_1_hours = [];
 		if ((is_array($invoice_table_1_hours_tmp)) && (count($invoice_table_1_hours_tmp) > 0)){
-			foreach ($invoice_table_1_hours_tmp as $k=>$val_arr){
-				
-				$invoice_table_1_hours[$k] = array_sum($val_arr);
+			foreach ($invoice_table_1_hours_tmp as $k=>$val_arr){				
+				$invoice_table_1_hours[$k] = (is_array($val_arr)) ? array_sum($val_arr) : 0;
 				
 			}
 		}
 		$return_array['invoice_table_1_hours'] 		= $invoice_table_1_hours;
 		
+		// for kms 
+		$invoice_table_1_kms = [];
+		if ((is_array($invoice_table_1_kms_tmp)) && (count($invoice_table_1_kms_tmp) > 0)){
+			foreach ($invoice_table_1_kms_tmp as $k=>$val_arr){				
+				$invoice_table_1_kms[$k] = (is_array($val_arr)) ? array_sum($val_arr) : 0;
+				
+			}
+		}
+		$return_array['invoice_table_1_kms'] 		= $invoice_table_1_kms;
+
 		return $return_array;
 	}
 
@@ -949,6 +972,7 @@ class InvoiceFunctions
 						
 						$return_data[$case_data[$i]->case_id][$j]['hourly_rate'] = $hourly_rate;
 						$return_data[$case_data[$i]->case_id][$j]['hourly_rate_daily'] = $hourly_rate_daily;
+						$return_data[$case_data[$i]->case_id][$j]['km_charge_daily'] = $km_charge_daily;
 						
 
                         // entries 
@@ -965,7 +989,8 @@ class InvoiceFunctions
 							'invoice_layout_type' => $return_data[$case_data[$i]->case_id][$j]['invoice_type'],
 							'current_date_judge' => $current_date_judge,
 							'date_nov_2021' => $date_nov_2021,
-							'hourly_rate_daily' => $hourly_rate_daily));
+							'hourly_rate_daily' => $hourly_rate_daily,
+							'km_charge_daily' => $km_charge_daily));
 
 						$include_arr = array($case_data[$i]->co_worker_id , $case_data[$i]->co_worker_id2 , $case_data[$i]->co_worker_id3);
 						if (isset($return_data[$case_data[$i]->case_id][$j]['entries']['entry_user_names'])){
@@ -977,34 +1002,39 @@ class InvoiceFunctions
 						
 						$return_data[$case_data[$i]->case_id][$j]['handgeld'] = $handgeld;
 						
+						$return_data[$case_data[$i]->case_id][$j]['invoice_amount_row'] = null;
+						$return_data[$case_data[$i]->case_id][$j]['invoice_amount_grand_total'] = 0;
+
 						// for new invoices this invoice rows will be multiple
 						$live_dt =  env("APP_GO_LIVE_MONTH");
 						if (  ($live_dt != '') && (  strtotime(date("Y-m-d")) >= strtotime($live_dt) ) ) {
-							$return_data[$case_data[$i]->case_id][$j]['invoice_amount_grand_total'] = 0;
-
+							
+							// table with rows for hourly rate
 							if (is_array($return_data[$case_data[$i]->case_id][$j]['entries']['invoice_table_1_hours'])){
 								foreach ($return_data[$case_data[$i]->case_id][$j]['entries']['invoice_table_1_hours'] as $k=>$v){
 									// for each rate we will ahve a total associated
 									$return_data[$case_data[$i]->case_id][$j]['invoice_amount_row'][$k] = $v *   (float) str_replace("'","",$k);
 
 									$return_data[$case_data[$i]->case_id][$j]['invoice_amount_grand_total'] += $return_data[$case_data[$i]->case_id][$j]['invoice_amount_row'][$k];
-
-								}
-								
-
-							}else{
-								$return_data[$case_data[$i]->case_id][$j]['invoice_amount_row'] = null;
-
-								$return_data[$case_data[$i]->case_id][$j]['invoice_amount_grand_total'] = 0;
+								}							
 
 							}
 							 
-
+							
+							// table with rows for kms
 							if (($km_charge != '') && ($show_in_km_entry == 1) ){
-								$return_data[$case_data[$i]->case_id][$j]['invoice_amount_grand_total'] += ( $return_data[$case_data[$i]->case_id][$j]['entries']['month_km_total'] * $km_charge) + $handgeld;
-							}else{
-								$return_data[$case_data[$i]->case_id][$j]['invoice_amount_grand_total'] += $handgeld;
+								
+								if (is_array($return_data[$case_data[$i]->case_id][$j]['entries']['invoice_table_1_kms'])){
+									foreach ($return_data[$case_data[$i]->case_id][$j]['entries']['invoice_table_1_kms'] as $k=>$v){
+										// for each rate we will ahve a total associated
+										$return_data[$case_data[$i]->case_id][$j]['invoice_amount_row_km'][$k] = $v *   (float) str_replace("'","",$k);
+
+										$return_data[$case_data[$i]->case_id][$j]['invoice_amount_grand_total'] += $return_data[$case_data[$i]->case_id][$j]['invoice_amount_row_km'][$k];
+									}
+								}
 							}
+							
+							$return_data[$case_data[$i]->case_id][$j]['invoice_amount_grand_total'] += $handgeld;
 							
 						}else{
 							if (($return_data[$case_data[$i]->case_id][$j]['entries']['month_hours_total'] != '') && ($hourly_rate['rate'] > 0)){							
@@ -1017,18 +1047,11 @@ class InvoiceFunctions
 								//old system $total = (($satz_value*$month_hours)+($km_value*$total_km)+($handgeld_value));
 								// Formula total = ( total month hours * rate ) + (total kms * km_charge)
 								$return_data[$case_data[$i]->case_id][$j]['invoice_amount_grand_total'] = ($return_data[$case_data[$i]->case_id][$j]['entries']['month_hours_total'] * $hourly_rate['rate']) + ( $return_data[$case_data[$i]->case_id][$j]['entries']['month_km_total'] * $km_charge) + $handgeld;
-								//$return_data[$case_data[$i]->case_id][$j]['invoice_amount_grand_total_cal'] = " (return_data[case_data[i]->case_id][j]['entries']['month_hours_total'] * hourly_rate['rate']) + ( return_data[case_data[i]->case_id][j]['entries']['month_km_total'] * km_charge) + handgeld ";
+								
 							}else{
-								$return_data[$case_data[$i]->case_id][$j]['invoice_amount_grand_total'] = ($return_data[$case_data[$i]->case_id][$j]['entries']['month_hours_total'] * $hourly_rate['rate']) + $handgeld ;
-								//$return_data[$case_data[$i]->case_id][$j]['invoice_amount_grand_total_cal'] = " (return_data[case_data[i]->case_id][j]['entries']['month_hours_total'] * hourly_rate['rate']) + handgeld ";
+								$return_data[$case_data[$i]->case_id][$j]['invoice_amount_grand_total'] = ($return_data[$case_data[$i]->case_id][$j]['entries']['month_hours_total'] * $hourly_rate['rate']) + $handgeld ;								
 							} 
-						}
-						
-
-						
-						
-                        
-						                       
+						}                    
 
                         // Invoice number generation
                         $return_data[$case_data[$i]->case_id][$j]['invoice_number'] = InvoiceNumber::generate_invoice_number($params['month'],$params['year'],((isset($case_data[$i]))? $case_data[$i]->case_name : "" ),$case_data[$i]->case_id,1,$judge_monthly_data_values->judge,$return_data[$case_data[$i]->case_id][$j]['invoice_amount_grand_total'] );
@@ -1084,7 +1107,8 @@ class InvoiceFunctions
 					
 					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['hourly_rate'] = $hourly_rate;
 					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['hourly_rate_daily'] = $hourly_rate_daily;
-					 
+					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['km_charge_daily'] = $km_charge_daily;
+					
 
 					// entries
 					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['entries'] = InvoiceFunctions::get_invoice_entries(array(
@@ -1100,7 +1124,8 @@ class InvoiceFunctions
 						'invoice_layout_type' => $return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['invoice_type'],
 						'current_date_judge' => $current_date_judge,
 						'date_nov_2021' => $date_nov_2021,
-						'hourly_rate_daily' => $hourly_rate_daily));
+						'hourly_rate_daily' => $hourly_rate_daily,
+						'km_charge_daily' => $km_charge_daily));
 
 						// related to looped jug ID
 						//$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['co_worker_names'] = InvoiceFunctions::get_co_worker_names($case_data[$i]->jugendamt_id, array($case_data[$i]->co_worker_id , $case_data[$i]->co_worker_id2 , $case_data[$i]->co_worker_id3) , array($case_data[$i]->betreuer_from_entries_id));
@@ -1192,7 +1217,106 @@ class InvoiceFunctions
 	 */
 	static function get_case_km_charge_daily($params)
 	{
-		
+		$startDate = date("Y-m-d", mktime(0, 0, 0, $params['month'], 1, $params['year']));
+		$edDate = date("Y-m-d", mktime(0, 0, 0, $params['month'], date("t", mktime(0, 0, 0, $params['month'], 1, $params['year'])), $params['year']));
+		$live_dt =  env("APP_GO_LIVE_MONTH");
+		$prevMonth =    date('Y-m-d',strtotime('-1 day' , strtotime($startDate)));
+
+		$date_ranges = [];
+		$daily_rates = [];
+		$daily_rates_tmp = [];
+		$date_ranges_mod = [];
+
+
+		// get the rate of previous month if exists. This is used incase we do not get rate for current month
+		$Query = Db::table('rates_km');
+		$Query->where('main_id',$params['jugendamt_id']);			
+		if ((isset($params['freelancer'])) && ($params['freelancer'] == 1)){
+			$Query->where('rate_for',2); // 2 - User
+		}else{
+			$Query->where('rate_for',1); // 1 - Jugement
+		}		
+		$Query->whereRaw(' (valid_from <= ?)',[$prevMonth]);
+		$Query->orderBy('valid_from','DESC');
+		$Query->select("rate_val","valid_from");
+		$km_rate_base = $Query->first();
+		if ((is_object($km_rate_base)) && ($km_rate_base->rate_val != '') && ( (float)  $km_rate_base->rate_val > 0) ){
+			$daily_rates_tmp[$startDate] = (float) $km_rate_base->rate_val; // this will form the base rate and can get overwritten in the code below.
+		}
+
+
+		$Query = Db::table('rates_km');
+		$Query->where('main_id',$params['jugendamt_id']);			
+		if ((isset($params['freelancer'])) && ($params['freelancer'] == 1)){
+			$Query->where('rate_for',2); // 2 - User
+		}else{
+			$Query->where('rate_for',1); // 1 - Jugement
+		}	
+		$Query->whereRaw(' (valid_from >= ?)',[$startDate]);
+		$Query->whereRaw(' (valid_from <= ?)',[$edDate]);
+		$Query->orderBy('valid_from','ASC');
+		$Query->select("rate_val","valid_from");
+		$km_rate = $Query->get();
+
+		if ((isset($km_rate)) && is_object($km_rate) && (count($km_rate))){
+			$i=0;
+			foreach ($km_rate as $daily_rate){
+				$date_ranges['dates'][$i] = $daily_rate->valid_from;
+				$date_ranges['km_rate'][$i] = (float) str_replace(",",".",$daily_rate->rate_val);
+				$i++;
+			}
+
+			if ( (is_array($date_ranges)) && (count($date_ranges['dates']) > 0) ){
+				$counter = 0;	
+				foreach ($date_ranges['dates'] as $k=>$date_range){
+					if ($counter > 0){
+						$previous_day = date('Y-m-d',strtotime('-1 day' , strtotime($date_range)));
+						$date_ranges_mod[$counter-1]['end'] = $previous_day;
+					}
+					$date_ranges_mod[$counter]['start'] = $date_range;
+					$date_ranges_mod[$counter]['km_rate'] = $date_ranges['km_rate'][$k];// we also need to store these hours to show it in report for each date range
+					$counter++;
+				}
+				$date_ranges_mod[$counter-1]['end'] = $edDate;
+
+				// get all the dates and their rate
+				foreach ($date_ranges_mod as $k=>$range_data){
+					for ($i = strtotime($range_data['start']) ; $i <=  strtotime($range_data['end']) ; $i = strtotime('+1 day' ,$i) ){
+						$daily_rates_tmp[date('Y-m-d', $i)] = $date_ranges_mod[$k]['km_rate'];
+					}
+				}
+
+			}
+		}
+
+		// now lets check rate for the jug in cached table
+		$Query = Db::table('monthly_km_judge');
+		$Query->where('judg_id',$params['jugendamt_id']);
+		$Query->where('month_id',$params['month']."-".$params['year']);
+		$Query->select('km');
+		$km_rate_cached = $Query->first();
+		if ((is_object($km_rate_cached)) && ($km_rate_cached->km != '') && ((float) $km_rate_cached->km > 0 )){
+			$km_charge_cached_value = $km_rate_cached->km;
+		}else if (isset($params['jugendamt_km_judge']) && ($params['jugendamt_km_judge'] != '') ){
+			$km_charge_cached_value = $params['jugendamt_km_judge'];
+		}else if ( ($params['km_charge'] >= 0) &&   ($live_dt != '') && (  strtotime(date("Y-m-d")) >= strtotime($live_dt) )   ) {
+			// this should only be in case of old invoices. if this affects new invoices then we need to add a condition
+			$kmval[0]= 0.35;
+			$kmval[1]= 0.25;
+			$kmval[2]= 0.30;
+			$km_charge_cached_value =  $kmval[$params['km_charge']];
+		}
+
+		// lets put a rate now for each date of the month. if no rate exists it will be zero
+		for ($i = strtotime($startDate) ; $i <=  strtotime($edDate ) ; $i = strtotime('+1 day' ,$i) ){
+			$daily_rates[date('Y-m-d', $i)] = (isset($daily_rates_tmp[date('Y-m-d', $i)])) ? $daily_rates_tmp[date('Y-m-d', $i)] : ((isset($daily_rates_tmp[$startDate])) ? $daily_rates_tmp[$startDate] : (( (isset($km_charge_cached_value)) && ($km_charge_cached_value > 0)) ? $km_charge_cached_value : 0) );
+		}
+
+		$return['date_ranges'] = $date_ranges_mod;
+		$return['daily_rates_for_a_month'] = $daily_rates;
+
+
+		return $return;
 	}
 
 	/**
@@ -1258,7 +1382,7 @@ class InvoiceFunctions
 				$Query->where('month_id',$params['month']."-".$params['year']);
 				$Query->select('km');
 				$km_rate = $Query->first();
-				if ((is_object($km_rate)) && ($km_rate->km != '') && ((float) $km_charge > 0 )){
+				if ((is_object($km_rate)) && ($km_rate->km != '') && ((float) $km_rate->km > 0 )){
 					$km_charge = $km_rate->km;
 				}else if (isset($params['jugendamt_km_judge']) && ($params['jugendamt_km_judge'] != '') ){
 					$km_charge = $params['jugendamt_km_judge'];

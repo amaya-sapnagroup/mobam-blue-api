@@ -324,7 +324,7 @@ class InvoiceController extends Controller
 		//Log::info($Query->toSql());
 		if ($this->log_sqls) Log::info((DB::getQueryLog()));
 
-		 return $invoice_data ;
+		// return $invoice_data ;
 
 		if ((isset($case_data)) && (is_object($case_data)) && count($case_data) ){
 
@@ -405,7 +405,8 @@ class InvoiceController extends Controller
 						$params['betreuer'] = InvoiceFunctions::betreuer_name(array('integration' => $integration , 'betreuer' => $params['case_data']->betreuer , 'betreuer_from_entries' => $params['betreuer_from_entries'] ,'hourly_rate_username' => $params['hourly_rate']['user_name'] ));
 						$params['secondPage'] = $second_page;
 						$params['hourly_rate_daily'] = (isset($case_judge_entries['hourly_rate_daily'])) ? $case_judge_entries['hourly_rate_daily'] : null;
-
+						$params['km_charge_daily'] = (isset($case_judge_entries['km_charge_daily'])) ? $case_judge_entries['km_charge_daily'] : null;
+						$params['invoice_amount_row_km'] = (isset($case_judge_entries['invoice_amount_row_km'])) ? $case_judge_entries['invoice_amount_row_km'] : 0; // when there was only one rate for entire month we would use this... for new invoices we can have multiple rates in given month
 						
 						// mark the invoice as opened
 						//InvoiceFunctions::set_invoice_as_opened(); -> uses invoice_copy table, but searched to see where this table is used and couldnt find
