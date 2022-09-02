@@ -149,6 +149,7 @@ class MISFunctions
 		$current_date_judge = date("Y-m-d",mktime (0,0,0,$params['month']  ,1,$params['year'])) ;
 		$date_2010 = date("Y-m-d",mktime (0,0,0,12,31,2010));
 		$date_nov_2021 = date("Y-m-d",mktime (0,0,0,10,30,2021));
+		$date_aug_2020 = date("Y-m-d",mktime (0,0,0,07,31,2020));
 
 		// get all the users
 		$Query = DB::table('users as a');
@@ -289,6 +290,9 @@ class MISFunctions
 							$Query->select('j.satz as jugendamt_satz','j.km_judge as jugendamt_km_judge');
 							$office_details = $Query->first();
 
+							// decide whether to include kms in invoice total
+							$show_in_km_entry = InvoiceFunctions::show_in_km_entry(array('case_id' => $case_details[$j]->id, 'month_id' => $month_id, 'show_in_km_entry' => $case_details[$j]->show_in_km_entry, "integration" => $integration, 'jugendamt_id' => $user_entries['case_details'][$case_details[$j]->id]['judge_id'], 'current_date_judge' => $current_date_judge, 'date_aug_2020' => $date_aug_2020 ));
+							
 
 							// get hourly rate for cases. Cached tables are also checked here
 							$case_total = 0;
@@ -354,11 +358,12 @@ class MISFunctions
 
 								}
 								// add all billable kms
-								if (is_array($invoice_entries['invoice_table_1_kms'])){
-									foreach ($invoice_entries['invoice_table_1_kms'] as $k=>$v){
-										$case_total += $v *   (float) str_replace("'","",$k);
+								if ($show_in_km_entry == 1){
+									if (is_array($invoice_entries['invoice_table_1_kms'])){
+										foreach ($invoice_entries['invoice_table_1_kms'] as $k=>$v){
+											$case_total += $v *   (float) str_replace("'","",$k);
+										}
 									}
-
 								}
 								//	return array($case_total,1);
 								
@@ -389,7 +394,12 @@ class MISFunctions
 
 							// total shown in col K in the export. Here we need a split of hours + daily rate
 							if ($fester == 1){
-								$user_data[$i+1]['case_details'][$j+1]['other_details']['case_total'] = ($user_data[$i+1]['case_details'][$j+1]['other_details']['monthly_billable_hrs'] * $hourly_rate['rate']) + ($user_data[$i+1]['case_details'][$j+1]['other_details']['entry_case_array_billable_kms'] * $km_charge);
+								$user_data[$i+1]['case_details'][$j+1]['other_details']['case_total'] = ($user_data[$i+1]['case_details'][$j+1]['other_details']['monthly_billable_hrs'] * $hourly_rate['rate']);
+								
+								if ($show_in_km_entry == 1){
+									$user_data[$i+1]['case_details'][$j+1]['other_details']['case_total'] += ($user_data[$i+1]['case_details'][$j+1]['other_details']['entry_case_array_billable_kms'] * $km_charge);
+								}
+								
 							}else{
 								// for others we will calculate the and use the daily rate
 								$user_data[$i+1]['case_details'][$j+1]['other_details']['case_total'] = $case_total;

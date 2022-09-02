@@ -889,9 +889,7 @@ class InvoiceFunctions
 
 				// Find out if kms need to be shown.
 				$show_in_km_entry = self::show_in_km_entry(array('case_id' => $case_data[$i]->case_id, 'month_id' => $month_id, 'show_in_km_entry' => $case_data[$i]->show_in_km_entry, "integration" => $integration, 'jugendamt_id' => $case_data[$i]->jugendamt_id, 'current_date_judge' => $current_date_judge, 'date_aug_2020' => $date_aug_2020 ));
-				
-				
-				
+							
 		
 				
 				// get the handgeld_value
@@ -1022,7 +1020,7 @@ class InvoiceFunctions
 							 
 							
 							// table with rows for kms
-							if (($km_charge != '') && ($show_in_km_entry == 1) ){
+							if ($show_in_km_entry == 1){
 								
 								if (is_array($return_data[$case_data[$i]->case_id][$j]['entries']['invoice_table_1_kms'])){
 									foreach ($return_data[$case_data[$i]->case_id][$j]['entries']['invoice_table_1_kms'] as $k=>$v){
@@ -1043,7 +1041,7 @@ class InvoiceFunctions
 								$return_data[$case_data[$i]->case_id][$j]['invoice_amount_row'] = 0;
 							}
 							 
-							if (($km_charge != '') && ($show_in_km_entry == 1) ){
+							if ($show_in_km_entry == 1){
 								//old system $total = (($satz_value*$month_hours)+($km_value*$total_km)+($handgeld_value));
 								// Formula total = ( total month hours * rate ) + (total kms * km_charge)
 								$return_data[$case_data[$i]->case_id][$j]['invoice_amount_grand_total'] = ($return_data[$case_data[$i]->case_id][$j]['entries']['month_hours_total'] * $hourly_rate['rate']) + ( $return_data[$case_data[$i]->case_id][$j]['entries']['month_km_total'] * $km_charge) + $handgeld;
@@ -1165,7 +1163,7 @@ class InvoiceFunctions
 
 					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['handgeld'] = $handgeld;
 
-					if (($km_charge != '') && ($show_in_km_entry == 1) ){
+					if ($show_in_km_entry == 1){
 						//old system $total = (($satz_value*$month_hours)+($km_value*$total_km)+($handgeld_value));
 						// Formula total = ( total month hours * rate ) + (total kms * km_charge)
 						//$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['invoice_amount_grand_total'] = ($return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['entries']['month_hours_total'] * $hourly_rate['rate']) + ( $return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['entries']['month_km_total'] * $km_charge) + $handgeld;		

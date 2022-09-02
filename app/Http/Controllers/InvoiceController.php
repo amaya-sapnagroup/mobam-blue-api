@@ -322,7 +322,7 @@ class InvoiceController extends Controller
 		
 		
 		//Log::info($Query->toSql());
-		if ($this->log_sqls) Log::info((DB::getQueryLog()));
+		//if ($this->log_sqls) Log::info((DB::getQueryLog()));
 
 		// return $invoice_data ;
 
