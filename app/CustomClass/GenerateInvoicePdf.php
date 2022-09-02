@@ -78,7 +78,11 @@ class GenerateInvoicePdf extends GeneratePdf
                 }
 
                 // Abrechnung
-                $this->SetXY($this->x+13, $this->y +1);
+                if ( ($params['case_ignore_kunde'] != 1) && (isset($params['actual_jugendamt_name'])) ) {
+                    $this->SetXY($this->x+13, $this->y +1);
+                }else{
+                    $this->SetXY($this->x+13, $this->y +7);
+                }
                 $this->setStyle("black", "white", '', 9,'B');
                 $this->printSmallBoxes("Abrechnung ".utf8_decode( ((isset($params['variable_name'])) && ($params['variable_name'] != '') ) ? $params['variable_name'] : ''), $this->x, $this->y, 130, "L", 0);
 
