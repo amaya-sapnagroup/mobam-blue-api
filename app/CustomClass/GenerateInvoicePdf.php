@@ -701,7 +701,7 @@ class GenerateInvoicePdf extends GeneratePdf
             
             if (  ($live_dt != '') && (  strtotime(date("Y-m-d")) >= strtotime($live_dt) ) ) {
                 // in new invoices there could be multiple rates in given month
-                if (is_array($params['entries']['invoice_table_1_kms'])){
+                if ((is_array($params['entries']['invoice_table_1_kms'])) && ( $params['show_in_km_entry'] == 1)) {
                     foreach ($params['entries']['invoice_table_1_kms'] as $k=>$v){
 
                         // if both hour value and rate value are 0 then we skip showing in table
@@ -714,7 +714,7 @@ class GenerateInvoicePdf extends GeneratePdf
                 }
             }else{
                 // old way to display only one rate
-                if (($params['km_charge'] != '') && ($params['show_in_km_entry'] == 1)){
+                if ( $params['show_in_km_entry'] == 1){
                     // $this->SetXY($this->x, $this->y);
                      $this->Row(array($this->format_number($params['entries']['month_km_total']),$this->format_number($params['km_charge'])." ".$this->euro_sign(),"Kilometergeld", $this->format_number($params['entries']['month_km_total'] * $params['km_charge'])." ".$this->euro_sign() ) );
                  }
