@@ -1523,7 +1523,7 @@ class InvoiceFunctions
 				}else{
 					$studen = (float) $studen * 4.33;
 					$flsVal = self::format_number($studen)." Monatsstunden";
-					$studenLabel = "Bewilligte Monatsstunden---".$studen."--";
+					$studenLabel = "Bewilligte Monatsstunden";
 					$hoursLabel = "Abgerechnet";
 				}
 			}else{				
