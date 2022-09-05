@@ -408,7 +408,7 @@ class GenerateInvoicePdf extends GeneratePdf
                                     $this->SetXY($this->GetX(), $this->y+15);
                                     $this->Row(array(utf8_decode('Kurzbericht erstellt / Fachkraft / Träger / Datum'),"",utf8_decode("ASD MA / gelesen und zur Kenntnis genommen / Datum")));
                                     $this->setStyle("black", "white", '', 9,'');
-                                    $this->SetXY($this->GetX(), $this->y+3);
+                                    $this->SetXY($this->GetX()+5, $this->y+3);
                                     $this->Row(array($next_month.", ".$fachkraft_trager." (MOBAM)",""," "), array('B','','B') );
                                 }
                             }else{
