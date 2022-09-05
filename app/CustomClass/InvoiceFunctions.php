@@ -356,27 +356,41 @@ class InvoiceFunctions
 		
 		$params['replace_hours'] = ((isset($params['replace_hours'])) && ($params['replace_hours'] == 1))? $params['replace_hours'] : 0;
 		
-		// this was added asborken because if we corerct the names the old invoice totals do not match.
-		// for new invoices we need to start using correct names.
-		$special_tatig_array = ['Bï¿½rotermin', 'Hausbesuch mit Schwerpunkt Erziehungsberatung', 
-		'Hausbesuch mit Schwerpunkt Grundversorgung', 
-		'Hausbesuch - Sonstiges', 
-		'Begleitung bei ï¿½mtergï¿½ngen/Institutionen', 
-		'Begleitung bei - Sonstiges', 
-		'Ressourcenerschlieï¿½ung innerhalb/auï¿½erhalb der Familie', 
-		'Ressourcenerschlieï¿½ung - Soziale Integration', 
-		'Ressourcenerschlieï¿½ung - Sonstiges', 
-		'Freizeitangebote', 
-		'Hilfeplan / Helferkonferenz', 
-		'Ressourcenrschlieï¿½ung - soziale Integration',
-		'Geplatzter Termin'];
-
-		//$special_tatig_array = ['Bürotermin','Hausbesuch mit Schwerpunkt Erziehungsberatung','Hausbesuch mit Schwerpunkt Grundversorgung','Hausbesuch - Sonstiges','Begleitung bei Ämtergängen/Institutionen','Begleitung bei - Sonstiges','Ressourcenerschließung innerhalb/außerhalb der Familie','Ressourcenerschließung - Soziale Integration','Ressourcenrschließung - soziale Integration','Ressourcenerschließung - Sonstiges','Freizeitangebote','Hilfeplan / Helferkonferenz','Geplatzter Termin'];
+		$live_dt =  env("APP_GO_LIVE_MONTH");
+		if (  ($live_dt != '') && (  strtotime(date("Y-m-d")) >= strtotime($live_dt) ) ) {
+			// this was added asborken because if we corerct the names the old invoice totals do not match.
+			// for new invoices we need to start using correct names.
+			$special_tatig_array = ['Bürotermin', 'Hausbesuch mit Schwerpunkt Erziehungsberatung', 
+			'Hausbesuch mit Schwerpunkt Grundversorgung', 
+			'Hausbesuch - Sonstiges', 
+			'Begleitung bei Ämtergängen/Institutionen', 
+			'Begleitung bei - Sonstiges', 
+			'Ressourcenerschließung innerhalb/außerhalb der Familie', 
+			'Ressourcenerschließung - Soziale Integration', 
+			'Ressourcenerschließung - Sonstiges', 
+			'Freizeitangebote', 
+			'Hilfeplan / Helferkonferenz', 
+			'Ressourcenerschließung - soziale Integration',
+			'Geplatzter Termin'];
+		}else{
+			// this was added asborken because if we corerct the names the old invoice totals do not match.
+			// for new invoices we need to start using correct names.
+			$special_tatig_array = ['Bï¿½rotermin', 'Hausbesuch mit Schwerpunkt Erziehungsberatung', 
+			'Hausbesuch mit Schwerpunkt Grundversorgung', 
+			'Hausbesuch - Sonstiges', 
+			'Begleitung bei ï¿½mtergï¿½ngen/Institutionen', 
+			'Begleitung bei - Sonstiges', 
+			'Ressourcenerschlieï¿½ung innerhalb/auï¿½erhalb der Familie', 
+			'Ressourcenerschlieï¿½ung - Soziale Integration', 
+			'Ressourcenerschlieï¿½ung - Sonstiges', 
+			'Freizeitangebote', 
+			'Hilfeplan / Helferkonferenz', 
+			'Ressourcenrschlieï¿½ung - soziale Integration',
+			'Geplatzter Termin'];
+		}
+		 
 		$integration = $params['integration'];
-		
-		   
-		
-
+		 
 		$Query = DB::table('entries as e');
 		$Query->leftJoin('users as a','e.user_id','=','a.id');
 		if (isset($params['case_id']))
@@ -1169,12 +1183,6 @@ class InvoiceFunctions
 
 					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['handgeld'] = $handgeld;
 					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['invoice_amount_grand_total'] +=  $handgeld ;		
-
-					/*if ($show_in_km_entry == 1){				
-						$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['invoice_amount_grand_total'] += ( $return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['entries']['month_km_total'] * $km_charge) + $handgeld;
-					}else{											
-										
-					} */
 
 					// Invoice number generation
 					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['invoice_number'] = InvoiceNumber::generate_invoice_number($params['month'],$params['year'],((isset($case_data[$i]))? $case_data[$i]->case_name : "" ),$case_data[$i]->case_id,1, $case_data[$i]->jugendamt_id,$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['invoice_amount_grand_total'] );
