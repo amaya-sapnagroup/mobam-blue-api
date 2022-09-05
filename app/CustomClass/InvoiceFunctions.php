@@ -1453,7 +1453,7 @@ class InvoiceFunctions
 		$Query = DB::table('case_monthly_deta as c');
 		$Query->leftJoin('stammdaten as s','s.id','=','c.user_id');
 		$Query->where('user_id',$params['case_id']);
-		$Query->whereRaw("(? between date_from and date_till or (date_from <= ? and ( date_till = ? or date_till IS NULL ) )) ", [$edDateStart,$edDate,'0000-00-00']);		
+		$Query->whereRaw("( (? between date_from and date_till) or (date_from <= ? and ( date_till = ? or date_till IS NULL ) )) ", [$edDateStart,$edDate,'0000-00-00']);		
 		$Query->orderBy('c.date_from','DESC');
 		$Query->select('c.month_hours_user as hours', 'c.case_studen',DB::raw("DATE_FORMAT(c.date_from, '%d.%m.%Y') as from_date"),"c.date_from as raw_from_date","s.stand_der",DB::raw("DATE_FORMAT(c.date_till, '%d.%m.%Y') as db_date_till"));
 		$data = $Query->first();
@@ -1523,7 +1523,7 @@ class InvoiceFunctions
 				}else{
 					$studen = (float) $studen * 4.33;
 					$flsVal = self::format_number($studen)." Monatsstunden";
-					$studenLabel = "Bewilligte Monatsstunden";
+					$studenLabel = "Bewilligte Monatsstunden---".$studen."--";
 					$hoursLabel = "Abgerechnet";
 				}
 			}else{				
