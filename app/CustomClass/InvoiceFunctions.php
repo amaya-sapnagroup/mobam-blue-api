@@ -203,7 +203,7 @@ class InvoiceFunctions
 
 		// lets put a rate now for each date of the month. if no rate exists it will be zero
 		for ($i = strtotime($startDate) ; $i <=  strtotime($edDate ) ; $i = strtotime('+1 day' ,$i) ){
-			$daily_rates[date('Y-m-d', $i)] = (isset($daily_rates_tmp[date('Y-m-d', $i)])) ? $daily_rates_tmp[date('Y-m-d', $i)] : ((isset($daily_rates_tmp[$startDate])) ? $daily_rates_tmp[$startDate] : (( (isset($hourly_rate_cached_value)) && ($hourly_rate_cached_value > 0)) ? $hourly_rate_cached_value : 0) );
+			$daily_rates[date('Y-m-d', $i)] = str_replace(",",".", (isset($daily_rates_tmp[date('Y-m-d', $i)])) ? $daily_rates_tmp[date('Y-m-d', $i)] : ((isset($daily_rates_tmp[$startDate])) ? $daily_rates_tmp[$startDate] : (( (isset($hourly_rate_cached_value)) && ($hourly_rate_cached_value > 0)) ? $hourly_rate_cached_value : 0) ));
 		}
 		
 		$return['date_ranges'] = $date_ranges_mod;
@@ -1025,6 +1025,8 @@ class InvoiceFunctions
 							
 							$return_data[$case_data[$i]->case_id][$j]['invoice_amount_grand_total'] += $handgeld;
 							
+							$return_data[$case_data[$i]->case_id][$j]['invoice_amount_grand_total_case'] = 1;
+							
 						}else{
 							if (($return_data[$case_data[$i]->case_id][$j]['entries']['month_hours_total'] != '') && ($hourly_rate['rate'] > 0)){							
 								$return_data[$case_data[$i]->case_id][$j]['invoice_amount_row'] = ($return_data[$case_data[$i]->case_id][$j]['entries']['month_hours_total'] * $hourly_rate['rate']);
@@ -1041,6 +1043,8 @@ class InvoiceFunctions
 								$return_data[$case_data[$i]->case_id][$j]['invoice_amount_grand_total'] = ($return_data[$case_data[$i]->case_id][$j]['entries']['month_hours_total'] * $hourly_rate['rate']) + $handgeld ;								
 							} 
 						}                    
+
+						$return_data[$case_data[$i]->case_id][$j]['invoice_amount_grand_total_case'] = 2;
 
                         // Invoice number generation
                         $return_data[$case_data[$i]->case_id][$j]['invoice_number'] = InvoiceNumber::generate_invoice_number($params['month'],$params['year'],((isset($case_data[$i]))? $case_data[$i]->case_name : "" ),$case_data[$i]->case_id,1,$judge_monthly_data_values->judge,$return_data[$case_data[$i]->case_id][$j]['invoice_amount_grand_total'] );
@@ -1131,14 +1135,7 @@ class InvoiceFunctions
 					}
 
 					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['co_worker_names'] = InvoiceFunctions::get_co_worker_names($case_data[$i]->jugendamt_id, $include_arr , array($case_data[$i]->betreuer_from_entries_id));
-						
-
-
-					/*if (($return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['entries']['month_hours_total'] != '') && ($hourly_rate['rate'] > 0)){							
-						$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['invoice_amount_row'] = ($return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['entries']['month_hours_total'] * $hourly_rate['rate']);
-					}else{
-						$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['invoice_amount_row'] = 0;
-					}*/
+					
 
 					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['invoice_amount_grand_total'] = 0;
 
@@ -1157,18 +1154,27 @@ class InvoiceFunctions
 					}
 					
 
-					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['handgeld'] = $handgeld;
-
+					// table with rows for kms
 					if ($show_in_km_entry == 1){
-						//old system $total = (($satz_value*$month_hours)+($km_value*$total_km)+($handgeld_value));
-						// Formula total = ( total month hours * rate ) + (total kms * km_charge)
-						//$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['invoice_amount_grand_total'] = ($return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['entries']['month_hours_total'] * $hourly_rate['rate']) + ( $return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['entries']['month_km_total'] * $km_charge) + $handgeld;		
-						
+								
+						if (is_array($return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['entries']['invoice_table_1_kms'])){
+							foreach ($return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['entries']['invoice_table_1_kms'] as $k=>$v){
+								// for each rate we will ahve a total associated
+								$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['invoice_amount_row_km'][$k] = $v *   (float) str_replace("'","",$k);
+
+								$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['invoice_amount_grand_total'] += $return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['invoice_amount_row_km'][$k];
+							}
+						}
+					}
+
+					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['handgeld'] = $handgeld;
+					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['invoice_amount_grand_total'] +=  $handgeld ;		
+
+					/*if ($show_in_km_entry == 1){				
 						$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['invoice_amount_grand_total'] += ( $return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['entries']['month_km_total'] * $km_charge) + $handgeld;
-					}else{
-						//$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['invoice_amount_grand_total'] = ($return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['entries']['month_hours_total'] * $hourly_rate['rate']) + $handgeld ;						
-						$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['invoice_amount_grand_total'] +=  $handgeld ;						
-					} 
+					}else{											
+										
+					} */
 
 					// Invoice number generation
 					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['invoice_number'] = InvoiceNumber::generate_invoice_number($params['month'],$params['year'],((isset($case_data[$i]))? $case_data[$i]->case_name : "" ),$case_data[$i]->case_id,1, $case_data[$i]->jugendamt_id,$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['invoice_amount_grand_total'] );
@@ -1177,7 +1183,7 @@ class InvoiceFunctions
 					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['entry_special_vals'] = self::get_invoice_entries_for_month(array('case_id' => $case_data[$i]->case_id, 'jugendamt_id' => $case_data[$i]->jugendamt_id, 'month_id' => $month_id ));
 
 					
-
+					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['invoice_amount_grand_total_case'] = 3;
 				}
             }
         }
@@ -1303,7 +1309,7 @@ class InvoiceFunctions
 
 		// lets put a rate now for each date of the month. if no rate exists it will be zero
 		for ($i = strtotime($startDate) ; $i <=  strtotime($edDate ) ; $i = strtotime('+1 day' ,$i) ){
-			$daily_rates[date('Y-m-d', $i)] = (isset($daily_rates_tmp[date('Y-m-d', $i)])) ? $daily_rates_tmp[date('Y-m-d', $i)] : ((isset($daily_rates_tmp[$startDate])) ? $daily_rates_tmp[$startDate] : (( (isset($km_charge_cached_value)) && ($km_charge_cached_value > 0)) ? $km_charge_cached_value : 0) );
+			$daily_rates[date('Y-m-d', $i)] = str_replace(",",".", (isset($daily_rates_tmp[date('Y-m-d', $i)])) ? $daily_rates_tmp[date('Y-m-d', $i)] : ((isset($daily_rates_tmp[$startDate])) ? $daily_rates_tmp[$startDate] : (( (isset($km_charge_cached_value)) && ($km_charge_cached_value > 0)) ? $km_charge_cached_value : 0) ));
 		}
 
 		$return['date_ranges'] = $date_ranges_mod;
