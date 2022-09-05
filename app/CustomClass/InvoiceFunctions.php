@@ -433,8 +433,9 @@ class InvoiceFunctions
 
 		$entry_array = [];
 		$entry_case_array = [];
-		$invoice_table_1_hours = [];
-		
+		$invoice_table_1_hours_tmp = [];
+		$invoice_table_1_kms_tmp = [];
+
 		$return_array = [];
 		$month_hours_total = 0;
 		$month_hours_non_total = 0;
@@ -587,22 +588,12 @@ class InvoiceFunctions
 				$month_km_non_total += (float) str_replace(",",".",$entry_array[$entry_values->id]['km_non']);
 				$month_drive_total += (float) str_replace(",",".",$entry_array[$entry_values->id]['drive']);
 				
-				/*if (isset($invoice_table_1_hours[$entry_array[$entry_values->id]['entry_hourly_rate']] )){
-					$invoice_table_1_hours["'".  $entry_array[$entry_values->id]['entry_hourly_rate']."'"] =   (float) str_replace(",",".",$entry_array[$entry_values->id]['hours']);
-				}else{
-					$invoice_table_1_hours["'".  $entry_array[$entry_values->id]['entry_hourly_rate'] ."'"] = (float) str_replace(",",".",$entry_array[$entry_values->id]['hours']);
-				}*/
 				
 				$invoice_table_1_hours_tmp["'".$entry_array[$entry_values->id]['entry_hourly_rate'] ."'"][] = (float) str_replace(",",".",$entry_array[$entry_values->id]['hours']);
 				$invoice_table_1_kms_tmp["'".$entry_array[$entry_values->id]['entry_km_charge'] ."'"][] = (float) str_replace(",",".",$entry_array[$entry_values->id]['km']);
 
 				
-/*
-				// for daily rates
-				if (isset($invoice_table_1_hours[$params['hourly_rate_daily']['daily_rates_for_a_month'][$entry_values->db_date]]))
-					$invoice_table_1_hours[$params['hourly_rate_daily']['daily_rates_for_a_month'][$entry_values->db_date]] +=  (float) str_replace(",",".",$entry_array[$entry_values->id]['hours']);
-				else
-					$invoice_table_1_hours[$params['hourly_rate_daily']['daily_rates_for_a_month'][$entry_values->db_date]] = (float) str_replace(",",".",$entry_array[$entry_values->id]['hours']);*/
+ 
 
 			}
 		}
