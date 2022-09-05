@@ -103,9 +103,32 @@ return [
 
         'select_sqls' => [
             'driver' => 'daily',
-            'path' => storage_path('logs/lumen-select-sql.log'),
+            'path' => storage_path('logs/mariadb/lumen-select-sql.log'),
             'level' => 'info',
             'days' => 3,
+            'permission' => 0777,
+        ],
+
+        'update_sqls' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/mariadb/lumen-update-sql.log'),
+            'level' => 'info',
+            'days' => 3,
+            'permission' => 0777,
+        ],
+        'insert_sqls' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/mariadb/lumen-insert-sql.log'),
+            'level' => 'info',
+            'days' => 3,
+            'permission' => 0777,
+        ],
+        'delete_sqls' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/mariadb/lumen-delete-sql.log'),
+            'level' => 'info',
+            'days' => 3,
+            'permission' => 0777,
         ],
     ],
 
