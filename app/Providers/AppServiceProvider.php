@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -18,4 +20,23 @@ class AppServiceProvider extends ServiceProvider
 			// return $app->loadComponent('mail', 'Illuminate\Mail\MailServiceProvider', 'mailer');
 		// });
     }
+
+    /**
+     * Bootstrap any application services.
+     *
+     * @return void
+     */
+    public function boot()
+    {
+        DB::listen(function ($query) { 
+            $type_sql = strstr($query->sql,' ',true);
+            if ($type_sql == "select"){
+                Log::channel('select_sqls')->info($query->sql." | Time: ".$query->time);
+                Log::channel('select_sqls')->info($query->bindings);
+            }
+           
+            
+        });
+    }
+ 
 }

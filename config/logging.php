@@ -100,6 +100,13 @@ return [
             'level' => 'info',
             'days' => 3,
         ],
+
+        'select_sqls' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/lumen-select-sql.log'),
+            'level' => 'info',
+            'days' => 3,
+        ],
     ],
 
 ];
