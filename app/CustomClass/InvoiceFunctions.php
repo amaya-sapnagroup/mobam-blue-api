@@ -1070,6 +1070,11 @@ class InvoiceFunctions
 
 					// Find out the charge per km
 					$km_charge = self::get_case_km_charge(array('case_id' => $case_data[$i]->case_id, 'month_id' => $month_id, 'km_charge' => $case_data[$i]->km_charge , 'integration' => $integration , 'jugendamt_id' => $case_data[$i]->jugendamt_id, "month" => $month, "year" => $year ));
+					
+
+					// daily rates
+					$km_charge_daily = self::get_case_km_charge_daily(array('case_id' => $case_data[$i]->case_id, 'month_id' => $month_id, 'km_charge' => $case_data[$i]->km_charge , 'integration' => $integration , 'jugendamt_id' => $case_data[$i]->jugendamt_id, 'jugendamt_km_judge' => $case_data[$i]->jugendamt_km_judge, "month" => $month, "year" => $year ));
+					
 
 
 					// when no entries exist in the judge_monthly_deta table
