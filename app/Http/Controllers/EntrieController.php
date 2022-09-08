@@ -401,24 +401,24 @@ class EntrieController extends Controller
 
 			if($actual_judge_value==2 && ($variable_id_entries=="Betreutes Wohnen")){
 			$Query->whereIn('tatig.name',['Wohnungssuche', 
-									 'Basisversorgung (Einkauf, Essenzubereitung, Wohnungseinrichtung)', 
-									 'Hausbesuch sonstiges', 
-									 'Begleitung bei ?mtern und Institutionen', 
-									 'Begleitung bei Sonstigem', 
-									 'Gespr?ch pers?nliche Entwicklung', 
-									 'Krisenintervention', 
-									 'Hilfeplangespr?ch', 
-									 'Berufl. u. schulische Begleitung', 
-									 'Freizeitp?dagogische Ma?nahme', 
-									 'Elternkontakt', 
-									 'Kontakte mit dem sozialen Umfeld des Jugendlichen', 
-									 'Krisenintervention']
+										'Basisversorgung (Einkauf, Essenzubereitung, Wohnungseinrichtung)', 
+										'Hausbesuch sonstiges', 
+										'Begleitung bei Ämtern und Institutionen', 
+										'Begleitung bei Sonstigem', 
+										'Gespräch persönliche Entwicklung', 
+										'Krisenintervention', 
+										'Hilfeplangespräch', 
+										'Berufl. u. schulische Begleitung', 
+										'Freizeitpädagogische Maßnahme', 
+										'Elternkontakt', 
+										'Kontakte mit dem sozialen Umfeld des Jugendlichen', 
+										'Krisenintervention']
 									 );
 
 		}else if($actual_judge_value==1){
-			$Query->where('tatig.name','B?rotermin1');
+			$Query->where('tatig.name','Bürotermin1');
 		}
-	
+
 		$Query->orderBy('tatig.name', 'asc');
 		// Get the results and return them.
 		$Query->selectRaw('tatig.*');

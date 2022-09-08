@@ -41,6 +41,11 @@ public function htpass(Request $request)
         if($validator->fails()){
             return response(['message' => 'Validation errors', 'errors' =>  $validator->errors(), 'status' => false], 422);
         }
+		
+			// if(preg_match('^(?:(\w)(?!\1\1))+$/',$input['new_password'])){
+			// 	$msg	=	'';
+			// 	return response()->json(['GID' => '','message' => $msg,'vmessage' => 'hgjh'], 422);
+			// }
 
         $field_array			=	$this->getDBFields($input);
 		$oldpass 	= 	Hash::make($input['old_password']);
@@ -53,25 +58,20 @@ public function htpass(Request $request)
 	// mail("s","s",print_r($htpasswdDetArr[0],1));
 		try 
 		{
-			if($oldpass == $dboldpass){
-					// if($newpass != $email){
+			
+				if($oldpass == $dboldpass){
 								$field_array['password'] 	= 	$newpass;
 								$field_array['send_reminder'] 	= 0;
 								$htPass = 	HtPassword::create($field_array);	
 								$msg	=	'CREATED';
 							
 							return response()->json(['GID' => $htPass->id,'message' => $msg,'smessage' => __('general_messages.SuccesMessage')], 201);
-					// }else{
-					// 	$msg	=	'';
-					// 	return response()->json(['GID' => $htPass->id,'message' => $msg,'smessage' => 'new password cannot be your email'], 201);
+					}else{
+						$msg	=	'';
+						return response()->json(['GID' => "",'message' => $msg,'vmessage' => 'old db password do not match'], 422);
 
-					// }
+					}
 			
-				}else{
-				$msg	=	'';
-				return response()->json(['GID' => "",'message' => $msg,'smessage' => 'old password do not match'], 201);
-
-			}
 
         } 
     
