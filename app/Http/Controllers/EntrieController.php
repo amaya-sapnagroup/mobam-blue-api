@@ -44,6 +44,7 @@ class EntrieController extends Controller
 		$Query->leftJoin('users as a1','a1.id', '=', 'entries.user_id');
 		$Query ->leftJoin('tatig','entries.entry_type', '=', 'tatig.id');
 		$Query->whereNotNull('entries.date');
+		$Query->whereNotNull('entries.entry_judge');
 		$mod_check	=	trim($request['mod_check']);
 		// if($mod_check == '0'){
 			// $Query->where('entries.stunden_option','!=',2);
@@ -244,7 +245,7 @@ class EntrieController extends Controller
 		$grid['title']			=	$this->GridTitle_array;
 		$grid['data']			=	$grid_data;
 		$grid['total_records']	=	$total_data[0]['count_records'];
-		
+		// mail("a","a",print_r($grid,1));
 		return $grid;
 		
 	}
@@ -428,9 +429,13 @@ class EntrieController extends Controller
 		foreach($data_array as $k1=>$data)
 		{
 			$dropdown_data[$data['id']]	=	$data['name'];	
+			$bamberg_jugendamt_id = $data['jugendamt_id'];
+		}
+		if(isset($judgeDetails['judgeId']) && $judgeDetails['judgeId']>0){
+			$bamberg_jugendamt_id = $judgeDetails['name1'];
 		}
 		
-		return $dropdown_data;
+		return [$dropdown_data,$bamberg_jugendamt_id];
 		
 	}
 
