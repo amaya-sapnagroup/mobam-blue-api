@@ -100,7 +100,7 @@ class UsersController extends Controller
 		// $Query->offset(($page-1) * $page_limit)->limit($page_limit);
 		
 		$Query->selectRaw('users.*,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as uname,
-		if(users.user_type=1,\'Admin\',IFNULL(user_roles.role_name,\'Benutzer\')) as role_name,if(users.fester=2,\'Fester Mitarbeiter\',\'Freier Mitarbeiter\') as fester,if(users.mod_check=0,\'Pflege\',\'Integration\') as mod_check');
+		if(users.user_type=1,\'Admin\',IFNULL(user_roles.role_name,\'Benutzer\')) as role_name,if(users.fester=2,\'Fester Mitarbeiter\',\'Freier Mitarbeiter\') as fester,if(users.mod_check=0,\'Ambulanter Dienst\',\'Integration\') as mod_check');
 		// Get the results and return them.
 		$data_array									=	$Query->get();
 		

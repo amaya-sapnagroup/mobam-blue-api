@@ -277,7 +277,7 @@ class ModulesSeeder extends Seeder
 						'status'=> 1
 					],
 					[ 
-						'name' => 'Pflege',
+						'name' => 'Ambulanter Dienst',
 						'webpath' => 'Normal/',
 						'modulepath'=>'/Normal_module',
 						'icon' => 'star',
