@@ -442,8 +442,15 @@ class EntrieController extends Controller
 
 		$Query->selectRaw('judge_monthly_deta.judge');
 		// Get the results and return them.
-		$data_array1		=	$Query->first();
-		return $data_array1;
+		$data_array1		=	$Query->distinct()->get();
+		$dropdown_data	=	array();
+		foreach($data_array1 as $k1=>$data)
+		{
+			// $dropdown_data[$data['id']]	=	$data['judge'];	
+			$dropdown_data[]	=	$data['judge'];	
+		}
+		// mail("a","a",print_r($dropdown_data,1));
+		return $dropdown_data;
 		
 	}
 
