@@ -6,9 +6,10 @@
     "type": "project",
     "require": {
         "php": "^8.0",
+        "aws/aws-sdk-php": "^3.235",
         "codedge/laravel-fpdf": "^1.8",
         "doctrine/dbal": "^3.3",
-        "guzzlehttp/guzzle": "^7.3",
+        "guzzlehttp/guzzle": "^7.5",
         "illuminate/notifications": "^8.42",
         "laravel/lumen-framework": "^8.0",
         "laravel/passport": "^10.1",

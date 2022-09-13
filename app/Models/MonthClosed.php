@@ -99,4 +99,17 @@ class MonthClosed extends Model
         $data->save();
     }
 
+    public static function get_month_closed_for_glacier_push($params){
+        $Query = self::query();
+		$Query->select('id', 'month_id');
+		$Query->where('month_locked',1);	
+		$Query->where('archiveId','');	
+        if ($params['position'] == 1){
+            $Query->where('pdf_generated',1);	
+        }else{
+            $Query->where('pdf_generated_freelencer',1);	
+        }
+		
+		return $Query->get();
+    }
 }
