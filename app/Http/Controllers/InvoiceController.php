@@ -413,27 +413,30 @@ class InvoiceController extends Controller
 
 						$this->fpdf->printData($params);
 
-						if ($glacier_store == 1){
-							$generated_file = $this->fpdf->Output('S');
-							$second_page_name = ($second_page == 1)? "page2_" : "";
-							$file_name = "jugendamtrechnungen ".$params['invoice_number']."-".InvoiceFunctions::replace_chars($case_data[$i]->case_name)."-".$month_id.".pdf";
-							$file_folder = "jugendamtrechnungen/Mobam-Mobile-Betreuung-Bamberg-".$params['year']."-".$params['month'];
-							$file_path = $file_folder."/".$file_name;
-							Storage::disk('invoice_zip_path')->put($file_path, $generated_file);
-
-							$zip = new ZipArchive;
-							$Zipfilename = Storage::disk('invoice_zip_path')->path("").$file_folder.".zip";
-							if ($zip->open($Zipfilename, ZipArchive::CREATE)!==TRUE) {
-								exit("cannot open <$Zipfilename>\n");
-							}
-							$zip->addFile(Storage::disk('invoice_zip_path')->path("").$file_path, $file_name);
-
-						}
-
+						
+						Log::info("---Before: ".$case_data[$i]->case_id."==".$params['invoice_number']."==".$off."==".count($invoice_data[$case_data[$i]->case_id])."==".(count($invoice_data[$case_data[$i]->case_id])-1) );
 						if ($off < (count($invoice_data[$case_data[$i]->case_id])-1)){					
 							$this->fpdf->AddPage("P", 'A4');					
 						}
+						Log::info("---After: ".$case_data[$i]->case_id."==".$params['invoice_number']."==".$off."==".count($invoice_data[$case_data[$i]->case_id])."==".(count($invoice_data[$case_data[$i]->case_id])-1) );
 						$off++;
+					}
+
+
+					if ($glacier_store == 1){
+						$generated_file = $this->fpdf->Output('S');						
+						$file_name = "jugendamtrechnungen ".$params['invoice_number']."-".InvoiceFunctions::replace_chars($case_data[$i]->case_name)."-".$month_id.".pdf";
+						$file_folder = "jugendamtrechnungen/Mobam-Mobile-Betreuung-Bamberg-".$params['year']."-".$params['month'];
+						$file_path = $file_folder."/".$file_name;
+						Storage::disk('invoice_zip_path')->put($file_path, $generated_file);
+
+						$zip = new ZipArchive;
+						$Zipfilename = Storage::disk('invoice_zip_path')->path("").$file_folder.".zip";
+						if ($zip->open($Zipfilename, ZipArchive::CREATE)!==TRUE) {
+							exit("cannot open <$Zipfilename>\n");
+						}
+						$zip->addFile(Storage::disk('invoice_zip_path')->path("").$file_path, $file_name);
+						Log::info("---Zip created for month: ".$params['year']."-".$params['month']);
 					}
 				}
 				
@@ -499,7 +502,7 @@ class InvoiceController extends Controller
 		// lets gets all the invoice data for freelancers. Entries for this user in diff cases is fetched.
 		$invoice_data = InvoiceFreelancerFunctions::freelancer_invoice_data(array('user_id' => $user_id , 'month' => $month,'year' => $year,'month_id' => $month_id , 'integration' => $integration, 'userArr'=>$request['userArr']));
 		
-		if ($this->log_sqls) Log::info((DB::getQueryLog()));
+		//if ($this->log_sqls) Log::info((DB::getQueryLog()));
 		
 		//return $invoice_data;
 
@@ -679,9 +682,9 @@ class InvoiceController extends Controller
 
 		
 		// lets delete the file
-		//unlink(Storage::disk('invoice_zip_path')->path("")."/jugendamtrechnungen/Mobam-Mobile-Betreuung-Bamberg-2022-01.zip");
-		//$this->rrmdir(Storage::disk('invoice_zip_path')->path("")."/jugendamtrechnungen/Mobam-Mobile-Betreuung-Bamberg-2022-01");
-		///$this->rrmdir(Storage::disk('invoice_zip_path')->path("")."/jugendamtrechnungen/");
+		//unlink(Storage::disk('invoice_zip_path')->path("")."/jugendamtrechnungen/Mobam-Mobile-Betreuung-Bamberg-2022-04.zip");
+		//$this->rrmdir(Storage::disk('invoice_zip_path')->path("")."/jugendamtrechnungen/Mobam-Mobile-Betreuung-Bamberg-2022-04");
+		//$this->rrmdir(Storage::disk('invoice_zip_path')->path("")."/jugendamtrechnungen/");
 		//exit;
 
 		/*unlink(Storage::disk('invoice_zip_path')->path("")."freie_mitarbeiter_rechnungen/Mobam-Mobile-Betreuung-Bamberg-2022-02/Rechnungen 115-Zamzam Scharian/Kräml-02-2022.pdf");
