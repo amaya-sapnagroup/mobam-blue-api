@@ -414,11 +414,11 @@ class InvoiceController extends Controller
 						$this->fpdf->printData($params);
 
 						
-						Log::info("---Before: ".$case_data[$i]->case_id."==".$params['invoice_number']."==".$off."==".count($invoice_data[$case_data[$i]->case_id])."==".(count($invoice_data[$case_data[$i]->case_id])-1) );
+						//Log::info("---Before: ".$case_data[$i]->case_id."==".$params['invoice_number']."==".$off."==".count($invoice_data[$case_data[$i]->case_id])."==".(count($invoice_data[$case_data[$i]->case_id])-1) );
 						if ($off < (count($invoice_data[$case_data[$i]->case_id])-1)){					
 							$this->fpdf->AddPage("P", 'A4');					
 						}
-						Log::info("---After: ".$case_data[$i]->case_id."==".$params['invoice_number']."==".$off."==".count($invoice_data[$case_data[$i]->case_id])."==".(count($invoice_data[$case_data[$i]->case_id])-1) );
+						//Log::info("---After: ".$case_data[$i]->case_id."==".$params['invoice_number']."==".$off."==".count($invoice_data[$case_data[$i]->case_id])."==".(count($invoice_data[$case_data[$i]->case_id])-1) );
 						$off++;
 					}
 
@@ -436,7 +436,7 @@ class InvoiceController extends Controller
 							exit("cannot open <$Zipfilename>\n");
 						}
 						$zip->addFile(Storage::disk('invoice_zip_path')->path("").$file_path, $file_name);
-						Log::info("---Zip created for month: ".$params['year']."-".$params['month']);
+						//Log::info("---Zip created for month: ".$params['year']."-".$params['month']);
 					}
 				}
 				
