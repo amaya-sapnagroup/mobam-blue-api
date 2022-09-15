@@ -447,8 +447,15 @@ class EntrieController extends Controller
 
 		$Query->selectRaw('judge_monthly_deta.judge');
 		// Get the results and return them.
-		$data_array1		=	$Query->first();
-		return $data_array1;
+		$data_array1		=	$Query->distinct()->get();
+		$dropdown_data	=	array();
+		foreach($data_array1 as $k1=>$data)
+		{
+			// $dropdown_data[$data['id']]	=	$data['judge'];	
+			$dropdown_data[]	=	$data['judge'];	
+		}
+		// mail("a","a",print_r($dropdown_data,1));
+		return $dropdown_data;
 		
 	}
 
@@ -522,8 +529,8 @@ class EntrieController extends Controller
 						//if(empty($entry_id)){
 							if(!empty($mVal['entry_hours']) || !empty($mVal['entry_hours_non']) || !empty($mVal['entry_km']) || !empty($mVal['entry_km_non'])){
 								if(empty($mVal['entry_id'])){
-									$entData = Entrie::where([['case_id','=',$input['case_id']],['date','=',$mVal['entry_date']]]);
-									$entData->delete();
+									//$entData = Entrie::where([['case_id','=',$input['case_id']],['date','=',$mVal['entry_date']]]);
+									//$entData->delete();
 									$MabData_array = array();
 									$MabData_array['case_id']=$input['case_id'];
 									$MabData_array['date']=$mVal['entry_date'];

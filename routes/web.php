@@ -171,6 +171,9 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 
 	$router->options('/v1/stammdaten/data/supervisorDropDown', 'StammdatenController@supervisorDropDown');
 	$router->post('/v1/stammdaten/data/supervisorDropDown','StammdatenController@supervisorDropDown');
+
+	$router->options('/v1/stammdaten/data/handgeId', 'StammdatenController@handgeId');
+	$router->post('/v1/stammdaten/data/handgeId','StammdatenController@handgeId');
 	
 	$router->options('/v1/stammdaten/data/view/{GID}', 'StammdatenController@view');
 	$router->get('/v1/stammdaten/data/view/{GID}','StammdatenController@view');
