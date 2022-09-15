@@ -524,8 +524,8 @@ class EntrieController extends Controller
 						//if(empty($entry_id)){
 							if(!empty($mVal['entry_hours']) || !empty($mVal['entry_hours_non']) || !empty($mVal['entry_km']) || !empty($mVal['entry_km_non'])){
 								if(empty($mVal['entry_id'])){
-									$entData = Entrie::where([['case_id','=',$input['case_id']],['date','=',$mVal['entry_date']]]);
-									$entData->delete();
+									//$entData = Entrie::where([['case_id','=',$input['case_id']],['date','=',$mVal['entry_date']]]);
+									//$entData->delete();
 									$MabData_array = array();
 									$MabData_array['case_id']=$input['case_id'];
 									$MabData_array['date']=$mVal['entry_date'];
