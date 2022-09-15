@@ -59,6 +59,7 @@ class CreateUsersTable extends Migration
             $table->tinyInteger('mod_check')->default(0);             			
             $table->timestamps();
             $table->softDeletes();
+            $table->tinyInteger('view_all_cases')->default(1);
         });
     }
 
