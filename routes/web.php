@@ -45,7 +45,7 @@ $router->get('/v1/invoice/store_glacier_mobam_normal','InvoiceController@store_g
 $router->get('/v1/invoice/store_glacier_mobam_freelancer','InvoiceController@store_glacier_mobam_freelancer');
 $router->get('/v1/cron/cron_base_hours','MisReportController@cron_base_hours');
 $router->get('/v1/cron/satz_cron','CronsController@satz_cron');
-$router->get('/v1/cron/set_months_cron','CronsController@set_months_cron');
+$router->get('/v1/cron/set_months_cron','CronsController@set_months_cron'); // Creates entry in MonthClsoed table for current month
 $router->get('/v1/cron/sallery_cron','CronsController@sallery_cron');
 $router->get('/v1/cron/week_missing_cron','CronsController@week_missing_cron');
 $router->get('/v1/cron/monthly_missing_hours','CronsController@monthly_missing_hours');

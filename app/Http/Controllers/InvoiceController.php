@@ -426,7 +426,7 @@ class InvoiceController extends Controller
 					if ($glacier_store == 1){
 						$generated_file = $this->fpdf->Output('S');						
 						$file_name = "jugendamtrechnungen ".$params['invoice_number']."-".InvoiceFunctions::replace_chars($case_data[$i]->case_name)."-".$month_id.".pdf";
-						$file_folder = "jugendamtrechnungen/Mobam-Mobile-Betreuung-Bamberg-".$params['year']."-".$params['month'];
+						$file_folder = (($integration == 1)? "integration-" : "")."jugendamtrechnungen/Mobam-Mobile-Betreuung-Bamberg-".$params['year']."-".$params['month'];
 						$file_path = $file_folder."/".$file_name;
 						Storage::disk('invoice_zip_path')->put($file_path, $generated_file);
 
