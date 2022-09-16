@@ -63,7 +63,8 @@ $router->get('/v1/cron/monthly_hrs_exceeds_max','CronsController@monthly_hrs_exc
 $router->get('/v1/cron/reminder_prof_asses','CronsController@reminder_prof_asses');
 $router->get('/v1/cron/push_to_glacier_mobam_normal','GlacierController@push_to_glacier_mobam_normal');
 $router->get('/v1/cron/push_to_glacier_mobam_freelancer','GlacierController@push_to_glacier_mobam_freelancer');
-
+$router->get('/v1/cron/push_to_glacier_integration_normal','GlacierController@push_to_glacier_integration_normal');
+$router->get('/v1/cron/push_to_glacier_integration_freelancer','GlacierController@push_to_glacier_integration_freelancer');
 
 $router->group(['middleware' => 'cors'], function () use ($router) {
 	

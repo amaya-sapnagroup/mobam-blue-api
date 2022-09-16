@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
 use App\Models\MonthClosed;
+use App\Models\MonthClosedIntegration;
 use Aws\Glacier\GlacierClient;
 
 
@@ -39,10 +40,32 @@ class GlacierController extends Controller
 			));
 	}
 
+	public function push_to_glacier_integration_normal(){
+		$this->push_to_glacier(array(
+				'integration' => 1,
+				'position' => 1,
+				'folder1' => 'integration-jugendamtrechnungen',
+				'filename' => 'Integration-Mobam-Mobile-Betreuung-Bamberg-[YYYY]-[MM].zip'
+			));
+	}
+
+	public function push_to_glacier_integration_freelancer(){
+		$this->push_to_glacier(array(
+				'integration' => 1,
+				'position' => 2,
+				'folder1' => 'integration-freie_mitarbeiter_rechnungen',
+				'filename' => 'Integration-Mobam-Mobile-Betreuung-Bamberg-[YYYY]-[MM].zip'
+			));
+	}
+
 	function push_to_glacier($args=null){
 		if (!$args) exit();
+		if ($args['integration'] == 1){
+			$month_closed = MonthClosedIntegration::get_month_closed_before_glacier_push(array('integration' => $args['integration'] , 'position' => $args['position']));
+		}else{
+			$month_closed = MonthClosed::get_month_closed_before_glacier_push(array('integration' => $args['integration'] , 'position' => $args['position']));
+		}
 		
-		$month_closed = MonthClosed::get_month_closed_before_glacier_push(array('integration' => $args['integration'] , 'position' => $args['position']));
 		/*echo "11<pre>";
 		print_r($month_closed);
 		exit;*/
@@ -58,7 +81,7 @@ class GlacierController extends Controller
 				$filename_path = Storage::disk('invoice_zip_path')->path("").$filename;
 
 				echo "<br/>filename_path: ".$filename_path;
-
+				//exit;
 				if (Storage::disk('invoice_zip_path')->has($filename)){
 					
 					$options = [
@@ -74,8 +97,15 @@ class GlacierController extends Controller
 
 					try {
 						
+						if ($args['integration'] == 1){
+							$vault_name = ($args['position'] == 2)? env('AWS_GLACIER_VAULT_NAME_FREELANCER') : env('AWS_GLACIER_VAULT_NAME_NORMAL');
+						}else{
+							$vault_name = ($args['position'] == 2)? env('AWS_GLACIER_VAULT_NAME_INT_FREELANCER') : env('AWS_GLACIER_VAULT_NAME_INT_NORMAL');
+						}
+						
+
 						$result = $client->uploadArchive(array(
-							'vaultName' => env('AWS_GLACIER_VAULT_NAME'),
+							'vaultName' => $vault_name,
 							'archiveDescription' => $archive_zip_name,
 							'body'      => fopen($filename_path, 'r')
 						));
@@ -85,10 +115,20 @@ class GlacierController extends Controller
 
 						// lets update the archive id
 						if ($args['position'] == 2){
-							MonthClosed::update_month_closed_after_glacier_push($month_closed[$i]->id, array('position' => $args['position'],'archiveId_freelencer' => $archiveId, 'archive_name_freelencer' =>  $archive_zip_name));
+							if ($args['integration'] == 1){
+								MonthClosedIntegration::update_month_closed_after_glacier_push($month_closed[$i]->id, array('position' => $args['position'],'archiveId_freelencer' => $archiveId, 'archive_name_freelencer' =>  $archive_zip_name));
+							}else{
+								MonthClosed::update_month_closed_after_glacier_push($month_closed[$i]->id, array('position' => $args['position'],'archiveId_freelencer' => $archiveId, 'archive_name_freelencer' =>  $archive_zip_name));
+							}
+							
 							echo "<br/>Updated: ".$month_closed[$i]->id;
 						}else{
-							MonthClosed::update_month_closed_after_glacier_push($month_closed[$i]->id, array('position' => $args['position'], 'archiveId' => $archiveId, 'archive_name' =>  $archive_zip_name));
+							if ($args['integration'] == 1){
+								MonthClosedIntegration::update_month_closed_after_glacier_push($month_closed[$i]->id, array('position' => $args['position'], 'archiveId' => $archiveId, 'archive_name' =>  $archive_zip_name));
+							}else{
+								MonthClosed::update_month_closed_after_glacier_push($month_closed[$i]->id, array('position' => $args['position'], 'archiveId' => $archiveId, 'archive_name' =>  $archive_zip_name));
+							}
+							
 							echo "<br/>Updated: ".$month_closed[$i]->id;
 						}
 						

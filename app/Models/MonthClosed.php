@@ -121,11 +121,13 @@ class MonthClosed extends Model
         if ($args['position'] == 2){
             $data->archiveId_freelencer	    =	$args['archiveId_freelencer'];
             $data->archive_name_freelencer	=	$args['archive_name_freelencer'];
+            $data->dateTime_freelencer = Carbon::now();
         }else{
             $data->archiveId	=	$args['archiveId'];
             $data->archive_name	=	$args['archive_name'];
+            $data->dateTime = Carbon::now();
         }       
-        $data->dateTime = Carbon::now();
+        
         $data->save();
     }
 }

@@ -14,6 +14,7 @@ use App\CustomClass\InvoiceFunctions;
 use App\CustomClass\InvoiceFreelancerFunctions;
 use App\Models\InvoiceNumber;
 use App\Models\MonthClosed;
+use App\Models\MonthClosedIntegration;
 use Illuminate\Http\File;
 use ZipArchive;
 
@@ -426,7 +427,7 @@ class InvoiceController extends Controller
 					if ($glacier_store == 1){
 						$generated_file = $this->fpdf->Output('S');						
 						$file_name = "jugendamtrechnungen ".$params['invoice_number']."-".InvoiceFunctions::replace_chars($case_data[$i]->case_name)."-".$month_id.".pdf";
-						$file_folder = (($integration == 1)? "integration-" : "")."jugendamtrechnungen/Mobam-Mobile-Betreuung-Bamberg-".$params['year']."-".$params['month'];
+						$file_folder = (($integration == 1)? "integration-" : "")."jugendamtrechnungen/".(($integration == 1)? "Integration-" : "")."Mobam-Mobile-Betreuung-Bamberg-".$params['year']."-".$params['month'];
 						$file_path = $file_folder."/".$file_name;
 						Storage::disk('invoice_zip_path')->put($file_path, $generated_file);
 
@@ -577,7 +578,7 @@ class InvoiceController extends Controller
 						$generated_file = $this->fpdf->Output('S');
 					
 						$file_name = "Rechnungen ".$invoice_data['case_data'][$i]->freelancer_id."-".InvoiceFunctions::replace_chars($invoice_data['case_data'][$i]->case_name)."-".$month_id.".pdf";
-						$file_folder = "freie_mitarbeiter_rechnungen/Mobam-Mobile-Betreuung-Bamberg-".$params['year']."-".$params['month'];
+						$file_folder = (($integration == 1)? "integration-" : "")."freie_mitarbeiter_rechnungen/".(($integration == 1)? "Integration-" : "")."Mobam-Mobile-Betreuung-Bamberg-".$params['year']."-".$params['month'];
 						$file_path = $file_folder."/".$file_name;
 						Storage::disk('invoice_zip_path')->put($file_path, $generated_file);
 	
@@ -692,12 +693,17 @@ class InvoiceController extends Controller
 		//rmdir(Storage::disk('invoice_zip_path')->path("")."/freie_mitarbeiter_rechnungen");
 		exit;*/
 
-		$month_closed = MonthClosed::get_month_closed_for_invoice_zip($params);
-		/*echo "<pre>";
+		if ($params['integration'] == 1){
+			$month_closed = MonthClosedIntegration::get_month_closed_for_invoice_zip($params);
+		}else{
+			$month_closed = MonthClosed::get_month_closed_for_invoice_zip($params);
+		}
+		
+		 /*echo "<pre>";
 		print_r($month_closed);
 
 		exit;*/
-
+ 
 		if ((isset($month_closed)) && (is_object($month_closed)) && count($month_closed) ){
 			for ($i=0; $i  < count($month_closed); $i++){
 				
@@ -729,7 +735,11 @@ class InvoiceController extends Controller
 					$json_res_decode = json_decode($response->getContent());
 				
 					if ($json_res_decode->message == 'SUCCESS'){
-						MonthClosed::update_month_closed_for_invoice_zip($month_closed[$i]->id, $params['position']);
+						if ($params['integration'] == 1){
+							MonthClosedIntegration::update_month_closed_for_invoice_zip($month_closed[$i]->id, $params['position']);
+						}else{
+							MonthClosed::update_month_closed_for_invoice_zip($month_closed[$i]->id, $params['position']);
+						}						
 						echo "<br/>PDF generated for the month of ".$month_closed[$i]->month_id;
 					}else{
 						echo "<br/>PDF generation failed for the month of ".$month_closed[$i]->month_id.". Reason: ".$json_res_decode->reason;
