@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Helpers\AdminHelper;
+use Carbon\Carbon;
 
 class MonthClosed extends Model
 {
@@ -99,4 +100,34 @@ class MonthClosed extends Model
         $data->save();
     }
 
+    public static function get_month_closed_before_glacier_push($params){
+        $Query = self::query();
+		$Query->select('id', 'month_id');
+		$Query->where('month_locked',1);			
+        if ($params['position'] == 1){
+            $Query->where('pdf_generated',1);	
+            $Query->where('archiveId','');	
+        }else{
+            $Query->where('pdf_generated_freelencer',1);	
+            $Query->where('archiveId_freelencer','');            
+        }
+		
+		return $Query->get();
+    }
+
+    public static function update_month_closed_after_glacier_push($id,$args=[]){
+        if (!$id) return;
+        $data  = 	self::find($id);
+        if ($args['position'] == 2){
+            $data->archiveId_freelencer	    =	$args['archiveId_freelencer'];
+            $data->archive_name_freelencer	=	$args['archive_name_freelencer'];
+            $data->dateTime_freelencer = Carbon::now();
+        }else{
+            $data->archiveId	=	$args['archiveId'];
+            $data->archive_name	=	$args['archive_name'];
+            $data->dateTime = Carbon::now();
+        }       
+        
+        $data->save();
+    }
 }

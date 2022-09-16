@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use App\Models\MonthlyJudgement;
 use App\Models\MonthClosed;
+use App\Models\MonthClosedIntegration;
 use App\Models\MonthlySallery;
 use App\Models\User;
 use App\Models\Entrie;
@@ -78,7 +79,23 @@ class CronsController extends Controller
 		$field_array['month'] = $current_month;
 		MonthClosed::create($field_array);
 		
-		echo "Cron ran sucecssfully";
+		echo "Cron ran successfully";
+
+	}
+
+	/**
+	 * month_closed_integration: Inserts a record for current month.
+	 * Runs first day of every month.
+	 */
+	public function set_months_integration_cron(){
+		set_time_limit(0);
+
+		$current_month = __('months.format_1.'.Str::padLeft(date('m'), 2,"0"))." ".date("Y");
+
+		$field_array['month'] = $current_month;
+		MonthClosedIntegration::create($field_array);
+		
+		echo "Cron ran successfully";
 
 	}
 
