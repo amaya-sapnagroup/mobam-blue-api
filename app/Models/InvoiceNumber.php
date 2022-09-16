@@ -71,7 +71,7 @@ class InvoiceNumber extends Model
             $field_array['case_id'] = $case_id;
             $field_array['invoice'] = $invoice_number;
             $field_array['type'] = $type;
-            $field_array['invoice_judge'] = $invoice_judge;
+            $field_array['invoice_judge'] = (isset($invoice_judge))? $invoice_judge : 0;
             $field_array['invoice_amount'] = $amount;               
             $field_array['payment_date'] = Carbon::now(); 
             self::create($field_array);
