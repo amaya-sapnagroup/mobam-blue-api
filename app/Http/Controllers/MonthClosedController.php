@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use App\Models\MonthClosed;
+use App\Models\MonthClosedIntegration;
 use App\Models\Jugendamt;
 use Validator;
 use Illuminate\Support\Facades\Storage;
@@ -34,8 +35,12 @@ class MonthClosedController extends Controller
 	}
 	public function list(Request $request)
 	{
-		
-		$Query				=	MonthClosed::query()->where('status',1);
+		$request['mod_check']	=	trim($request['mod_check']);
+		if($request['mod_check'] == '1'){
+			$Query				=	MonthClosedIntegration::query()->where('status',1);
+		}else{
+			$Query				=	MonthClosed::query()->where('status',1);
+		}
         // ->where('month_locked',1);//->where('deleted_at', NULL);
 		
 		$request['month']	=	trim($request['month']);
@@ -56,7 +61,7 @@ class MonthClosedController extends Controller
 			$Query->where('judgement_id_val', 'LIKE', "%{$request['judgement_id_val']}%");
 		}
 		
-		$total_data				=	$Query->get(DB::raw('count(id) as count_records'));
+		//$total_data				=	$Query->get(DB::raw('count(id) as count_records'));
 		
 		// $reorder_by			=	$request['OrderBy'];
 		$request['Order']		=	(isset($request['Order']) && $request['Order']=='DESC')?'DESC':'ASC';
@@ -85,6 +90,8 @@ class MonthClosedController extends Controller
 		$row_count									=	0;
 		
 		$Query1	=	Jugendamt::query()->whereIn('active',array(1, 0));//->where('deleted_at', NULL);
+		$Query1->where('mod_check', '=', "{$request['mod_check']}");
+
 		$data_array1	=	$Query1->get();
 		foreach($data_array as $k1=>$data)
 		{
@@ -117,7 +124,7 @@ class MonthClosedController extends Controller
 		
 		$grid['title']			=	$this->GridTitle_array;
 		$grid['data']			=	$grid_data;
-		$grid['total_records']	=	$total_data[0]['count_records'];
+		//$grid['total_records']	=	$total_data[0]['count_records'];
 		
 		return $grid;
 		
@@ -126,7 +133,12 @@ class MonthClosedController extends Controller
 
 	public function yearDropDownList(Request $request)
 	{
-		$Query				=	MonthClosed::where('status', 1);
+		$request['mod_check']	=	trim($request['mod_check']);
+		if($request['mod_check'] == '1'){
+			$Query				=	MonthClosedIntegration::where('status', 1);
+		}else{
+			$Query				=	MonthClosed::where('status', 1);
+		}
 		// $Query->split(" ");
 		// $Query->slice(1);
 		$Query->orderBy('month', 'asc');
@@ -148,40 +160,6 @@ class MonthClosedController extends Controller
 	}
 
 
-
-	public function view($GID)
-    {
-		$validfields_array		=	[
-										'GID' => 'required|numeric',
-									];
-		
-		$input['GID']			=	$GID;
-	
-		$validator 				= 	Validator::make($input, $validfields_array);
-        if($validator->fails())
-		{
-            return response(['message' => 'Validation errors', 'errors' =>  $validator->errors(), 'status' => false], 422);
-        }
-
-
-		$data 					= 	Variable::find($input['GID']);
-		$view_data				=	NULL;
-		if($data)
-		{
-			foreach($this->Variable_Edit_array as $grd_field=>$db_field)
-			{
-				$view_data[$grd_field]	=	$data[$db_field];
-			}
-			$view_data['createdBy'] = AdminHelper::owner_info($data->created_by_user);
-			$view_data['updatedBy'] = AdminHelper::owner_info($data->updated_by_user);
-			return $view_data;
-		}
-		else
-		{
-			  return response()->json(['message' => 'Invalid request'], 404);
-		}
-	}
-
 	public function delete($GID)
     {
 		$input['GID'] 					= 	$GID;		
@@ -201,66 +179,17 @@ class MonthClosedController extends Controller
 		}
 	}
 
-	
-	
-    public function save(Request $request)
-    {
-		// echo $user = $request->user()->modules;  exit;
-		
-		$input 					= 	$request->all();
-		$validfields_array		=	[
-										'name' => 'required|string|max:255'
-									];
-		
-		$validator 				= 	Validator::make($input, $validfields_array);
-        if($validator->fails())
-		{
-            return response(['message' => 'Please enter required fields', 'errors' =>  $validator->errors(), 'status' => false], 422);
-        }
-
-		
-		$field_array			=	$this->getDBFields($input);
-		
-		try 
-		{
-			
-			if(array_key_exists('GID', $input) && $input['GID'])
-			{
-				$variable 				= 	Variable::find($input['GID']);
-
-				foreach($input as $key=>$val)
-				{
-					if(array_key_exists($key, $this->dbField_array) && isset($this->dbField_array[$key]))
-					{
-						$variable->{$this->dbField_array[$key]} 	=	$val;
-					}
-				}
-				$variable->save();
-				
-				// return response()->json(['GID' => $user->id, 'message' => 'UPDATED'], 201);
-				
-				$msg	=	'UPDATED';
-			}
-			else
-			{
-				$variable 						= 	Variable::create($field_array);
-				$msg	=	'CREATED';
-			}
-			return response()->json(['GID' => $variable->id, 'message' => $msg, 'smessage' => __('general_messages.SuccesMessage')], 201);
-			
-        } 
-		catch (\Exception $e) 
-		{			
-			return response()->json(['message' => __('general_messages.ErrMessage'),'emessage' => 'Error:'.print_r($e,1),'errors' => 'Something went wrong! Please try again later.'], 409);
-		}
-    }
-
 	public function update_month_close(Request $request){
-
+        
 		if(isset($request['month_id']) && !empty($request['month_id'])){
+			$request['mod_check']	=	trim($request['mod_check']);
 			$month_locked = $request['month_locked'];
 			if($month_locked == '1'){
-				$affected = DB::table('month_closed as m');
+				if($request['mod_check'] == '1'){
+					$affected = DB::table('month_closed_integration as m');
+				}else{
+					$affected = DB::table('month_closed as m');
+				}
 				$affected->where('m.month_id',$request['month_id']);
 				$affected->update(['month_locked' => $month_locked]);
 			}else{
@@ -280,7 +209,11 @@ class MonthClosedController extends Controller
 						$judgement_id_val = implode(',', $final_jugde_val);
 					}
 				}
-				$affected = DB::table('month_closed as m');
+				if($request['mod_check'] == '1'){
+					$affected = DB::table('month_closed_integration as m');
+				}else{
+					$affected = DB::table('month_closed as m');
+				}
 				$affected->where('m.month_id',$request['month_id']);
 				$affected->update(['open_closed' => $request['open_closed'],'team_meeting_closed'=>$request['team_meeting_closed'],'judgement_id_val'=>$judgement_id_val]);
 			}
@@ -305,6 +238,7 @@ class MonthClosedController extends Controller
 
 	public function month_close_check(Request $request){
 		if(isset($request['case_id']) && !empty($request['case_id'])){
+			$request['mod_check']	=	trim($request['mod_check']);
 			$save_entry = 1;
 			$case_id = $request['case_id'];
 			$entry_date = Carbon::parse($request['date'])->format('Y-m-d');
@@ -312,8 +246,16 @@ class MonthClosedController extends Controller
 			$month_id = $curMnt."-".$curYre;
 			$label = __('months.format_1.'.Str::padLeft($curMnt, 2,"0"))." ".$curYre;
 			$judgeDetails = ExportFunctions::caseJudgement(["month_id" => $month_id, 'integration' => $request['mod_check'], 'case_id' => $case_id,"month" => $curMnt,"year" => $curYre]);
+			//var_dump($month_id);
+			//var_dump($judgeDetails);
 			if((isset($judgeDetails['judgeId'])) && ($judgeDetails['judgeId'] > 0)){
-				$Query = Db::table('month_closed as m');
+				
+				if($request['mod_check'] == '1'){
+					$Query = Db::table('month_closed_integration as m');
+				}else{
+					$Query = Db::table('month_closed as m');
+				}
+				
 				$Query->where('m.open_closed',1);
 				$Query->where('m.status',1);
 				$Query->where('m.month_id',$month_id);
