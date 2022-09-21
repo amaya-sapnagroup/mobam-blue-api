@@ -41,11 +41,7 @@ class ExportList implements FromArray,ShouldAutoSize,WithHeadings,WithEvents
 			$GridFieldExport_array	=	array('name'=>'name','customer_account'=>'customer_account');
 
 			$Query = Jugendamt::query();
-			$Query->where('mod_check', '=', $params['mod_check']);
-			$Query->where('customer_account', '!=', 0);
-			if(!isset($params['btn_export'])){
-				$total_data				=	$Query->get(DB::raw('count(id) as count_records'));
-			}
+			$Query->where('mod_check', '=', "{$params['mod_check']}");
 			$Query->orderBy('name', 'asc');
 			if(!isset($params['btn_export'])){
 				$page =	(is_numeric($params['Page']))? $params['Page'] : 1;
@@ -60,11 +56,8 @@ class ExportList implements FromArray,ShouldAutoSize,WithHeadings,WithEvents
 			$GridFieldExport_array	=	array('name'=>'name','booking_acc_er'=>'booking_acc_er','booking_acc_ar'=>'booking_acc_ar');
 
 			$Query = Variable::query();
-			$Query->where('mod_check', '=', $params['mod_check']);
-			$Query->whereRaw('booking_acc_er != 0 OR booking_acc_ar != 0 ');
-			if(!isset($params['btn_export'])){
-				$total_data				=	$Query->get(DB::raw('count(id) as count_records'));
-			}
+			$Query->where('mod_check', '=', "{$params['mod_check']}");
+			$Query->whereRaw('(booking_acc_er != 0 OR booking_acc_ar != 0)');
 			$Query->orderBy('name', 'asc');
 			if(!isset($params['btn_export'])){
 				$page =	(is_numeric($params['Page']))? $params['Page'] : 1;
@@ -79,12 +72,9 @@ class ExportList implements FromArray,ShouldAutoSize,WithHeadings,WithEvents
 			$GridFieldExport_array	=	array('name'=>'name','vendor_account'=>'vendor_account');
 
 			$Query = User::query();
-			$Query->where('mod_check', '=', $params['mod_check']);
+			$Query->where('mod_check', '=', "{$params['mod_check']}");
 			$Query->where('fester', '=', 1);
 			$Query->where('vendor_account', '!=', 0);
-			if(!isset($params['btn_export'])){
-				$total_data				=	$Query->get(DB::raw('count(id) as count_records'));
-			}
 			$Query->orderBy('name', 'asc');
 			if(!isset($params['btn_export'])){
 				$page =	(is_numeric($params['Page']))? $params['Page'] : 1;
@@ -113,10 +103,6 @@ class ExportList implements FromArray,ShouldAutoSize,WithHeadings,WithEvents
 
 		$grid['title']			=	$GridTitle_array;
 		$grid['data']			=	$grid_data;
-		if(!isset($params['btn_export'])){
-			$grid['total_records']	=	$total_data[0]['count_records'];
-		}
-		
 		if((isset($params['btn_export']) && $params['btn_export'] == '1')){
 			return $grid_data;
 		}else{

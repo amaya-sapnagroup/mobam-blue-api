@@ -36,16 +36,17 @@ $router->get('/v1/download_zip_file','MonthClosedController@download_zip_file');
 //$router->get('/v1/store_excel','ExportsController@export');
 $router->get('/v1/invoice/store_glacier_integration_normal','InvoiceController@store_glacier_integration_normal');
 $router->get('/v1/invoice/store_glacier_integration_freelancer','InvoiceController@store_glacier_integration_freelancer');
-$router->get('/v1/invoice/store_glacier_mobam_normal','InvoiceController@store_glacier_mobam_normal');
-$router->get('/v1/invoice/store_glacier_mobam_freelancer','InvoiceController@store_glacier_mobam_freelancer');
 $router->get('/v1/mis/download_statistics_report_normal','MisReportController@download_statistics_report_normal');
 $router->get('/v1/mis/store_report_normal_download','MisReportController@store_report_normal_download');
 $router->get('/v1/mis/download_statistics_report_freelancer','MisReportController@download_statistics_report_freelancer');
 
 // crons
+$router->get('/v1/invoice/store_glacier_mobam_normal','InvoiceController@store_glacier_mobam_normal'); 
+$router->get('/v1/invoice/store_glacier_mobam_freelancer','InvoiceController@store_glacier_mobam_freelancer');
 $router->get('/v1/cron/cron_base_hours','MisReportController@cron_base_hours');
 $router->get('/v1/cron/satz_cron','CronsController@satz_cron');
-$router->get('/v1/cron/set_months_cron','CronsController@set_months_cron');
+$router->get('/v1/cron/set_months_cron','CronsController@set_months_cron'); // Creates entry in MonthClsoed table for current month
+$router->get('/v1/cron/set_months_integration_cron','CronsController@set_months_integration_cron'); // Creates entry in MonthClsoedIntegration table for current month
 $router->get('/v1/cron/sallery_cron','CronsController@sallery_cron');
 $router->get('/v1/cron/week_missing_cron','CronsController@week_missing_cron');
 $router->get('/v1/cron/monthly_missing_hours','CronsController@monthly_missing_hours');
@@ -61,7 +62,10 @@ $router->get('/v1/cron/hours_not_set','CronsController@hours_not_set');
 $router->get('/v1/cron/entries_more_hrs','CronsController@entries_more_hrs');
 $router->get('/v1/cron/monthly_hrs_exceeds_max','CronsController@monthly_hrs_exceeds_max');
 $router->get('/v1/cron/reminder_prof_asses','CronsController@reminder_prof_asses');
-
+$router->get('/v1/cron/push_to_glacier_mobam_normal','GlacierController@push_to_glacier_mobam_normal'); // Mobam-permanent employess
+$router->get('/v1/cron/push_to_glacier_mobam_freelancer','GlacierController@push_to_glacier_mobam_freelancer'); // Mobam-permanent freelancers
+$router->get('/v1/cron/push_to_glacier_integration_normal','GlacierController@push_to_glacier_integration_normal'); // Integration permanent employess
+$router->get('/v1/cron/push_to_glacier_integration_freelancer','GlacierController@push_to_glacier_integration_freelancer'); //Integration freelancers
 
 $router->group(['middleware' => 'cors'], function () use ($router) {
 	

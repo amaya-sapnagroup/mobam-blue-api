@@ -27,7 +27,7 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
      * @var array
      */
     protected $fillable = [
-		'first_name','last_name', 'status','gender','week_days','vendor_account','user_type','password','address','postcode','town','tel_private','tel_office','mobile','fax','email','sallery','satz','satz_team','case_accompany','created_by','updated_by','fester','user_role','mod_check','bic','iban','orange_login_type','no_mis','year_holiday','week_hours','send_no_emails','locked','login_attempts'
+		'first_name','last_name', 'status','gender','week_days','vendor_account','user_type','password','address','postcode','town','tel_private','tel_office','mobile','fax','email','sallery','satz','satz_team','case_accompany','created_by','updated_by','fester','user_role','mod_check','bic','iban','orange_login_type','no_mis','year_holiday','week_hours','send_no_emails','locked','login_attempts','view_all_cases'
     ];
 
     /**
@@ -205,11 +205,11 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
 				$user_role = $role_id;
 			}
 			$Query = Module::query()->leftJoin('modules as m1','modules.id', '=', 'm1.parent_module_id');
-			$Query->leftJoin('role_module as rm', function($join)
+			$Query->leftJoin('role_module as rm', function($join) use($user_role)
 			{
 				$join->on('rm.module_id', '=', 'modules.id');
+				$join->where('rm.user_role_id','=',$user_role)->orWhereNull('rm.user_role_id');
 			});
-			$Query->where('rm.user_role_id','=',$user_role)->orWhereNull('rm.user_role_id');
 			$Query->whereIn('modules.status',array(1));
 			$Query->groupBy('modules.id');
 			$Query->orderBy('modules.order_no');

@@ -55,6 +55,16 @@ class StammdatenController extends Controller
 		$Query->leftJoin('users','users.id', '=', 'stammdaten.social_worker_id');
 
 		//$Query->leftJoin('judge_monthly_deta','stammdaten.id', '=', 'judge_monthly_deta.user_id');
+		$view_all_cases	=	trim($request['view_all_cases']);
+		$userId	=	trim($request['userId']);
+		if($view_all_cases == '0'){
+			$Query->join('users as a', function($join)
+			{
+				$join->on('a.id', '=', 'stammdaten.social_worker_id')->orOn('a.id', '=', 'stammdaten.co_worker_id')->orOn('a.id', '=', 'stammdaten.co_worker_id2');
+				$join->orOn('a.id', '=', 'stammdaten.co_worker_id3');
+			});
+			$Query->where('a.id','=',$userId);
+	    }
 
 		$Query->leftJoin('handgeld', function($query) {
 			$query->on('handgeld.case_id','=','stammdaten.id')->whereRaw('handgeld.id IN (select MAX(h.id) from handgeld as h join stammdaten as s1 on s1.id = h.case_id group by h.case_id)');
