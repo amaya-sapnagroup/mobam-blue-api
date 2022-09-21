@@ -98,9 +98,9 @@ class GlacierController extends Controller
 					try {
 						
 						if ($args['integration'] == 1){
-							$vault_name = ($args['position'] == 2)? env('AWS_GLACIER_VAULT_NAME_FREELANCER') : env('AWS_GLACIER_VAULT_NAME_NORMAL');
+							$vault_name = ($args['position'] == 2)? env('AWS_GLACIER_VAULT_NAME_INT_FREELANCER') : env('AWS_GLACIER_VAULT_NAME_INT_NORMAL');							
 						}else{
-							$vault_name = ($args['position'] == 2)? env('AWS_GLACIER_VAULT_NAME_INT_FREELANCER') : env('AWS_GLACIER_VAULT_NAME_INT_NORMAL');
+							$vault_name = ($args['position'] == 2)? env('AWS_GLACIER_VAULT_NAME_FREELANCER') : env('AWS_GLACIER_VAULT_NAME_NORMAL');
 						}
 						
 
