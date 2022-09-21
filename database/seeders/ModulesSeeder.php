@@ -148,11 +148,11 @@ class ModulesSeeder extends Seeder
 					],
 					[ 
 						'name' => 'Monate schließen',
-						'webpath' => '/MonthClosed/List',
-						'modulepath' => '/MonthClosed',
+						'webpath' => '/Normal/MonthClosed/List',
+						'modulepath' => '/Normal/MonthClosed',
 						'icon' => 'book',
-						'order' => 61,
-						'parent_module_id' => 0,
+						'order' => 50,
+						'parent_module_id' => 27,
 						'apipath' => 'monthclosed/data/list',
 						'status'=> 1
 					],
@@ -684,6 +684,16 @@ class ModulesSeeder extends Seeder
 						'order' => 85,
 						'parent_module_id' => 15,
 						'apipath' => '',
+						'status'=> 1
+					],
+					[ 
+						'name' => 'Monate schließen',
+						'webpath' => '/Integration/MonthClosed/List',
+						'modulepath' => '/Integration/MonthClosed',
+						'icon' => 'book',
+						'order' => 26,
+						'parent_module_id' => 1,
+						'apipath' => 'monthclosed/data/list',
 						'status'=> 1
 					],
 				];
