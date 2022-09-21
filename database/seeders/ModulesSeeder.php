@@ -666,6 +666,26 @@ class ModulesSeeder extends Seeder
 						'apipath' => '',
 						'status'=> 1
 					],
+					[ 
+						'name' => 'Htaccess-Passwort ändern',
+						'webpath' => '/settings/change_htpassword',
+						'modulepath' => '/settings/change_htpassword',
+						'icon' => 'user-cog',
+						'order' => 84,
+						'parent_module_id' => 15,
+						'apipath' => '',
+						'status'=> 1
+					],
+					[ 
+						'name' => 'Passwort ändern',
+						'webpath' => '/settings/change_password',
+						'modulepath' => '/settings/change_password',
+						'icon' => 'user-cog',
+						'order' => 85,
+						'parent_module_id' => 15,
+						'apipath' => '',
+						'status'=> 1
+					],
 				];
 
 	  foreach($modules as $module)
