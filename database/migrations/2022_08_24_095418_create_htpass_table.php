@@ -17,8 +17,10 @@ class CreateHtpassTable extends Migration
             $table->id()->index();
 			$table->string('password',100);
 			$table->tinyInteger('send_reminder');
-            $table->timestamps();
-            $table->softDeletes();
+			$table->bigInteger('updated_by')->nullable();
+            $table->datetime('updated_at')->nullable();
+            // $table->timestamps();
+            // $table->softDeletes();
         });
     }
 
