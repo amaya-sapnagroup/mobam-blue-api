@@ -70,9 +70,9 @@ class MonthlyCheckInvExport implements FromArray,ShouldAutoSize,WithHeadings,Wit
 			$Query->where('entries.user_id', '=', $user_id);
 		}	
 		
-		if(!isset($params['btn_export'])){
+		/*if(!isset($params['btn_export'])){
 			$total_data				=	$Query->get(DB::raw('count(stammdaten.id) as count_records'));
-		}
+		}*/
 
 		$params['Order']		=	(isset($params['Order']) && $params['Order']=='DESC')?'DESC':'ASC';
 		if(isset($params['OrderBy']))
@@ -132,9 +132,9 @@ class MonthlyCheckInvExport implements FromArray,ShouldAutoSize,WithHeadings,Wit
 			
 		$grid['title']			=	$MonthCheckInvGridTitle_array;
 		$grid['data']			=	$grid_data;
-		if(!isset($params['btn_export'])){
+		/*if(!isset($params['btn_export'])){
 			$grid['total_records']	=	$total_data[0]['count_records'];
-		}
+		}*/
 		if((isset($params['btn_export']) && $params['btn_export'] == '1')){
 			return $grid_data;
 		}else{

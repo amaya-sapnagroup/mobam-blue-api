@@ -57,9 +57,9 @@ class PaymentStatusExport implements FromArray,ShouldAutoSize,WithHeadings,WithE
 			}
 		}
 
-		if(!isset($params['btn_export'])){
+		/*if(!isset($params['btn_export'])){
 			$total_data				=	$Query->get(DB::raw('count(invoice_number.id) as count_records'));
-		}
+		}*/
 
 		$Query->orderBy('invoice_number.id', 'asc');
 		$Query->orderBy('invoice_number.case_name', 'asc');
@@ -93,9 +93,9 @@ class PaymentStatusExport implements FromArray,ShouldAutoSize,WithHeadings,WithE
 
 		$grid['title']			=	$PaymentStatusGridTitle_array;
 		$grid['data']			=	$grid_data;
-		if(!isset($params['btn_export'])){
+		/*if(!isset($params['btn_export'])){
 			$grid['total_records']	=	$total_data[0]['count_records'];
-		}
+		}*/
 		
 		if((isset($params['btn_export']) && $params['btn_export'] == '1')){
 			return $grid_data;

@@ -280,9 +280,9 @@ class CaseStatisticsExport implements FromArray,ShouldAutoSize,WithHeadings,With
 
 		$grid['title']			=	$CaseStatisticsGridTitle_array;
 		$grid['data']			=	$grid_data;
-		if(!isset($params['btn_export'])){
+		/*if(!isset($params['btn_export'])){
 			$grid['total_records']	=	count($grid_data);
-		}
+		}*/
 
 		if((isset($params['btn_export']) && $params['btn_export'] == '1')){
 			return $grid_data;

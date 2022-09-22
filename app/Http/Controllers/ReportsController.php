@@ -51,7 +51,7 @@ class ReportsController extends Controller
 	
 		$Query->where('stammdaten.mod_check', '=', "{$request['mod_check']}");
 
-		$total_data				=	$Query->get(DB::raw('count(stammdaten.id) as count_records'));
+		//$total_data				=	$Query->get(DB::raw('count(stammdaten.id) as count_records'));
 		$Query->groupBy('stammdaten.id');
 		$request['Order']		=	(isset($request['Order']) && $request['Order']=='DESC')?'DESC':'ASC';
 		$request['OrderBy']		=	'stammdaten.case_name';
@@ -83,7 +83,7 @@ class ReportsController extends Controller
 		
 		$grid['title']			=	$this->GridTitle_array;
 		$grid['data']			=	$grid_data;
-		$grid['total_records']	=	$total_data[0]['count_records'];
+		//$grid['total_records']	=	$total_data[0]['count_records'];
 		
 		return $grid;
 		
@@ -170,7 +170,7 @@ class ReportsController extends Controller
 		}
 		//$Query->where('stammdaten.status',1);
 		$Query->where('stammdaten.old_status',1);
-		$total_data				=	$Query->get(DB::raw('count(stammdaten.id) as count_records'));
+		//$total_data				=	$Query->get(DB::raw('count(stammdaten.id) as count_records'));
 		
 		
 		$request['Order']		=	(isset($request['Order']) && $request['Order']=='DESC')?'DESC':'ASC';
@@ -342,7 +342,7 @@ class ReportsController extends Controller
 		
 		$grid['title']			=	$this->MonthHoursGridTitle_array;
 		$grid['data']			=	$grid_data;
-		$grid['total_records']	=	$total_data[0]['count_records'];
+		//$grid['total_records']	=	$total_data[0]['count_records'];
 		
 		return $grid;
 		
@@ -417,7 +417,7 @@ class ReportsController extends Controller
 			$Query->where('e.entry_judge','=',$jugId);
 		}
 		
-		$total_data				=	$Query->get(DB::raw('count(stammdaten.id) as count_records'));
+		//$total_data				=	$Query->get(DB::raw('count(stammdaten.id) as count_records'));
 			
 		$request['Order']		=	(isset($request['Order']) && $request['Order']=='DESC')?'DESC':'ASC';
 
@@ -519,7 +519,7 @@ class ReportsController extends Controller
 		}
 		$grid['title']			=	$this->MonthlyInvoiceGridTitle_array;
 		$grid['data']			=	$grid_data;
-		$grid['total_records']	=	$total_data[0]['count_records'];
+		//$grid['total_records']	=	$total_data[0]['count_records'];
 		return $grid;
 	}
 
@@ -558,7 +558,7 @@ class ReportsController extends Controller
 			}
 			$Query->where('stammdaten.active',1);
 			//$Query->where('stammdaten.old_status',1);
-			$total_data				=	$Query->get(DB::raw('count(stammdaten.id) as count_records'));
+			//$total_data				=	$Query->get(DB::raw('count(stammdaten.id) as count_records'));
 			
 			
 			$request['Order']		=	(isset($request['Order']) && $request['Order']=='DESC')?'DESC':'ASC';
@@ -663,7 +663,7 @@ class ReportsController extends Controller
 			
 			$grid['title']			=	$this->MonthlyContractGridTitle_array;
 			$grid['data']			=	$grid_data;
-			$grid['total_records']	=	$total_data[0]['count_records'];
+			//$grid['total_records']	=	$total_data[0]['count_records'];
 		/*}else{
 			$grid['title']			=	$this->MonthlyContractGridTitle_array;
 			$grid['data']			=	$grid_data;
@@ -715,7 +715,7 @@ class ReportsController extends Controller
 
 		$Query->whereRaw('((REPLACE (entries.hours, \',\',\'.\') > 0) or (REPLACE(entries.total_hours_1, \',\',\'.\') > 0) or (REPLACE (entries.drive, \',\',\'.\') > 0) or (REPLACE(entries.hours_non, \',\',\'.\') > 0))');	
 		
-		$total_data				=	$Query->get(DB::raw('count(stammdaten.id) as count_records'));
+		//$total_data				=	$Query->get(DB::raw('count(stammdaten.id) as count_records'));
 
 		$request['Order']		=	(isset($request['Order']) && $request['Order']=='DESC')?'DESC':'ASC';
 		if(isset($request['OrderBy']))
@@ -769,7 +769,7 @@ class ReportsController extends Controller
 			
 		$grid['title']			=	$this->MonthCheckInvGridTitle_array;
 		$grid['data']			=	$grid_data;
-		$grid['total_records']	=	$total_data[0]['count_records'];
+		//$grid['total_records']	=	$total_data[0]['count_records'];
 		return $grid;
 	}
 

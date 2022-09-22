@@ -56,9 +56,9 @@ class CaseDetailsExport implements FromArray,ShouldAutoSize,WithHeadings,WithEve
 			$Query->whereIn('stammdaten.old_status',$statusArr);
 		}
 
-		if(!isset($params['btn_export'])){
+		/*if(!isset($params['btn_export'])){
 			$total_data				=	$Query->get(DB::raw('count(stammdaten.id) as count_records'));
-		}
+		}*/
 		$Query->groupBy('stammdaten.id');
 		$params['Order']		=	(isset($params['Order']) && $params['Order']=='DESC')?'DESC':'ASC';
 		$params['OrderBy']		=	'stammdaten.case_name';
@@ -99,9 +99,9 @@ class CaseDetailsExport implements FromArray,ShouldAutoSize,WithHeadings,WithEve
 		
 		$grid['title']			=	$CaseDetailsGridTitle_array;
 		$grid['data']			=	$grid_data;
-		if(!isset($params['btn_export'])){
+		/*if(!isset($params['btn_export'])){
 			$grid['total_records']	=	$total_data[0]['count_records'];
-		}
+		}*/
 		
 		if((isset($params['btn_export']) && $params['btn_export'] == '1')){
 			return $grid_data;
