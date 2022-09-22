@@ -101,7 +101,7 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 		$jugId = ((isset($params['jugId'])) && ($params['jugId'] > 0)) ? $params['jugId'] : 0;
 		
 		$Query = DB::table('stammdaten as s');
-		$Query->select('s.id as case_id','s.case_name','s.asd','s.postcode', 's.km_entry', 's.co_worker_id', 's.co_worker_id2','s.case_ref_id','s.stundensatz','s.km_charge',DB::raw("SUBSTRING_INDEX(s.case_name, ' ', -1) as case_lname"),'j.id as actual_judge','j.name', 'j.address', 'j.postcode', 'j.town', 'j.id', 'j.customer_account','j.satz','j.km_judge','a.last_name', 'a.first_name',DB::raw("sum(REPLACE (e.hours, ',','.')) as sum_hours"),DB::raw("sum(REPLACE (total_hours_1, ',','.')) as sum_hours_none"),DB::raw("sum(if(REPLACE(e.hours, ',','.') > 0,e.hours,REPLACE(e.total_hours_1, ',','.'))) as month_hours"),DB::raw("sum(REPLACE(e.km, ',','.')) as month_km"),'j.apply_setting','j.percent_judge','j.apply_from');
+		$Query->select('s.id as case_id','s.case_name','s.asd','s.postcode', 's.km_entry', 's.co_worker_id', 's.co_worker_id2','s.case_ref_id','s.stundensatz','s.km_charge',DB::raw("SUBSTRING_INDEX(s.case_name, ' ', -1) as case_lname"),'j.id as actual_judge','j.name', 'j.address', 'j.postcode', 'j.town', 'j.id', 'j.customer_account','j.satz','j.km_judge','a.last_name', 'a.first_name',DB::raw("sum(REPLACE (e.hours, ',','.')) as sum_hours"),DB::raw("sum(REPLACE (total_hours_1, ',','.')) as sum_hours_none"),DB::raw("sum(if(REPLACE(e.hours, ',','.') > 0,e.hours,REPLACE(e.total_hours_1, ',','.'))) as month_hours"),DB::raw("sum(REPLACE(e.km, ',','.')) as month_km"),'j.apply_setting','j.percent_judge','j.apply_from','s.apply_alternate_rates');
 		$Query->join('entries as e','s.id','=','e.case_id');
 		$Query->leftJoin('users as a','a.id', '=', 's.social_worker_id');
 		$Query->leftJoin('jugendamt as j','e.entry_judge','=','j.id');
@@ -128,6 +128,7 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 				$month_km = $case_data[$i]->month_km;
 				$stundensatz = $case_data[$i]->stundensatz;
 				$km_charge = $case_data[$i]->km_charge;
+				$apply_alternate_rates = $case_data[$i]->apply_alternate_rates;
 
 				$judgeDetails = ExportFunctions::caseJudgement(["month_id" => $month_id, 'integration' => $integration, 'case_id' => $case_id,"month" => $month,"year" => $year]);
 				//$km_selecttick  =  $judgeDetails['km_selecttick'];
@@ -167,22 +168,28 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 					$percent_judge = $case_data[$i]->percent_judge;
 					$apply_from = $case_data[$i]->apply_from;
 				}
-				$hourly_rate = InvoiceFunctions::get_hourly_rate(['judge_id'=>$actual_judge,'month'=>$month,'year'=>$year,'case_id'=>$case_id,'integration'=>$integration,'case_satz' => $stundensatz ,'jugendamt_satz' => $j_satz]);
+				$hourly_rate = InvoiceFunctions::get_hourly_rate(['judge_id'=>$actual_judge,'month'=>$month,'year'=>$year,'case_id'=>$case_id,'integration'=>$integration,'case_satz' => $stundensatz ,'jugendamt_satz' => $j_satz, "case_apply_alternate_rates" =>  $apply_alternate_rates]);
 				if(isset($hourly_rate['rate'])){
                     $j_satz = str_replace(",", ".", $hourly_rate['rate']);
                 }
+
+				$hourly_rate_daily = InvoiceFunctions::get_hourly_rate_daily(['judge_id'=>$actual_judge,'month'=>$month,'year'=>$year,'case_id'=>$case_id,'integration'=>$integration,'case_satz' => $stundensatz ,'jugendamt_satz' => $j_satz, "case_apply_alternate_rates" =>  $apply_alternate_rates]);
+
 				$km_charge = InvoiceFunctions::get_case_km_charge(['jugendamt_id'=>$actual_judge,'month_id'=>$month_id,'month'=>$month,'year'=>$year,'case_id'=>$case_id,'integration'=>$integration,'jugendamt_km_judge'=>$j_km_judge,'km_charge' => $km_charge]);
+
+				$km_charge_daily = InvoiceFunctions::get_case_km_charge_daily(['jugendamt_id'=>$actual_judge,'month_id'=>$month_id,'month'=>$month,'year'=>$year,'case_id'=>$case_id,'integration'=>$integration,'jugendamt_km_judge'=>$j_km_judge,'km_charge' => $km_charge]);
 				
 				$current_date_judge = date("Y-m-d",mktime (0,0,0,$month  ,1,$year)) ;
+				$date_nov_2021 = date("Y-m-d",mktime (0,0,0,10,30,2021));
 
 				if($actual_judge == '1'){
 					$retArr = InvoiceFunctions::get_invoice_entries(['integration'=>$integration,'replace_hours'=>1,'judge_id'=>$actual_judge,'join_with_tatig' => 1,'agenda_export'=> 1,'month_id'=>$month_id,'case_id'=>$case_id,'apply_setting' => $apply_setting,
-					'percent_judge' => $percent_judge,'apply_from' => $apply_from,'current_date_judge' => $current_date_judge]);
+					'percent_judge' => $percent_judge,'apply_from' => $apply_from,'current_date_judge' => $current_date_judge,'date_nov_2021' => $date_nov_2021,'hourly_rate_daily' => $hourly_rate_daily,'km_charge_daily' => $km_charge_daily]);
 					$handgeld =  0;
 				}else{
 					$handgeld = InvoiceFunctions::get_handgeld_value(array('case_id' => $case_id, 'month_id' => $month_id));
 					$retArr = InvoiceFunctions::get_invoice_entries(['integration'=>$integration,'replace_hours'=>1,'judge_id'=>$actual_judge,'join_with_tatig' => 0,'agenda_export'=> 1,'month_id'=>$month_id,'case_id'=>$case_id,'apply_setting' => $apply_setting,
-					'percent_judge' => $percent_judge,'apply_from' => $apply_from,'current_date_judge' => $current_date_judge]);
+					'percent_judge' => $percent_judge,'apply_from' => $apply_from,'current_date_judge' => $current_date_judge,'date_nov_2021' => $date_nov_2021,'hourly_rate_daily' => $hourly_rate_daily,'km_charge_daily' => $km_charge_daily]);
 				}
 		
                 if(isset($retArr['month_hours_total'])){
