@@ -54,9 +54,9 @@ class MonthlyAllowanceExport implements FromArray,ShouldAutoSize,WithHeadings,Wi
 			if($user_id > 0){
 				$Query->where('entries.user_id', '=', $user_id);
 			}	
-			if(!isset($params['btn_export'])){
+			/*if(!isset($params['btn_export'])){
 				$total_data				=	$Query->get(DB::raw('count(entries.id) as count_records'));
-			}
+			}*/
 			
 			$params['Order']		=	(isset($params['Order']) && $params['Order']=='DESC')?'DESC':'ASC';
 
@@ -107,9 +107,9 @@ class MonthlyAllowanceExport implements FromArray,ShouldAutoSize,WithHeadings,Wi
 			
 			$grid['title']			=	$MonthAllowanceGridTitle_array;
 			$grid['data']			=	$grid_data;
-			if(!isset($params['btn_export'])){
+			/*if(!isset($params['btn_export'])){
 				$grid['total_records']	=	$total_data[0]['count_records'];
-			}
+			}*/
 		}else{
 			$grid['title']			=	$MonthAllowanceGridTitle_array;
 			$grid['data']			=	$grid_data;

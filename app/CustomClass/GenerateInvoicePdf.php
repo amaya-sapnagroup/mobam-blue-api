@@ -775,7 +775,7 @@ class GenerateInvoicePdf extends GeneratePdf
                     if ($params['case_km_hide'] == 1){
                         $this->Row(array($entry_values['date'],utf8_decode($entry_values['entry_name']),$this->format_number($entry_values['hours'])." @ " .$this->format_number($entry_values['entry_hourly_rate'])." ".$this->euro_sign()));
                     }else{
-                        $this->Row(array($entry_values['date'],utf8_decode($entry_values['entry_name']),$this->format_number($entry_values['hours']) ." @ ".$this->format_number($entry_values['entry_hourly_rate'])." ".$this->euro_sign(),$this->format_number($entry_values['km'])." @ ".$entry_values['entry_km_charge']." ".$this->euro_sign() ));
+                        $this->Row(array($entry_values['date'],utf8_decode($entry_values['entry_name']),$this->format_number($entry_values['hours']) ." @ ".$this->format_number($entry_values['entry_hourly_rate'])." ".$this->euro_sign(),$this->format_number($entry_values['km'])." @ ".$this->format_number($entry_values['entry_km_charge'])." ".$this->euro_sign() ));
                     }
                     $params['total_hrs'] += $entry_values['hours'];
                 }

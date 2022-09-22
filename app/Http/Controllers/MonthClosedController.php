@@ -144,7 +144,7 @@ class MonthClosedController extends Controller
 		$Query->orderBy('month', 'asc');
 
 		$Query->selectRaw('month,substr(month,-4) as year');
-		$Query->orderBy('month', 'desc');
+		$Query->orderBy('year', 'desc');
 		// Get the results and return them.
 		$data_array		=	$Query->get();
 		

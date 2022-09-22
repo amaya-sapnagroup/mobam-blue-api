@@ -46,9 +46,9 @@ class CaseAgentDetailsExport implements FromArray,ShouldAutoSize,WithHeadings,Wi
 		$Query->where('stammdaten.active',1)->where('stammdaten.old_status',1);
 		$Query->where('stammdaten.mod_check','=',"{$params['mod_check']}");
 		
-		if(!isset($params['btn_export'])){
+		/*if(!isset($params['btn_export'])){
 			$total_data				=	$Query->get(DB::raw('count(stammdaten.id) as count_records'));
-		}
+		}*/
 		
 		$Query->groupBy('stammdaten.id');
 		$params['Order']		=	(isset($params['Order']) && $params['Order']=='DESC')?'DESC':'ASC';
@@ -89,9 +89,9 @@ class CaseAgentDetailsExport implements FromArray,ShouldAutoSize,WithHeadings,Wi
 		
 		$grid['title']			=	$CaseAgentDetailsGridTitle_array;
 		$grid['data']			=	$grid_data;
-		if(!isset($params['btn_export'])){
+		/*if(!isset($params['btn_export'])){
 			$grid['total_records']	=	$total_data[0]['count_records'];
-		}
+		}*/
 		
 		if((isset($params['btn_export']) && $params['btn_export'] == '1')){
 			return $grid_data;
