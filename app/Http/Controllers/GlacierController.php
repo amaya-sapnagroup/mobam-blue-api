@@ -36,7 +36,7 @@ class GlacierController extends Controller
 				'integration' => 0,
 				'position' => 2,
 				'folder1' => 'freie_mitarbeiter_rechnungen',
-				'filename' => 'Mobam-Mobile-Betreuung-Bamberg-[YYYY]-[MM].zip'
+				'filename' => 'Mobam-Freie-Mobile-Betreuung-Bamberg-[YYYY]-[MM].zip'
 			));
 	}
 
@@ -45,7 +45,7 @@ class GlacierController extends Controller
 				'integration' => 1,
 				'position' => 1,
 				'folder1' => 'integration-jugendamtrechnungen',
-				'filename' => 'Integration-Mobam-Mobile-Betreuung-Bamberg-[YYYY]-[MM].zip'
+				'filename' => 'Integration-Mobile-Betreuung-Bamberg-[YYYY]-[MM].zip'
 			));
 	}
 
@@ -54,7 +54,7 @@ class GlacierController extends Controller
 				'integration' => 1,
 				'position' => 2,
 				'folder1' => 'integration-freie_mitarbeiter_rechnungen',
-				'filename' => 'Integration-Mobam-Mobile-Betreuung-Bamberg-[YYYY]-[MM].zip'
+				'filename' => 'Integration-Freie-Mobile-Betreuung-Bamberg-[YYYY]-[MM].zip'
 			));
 	}
 

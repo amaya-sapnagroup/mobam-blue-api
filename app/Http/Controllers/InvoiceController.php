@@ -427,7 +427,7 @@ class InvoiceController extends Controller
 					if ($glacier_store == 1){
 						$generated_file = $this->fpdf->Output('S');						
 						$file_name = "jugendamtrechnungen ".$params['invoice_number']."-".InvoiceFunctions::replace_chars($case_data[$i]->case_name)."-".$month_id.".pdf";
-						$file_folder = (($integration == 1)? "integration-" : "")."jugendamtrechnungen/".(($integration == 1)? "Integration-" : "")."Mobam-Mobile-Betreuung-Bamberg-".$params['year']."-".$params['month'];
+						$file_folder = (($integration == 1)? "integration-" : "")."jugendamtrechnungen/".(($integration == 1)? "Integration-" : "Mobam-")."Mobile-Betreuung-Bamberg-".$params['year']."-".$params['month'];
 						$file_path = $file_folder."/".$file_name;
 						Storage::disk('invoice_zip_path')->put($file_path, $generated_file);
 
@@ -578,7 +578,7 @@ class InvoiceController extends Controller
 						$generated_file = $this->fpdf->Output('S');
 					
 						$file_name = "Rechnungen ".$invoice_data['case_data'][$i]->freelancer_id."-".InvoiceFunctions::replace_chars($invoice_data['case_data'][$i]->case_name)."-".$month_id.".pdf";
-						$file_folder = (($integration == 1)? "integration-" : "")."freie_mitarbeiter_rechnungen/".(($integration == 1)? "Integration-" : "")."Mobam-Mobile-Betreuung-Bamberg-".$params['year']."-".$params['month'];
+						$file_folder = (($integration == 1)? "integration-" : "")."freie_mitarbeiter_rechnungen/".(($integration == 1)? "Integration-" : "Mobam-")."Freie-Mobile-Betreuung-Bamberg-".$params['year']."-".$params['month'];
 						$file_path = $file_folder."/".$file_name;
 						Storage::disk('invoice_zip_path')->put($file_path, $generated_file);
 	
@@ -683,8 +683,13 @@ class InvoiceController extends Controller
 
 		
 		// lets delete the file
-		//unlink(Storage::disk('invoice_zip_path')->path("")."/jugendamtrechnungen/Mobam-Mobile-Betreuung-Bamberg-2022-04.zip");
-		//$this->rrmdir(Storage::disk('invoice_zip_path')->path("")."/jugendamtrechnungen/Mobam-Mobile-Betreuung-Bamberg-2022-04");
+		//unlink(Storage::disk('invoice_zip_path')->path("")."integration-freie_mitarbeiter_rechnungen/Integration-Freelancer-Mobile-Betreuung-Bamberg-2022-05.zip");
+		//unlink(Storage::disk('invoice_zip_path')->path("")."freie_mitarbeiter_rechnungen/Mobam-Mobile-Betreuung-Bamberg-2022-03.zip");
+		//unlink(Storage::disk('invoice_zip_path')->path("")."freie_mitarbeiter_rechnungen/Mobam-Mobile-Betreuung-Bamberg-2022-04.zip");
+		//unlink(Storage::disk('invoice_zip_path')->path("")."freie_mitarbeiter_rechnungen/Mobam-Mobile-Betreuung-Bamberg-2022-07.zip");
+		 
+		//unlink(Storage::disk('invoice_zip_path')->path("")."integration-jugendamtrechnungen/Mobam-Mobile-Betreuung-Bamberg-2022-07.zip");
+		//$this->rrmdir(Storage::disk('invoice_zip_path')->path("")."/jugendamtrechnungen/Mobam-Mobile-Betreuung-Bamberg-2022-03");
 		//$this->rrmdir(Storage::disk('invoice_zip_path')->path("")."/jugendamtrechnungen/");
 		//exit;
 
