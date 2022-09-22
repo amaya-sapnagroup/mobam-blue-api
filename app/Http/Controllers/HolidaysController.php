@@ -39,11 +39,13 @@ class HolidaysController extends Controller
 			$Query->where('event', 'LIKE', "{$request['Holiday']}%");
 		}
 		
+		$holdate = date(format:'Y.m.d');
 		$request['Date']	=	trim($request['Date']);
 		if($request['Date'])
 		{
 			$Query->where('holiday', 'LIKE', "%{$request['Date']}%");
-			$Query->whereRaw("Date(holiday) = '" . date(format:'Y.m.d') . "'")->get();
+			$Query->whereRaw("Date(holiday) = ?",[$holdate])->get();
+			// $Query->whereRaw("Date(holiday) = '" . date(format:'Y.m.d') . "'")->get();
 		
 		}
 		

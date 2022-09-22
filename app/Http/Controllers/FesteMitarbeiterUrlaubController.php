@@ -418,7 +418,10 @@ class FesteMitarbeiterUrlaubController extends Controller
 		if($request['startDate'])
 		{
 			//$Query->where('holiday_req.from_date', '>=', $request['startDate']);
-			$Query->whereRaw("((holiday_req.from_date >= '".$request['startDate']."' AND holiday_req.from_date <= '".$request['ToDateShow']."') OR (holiday_req.to_date >= '".$request['startDate']."' AND holiday_req.to_date <= '".$request['ToDateShow']."') OR ('".$request['startDate']."' between holiday_req.from_date and holiday_req.to_date) OR ('".$request['ToDateShow']."' between holiday_req.from_date and holiday_req.to_date))");
+
+			$Query->whereRaw("((holiday_req.from_date >= ? AND holiday_req.from_date <= ?) OR (holiday_req.to_date >= ? AND holiday_req.to_date <= ?) OR (? between holiday_req.from_date and holiday_req.to_date) OR (? between holiday_req.from_date and holiday_req.to_date))",[$request['startDate'],$request['ToDateShow'],$request['startDate'],$request['ToDateShow'],$request['startDate'],$request['ToDateShow']]);
+
+			// $Query->whereRaw("((holiday_req.from_date >= '".$request['startDate']."' AND holiday_req.from_date <= '".$request['ToDateShow']."') OR (holiday_req.to_date >= '".$request['startDate']."' AND holiday_req.to_date <= '".$request['ToDateShow']."') OR ('".$request['startDate']."' between holiday_req.from_date and holiday_req.to_date) OR ('".$request['ToDateShow']."' between holiday_req.from_date and holiday_req.to_date))");
 	
 		}
 
@@ -469,7 +472,9 @@ class FesteMitarbeiterUrlaubController extends Controller
 		if($request['startDate'])
 		{
 			//$Query->where('holiday_req.from_date', '>=', $request['startDate']);
-			$Query->whereRaw("((sickday_req.from_date >= '".$request['startDate']."' AND sickday_req.from_date <= '".$request['ToDateShow']."') OR (sickday_req.to_date >= '".$request['startDate']."' AND sickday_req.to_date <= '".$request['ToDateShow']."') OR ('".$request['startDate']."' between sickday_req.from_date and sickday_req.to_date) OR ('".$request['ToDateShow']."' between sickday_req.from_date and sickday_req.to_date))");
+
+			$Query->whereRaw("((sickday_req.from_date >=? AND sickday_req.from_date <=?) OR (sickday_req.to_date >=? AND sickday_req.to_date <= ?) OR (? between sickday_req.from_date and sickday_req.to_date) OR (? between sickday_req.from_date and sickday_req.to_date))",[$request['startDate'],$request['ToDateShow'],$request['startDate'],$request['ToDateShow'],$request['startDate'],$request['ToDateShow']]);
+			// $Query->whereRaw("((sickday_req.from_date >= '".$request['startDate']."' AND sickday_req.from_date <= '".$request['ToDateShow']."') OR (sickday_req.to_date >= '".$request['startDate']."' AND sickday_req.to_date <= '".$request['ToDateShow']."') OR ('".$request['startDate']."' between sickday_req.from_date and sickday_req.to_date) OR ('".$request['ToDateShow']."' between sickday_req.from_date and sickday_req.to_date))");
 	
 		}
 

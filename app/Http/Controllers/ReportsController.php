@@ -265,7 +265,8 @@ class ReportsController extends Controller
 			$Query->where("cm.user_id",$case_id);
 			$Query->selectRaw('REPLACE(cm.month_hours_user, \',\',\'.\') as month_hours_user,cm.case_studen,cm.date_from,cm.date_till');
 			$Query->where(function ($query) use($edDateStart, $edDate){
-				$query->whereRaw("'".$edDateStart."' between cm.date_from and cm.date_till");
+				$query->whereRaw("(? between cm.date_from and cm.date_till)",[$edDateStart]);
+				// $query->whereRaw("'".$edDateStart."' between cm.date_from and cm.date_till");
 				$query->orWhere('cm.date_from', '<=', $edDate)->whereNull('cm.date_till');
 			});
 			$Query->orderBy("cm.date_from","DESC");
@@ -407,10 +408,12 @@ class ReportsController extends Controller
 		$Query->join('entries as e','stammdaten.id','=','e.case_id');
 		$Query->leftJoin('jugendamt as j','e.entry_judge','=','j.id');
 		$Query->where('stammdaten.mod_check','=',$integration);	
+		$ryear =$request['year'];
 		if($request['month'] != ''){			
 			$Query->where('e.month_year','=',$request['month_year']);
 		}else{
-			$Query->whereRaw('DATE_FORMAT(e.date, "%Y") = '.$request['year'].'');
+			$Query->whereRaw('DATE_FORMAT(e.date, "%Y") =? ',[$ryear]);
+			// $Query->whereRaw('DATE_FORMAT(e.date, "%Y") = '.$request['year'].'');
 		}
 		//$Query->where('stammdaten.id','=','2541');	
 		if ($jugId > 0){
@@ -712,7 +715,7 @@ class ReportsController extends Controller
 			});
 			
 		}
-
+			///
 		$Query->whereRaw('((REPLACE (entries.hours, \',\',\'.\') > 0) or (REPLACE(entries.total_hours_1, \',\',\'.\') > 0) or (REPLACE (entries.drive, \',\',\'.\') > 0) or (REPLACE(entries.hours_non, \',\',\'.\') > 0))');	
 		
 		// $total_data				=	$Query->get(DB::raw('count(stammdaten.id) as count_records'));

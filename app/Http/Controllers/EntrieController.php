@@ -394,7 +394,8 @@ class EntrieController extends Controller
 		// }
 		
 			if(isset($entry_type) && $entry_type > 0){
-				$Query->whereRaw("(tatig.active ='1' or tatig.id in ($entry_type))");
+				$Query->whereRaw("(tatig.active ='1' or tatig.id =?)", [$entry_type]);
+				// $Query->whereRaw("(tatig.active ='1' or tatig.id in ($entry_type))");
 			}else{
 				$Query->where('tatig.active',1);
 			}
