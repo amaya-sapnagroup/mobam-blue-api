@@ -51,7 +51,7 @@ class PersonController extends Controller
 		$Query->leftJoin('child_parents as cp','persons.id', '=', 'cp.parent_id');
 		$Query->leftJoin('child_lebt as cl','persons.id', '=', 'cl.parent_id');
 		
-		$total_data	= $Query->get(DB::raw('count(persons.id) as count_records'));
+		// $total_data	= $Query->get(DB::raw('count(persons.id) as count_records'));
 
 		$Query->groupBy('persons.id');
 		$Query->selectRaw('persons.*,if((count(cp.id) > 0 or count(cl.id) > 0), 1, 0) as del_check');
@@ -73,7 +73,7 @@ class PersonController extends Controller
 			
 		$grid['title']			=	$this->GridTitle_array;
 		$grid['data']			=	$grid_data;
-		$grid['total_records']	=	$total_data[0]['count_records'];
+		// $grid['total_records']	=	$total_data[0]['count_records'];
 		
 		return $grid;
 	}

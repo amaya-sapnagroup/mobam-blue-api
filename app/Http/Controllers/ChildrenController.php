@@ -52,7 +52,7 @@ class ChildrenController extends Controller
 
 		$Query		=	Child::query()->leftJoin('child_lebt as cl','children.id', '=', 'cl.child_id')->leftJoin('persons as pl','pl.id', '=', 'cl.parent_id')->where('children.case_id',$case_id)->where('children.status',1);
 
-		$total_data				=	$Query->get(DB::raw('count(children.id) as count_records'));
+		// $total_data				=	$Query->get(DB::raw('count(children.id) as count_records'));
 		$Query->groupBy('children.id');
 		$Query->selectRaw('children.*,TRIM(DATE_FORMAT(children.dob, "%d.%m.%Y")) as dob, GROUP_CONCAT(DISTINCT(concat(pl.first_name,\' \',pl.surname)) SEPARATOR "<br/>") as child_lebt');
 
@@ -74,7 +74,7 @@ class ChildrenController extends Controller
 			
 			$grid['title']			=	$this->GridTitle_array;
 			$grid['data']			=	$grid_data;
-			$grid['total_records']	=	$total_data[0]['count_records'];
+			// $grid['total_records']	=	$total_data[0]['count_records'];
 			
 			return $grid;
 	

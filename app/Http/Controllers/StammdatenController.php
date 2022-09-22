@@ -211,7 +211,7 @@ class StammdatenController extends Controller
 	public function personList(Request $request){
 		$Query		=	Person::query();
 
-		$total_data				=	$Query->get(DB::raw('count(persons.id) as count_records'));
+		// $total_data				=	$Query->get(DB::raw('count(persons.id) as count_records'));
 
 		$Query->selectRaw('persons.*');
 
@@ -233,7 +233,7 @@ class StammdatenController extends Controller
 			
 			$grid['title']			=	$this->GridTitle_array;
 			$grid['data']			=	$grid_data;
-			$grid['total_records']	=	$total_data[0]['count_records'];
+			// $grid['total_records']	=	$total_data[0]['count_records'];
 			
 			return $grid;
 	
@@ -319,7 +319,7 @@ class StammdatenController extends Controller
 		}*/
 		
 		
-		$total_data				=	$Query->get(DB::raw('count(file_uploads.id) as count_records'));
+		// $total_data				=	$Query->get(DB::raw('count(file_uploads.id) as count_records'));
 		//$Query->groupBy('file_uploads.id');
 		// $reorder_by			=	$request['OrderBy'];
 		$request['Order']		=	(isset($request['Order']) && $request['Order']=='DESC')?'DESC':'ASC';
@@ -361,7 +361,7 @@ class StammdatenController extends Controller
 		
 		$grid['title']			=	$this->upload_GridTitle_array;
 		$grid['data']			=	$grid_data;
-		$grid['total_records']	=	$total_data[0]['count_records'];
+		// $grid['total_records']	=	$total_data[0]['count_records'];
 		return $grid;
 		
 	}

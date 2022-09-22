@@ -106,7 +106,7 @@ class FesteMitarbeiterUrlaubController extends Controller
 		}
 		$request['user_id']	=	trim($request['user_id']);
 
-		$total_data				=	$Query->get(DB::raw('count(holiday_req.id) as count_records'));
+		// $total_data				=	$Query->get(DB::raw('count(holiday_req.id) as count_records'));
 
 		$total_leaves = 0;
 		if($year > 0 && $request['user_id'] > 0){
@@ -158,7 +158,7 @@ class FesteMitarbeiterUrlaubController extends Controller
 		
 		$grid['title']			=	$this->GridTitle_array;
 		$grid['data']			=	$grid_data;
-		$grid['total_records']	=	$total_data[0]['count_records'];
+		// $grid['total_records']	=	$total_data[0]['count_records'];
 		$grid['sum_total_days']	=	$sum_total_days[0]['sum_total_days'];
 		$grid['total_leaves']	=	$total_leaves;
 		
