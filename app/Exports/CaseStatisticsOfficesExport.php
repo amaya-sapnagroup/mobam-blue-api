@@ -199,7 +199,7 @@ class CaseStatisticsOfficesExport implements FromArray,ShouldAutoSize,WithHeadin
 		
 			$grandMonthHoursNon += (float) $retArr['month_hours_non_total'];
 			$final_arr[$month_year]['grandMonthHoursNon'] = $grandMonthHoursNon;
-			$betrag = 0;
+			
 			$live_dt =  env("APP_GO_LIVE_MONTH");
 			$betrag = 0;
 			$total_km = 0;
