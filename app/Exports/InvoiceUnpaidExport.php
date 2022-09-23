@@ -175,7 +175,7 @@ class InvoiceUnpaidExport implements FromArray,ShouldAutoSize,WithHeadings,WithE
 					$total_km = 0;
 					if(($live_dt != '') && (strtotime(date("Y-m-d")) >= strtotime($live_dt)) && (is_array($retArr['invoice_table_1_hours'])) && (count($retArr['invoice_table_1_hours']) > 0)){
 						foreach($retArr['invoice_table_1_hours'] as $k=>$v){
-							$data['grandMonthHours'] += (float) str_replace("'","",$k);
+							$data['grandMonthHours'] += (float) $v;
 							$tot_betrag = $v *   (float) str_replace("'","",$k);
 							$betrag += $tot_betrag;
 						}
