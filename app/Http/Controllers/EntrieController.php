@@ -80,7 +80,7 @@ class EntrieController extends Controller
 		}	
 		
 		
-		$total_data				=	$Query->get(DB::raw('count(entries.id) as count_records'));
+		// $total_data				=	$Query->get(DB::raw('count(entries.id) as count_records'));
 		
 		// $reorder_by			=	$request['OrderBy'];
 		$request['Order']		=	(isset($request['Order']) && $request['Order']=='DESC')?'DESC':'ASC';
@@ -244,7 +244,7 @@ class EntrieController extends Controller
 		
 		$grid['title']			=	$this->GridTitle_array;
 		$grid['data']			=	$grid_data;
-		$grid['total_records']	=	$total_data[0]['count_records'];
+		// $grid['total_records']	=	$total_data[0]['count_records'];
 		// mail("a","a",print_r($grid,1));
 		return $grid;
 		
@@ -394,7 +394,8 @@ class EntrieController extends Controller
 		// }
 		
 			if(isset($entry_type) && $entry_type > 0){
-				$Query->whereRaw("(tatig.active ='1' or tatig.id in ($entry_type))");
+				$Query->whereRaw("(tatig.active ='1' or tatig.id =?)", [$entry_type]);
+				// $Query->whereRaw("(tatig.active ='1' or tatig.id in ($entry_type))");
 			}else{
 				$Query->where('tatig.active',1);
 			}

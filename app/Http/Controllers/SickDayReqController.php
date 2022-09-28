@@ -97,7 +97,7 @@ class SickDayReqController extends Controller
 			$Query->where('last_half', 'LIKE', "%{$request['Lasthalf']}%");
 		}
 		
-		$total_data				=	$Query->get(DB::raw('count(sickday_req.id) as count_records'));
+		// $total_data				=	$Query->get(DB::raw('count(sickday_req.id) as count_records'));
 
 		$sum_total_days			=	$Query->get(DB::raw('sum(sickday_req.total_days) as sum_total_days'));
 		
@@ -146,7 +146,7 @@ class SickDayReqController extends Controller
 		
 		$grid['title']			=	$this->GridTitle_array;
 		$grid['data']			=	$grid_data;
-		$grid['total_records']	=	$total_data[0]['count_records'];
+		// $grid['total_records']	=	$total_data[0]['count_records'];
 		
 		return $grid;
 		

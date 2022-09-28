@@ -39,11 +39,13 @@ class HolidaysController extends Controller
 			$Query->where('event', 'LIKE', "{$request['Holiday']}%");
 		}
 		
+		$holdate = date(format:'Y.m.d');
 		$request['Date']	=	trim($request['Date']);
 		if($request['Date'])
 		{
 			$Query->where('holiday', 'LIKE', "%{$request['Date']}%");
-			$Query->whereRaw("Date(holiday) = '" . date(format:'Y.m.d') . "'")->get();
+			$Query->whereRaw("Date(holiday) = ?",[$holdate])->get();
+			// $Query->whereRaw("Date(holiday) = '" . date(format:'Y.m.d') . "'")->get();
 		
 		}
 		
@@ -59,7 +61,7 @@ class HolidaysController extends Controller
 			$Query->where('yearly', 'LIKE', "%{$request['Annual']}%");
 		}
 		
-		$total_data				=	$Query->get(DB::raw('count(id) as count_records'));
+		// $total_data				=	$Query->get(DB::raw('count(id) as count_records'));
 		
 		// $reorder_by			=	$request['OrderBy'];
 		$request['Order']		=	(isset($request['Order']) && $request['Order']=='DESC')?'DESC':'ASC';
@@ -106,7 +108,7 @@ class HolidaysController extends Controller
 		
 		$grid['title']			=	$this->GridTitle_array;
 		$grid['data']			=	$grid_data;
-		$grid['total_records']	=	$total_data[0]['count_records'];
+		// $grid['total_records']	=	$total_data[0]['count_records'];
 		
 		return $grid;
 		

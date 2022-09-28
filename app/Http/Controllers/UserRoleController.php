@@ -42,7 +42,7 @@ class UserRoleController extends Controller
 		
 		
 		
-		$total_data				=	$Query->get(DB::raw('count(id) as count_records'));
+		// $total_data				=	$Query->get(DB::raw('count(id) as count_records'));
 		
 		// $reorder_by			=	$request['OrderBy'];
 		$request['Order']		=	(isset($request['Order']) && $request['Order']=='DESC')?'DESC':'ASC';
@@ -82,7 +82,7 @@ class UserRoleController extends Controller
 		
 		$grid['title']			=	$this->GridTitle_array;
 		$grid['data']			=	$grid_data;
-		$grid['total_records']	=	$total_data[0]['count_records'];
+		// $grid['total_records']	=	$total_data[0]['count_records'];
 		
 		return $grid;
 		
