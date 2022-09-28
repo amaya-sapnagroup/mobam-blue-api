@@ -437,7 +437,8 @@ class MISFunctions
 					}
 					
 					$user_data[$i+1]['laufender_monat'] = abs($difference);
-					$user_data[$i+1]['laufender_monat_label'] = (($user_data[$i+1]['laufender_monat'] > 0) ? "Unterstunden laufender Monat" : "Überstunden laufender Monat");
+					// Unterstunden = undertime, Überstunden = overtime. check wiki for documentation
+					$user_data[$i+1]['laufender_monat_label'] = (($difference > 0) ? "Unterstunden laufender Monat" : "Überstunden laufender Monat");
 					$user_data[$i+1]['base_hours'] = $base_hours; // base hours					
 					$user_data[$i+1]['base_hours_minus_diff'] = ($base_hours + $month_unter_val_user);
 					$user_data[$i+1]['base_hours_minus_diff_label'] = ($user_data[$i+1]['base_hours_minus_diff']  > 0) ? "Überstunden gesamt" : "Unterstunden gesamt";
