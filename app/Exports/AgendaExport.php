@@ -350,8 +350,8 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 				if(isset($user_rate['rate'])){
                     $u_satz = str_replace(",", ".", $user_rate['rate']);
                 }
-			
-				$km_charge = InvoiceFreelancerFunctions::get_case_km_charge(array( 'case_km_charge' => $km_charge  ));
+
+				$km_charge = InvoiceFreelancerFunctions::get_case_km_charge(array('jugendamt_id'=>$actual_judge,'month_id'=>$month_id,'month'=>$month,'year'=>$year,'case_id'=>$case_id,'integration'=>$integration,'jugendamt_km_judge'=>$j_km_judge,'km_charge' => $km_charge,'case_km_charge' => $km_charge ));
 
 				$handgeld = 0;
 				$current_date_judge = date("Y-m-d",mktime (0,0,0,$month  ,1,$year));
