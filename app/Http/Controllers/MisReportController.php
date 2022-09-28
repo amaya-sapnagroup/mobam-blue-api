@@ -52,9 +52,22 @@ class MisReportController extends Controller
 		if ($year > 0){
 			$Query->whereRaw("DATE_FORMAT(date,'%Y') = ?",[$year]);
 		}
-		$Query->orderBy('e.date','DESC');
-		$Query->select(DB::raw("DISTINCT month_year as month_year"));
-		$years = $Query->get();
+		//$Query->orderBy('e.date','DESC');
+		$Query->select(DB::raw("DISTINCT month_year as month_year"), "e.date as entry_date");
+
+		// for both type of employees we will chekc if there are hours added in freelancers table. permanent and freelancers can also add hours here
+		$Query2 = DB::table('users as a');
+		$Query2->join('freelancers as f','a.id',"=","f.user_id");
+		$Query2->where('a.fester',$fester);
+		$Query2->where('a.mod_check',$integration);
+		if ($year > 0){
+			$Query2->whereRaw("DATE_FORMAT(f.date,'%Y') = ?",[$year]);
+		}
+		$Query2->select(DB::raw("DISTINCT f.month_year as month_year"), "f.date as entry_date");
+		
+		$years = $Query->union($Query2)->orderBy('entry_date','DESC')->get();
+
+		//$years = $Query->get();
 
 		$tmp_data_year = null;
 		$return_data_year = null;
@@ -118,8 +131,26 @@ class MisReportController extends Controller
 			$Query->where('e.month_year',$request->month_id);
 		}		
 		$Query->select(DB::raw("DISTINCT user_id as user_id"),DB::raw("concat(a.first_name, ' ', a.last_name) as user_name"));
-		$Query->orderBy('user_name');
-		$users = $Query->get();
+				
+		// for both type of employees we will chekc if there are hours added in freelancers table. permanent and freelancers can also add hours here
+		$Query2 = DB::table('users as a');
+		$Query2->join('freelancers as f','a.id',"=","f.user_id");
+		$Query2->where('a.fester',$fester);
+		$Query2->where('a.mod_check',$integration);
+		if ((isset($request->freelancer_month_ids)) && ($request->freelancer_month_ids != '') && ($request->freelancer_month_ids != 'Alle')){
+			$months = explode(",",$request->freelancer_month_ids);
+			if ((is_array($months)) && (count($months))){
+				$Query2->whereIn('f.month_year',$months);
+			}
+		}elseif ((isset($request->month_id)) && ($request->month_id != '') && ($request->month_id != 'Alle')){
+			$Query2->where('f.month_year',$request->month_id);
+		}
+		$Query2->select(DB::raw("DISTINCT user_id as user_id"),DB::raw("concat(a.first_name, ' ', a.last_name) as user_name"));
+				
+
+		$users = $Query->union($Query2)->orderBy('user_name')->get();
+
+
 		if ($users && (count($users) >0) ){
 			foreach ($users as $k=>$user_data){
 				$return_data[] = ['label' => $user_data->user_name , 'value' => $user_data->user_id ];
