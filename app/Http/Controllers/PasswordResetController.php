@@ -10,6 +10,7 @@ use App\Models\PasswordReset;
 use Validator;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\DB;
 
 class PasswordResetController extends Controller
 {
@@ -140,24 +141,43 @@ class PasswordResetController extends Controller
     }
     public function resetLoggedInUserPassword(Request $request)
     {
+        $input 					= 	$request->all();
+
         $validator = Validator::make($request->all(), [
             'email' => 'required|string|email|max:255',
-			'password' => 'required|string'
+			'new_password' => 'required|string'
 			
         ]);
 
         if($validator->fails()){
             return response(['message' => 'Validation errors', 'errors' =>  $validator->errors(), 'status' => false], 422);
         }
+
+		$today = Carbon::now()->toDateTimeString();
+		$newpass 	= Hash::make($input['new_password']);
+        // mail("s","s",print_r($newpass,1));
+
         $user = User::where('email', $request->email)->first();
+        $dbpass = $user->password;
         if (!$user)
             return response()->json([
                 'message' => 'Incorrect details!'
             ], 200);
-        $user->password 	= 	Hash::make($request->password);
-        $user->save();
+        // $user->password 	= 	Hash::make($request->password);
+        // $user->save();
         
-        return response()->json($user);
+        // return response()->json($user);
+
+        if (Hash::check($input['old_password'], $dbpass)){
+            DB::table('users')->where('id', $user->id)->update(['password' => $newpass,'passwordSetDate' =>$today]);
+            $msg	=	'CREATED';
+        
+        return response()->json(['GID' => $user->id,'message' => $msg,'smessage' => __('general_messages.SuccesMessage')], 201);
+            }else{
+                $msg	=	'';
+                return response()->json(['GID' => "",'message' => $msg,'vmessage' => __('general_messages.oldPassNotMatchDbPass')], 422);
+
+            }
         
     }
 

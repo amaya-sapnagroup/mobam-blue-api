@@ -677,16 +677,6 @@ class ModulesSeeder extends Seeder
 						'status'=> 1
 					],
 					[ 
-						'name' => 'Passwort ändern',
-						'webpath' => '/settings/change_password',
-						'modulepath' => '/settings/change_password',
-						'icon' => 'user-cog',
-						'order' => 85,
-						'parent_module_id' => 15,
-						'apipath' => '',
-						'status'=> 1
-					],
-					[ 
 						'name' => 'Monate schließen',
 						'webpath' => '/Integration/MonthClosed/List',
 						'modulepath' => '/Integration/MonthClosed',
