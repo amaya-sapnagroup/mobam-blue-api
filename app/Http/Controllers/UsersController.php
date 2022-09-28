@@ -298,9 +298,14 @@ class UsersController extends Controller
 			}
 			else
 			{
+				// mail("e","e",print_r($input['user_type'],1));
 				$field_array['password'] 	= 	Hash::make($input['password']);
 				$field_array['created_by'] 	= 	Auth::id();
 				$field_array['updated_by'] 	= 	Auth::id();
+				if($input['user_type'] == 1){
+					// $user->user_role = 0;
+				$field_array['user_role'] 	= 0;
+				}
 				$user 					= 	User::create($field_array);	
 				if($input['send_no_emails'] == '0'){
 					$this->set_pwd_request($user->email);
