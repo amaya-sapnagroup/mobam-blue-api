@@ -66,6 +66,7 @@ $router->get('/v1/cron/push_to_glacier_mobam_normal','GlacierController@push_to_
 $router->get('/v1/cron/push_to_glacier_mobam_freelancer','GlacierController@push_to_glacier_mobam_freelancer'); // Mobam-permanent freelancers
 $router->get('/v1/cron/push_to_glacier_integration_normal','GlacierController@push_to_glacier_integration_normal'); // Integration permanent employess
 $router->get('/v1/cron/push_to_glacier_integration_freelancer','GlacierController@push_to_glacier_integration_freelancer'); //Integration freelancers
+$router->get('/v1/cron/check_if_empty_htpass','CronsController@check_if_empty_htpass'); // htpass cron
 
 $router->group(['middleware' => 'cors'], function () use ($router) {
 	

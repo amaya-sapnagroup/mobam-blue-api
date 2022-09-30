@@ -26,6 +26,7 @@ use App\CustomClass\MISFunctions;
 use App\Helpers\AdminHelper;
 use Log;
 use App\CustomClass\InvoiceFunctions;
+use App\Notifications\CronCheckHtpassIfEmpty;
 
 class CronsController extends Controller
 {
@@ -867,6 +868,29 @@ class CronsController extends Controller
 		}
 
 	}
+
+    public function check_if_empty_htpass()
+    {
+        
+        $fileContentsEmptyCheck = file_get_contents(env('CONFIG_MAIN_HTPASSWD_PATH').'/.htpasswd');
+        
+        if(empty($fileContentsEmptyCheck)){
+            echo "<br/>file contents are empty";
+
+            // lets send the email
+		    $mail_body = 'Mobam blue .htpasswd file is empty';
+            $user = User::where('id', LARS_USER_ID)->select("first_name", "last_name", "email")->first();
+            if ((is_object($user)) && ($user->first_name != '')){
+                $greeting_line = "Hello ".$user->first_name.",";	
+                $user->notify(
+                    new CronCheckHtpassIfEmpty($greeting_line,$mail_body)
+                );
+                echo "<br/>Cron ran and mail is sent.";
+            }
+        }else{
+            echo "file contents present";
+        }       
+    }
 	
    
 }
