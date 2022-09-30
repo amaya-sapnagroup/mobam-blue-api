@@ -26,7 +26,7 @@ use App\CustomClass\MISFunctions;
 use App\Helpers\AdminHelper;
 use Log;
 use App\CustomClass\InvoiceFunctions;
-use App\Notifications\CronCheckHtpassIfEmpty;
+use App\Notifications\CronCheckHtpass;
 
 class CronsController extends Controller
 {
@@ -883,7 +883,7 @@ class CronsController extends Controller
             if ((is_object($user)) && ($user->first_name != '')){
                 $greeting_line = "Hello ".$user->first_name.",";	
                 $user->notify(
-                    new CronCheckHtpassIfEmpty($greeting_line,$mail_body)
+                    new CronCheckHtpass($greeting_line,$mail_body,"Error in .htpasswd file")
                 );
                 echo "<br/>Cron ran and mail is sent.";
             }
@@ -892,5 +892,23 @@ class CronsController extends Controller
         }       
     }
 	
+
+    public function htpass_change_reminder()
+    {
+        echo "inside htpass_change_reminder";
+
+        $mail_body 	= 'Kindly update Htaccess password for Mobam Blaueshaus.';
+
+        $user = User::where('id', LARS_USER_ID)->select("first_name", "last_name", "email")->first();
+        if ((is_object($user)) && ($user->first_name != '')){
+            $greeting_line = "Hello ".$user->first_name.",";	
+            $user->notify(
+                new CronCheckHtpass($greeting_line,$mail_body,"Update Htaccess password")
+            );
+            echo "<br/>Cron ran and mail is sent.";
+        }
+
+
+    }
    
 }

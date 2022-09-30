@@ -19,20 +19,21 @@ class CustomMailMessage extends MailMessage {
 }
 
 
-class CronCheckHtpassIfEmpty extends Notification 
+class CronCheckHtpass extends Notification 
 {
     use Queueable;
-    protected $greeting_line, $message;
+    protected $greeting_line, $message, $subject;
      
     /**
     * Create a new notification instance.
     *
     * @return void
     */
-    public function __construct($greeting_line, $message)
+    public function __construct($greeting_line, $message, $subject)
     {
         $this->greeting_line = $greeting_line;
         $this->message = $message;       
+        $this->subject = $subject;       
     }
     /**
     * Get the notification's delivery channels.
@@ -53,7 +54,7 @@ class CronCheckHtpassIfEmpty extends Notification
      public function toMail($notifiable)
      {
         return (new CustomMailMessage)
-			->subject("Error in .htpasswd file")
+			->subject($this->subject)
             ->greeting($this->greeting_line)
             ->splitInLines($this->message)            
             ->salutation("\r\n\r\n Danke,\r\n Mobam team")
