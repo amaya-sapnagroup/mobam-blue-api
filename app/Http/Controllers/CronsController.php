@@ -10,6 +10,7 @@ use App\Models\MonthClosed;
 use App\Models\MonthClosedIntegration;
 use App\Models\MonthlySallery;
 use App\Models\User;
+use App\Models\HtPassword;
 use App\Models\Entrie;
 use App\Models\CaseMonthJudge;
 use App\Models\MonthlyKmJudge;
@@ -869,8 +870,9 @@ class CronsController extends Controller
 
 	}
 
-    public function check_if_empty_htpass()
+    public function check_htpass_if_empty()
     {
+        echo "inside check_if_empty_htpass";
         
         $fileContentsEmptyCheck = file_get_contents(env('CONFIG_MAIN_HTPASSWD_PATH').'/.htpasswd');
         
@@ -896,18 +898,40 @@ class CronsController extends Controller
     public function htpass_change_reminder()
     {
         echo "inside htpass_change_reminder";
+		$prev_month = date('Y-m-d', strtotime('-6 month'));
 
-        $mail_body 	= 'Kindly update Htaccess password for Mobam Blaueshaus.';
+		// $sql = HtPassword::whereRaw("id = 1 and send_reminder=1 and updated_at!='0000-00-00 00:00:00'")->select("id", "updated_at")->first();
+		//***note/// send_reminder in above sql dosent seems to be usefull since it send mail once and then its updated to 0 that means if larz miss the mail he wont get reminder again to change password which is wrong logically so we are removing it from condition and not updating .
 
-        $user = User::where('id', LARS_USER_ID)->select("first_name", "last_name", "email")->first();
-        if ((is_object($user)) && ($user->first_name != '')){
-            $greeting_line = "Hello ".$user->first_name.",";	
-            $user->notify(
-                new CronCheckHtpass($greeting_line,$mail_body,"Update Htaccess password")
-            );
-            echo "<br/>Cron ran and mail is sent.";
-        }
+		$sql = HtPassword::whereRaw("id=1 and updated_at!='0000-00-00 00:00:00'")->select("id", "updated_at")->first();
 
+		$updated_on = date('Y-m-d', strtotime($sql['updated_at']));
+		// echo $updated_on;
+		// exit;
+
+		if(strtotime($prev_month) >= strtotime($updated_on))
+		{
+
+			$mail_body 	= 'Kindly update Htaccess password for Mobam Blaueshaus.';
+
+			$user = User::where('id', LARS_USER_ID)->select("first_name", "last_name", "email")->first();
+			if ((is_object($user)) && ($user->first_name != '')){
+				$greeting_line = "Hello ".$user->first_name.",";	
+				$user->notify(
+					new CronCheckHtpass($greeting_line,$mail_body,"Update Htaccess password")
+				);
+
+				// DB::table('htpass')->where('id',1)->update('send_reminder' => 0);
+
+				echo "<br/>Cron ran and mail is sent.";
+			}
+
+		}
+		else
+		{
+			echo "<br/> mail not sent.";
+
+		}
 
     }
    
