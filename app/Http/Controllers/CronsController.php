@@ -890,7 +890,7 @@ class CronsController extends Controller
                 echo "<br/>Cron ran and mail is sent.";
             }
         }else{
-            echo "file contents present";
+            echo "<br/>file contents present";
         }       
     }
 	
