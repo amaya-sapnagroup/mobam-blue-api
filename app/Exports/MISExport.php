@@ -171,8 +171,6 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 							$col_totals['K'] = ((!isset($col_totals['K'])) && (array_key_exists('K',$col_totals)))  ? $case_details['other_details']['case_total'] : ((float) $col_totals['K'] + $case_details['other_details']['case_total']);
 
 							
-						}else{
-
 						}
 
 						$c++;
