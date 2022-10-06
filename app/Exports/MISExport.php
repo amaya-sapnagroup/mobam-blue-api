@@ -45,7 +45,7 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 	{
 		list($user_data,$month_data) = MISFunctions::user_data(array('month' => $params['month'], 'year' => $params['year'], 'user_id' => $params['user_id'], 'jud_id' => $params['jud_id'] ,'cached' => $this->cached, 'integration' => $this->integration  ));		
 		//Log::info("get_excel_rows_data: month-year: ".$params['month']."=".$params['year']);
-		Log::info("user_data: ".print_r($user_data,1));
+		//Log::info("user_data: ".print_r($user_data,1));
 		
 		$returnArr = [];
 		$start_row = $params['start_row'];
