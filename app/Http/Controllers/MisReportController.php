@@ -409,7 +409,7 @@ class MisReportController extends Controller
 		$Query = DB::table('users as a');
 		$Query->select('a.id',DB::raw("concat(a.first_name, ' ', a.last_name) as user_name"),"a.week_hours","a.week_days","a.sallery");
 		$Query->where('a.fester',2);
-		//$Query->where('a.id',177);
+		//$Query->where('a.id',251);
 		$Query->orderBy('a.first_name');		
 		$users = $Query->get();
 		$total_users = count($users);
@@ -422,12 +422,10 @@ class MisReportController extends Controller
 		$from_dt = date("Y-m-d", mktime(0, 0, 0, $from_month , 1, $from_year));
 		$to_month = date("m");
 		$to_year= date("Y");
-		//$to_month = 9;
+		//$to_month = 3;
 		//$to_year= 2022;
 		$to_dt = date("Y-m-d", mktime(0, 0, 0, $to_month , 1, $to_year));
 		$dts = self::date_range($from_dt, $to_dt, "+1 month", "m/d/Y");
-		
-		 
 		
 
 		// find out for each user what are the judgments linked from the time they started adding entries
@@ -480,7 +478,7 @@ class MisReportController extends Controller
 									
 									if ($this->log_sqls) Log::info("BASE HOURS ".$base_hours);
 
-									echo "<br/>base for office: ".$youth_office['value']."==".$base_hours;
+									echo "<br/>base for office: ".$month."==".$youth_office['value']."==".$base_hours;
 
 									// lets insert these hours into cached table
 

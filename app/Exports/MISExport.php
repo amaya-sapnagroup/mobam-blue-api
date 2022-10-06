@@ -44,8 +44,8 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 	function get_excel_rows_data($params)
 	{
 		list($user_data,$month_data) = MISFunctions::user_data(array('month' => $params['month'], 'year' => $params['year'], 'user_id' => $params['user_id'], 'jud_id' => $params['jud_id'] ,'cached' => $this->cached, 'integration' => $this->integration  ));		
-		Log::info("get_excel_rows_data: month-year: ".$params['month']."=".$params['year']);
-		Log::info("month_data: ".print_r($month_data,1));
+		//Log::info("get_excel_rows_data: month-year: ".$params['month']."=".$params['year']);
+		//Log::info("user_data: ".print_r($user_data,1));
 		
 		$returnArr = [];
 		$start_row = $params['start_row'];
@@ -106,8 +106,11 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 					$row[$d++] = "Arbeitstage:    ".str_replace(".",",",$user_details['working_days_of_user']);
 					if (isset($user_details['week_hours_of_user']))									$row[$d++] = "Wochenstd:    ".$user_details['week_hours_of_user'];
 					if (isset($user_details['monatsstd'])) 											$row[$d++] = "Monatsstd:    ".AdminHelper::format_number($user_details['monatsstd']);
+					
 					if ((isset($user_details['kug_hrs'])) && ($user_details['kug_hrs'] > 0)) 		$row[$d++] = "Stunden Kurzarbeit:    ".AdminHelper::format_number($user_details['kug_hrs']);
-					if (isset($user_details['laufender_monat']))									$row[$d++] = $user_details['laufender_monat_label'].":    ".AdminHelper::format_number($user_details['laufender_monat'])."==".$user_details['actual_laufender_monat'];
+					// this is where we show the overtime or undertime in a given month
+					if (isset($user_details['laufender_monat']))									$row[$d++] = $user_details['laufender_monat_label'].":    ".AdminHelper::format_number($user_details['laufender_monat']);
+					// this is where we add the current month overtime/undertime to the previous overtime/undertime
 					if (isset($user_details['base_hours_minus_diff']))								$row[$d++] = $user_details['base_hours_minus_diff_label'].":    ".AdminHelper::format_number(abs($user_details['base_hours_minus_diff']));
 					if (isset($user_details['holidays_left']))										$row[$d++] = "Urlaubssaldo:    ".AdminHelper::format_number($user_details['holidays_left']);
 
@@ -124,7 +127,10 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 								$col_totals['L'] =  $case_details['other_details']['user_sallery'];
 								$col_totals['G'] = $case_details['other_details']['freelancer_team_hrs'];
 							}else{
-								$returnArr[] = [$user_details['user_name'] , $case_details['name']];
+								// this  is when there are only freelancer team hours and no case assigned
+								$returnArr[] = [$user_details['user_name'] , $case_details['name'] , "" , "" ,"" , "", AdminHelper::format_number((isset($case_details['other_noncase_details']['freelancer_team_hrs'])) ? $case_details['other_noncase_details']['freelancer_team_hrs'] : "") ];
+
+								$col_totals['G'] = $case_details['other_noncase_details']['freelancer_team_hrs'];
 							}
 							
 

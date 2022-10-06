@@ -50,7 +50,16 @@ class MISFunctions
 			$Query->where('e.entry_judge','=',$params['judge_id']);
 		}
 		$Query->select(Db::raw('DISTINCT month_year'));
-		$user_months = $Query->get();
+
+
+		// also check freelancer table
+		$Query2 = DB::table('users as a');
+		$Query2->join('freelancers as f','a.id',"=","f.user_id");	
+		$Query2->where('f.user_id',$params['user_id']);	
+		$Query2->whereRaw("f.date < ?",[$curMY]);		
+		$Query2->select(DB::raw("DISTINCT f.month_year as month_year"));
+
+		$user_months = $Query->union($Query2)->get();
 		
 		$unter = 0;
 		
@@ -101,6 +110,7 @@ class MISFunctions
 				$user_freelancer_entries = InvoiceFreelancerFunctions::get_invoice_entries_freelancers( array('user_id' => $params['user_id'], 'month_id' => $month_id, 'month' => $month, 'year' => $year));
 				$grand_total += ((isset($user_freelancer_entries['month_hours_total'])) ? $user_freelancer_entries['month_hours_total'] : 0);
 
+				
 				// find the KUG hours				
 				$grand_total += self::freelancers_kug_hours(array('month_id' => $month_id, 'user_id' => $params['user_id']));
 
@@ -425,6 +435,7 @@ class MISFunctions
 					}else{
 						$user_data[$i+1]['case_details'][1]['name'] = '';
 						$user_data[$i+1]['case_details'][1]['other_details'] = null;
+						$user_data[$i+1]['case_details'][1]['other_noncase_details']['freelancer_team_hrs'] = $user_freelancer_entriehrs;
 					}
 
 					// monatsstd: means hours the user was supposed to work for - laufender_monat means hours he actually worked.
