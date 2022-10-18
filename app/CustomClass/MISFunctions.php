@@ -28,13 +28,14 @@ class MISFunctions
 {
 
 	/**
-	 * base hours
+	 * base hours for a given month-year of a user + judge
 	 * month
 	 * year
 	 * judge_id
 	 * user_id
 	 * week_days
 	 * week_hours
+	 * integration -> case mod_check
 	 */
 	static function base_hours($params)
 	{
@@ -44,6 +45,7 @@ class MISFunctions
 		$month = $params['month'];
 		$year = $params['year'];
 		$month_id = $month."-".$year;
+		$integration = ((isset($params['integration'])) && ($params['integration'] == 1)) ? 1 : 0;
 
 		/*
 		$Query = DB::table('entries as e');
@@ -94,33 +96,45 @@ class MISFunctions
 				$monatsstd +=  ((float) $date_range['hrs'] / $weekdays) * (float) $date_range['tot_days'];
 			}
 		}else{
+			//In a week if he has to work for total 30 hours per week, and in a week he works for 5 days a week. then we calculate per day how much he works 30hrs/5 = 6hrs.
+			// Per day hours is them multiplied by number of working days in the month (this excludes his leaves, weekends, overdays are added)
 			$monatsstd =  ((float) $week_hours / $weekdays) * $working_days_of_user;
 		}
 
-		
+		// $monatsstd is hours he is supposed to work for in a month. So lets add minus sign.
+		$monatsstd = - $monatsstd;
+		echo "<br/>monatsstd: ". $monatsstd; 
 
 		// entry hours
 		$entry_case_array = []; $grand_total = 0;
-		$case_entries = InvoiceFunctions::get_invoice_entries(array('integration' => 0, 'month_id' => $month_id , 'permanent_employee_entries' => 1, 'employee_user_id' => $params['user_id'], 'join_with_tatig' => 0 ,'replace_hours' => 1, 'judge_id' => $params['judge_id']));
+		$case_entries = InvoiceFunctions::get_invoice_entries(array('integration' => $integration, 'month_id' => $month_id , 'permanent_employee_entries' => 1, 'employee_user_id' => $params['user_id'], 'join_with_tatig' => 0 ,'replace_hours' => 1, 'judge_id' => $params['judge_id']));
 		// sum up all the billable hrs (hours or total_hours_1) + drive for each entry 
 		$entry_case_array = $case_entries['entry_case_array'];
+		
 		if ((is_array($entry_case_array)) && (isset($entry_case_array['total_hrs']))){
 			foreach ($entry_case_array['total_hrs'] as $case_id=>$total_hrs){ 
-				$grand_total += $total_hrs + $entry_case_array['drive'][$case_id];						
+				$grand_total += $total_hrs + $entry_case_array['drive'][$case_id];	
+				echo "<br/>***: ".$grand_total."==".$params['judge_id']."==".$integration;	
+							
 			}
 		} 
 
 		// also find the freelancer hours
 		$user_freelancer_entries = InvoiceFreelancerFunctions::get_invoice_entries_freelancers( array('user_id' => $params['user_id'], 'month_id' => $month_id, 'month' => $month, 'year' => $year));
 		$grand_total += ((isset($user_freelancer_entries['month_hours_total'])) ? $user_freelancer_entries['month_hours_total'] : 0);
-
+		echo "<br/>****: ".$grand_total;
 
 		// find the KUG hours				
 		$grand_total += self::freelancers_kug_hours(array('month_id' => $month_id, 'user_id' => $params['user_id']));
+		echo "<br/>*****: ".$grand_total;
+
+		// $grand_total are all the hours he actually worked for
+		// so monatsstd + grand_total will give you the monthly undertime or overtime value (laufender Monat)
 
 
-		//echo "<br/>monatsstd: ".$monatsstd . " == ".$grand_total;
-		return ($monatsstd-$grand_total);
+
+		echo "<br/>laufender Monat	: ".($monatsstd+$grand_total);
+		return ($monatsstd+$grand_total);
 
 		/*
 		if ((is_object($user_months)) && (count($user_months) > 0)) {
@@ -334,12 +348,17 @@ class MISFunctions
 					$base_hours = 0;
 					if ($fester == 2) {
 						if ($cached == 1){
-							// fetching of cached value
-							$valPresent = CachedBaseHoursV2::where('user_id',$users[$i]->id)->where('month_year',$month."-".$year)->where('judge_id',$jud_id)->select('id','base_hours')->first();
+							// fetching of cached value of previous month
+
+							$previous_month_dt = date("Y-m-d",mktime (0,0,0,$month-1  ,1,$year)) ;
+							$previous_month = date('m',strtotime($previous_month_dt));
+							$previous_year = date('Y',strtotime($previous_month_dt));
+
+							$valPresent = CachedBaseHoursV2::where('user_id',$users[$i]->id)->where('month_year',$previous_month."-".$previous_year)->where('judge_id',$jud_id)->where('mod_check',$integration)->select('id','base_hours')->first();
 							if ((is_object($valPresent)) && ($valPresent->id > 0)){
 								$base_hours = $valPresent->base_hours;
 							}else{
-								$valPresent = CachedBaseHoursV1::where('user_id',$users[$i]->id)->where('month_year',$month."-".$year)->where('judge_id',$jud_id)->select('id','base_hours')->first();
+								$valPresent = CachedBaseHoursV1::where('user_id',$users[$i]->id)->where('month_year',$previous_month."-".$previous_year)->where('judge_id',$jud_id)->select('id','base_hours')->first();
 								if ((is_object($valPresent)) && ($valPresent->id > 0)){
 									$base_hours = $valPresent->base_hours;
 								}
@@ -353,7 +372,7 @@ class MISFunctions
 							$previous_month = date('m',strtotime($previous_month_dt));
 							$previous_year = date('Y',strtotime($previous_month_dt));
 
-							$valPresent = CachedBaseHoursV2::where('user_id',$users[$i]->id)->where('month_year',$previous_month."-".$previous_year)->where('judge_id',$jud_id)->select('id','base_hours')->first();
+							$valPresent = CachedBaseHoursV2::where('user_id',$users[$i]->id)->where('month_year',$previous_month."-".$previous_year)->where('judge_id',$jud_id)->where('mod_check',$integration)->select('id','base_hours')->first();
 							if ((is_object($valPresent)) && ($valPresent->id > 0)){
 								$base_hours = $valPresent->base_hours;
 							}
@@ -392,7 +411,7 @@ class MISFunctions
 						// e.g. Wochenstd (25) / Weekdays (5) * working days of user (16) = 5 * 16 = 80
 						$monatsstd =  ((float) $week_hours / $weekdays) * (float) $working_days_of_user;
 					}
-
+					$monatsstd = -$monatsstd; // this is done to calculate correctly the undertime
 					
 
 					$user_data[$i+1]['user_id'] = $users[$i]->id;
@@ -552,6 +571,10 @@ class MISFunctions
 
 							$laufender_monat +=  $user_data[$i+1]['case_details'][$j+1]['other_details']['monthly_total_hrs'] + $user_data[$i+1]['case_details'][$j+1]['other_details']['entry_case_array_drive'];
 							$laufender_monat_str .= " ; ".$user_data[$i+1]['case_details'][$j+1]['other_details']['monthly_total_hrs'] . " + ".$user_data[$i+1]['case_details'][$j+1]['other_details']['entry_case_array_drive'];
+
+
+							// we noticed KUG hrs are not added to $laufender_monat. but when calculating base hours its added
+							
 						}
 					}else{
 						$user_data[$i+1]['case_details'][1]['name'] = '';
@@ -560,21 +583,21 @@ class MISFunctions
 					}
 
 					// monatsstd: means hours the user was supposed to work for - laufender_monat means hours he actually worked.
-					$difference = $monatsstd - $laufender_monat;
-					$month_unter_val_user = 0;
+					$monthly_total_hrs = $monatsstd + $laufender_monat;
+					/*$month_unter_val_user = 0;
 					if ($difference > 0){
 						$month_unter_val_user = 0 - $difference;
 					}else{
 						$month_unter_val_user = abs($difference);
-					}
+					}*/
 					
 					$user_data[$i+1]['actual_laufender_monat'] = $laufender_monat;
-					$user_data[$i+1]['laufender_monat'] = abs($difference);
+					$user_data[$i+1]['laufender_monat'] = $monthly_total_hrs;
 					$user_data[$i+1]['laufender_monat_str'] = $laufender_monat_str;
 					// Unterstunden = undertime, Überstunden = overtime. check wiki for documentation
-					$user_data[$i+1]['laufender_monat_label'] = (($difference > 0) ? "Unterstunden laufender Monat" : "Überstunden laufender Monat");
+					$user_data[$i+1]['laufender_monat_label'] = (($monthly_total_hrs > 0) ? "Überstunden laufender Monat" : "Unterstunden laufender Monat" );
 					$user_data[$i+1]['base_hours'] = $base_hours; // base hours							
-					$user_data[$i+1]['base_hours_minus_diff'] = (($fester == 2) && ($cached == 1)) ? $base_hours : ($base_hours + $difference);
+					$user_data[$i+1]['base_hours_minus_diff'] =  $base_hours + $monthly_total_hrs; //(($fester == 2) && ($cached == 1)) ? $base_hours : ($base_hours + $monthly_total_hrs);
 					$user_data[$i+1]['base_hours_minus_diff_label'] = ($user_data[$i+1]['base_hours_minus_diff']  > 0) ? "Überstunden gesamt" : "Unterstunden gesamt";
 
 					// Alana user: year holidays 37.5 (28 (current) + 7 (prev) + 2.50 (prev)) - used leaves of this year 11

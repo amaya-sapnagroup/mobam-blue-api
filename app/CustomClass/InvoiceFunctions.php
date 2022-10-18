@@ -442,6 +442,9 @@ class InvoiceFunctions
 			}
 
 		}
+
+		$Query->where("e.mod_check", (($integration == 1)? 1 : 0));
+		
 		$Query->orderBy('e.date');
 		$entries = $Query->get();
 
