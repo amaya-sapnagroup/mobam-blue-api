@@ -427,10 +427,9 @@ class MisReportController extends Controller
 		if ($this->log_sqls) Log::info("CRON started");
 
 		$Query = DB::table('users as a');
-		$Query->select('a.id',DB::raw("concat(a.first_name, ' ', a.last_name) as user_name"),"a.week_hours","a.week_days","a.sallery");
+		$Query->select('a.id',DB::raw("concat(a.first_name, ' ', a.last_name) as user_name"),"a.week_hours","a.week_days","a.sallery","a.mod_check");
 		$Query->where('a.fester',2);
-		$Query->where('a.id',241);
-		$Query->where('a.mod_check',$integration);
+		$Query->where('a.id',241);		
 		$Query->orderBy('a.first_name');		
 		$users = $Query->get();
 		$total_users = count($users);
@@ -438,6 +437,14 @@ class MisReportController extends Controller
 		// for each user find when the contract begins
 		if ((isset($users)) && (is_object($users)) && ($total_users > 0) ){
 			for ($i=0; $i  < $total_users; $i++){
+
+				echo "<br/>User Id: ".$users[$i]->id;
+
+				// check if the user is integration
+				if ( (int) $users[$i]->mod_check != (int) $integration){
+					echo "<br/>User mod_check not matching";
+					continue;
+				}
 
 				$dts = null;
 
@@ -551,7 +558,7 @@ class MisReportController extends Controller
 
 			}
 		}else{
-			echo "No user found."
+			echo "No user found.";
 		}
 
 		exit;
