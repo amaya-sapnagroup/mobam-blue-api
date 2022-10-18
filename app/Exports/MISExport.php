@@ -109,7 +109,7 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 					
 					if ((isset($user_details['kug_hrs'])) && ($user_details['kug_hrs'] > 0)) 		$row[$d++] = "Stunden Kurzarbeit:    ".AdminHelper::format_number($user_details['kug_hrs']);
 					// this is where we show the overtime or undertime in a given month
-					if (isset($user_details['laufender_monat']))									$row[$d++] = $user_details['laufender_monat_label'].":    ".AdminHelper::format_number($user_details['laufender_monat']);
+					if (isset($user_details['laufender_monat']))									$row[$d++] = $user_details['laufender_monat_label'].":    ".AdminHelper::format_number(abs($user_details['laufender_monat']));
 					// this is where we add the current month overtime/undertime to the previous overtime/undertime
 					if (isset($user_details['base_hours_minus_diff']))								$row[$d++] = $user_details['base_hours_minus_diff_label'].":    ".AdminHelper::format_number(abs($user_details['base_hours_minus_diff']));
 					if (isset($user_details['holidays_left']))										$row[$d++] = "Urlaubssaldo:    ".AdminHelper::format_number($user_details['holidays_left']);
