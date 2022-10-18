@@ -14,6 +14,8 @@ use App\CustomClass\InvoiceFunctions;
 use App\CustomClass\MISFunctions;
 use App\Models\CachedBaseHoursV2;
 use App\Models\UserMonthlyData;
+use App\Models\Entrie;
+
 
 use Codedge\Fpdf\Fpdf\Fpdf;
 use App\CustomClass\GenerateMISPdfFreelancer;
@@ -429,9 +431,11 @@ class MisReportController extends Controller
 		$Query = DB::table('users as a');
 		$Query->select('a.id',DB::raw("concat(a.first_name, ' ', a.last_name) as user_name"),"a.week_hours","a.week_days","a.sallery","a.mod_check");
 		$Query->where('a.fester',2);
-		$Query->where('a.id',241);		
+		//$Query->where('a.id',243);//182		
 		$Query->orderBy('a.first_name');		
+		//$Query->limit(2);		
 		$users = $Query->get();
+		
 		$total_users = count($users);
 		
 		// for each user find when the contract begins
@@ -447,14 +451,42 @@ class MisReportController extends Controller
 				}
 
 				$dts = null;
+				$from_month = $from_year = 0;
 
 				// if we need to run for this user from the start of contract
 				if ((isset($params['from_contract_dt'])) && ($params['from_contract_dt'] == 1)){
 					$userContractDt = UserMonthlyData::where('user_id', $users[$i]->id)->where("for_task",1)->orderBy('date_till')->selectRaw('date_format(date_till,"%m") as month ,date_format(date_till,"%Y") as year')->first();
 					
-					$from_year = $userContractDt->year;
-					$from_month =  $userContractDt->month;
-					$from_dt = date("Y-m-d", mktime(0, 0, 0, $from_month , 1, $from_year));
+					if ((is_object($userContractDt)) && ($userContractDt->month)){
+						$from_year = $userContractDt->year;
+						$from_month =  $userContractDt->month;
+						$from_dt = date("Y-m-d", mktime(0, 0, 0, $from_month , 1, $from_year));
+					}else{
+						// lets find out from where he started adding entries
+						$Query1 = Entrie::where('user_id', $users[$i]->id)->where("mod_check",$integration)->orderBy('date')->selectRaw('date_format(date,"%m") as month ,date_format(date,"%Y") as year, date as entry_date');
+
+						$Query2 = DB::table('users as a');
+						$Query2->join('freelancers as f','a.id',"=","f.user_id");
+						$Query2->where('a.fester',2);
+						$Query2->where('f.user_id',$users[$i]->id);
+						$Query2->where('a.mod_check',$integration);
+						$Query2->selectRaw('date_format(f.date,"%m") as month ,date_format(f.date,"%Y") as year, f.date as entry_date');
+
+						$userContractDt = $Query1->union($Query2)->orderBy('entry_date','ASC')->first();
+
+						if ((is_object($userContractDt)) && ($userContractDt->month)){
+							echo "<br/>".$from_year = $userContractDt->year;
+							echo "<br/>".$from_month =  $userContractDt->month;
+							$from_dt = date("Y-m-d", mktime(0, 0, 0, $from_month , 1, $from_year));
+						}
+						
+					}
+
+					if (($from_year == 0) && ($from_year == 0)){
+						echo "For user either no entries present and no contract date.";
+						exit;
+					}
+					
 
 					$to_year= date("Y");
 					$to_month = date("m");
@@ -471,6 +503,7 @@ class MisReportController extends Controller
 
 
 				
+				$users_youth_offices_t = [];
 				$users_youth_offices = [];
 
 				// lets get the judg for this user for which the entries exist
@@ -479,15 +512,21 @@ class MisReportController extends Controller
 					'integration' => $integration			
 				]);				
 				$users_youth_offices[$users[$i]->id] = $this->youth_office($request);
+				$add_empty_judge = true;
+				if (is_array($users_youth_offices[$users[$i]->id])){
+					foreach ($users_youth_offices[$users[$i]->id] as $k=>$youth_office){
+						if ($youth_office['value'] == 0){
+							$add_empty_judge = false;
+						}
+					}
+				}
 
-				// we also add one option for entry_judge=0
-				// so that it calculates base hours for all youth offices for that user
-				$users_youth_offices[$users[$i]->id][] = ['label' => '','value' => 0 , "integration" => $integration];
-					 
-
-				echo "<pre>";
-				print_r($dts);
-				print_r($users_youth_offices);
+				if ($add_empty_judge){
+					// we also add one option for entry_judge=0
+					// so that it calculates base hours for all youth offices for that user
+					$users_youth_offices[$users[$i]->id][] = ['label' => '','value' => 0 , "integration" => $integration];
+				}
+				
 
 				// Once we have the dt range lets find the values
 				$previous_month_total = [];
