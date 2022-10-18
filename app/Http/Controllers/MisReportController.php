@@ -429,7 +429,8 @@ class MisReportController extends Controller
 		$Query = DB::table('users as a');
 		$Query->select('a.id',DB::raw("concat(a.first_name, ' ', a.last_name) as user_name"),"a.week_hours","a.week_days","a.sallery");
 		$Query->where('a.fester',2);
-		$Query->where('a.id',133);
+		$Query->where('a.id',241);
+		$Query->where('a.mod_check',$integration);
 		$Query->orderBy('a.first_name');		
 		$users = $Query->get();
 		$total_users = count($users);
@@ -549,6 +550,8 @@ class MisReportController extends Controller
 				
 
 			}
+		}else{
+			echo "No user found."
 		}
 
 		exit;
