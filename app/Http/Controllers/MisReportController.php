@@ -14,6 +14,8 @@ use App\CustomClass\InvoiceFunctions;
 use App\CustomClass\MISFunctions;
 use App\Models\CachedBaseHoursV2;
 use App\Models\UserMonthlyData;
+use App\Models\Entrie;
+
 
 use Codedge\Fpdf\Fpdf\Fpdf;
 use App\CustomClass\GenerateMISPdfFreelancer;
@@ -405,33 +407,61 @@ class MisReportController extends Controller
 			
 	}
 
-	/** we are running this from the begining when the cotract started */
-	public function cron_base_hours_mobam(){
+	/** we are running this from the begining when the cotract started 
+	 * /v1/cron/cron_base_hours_mobam?offset=10&limit=20
+	 * @offset = skip records, initally it will be 0
+	 * @limit = how many records to fetch at a time
+	 * 0-20 (offset 0, limit 20), 20-20 (offset 20, limit 20), 40-20(offset 40, limit 20)
+	 * to get the next offset, add the previous offset + limit, limit will remain constant 
+	*/
+	public function cron_base_hours_mobam(Request $request){
 		set_time_limit(0);
 		
-		$this->cron_base_hours_calc(array('from_contract_dt' => 1 , "integration" => 0));
+		$this->cron_base_hours_calc(array('from_contract_dt' => 1 , "integration" => 0 , 'calculate_for_current_year' => 0 , 'offset' => $request->offset, 'limit' => $request->limit ));
+	}
+
+	/** we are running this only for last two years */
+	public function cron_base_hours_mobam_yearly(){
+		set_time_limit(0);
+		
+		$this->cron_base_hours_calc(array('from_contract_dt' => 1 , "integration" => 0 , 'calculate_for_current_year' => 1));
 	}
 
 	/** we are running this from the begining when the cotract started */
-	public function cron_base_hours_integration(){
+	public function cron_base_hours_integration(Request $request){
 		set_time_limit(0);
 		
-		$this->cron_base_hours_calc(array('from_contract_dt' => 1 , "integration" => 1));
+		$this->cron_base_hours_calc(array('from_contract_dt' => 1 , "integration" => 1 , 'calculate_for_current_year' => 0 , 'offset' => $request->offset, 'limit' => $request->limit));
+	}
+
+	/** we are running this only for last two years */
+	public function cron_base_hours_integration_yearly(){
+		set_time_limit(0);
+		
+		$this->cron_base_hours_calc(array('from_contract_dt' => 1 , "integration" => 1 , 'calculate_for_current_year' => 1));
 	}
 
 	private function cron_base_hours_calc($params){
 		set_time_limit(0);
 
 		$integration = ((isset($params['integration'])) && ($params['integration'] == 1)) ? 1 : 0;
+		$calculate_for_current_year = ((isset($params['calculate_for_current_year'])) && ($params['calculate_for_current_year'] == 1)) ? 1 : 0;
+		$offset = ((isset($params['offset'])) && ($params['offset'] > 0)) ? $params['offset'] : 0;
+		$limit = ((isset($params['limit'])) && ($params['limit'] > 0)) ? $params['limit']  : 0;
 
 		if ($this->log_sqls) Log::info("CRON started");
 
 		$Query = DB::table('users as a');
 		$Query->select('a.id',DB::raw("concat(a.first_name, ' ', a.last_name) as user_name"),"a.week_hours","a.week_days","a.sallery","a.mod_check");
 		$Query->where('a.fester',2);
-		$Query->where('a.id',241);		
+		$Query->where('a.id',177);//177 Häßner Jutta (Integration), 133 Matthias Hülß (Normal), Bruno Bär (Integration)
 		$Query->orderBy('a.first_name');		
+		if (($calculate_for_current_year == 0) && ($limit > 0)){
+			$Query->offset($offset)->limit($limit); // 0-20, 20-20, 40-20, 60-20
+		}		
 		$users = $Query->get();
+		 
+		
 		$total_users = count($users);
 		
 		// for each user find when the contract begins
@@ -447,14 +477,42 @@ class MisReportController extends Controller
 				}
 
 				$dts = null;
+				$from_month = $from_year = 0;
 
 				// if we need to run for this user from the start of contract
 				if ((isset($params['from_contract_dt'])) && ($params['from_contract_dt'] == 1)){
 					$userContractDt = UserMonthlyData::where('user_id', $users[$i]->id)->where("for_task",1)->orderBy('date_till')->selectRaw('date_format(date_till,"%m") as month ,date_format(date_till,"%Y") as year')->first();
 					
-					$from_year = $userContractDt->year;
-					$from_month =  $userContractDt->month;
-					$from_dt = date("Y-m-d", mktime(0, 0, 0, $from_month , 1, $from_year));
+					if ((is_object($userContractDt)) && ($userContractDt->month)){
+						$from_year = $userContractDt->year;
+						$from_month =  $userContractDt->month;
+						$from_dt = date("Y-m-d", mktime(0, 0, 0, $from_month , 1, $from_year));
+					}else{
+						// lets find out from where he started adding entries
+						$Query1 = Entrie::where('user_id', $users[$i]->id)->where("mod_check",$integration)->orderBy('date')->selectRaw('date_format(date,"%m") as month ,date_format(date,"%Y") as year, date as entry_date');
+
+						$Query2 = DB::table('users as a');
+						$Query2->join('freelancers as f','a.id',"=","f.user_id");
+						$Query2->where('a.fester',2);
+						$Query2->where('f.user_id',$users[$i]->id);
+						$Query2->where('a.mod_check',$integration);
+						$Query2->selectRaw('date_format(f.date,"%m") as month ,date_format(f.date,"%Y") as year, f.date as entry_date');
+
+						$userContractDt = $Query1->union($Query2)->orderBy('entry_date','ASC')->first();
+
+						if ((is_object($userContractDt)) && ($userContractDt->month)){
+							echo "<br/>".$from_year = $userContractDt->year;
+							echo "<br/>".$from_month =  $userContractDt->month;
+							$from_dt = date("Y-m-d", mktime(0, 0, 0, $from_month , 1, $from_year));
+						}
+						
+					}
+
+					if (($from_year == 0) && ($from_year == 0)){
+						echo "For user either no entries present and no contract date.";
+						continue;
+					}
+					
 
 					$to_year= date("Y");
 					$to_month = date("m");
@@ -469,8 +527,10 @@ class MisReportController extends Controller
 					continue;
 				}
 
-
+				echo "<pre>";
+				print_r($dts);
 				
+				$users_youth_offices_t = [];
 				$users_youth_offices = [];
 
 				// lets get the judg for this user for which the entries exist
@@ -479,15 +539,21 @@ class MisReportController extends Controller
 					'integration' => $integration			
 				]);				
 				$users_youth_offices[$users[$i]->id] = $this->youth_office($request);
+				$add_empty_judge = true;
+				if (is_array($users_youth_offices[$users[$i]->id])){
+					foreach ($users_youth_offices[$users[$i]->id] as $k=>$youth_office){
+						if ($youth_office['value'] == 0){
+							$add_empty_judge = false;
+						}
+					}
+				}
 
-				// we also add one option for entry_judge=0
-				// so that it calculates base hours for all youth offices for that user
-				$users_youth_offices[$users[$i]->id][] = ['label' => '','value' => 0 , "integration" => $integration];
-					 
-
-				echo "<pre>";
-				print_r($dts);
-				print_r($users_youth_offices);
+				if ($add_empty_judge){
+					// we also add one option for entry_judge=0
+					// so that it calculates base hours for all youth offices for that user
+					$users_youth_offices[$users[$i]->id][] = ['label' => '','value' => 0 , "integration" => $integration];
+				}
+				
 
 				// Once we have the dt range lets find the values
 				$previous_month_total = [];
@@ -499,6 +565,14 @@ class MisReportController extends Controller
 						$year = substr($dt, 6, 4);
 						echo "<hr/>";
 						echo "<br/>** ".$month. " = ".$year;
+
+						// when we run the cron daily, we will calc base hours for all users for last 2 years.
+						if (($calculate_for_current_year == 1) && (!in_array($year, array((date('Y')-1), date('Y') )) )){
+							continue;
+						}
+
+						echo "<br/>calcuating for ".$month. "-".$year;
+
 
 						if (is_array($users_youth_offices[$users[$i]->id])){
 
@@ -555,119 +629,15 @@ class MisReportController extends Controller
 					
 				}
 				
-
+				//exit;
 			}
 		}else{
 			echo "No user found.";
+			if ($limit == 0) echo "<br/>limit is set to 0";
 		}
 
-		exit;
+		echo "<br/>Done!";
 		
-		
-/*
-		// lets run for current full year and 2 months before that
-
-		echo "<br/>".$from_year = date("Y",strtotime("-12 months")); 
-		echo "<br/>".$from_month =  date("m",strtotime("-12 months"));
-		$from_year = 2016;
-		$from_month =  1;
-		$from_dt = date("Y-m-d", mktime(0, 0, 0, $from_month , 1, $from_year));
-		
-		echo "<br/>".$to_year= date("Y");
-		echo "<br/>".$to_month = 12;
-		$to_month = 3;
-		$to_year= 2022;
-		$to_dt = date("Y-m-d", mktime(0, 0, 0, $to_month , 1, $to_year));
-		$dts = self::date_range($from_dt, $to_dt, "+1 month", "m/d/Y");
-		*/
-
-		
-
-		$previous_month_total = [];
-		if (is_array($dts)){
-			foreach ($dts as $dt){
-
-				$month = substr($dt, 0, 2);
-				$year = substr($dt, 6, 4);
-				echo "<hr/>";
-				echo "<br/>** ".$month. " = ".$year;
-
-				 
-				if ((isset($users)) && (is_object($users)) && ($total_users > 0) ){
-					for ($i=0; $i  < $total_users; $i++){
-						if (is_array($users_youth_offices[$users[$i]->id])){
-							
-							$week_hours = MISFunctions::user_week_hours(array('month' => $month, 'year' => $year, 'user_id' => $users[$i]->id , 'week_hours' => $users[$i]->week_hours));
-
-							foreach ($users_youth_offices[$users[$i]->id] as $k=>$youth_office){
-
-								
-								if ($youth_office['value'] != ''){
-									
-									echo "<br/>IMPORTING DATA FOR USER ".$users[$i]->id." | ".$month."-".$year . " | ".$youth_office['value'];
-									if ($this->log_sqls) Log::info("IMPORTING DATA FOR USER ".$users[$i]->id." | ".$month."-".$year. " | ".$youth_office['value']);
-
-
-									$base_hours = 0 ;
-									$base_hours = MISFunctions::base_hours(array('user_id' => $users[$i]->id,'month' => $month, 'year' => $year, 'week_days' => $users[$i]->week_days, 'week_hours' => $week_hours , 'judge_id' => $youth_office['value'] ));
-
-									if (!isset($previous_month_total[$youth_office['value']])) $previous_month_total[$youth_office['value']] = 0;
-									
-									echo "<br/>base_hours: ".$base_hours;
-
-									$previous_month_total[$youth_office['value']] += $base_hours;
-
-									//if ($this->log_sqls) Log::info("BASE HOURS current month ".$base_hours);
-
-									echo "<br/>previous_month_total: ".$previous_month_total[$youth_office['value']];
-									//echo "<br/>base for office: ".$month."==".$youth_office['value']."==".$base_hours."==previous_month_total: ".$previous_month_total;
-
-									// lets insert these hours into cached table
-
-									// if the entry exists we update the base hrs if different
-									$valPresent = CachedBaseHoursV2::where('user_id',$users[$i]->id)->where('month_year',$month."-".$year)->where('judge_id',$youth_office['value'])->select('id','base_hours')->first();
-
-									if ((is_object($valPresent)) && ($valPresent->id > 0)){
-										// if entry is presentwe will update only if the base hrs dont match
-										if  ((int) $base_hours != (int) $valPresent->base_hours){
-											
-											//if ($youth_office['value'] == 0)
-												echo "<br/>update entry ".$valPresent->id."==".$base_hours."==".$previous_month_total[$youth_office['value']];
-											$valPresent->base_hours = $previous_month_total[$youth_office['value']];
-											$valPresent->save();
-										}else{
-											echo "<br/>entry exists  ".$valPresent->id."==".$base_hours."==".$valPresent->base_hours;
-										}
-									}else{
-										echo "<br/>Creatign new";
-										// we create new record
-										$field_array['user_id'] = $users[$i]->id;
-										$field_array['month_year'] = $month."-".$year;
-										$field_array['judge_id'] = $youth_office['value'];
-										$field_array['base_hours'] = $previous_month_total[$youth_office['value']];
-										$field_array['base_hours_type'] = "OLD";
-										CachedBaseHoursV2::create($field_array);
-										echo "Created new: <pre>";
-										print_r($field_array);
-									}
-									
-
-								}else{
-									echo "<br/>youth value empty";
-								}
-							}
-							
-							
-							//Log::info((DB::getQueryLog()));
-							
-
-						}
-					}
-				}
-
-			}
-		}
-
 		if ($this->log_sqls) Log::info("CRON COMPLETED");
 
 

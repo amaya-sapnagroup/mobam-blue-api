@@ -346,31 +346,54 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 					$apply_from = $case_data[$i]->apply_from;
 				}
 
+				$show_in_km_entry =  InvoiceFreelancerFunctions::show_in_km_entry(array( 'month_id' => $month_id,   "integration" => $integration,"month" => $month, "year" => $year  ));
+
 				$user_rate =  InvoiceFreelancerFunctions::get_hourly_rate(["user_id" => $user_id, "month" => $month, "year" => $year] );
 				if(isset($user_rate['rate'])){
                     $u_satz = str_replace(",", ".", $user_rate['rate']);
                 }
 
-				$km_charge = InvoiceFreelancerFunctions::get_case_km_charge(array('jugendamt_id'=>$actual_judge,'month_id'=>$month_id,'month'=>$month,'year'=>$year,'case_id'=>$case_id,'integration'=>$integration,'jugendamt_km_judge'=>$j_km_judge,'km_charge' => $km_charge,'case_km_charge' => $km_charge ));
+				$hourly_rate_daily =  InvoiceFreelancerFunctions::get_hourly_rate_daily(["user_id" => $user_id, "month" => $month, "year" => $year  ] );
+
+				$km_charge = InvoiceFreelancerFunctions::get_case_km_charge(array('jugendamt_id'=>$actual_judge,'month_id'=>$month_id,'month'=>$month,'year'=>$year,'case_id'=>$case_id,'integration'=>$integration,'jugendamt_km_judge'=>$j_km_judge,'km_charge' => $km_charge,'case_km_charge' => $km_charge,'freelancer' => 1));
+
+				$km_charge_daily = InvoiceFunctions::get_case_km_charge_daily(array( 'km_charge' => $km_charge, 'case_km_charge' => $km_charge, 'integration' =>$integration,"month" => $month, "year" => $year, 'freelancer' => 1,  'jugendamt_id' =>  $actual_judge, 'jugendamt_km_judge' => $j_km_judge , 'case_id' => $case_id, 'month_id' => $month_id));
 
 				$handgeld = 0;
 				$current_date_judge = date("Y-m-d",mktime (0,0,0,$month  ,1,$year));
-				$retArr = InvoiceFunctions::get_invoice_entries(['integration'=>$integration,'replace_hours'=>1,'month_id'=>$month_id,'case_id'=>$case_id,'join_with_tatig' => 1,'freelancer_entries' => 1,'freelancer_user_id' => $user_id,'apply_setting' => $apply_setting,'percent_judge' => $percent_judge,'apply_from' => $apply_from,'current_date_judge' => $current_date_judge]);
+				$retArr = InvoiceFunctions::get_invoice_entries(['integration'=>$integration,'replace_hours'=>1,'month_id'=>$month_id,'case_id'=>$case_id,'join_with_tatig' => 1,'freelancer_entries' => 1,'freelancer_user_id' => $user_id,'apply_setting' => $apply_setting,'percent_judge' => $percent_judge,'apply_from' => $apply_from,'current_date_judge' => $current_date_judge,'hourly_rate_daily' => $hourly_rate_daily,
+				'km_charge_daily' => $km_charge_daily]);
 		
-                if(isset($retArr['month_hours_total'])){
-					$betrag = ($retArr['month_hours_total'] + $retArr['month_hours_non_total']);
-				}
-				if($u_satz > 0){
-					$betrag = (($betrag)*($u_satz));
+				$live_dt =  env("APP_GO_LIVE_MONTH");
+				$betrag = 0;
+				$total_km = 0;
+				if(($live_dt != '') && (strtotime(date("Y-m-d")) >= strtotime($live_dt)) && (is_array($retArr['invoice_table_1_hours'])) && (count($retArr['invoice_table_1_hours']) > 0)){
+					foreach($retArr['invoice_table_1_hours'] as $k=>$v){
+						$tot_betrag = $v *   (float) str_replace("'","",$k);
+						$betrag += $tot_betrag;
+					}
+				}else{
+					if(isset($retArr['month_hours_total'])){
+						$betrag = ($retArr['month_hours_total'] + $retArr['month_hours_non_total']);
+					}
+					if($u_satz > 0){
+						$betrag = (($betrag)*($u_satz));
+					}
 				}
 
-				if(isset($retArr['month_km_total'])){
-					$total_km = ($retArr['month_km_total'] + $retArr['month_km_non_total']);
+				if(($live_dt != '') && (strtotime(date("Y-m-d")) >= strtotime($live_dt)) && (is_array($retArr['invoice_table_1_kms'])) && (count($retArr['invoice_table_1_kms']) > 0) && ($show_in_km_entry == 1)){
+					foreach($retArr['invoice_table_1_kms'] as $k=>$v){
+						$tot_km = $v *   (float) str_replace("'","",$k);
+						$total_km += $tot_km;
+					}
+				}else if ($show_in_km_entry == 1){
+					if(isset($retArr['month_km_total'])){
+						$total_km = ($retArr['month_km_total'] + $retArr['month_km_non_total']);
+					}
+					if($km_charge > 0){
+						$total_km = (($total_km)*($km_charge));
+					}
 				}
-				if($km_charge > 0){
-					$total_km = (($total_km)*($km_charge));
-				}
-				
 				$total = (($betrag)+($total_km)+($handgeld));
 
 				$invoice_number = InvoiceNumber::generate_invoice_number($params['month'],$params['year'],((isset($case_data[$i]))? $case_name : "" ),$case_id,1,$actual_judge,$total);
