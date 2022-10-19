@@ -607,7 +607,11 @@ class InvoiceFunctions
 				
 				
 				$invoice_table_1_hours_tmp["'".$entry_array[$entry_values->id]['entry_hourly_rate'] ."'"][] = (float) str_replace(",",".",$entry_array[$entry_values->id]['hours']);
-				$invoice_table_1_kms_tmp["'".$entry_array[$entry_values->id]['entry_km_charge'] ."'"][] = (float) str_replace(",",".",$entry_array[$entry_values->id]['km']);
+				if(isset($params['freelancer_entries']) &&  $params['freelancer_entries'] == 1){
+					$invoice_table_1_kms_tmp["'".$entry_array[$entry_values->id]['entry_km_charge'] ."'"][] = ((float) str_replace(",",".",$entry_array[$entry_values->id]['km']) + (float) str_replace(",",".",$entry_array[$entry_values->id]['km_non']));
+				}else{
+					$invoice_table_1_kms_tmp["'".$entry_array[$entry_values->id]['entry_km_charge'] ."'"][] = (float) str_replace(",",".",$entry_array[$entry_values->id]['km']);
+				}
 
 				
  
@@ -1315,7 +1319,7 @@ class InvoiceFunctions
 			$kmval[0]= 0.35;
 			$kmval[1]= 0.25;
 			$kmval[2]= 0.30;
-			$km_charge_cached_value =  $kmval[$params['km_charge']];
+			$km_charge_cached_value =  (isset($kmval[$params['km_charge']]) && $kmval[$params['km_charge']]) ? $kmval[$params['km_charge']] : 0;
 		}
 
 		// lets put a rate now for each date of the month. if no rate exists it will be zero

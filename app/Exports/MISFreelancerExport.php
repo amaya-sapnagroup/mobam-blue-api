@@ -133,7 +133,7 @@ class MISFreelancerExport implements FromArray,ShouldAutoSize, WithEvents
 																
 								
 
-								$returnArr[] = ["",$case_details['name'], AdminHelper::format_number( $monthly_total_hrs), AdminHelper::format_number((isset($case_details['other_details']['entry_case_array_billable_kms']))? $case_details['other_details']['entry_case_array_billable_kms'] : 0 ), AdminHelper::format_number((isset($case_details['other_details']['entry_case_array_nonbillable_kms']))? $case_details['other_details']['entry_case_array_nonbillable_kms'] : 0 ),    AdminHelper::format_number($row_hours_total1)   ,  AdminHelper::format_number($row_hours_total2),  AdminHelper::format_number($row_hours_total1-$row_hours_total2)  ];
+								$returnArr[] = ["",$case_details['name'], AdminHelper::format_number( $monthly_total_hrs), AdminHelper::format_number((isset($case_details['other_details']['entry_case_array_billable_kms']))? $case_details['other_details']['entry_case_array_billable_kms'] : 0 ), AdminHelper::format_number((isset($case_details['other_details']['entry_case_array_nonbillable_kms']))? $case_details['other_details']['entry_case_array_nonbillable_kms'] : 0 ),    AdminHelper::format_number($row_hours_total1)   ,  AdminHelper::format_number($case_details['other_details']['case_total']),  AdminHelper::format_number($row_hours_total1-$case_details['other_details']['case_total'])  ];
 
 								$col_totals['C'] += $monthly_total_hrs ;
 								$col_totals['D'] += (isset($case_details['other_details']['entry_case_array_billable_kms']))? $case_details['other_details']['entry_case_array_billable_kms'] : 0 ;
@@ -141,8 +141,8 @@ class MISFreelancerExport implements FromArray,ShouldAutoSize, WithEvents
 								$col_totals['F'] +=  $row_hours_total1;
 
 								
-								$col_totals['G'] +=  $row_hours_total2;
-								$col_totals['H'] +=  ($row_hours_total1-$row_hours_total2);
+								$col_totals['G'] +=  $case_details['other_details']['case_total'];
+								$col_totals['H'] +=  ($row_hours_total1-$case_details['other_details']['case_total']);
 
 								$next_row++;
 								$c++;
