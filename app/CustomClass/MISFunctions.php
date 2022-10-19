@@ -448,6 +448,8 @@ class MISFunctions
 							if ($fester == 1){
 
 								//////////// hours start ///////////////
+								$show_in_km_entry = InvoiceFreelancerFunctions::show_in_km_entry(array( 'month_id' => $month_id,   "integration" => $integration,"month" => $month, "year" => $year  ));
+
 								// for freelancer
 								$hourly_rate = InvoiceFreelancerFunctions::get_hourly_rate(["month" => $month, "year" => $year , "user_id" => $users[$i]->id]);
 
