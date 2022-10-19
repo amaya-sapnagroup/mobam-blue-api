@@ -19,7 +19,8 @@ class CreateCachedBaseHoursV2Table extends Migration
             $table->bigInteger('user_id')->index();
             $table->bigInteger('judge_id')->index();
             $table->char('base_hours',100);
-            $table->char('base_hours_type',15);            
+            $table->char('base_hours_type',15);   
+            $table->tinyInteger('mod_check')->default(0);         
             $table->timestamps();
             $table->index(['month_year', 'user_id' , 'judge_id']);
         });
