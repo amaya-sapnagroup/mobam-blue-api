@@ -8,6 +8,7 @@ use App\Models\InvoiceNumber;
 use Illuminate\Support\Str;
 use App\CustomClass\InvoiceFunctions;
 use App\CustomClass\GeneratePdf;
+use Illuminate\Support\Facades\Log;
 
 class GeneratePdfFreelancer extends GeneratePdf
 {
@@ -60,10 +61,47 @@ class GeneratePdfFreelancer extends GeneratePdf
         // In the case of freelancers, the non-billable hours also get added to invoice as this Mobam pays to the freelancer.
         // When the youth office invoice is created the non-billable hours and kms are not included in the invoice.
         $month_hours_total = $params['case_data']->entries['month_hours_total'] + $params['case_data']->entries['month_hours_non_total'];
-        $total = $month_hours_total * $params['case_data']->hourly_rate['rate'];
-        $this->Row(array($this->format_number($month_hours_total), $this->format_number($params['case_data']->hourly_rate['rate'])." ".$this->euro_sign() ,utf8_decode("Honararstunden innerhalb und außerhalb"), $this->format_number( $total)." ".$this->euro_sign() ) , array('TL','T','T',"TR"));
-       
-        if ($params['case_data']->show_in_km_entry == 1)  {
+        $live_dt =  env("APP_GO_LIVE_MONTH");
+        $total = 0;
+        if (  ($live_dt != '') && (  strtotime(date("Y-m-d")) >= strtotime($live_dt) ) && (is_array($params['case_data']->entries['invoice_table_1_hours'])) && (count($params['case_data']->entries['invoice_table_1_hours']) > 0) ) {
+            // in new invoices there could be multiple rates in given month
+            
+                foreach ($params['case_data']->entries['invoice_table_1_hours'] as $k=>$v){
+
+                    // if both hour value and rate value are 0 then we skip showing in table
+                    if (( (float) $v == 0 ) && ( (float) $k == 0 )){
+                        continue;
+                    }
+                    $invoice_amount_row = 0;
+                    $invoice_amount_row = $v *   (float) str_replace("'","",$k);
+                    $this->Row(array($this->format_number($v), $this->format_number( (float) str_replace("'","",$k))." ".$this->euro_sign(),utf8_decode("Honararstunden innerhalb und außerhalb"), $this->format_number($invoice_amount_row)." ".$this->euro_sign()    ));
+                    Log::info($invoice_amount_row);
+                    $total += $invoice_amount_row;
+                    Log::info($total);
+                    
+                }
+                
+        }else{
+            $total = $month_hours_total * $params['case_data']->hourly_rate['rate'];
+            $this->Row(array($this->format_number($month_hours_total), $this->format_number($params['case_data']->hourly_rate['rate'])." ".$this->euro_sign() ,utf8_decode("Honararstunden innerhalb und außerhalb"), $this->format_number( $total)." ".$this->euro_sign() ) , array('TL','T','T',"TR"));
+        }
+
+        if (($live_dt != '') && (  strtotime(date("Y-m-d")) >= strtotime($live_dt) ) && (is_array($params['case_data']->entries['invoice_table_1_kms'])) && (count($params['case_data']->entries['invoice_table_1_kms']) > 0) && ($params['case_data']->show_in_km_entry == 1) ) {
+            // in new invoices there could be multiple rates in given month
+            $tot_km = $params['case_data']->entries['month_km_total'] + $params['case_data']->entries['month_km_non_total'];
+            foreach ($params['case_data']->entries['invoice_table_1_kms'] as $k=>$v){
+
+                // if both hour value and rate value are 0 then we skip showing in table
+                if (( (float) $v == 0 ) && ( (float) $k == 0 )){
+                    continue;
+                }
+                $invoice_amount_row_km = 0;
+                $invoice_amount_row_km = $v *   (float) str_replace("'","",$k);
+                $this->Row(array($this->format_number($v),$this->format_number( (float) str_replace("'","",$k))." ".$this->euro_sign(),"Kilometergeld", ((isset($invoice_amount_row_km)) ?  $this->format_number($invoice_amount_row_km)  : "0")." ".$this->euro_sign() ) );
+                $total += $invoice_amount_row_km;
+            }
+            
+        }else if ($params['case_data']->show_in_km_entry == 1)  {
             $tot_km = $params['case_data']->entries['month_km_total'] + $params['case_data']->entries['month_km_non_total'];
             $this->Row(array($this->format_number($tot_km ), $this->format_number($params['case_data']->case_km_charge)." ".$this->euro_sign() ,"Kilometergeld", $this->format_number($tot_km * $params['case_data']->case_km_charge)." ".$this->euro_sign() ) , array('L','','',"R"));
             $total += $tot_km * $params['case_data']->case_km_charge;
@@ -105,7 +143,7 @@ class GeneratePdfFreelancer extends GeneratePdf
         if ((isset($params['case_data']->entries))  && (count($params['case_data']->entries['entry_array']))){
             $this->setStyle("black", "white", '', 9,'');
             foreach ($params['case_data']->entries['entry_array'] as $key=>$entry_values){
-                $this->Row(array($entry_values['date'], utf8_decode($entry_values['entry_name']), $this->format_number(($entry_values['hours'] + $entry_values['hours_non'])) , $this->format_number($entry_values['km'] + $entry_values['km_non'])));
+                $this->Row(array($entry_values['date'], utf8_decode($entry_values['entry_name']), $this->format_number(($entry_values['hours'] + $entry_values['hours_non']))." @ " .$this->format_number($entry_values['entry_hourly_rate'])." ".$this->euro_sign() , $this->format_number($entry_values['km'] + $entry_values['km_non'])." @ " .$this->format_number($entry_values['entry_km_charge'])." ".$this->euro_sign()));
             }
             $this->SetTableBorder(false);
             $this->SetWidths(array( 25,80,30,45));
