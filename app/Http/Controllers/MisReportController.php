@@ -428,7 +428,7 @@ class MisReportController extends Controller
 	}
 
 	/** we are running this from the begining when the cotract started */
-	public function cron_base_hours_integration(){
+	public function cron_base_hours_integration(Request $request){
 		set_time_limit(0);
 		
 		$this->cron_base_hours_calc(array('from_contract_dt' => 1 , "integration" => 1 , 'calculate_for_current_year' => 0 , 'offset' => $request->offset, 'limit' => $request->limit));
@@ -454,9 +454,9 @@ class MisReportController extends Controller
 		$Query = DB::table('users as a');
 		$Query->select('a.id',DB::raw("concat(a.first_name, ' ', a.last_name) as user_name"),"a.week_hours","a.week_days","a.sallery","a.mod_check");
 		$Query->where('a.fester',2);
-		$Query->where('a.id',133);//177 Häßner Jutta (Integration), 133 Matthias Hülß (Normal), Bruno Bär (Integration)
+		$Query->where('a.id',177);//177 Häßner Jutta (Integration), 133 Matthias Hülß (Normal), Bruno Bär (Integration)
 		$Query->orderBy('a.first_name');		
-		if ($calculate_for_current_year == 0){
+		if (($calculate_for_current_year == 0) && ($limit > 0)){
 			$Query->offset($offset)->limit($limit); // 0-20, 20-20, 40-20, 60-20
 		}		
 		$users = $Query->get();
