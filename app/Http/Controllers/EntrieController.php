@@ -555,6 +555,7 @@ class EntrieController extends Controller
 									$MabData_array['bamberg_date']=$input['bamberg_date'];
 									$MabData_array['stunden_option']=$input['stunden_option'];
 									$MabData_array['sonstiges']=$input['sonstiges'];
+									$MabData_array['mod_check']=$input['mod_check'];
 									$MabData_array['entry_judge']=$entry_judge;
 									$variable = Entrie::create($MabData_array);
 								}else{
