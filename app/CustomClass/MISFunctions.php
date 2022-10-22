@@ -430,6 +430,10 @@ class MISFunctions
 					if ($user_freelancer_entriehrs > 0) $laufender_monat += $user_freelancer_entriehrs;
 					if ($user_freelancer_entriehrs > 0) $laufender_monat_str .= "user_freelancer_entriehrs: ".$user_freelancer_entriehrs." ; ";
 
+					// add the KUG hours
+					if ($user_data[$i+1]['kug_hrs'] > 0)  $laufender_monat += $user_data[$i+1]['kug_hrs'];
+					if ($user_data[$i+1]['kug_hrs'] > 0)  $laufender_monat_str .= "kug hrs: ".$user_data[$i+1]['kug_hrs'];
+
 					if ((isset($case_details)) && (is_object($case_details)) && (count($case_details) > 0) ){
 						for ($j=0; $j< count($case_details); $j++){
 							
@@ -627,7 +631,7 @@ class MISFunctions
 					$user_data[$i+1]['laufender_monat_label'] = (($monthly_total_hrs > 0) ? "Überstunden laufender Monat" : "Unterstunden laufender Monat" );
 					$user_data[$i+1]['base_hours'] = $base_hours; // base hours							
 					$user_data[$i+1]['base_hours_minus_diff'] =  $base_hours + $monthly_total_hrs; //(($fester == 2) && ($cached == 1)) ? $base_hours : ($base_hours + $monthly_total_hrs);
-					$user_data[$i+1]['base_hours_minus_diff_label'] = ($user_data[$i+1]['base_hours_minus_diff']  > 0) ? "Überstunden gesamt" : "Unterstunden gesamt";
+					$user_data[$i+1]['base_hours_minus_diff_label'] = (($user_data[$i+1]['base_hours_minus_diff']  > 0) ? "Überstunden gesamt" : "Unterstunden gesamt");
 
 					// Alana user: year holidays 37.5 (28 (current) + 7 (prev) + 2.50 (prev)) - used leaves of this year 11
 					list($leaves_requested,$o) =  self::total_leaves_of_user(array('month' => $month, 'year' => $year, 'user_id' => $users[$i]->id ,'monthly_holidays' => $month_data['holidays'] ));
