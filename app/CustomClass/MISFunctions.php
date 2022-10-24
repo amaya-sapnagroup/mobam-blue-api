@@ -47,33 +47,8 @@ class MISFunctions
 		$month_id = $month."-".$year;
 		$integration = ((isset($params['integration'])) && ($params['integration'] == 1)) ? 1 : 0;
 
-		/*
-		$Query = DB::table('entries as e');
-		$Query->where('e.user_id',$params['user_id']);
-		$Query->where('e.date','!=','0000-00-00');
-		$Query->where('e.date','!=','');
-		$Query->whereRaw("e.date < ?",[$curMY]);		
-		if ($params['judge_id'] > 0){
-			$Query->where('e.entry_judge','=',$params['judge_id']);
-		}
-		$Query->select(Db::raw('DISTINCT month_year'));
-
-
-		// also check freelancer table
-		$Query2 = DB::table('users as a');
-		$Query2->join('freelancers as f','a.id',"=","f.user_id");	
-		$Query2->where('f.user_id',$params['user_id']);	
-		$Query2->whereRaw("f.date < ?",[$curMY]);		
-		$Query2->select(DB::raw("DISTINCT f.month_year as month_year"));
-
-		$user_months = $Query->union($Query2)->get();
-		*/
-		//echo "<pre>";
-		//print_r($user_months);
 		
 		
-		
-
 		// lets find out the default hours user was supposed to work for
 		$month_data = [];				
 		list($month_data['working_days'],$month_data['holidays'],$month_data['all_month_days']) = self::working_days_of_month( array('month' => $month, 'year' => $year));
@@ -136,130 +111,6 @@ class MISFunctions
 		echo "<br/>laufender Monat	: ".($monatsstd+$grand_total);
 		return ($monatsstd+$grand_total);
 
-		/*
-		if ((is_object($user_months)) && (count($user_months) > 0)) {
-			foreach ($user_months as $month_data){
-				
-				$difference = 0;
-				$grand_total = 0;
-
-				$month_id = $month_data->month_year;
-				$month_year_split = explode("-",$month_id);
-				$month = $month_year_split[0];
-				$year = $month_year_split[1];
-
-				$entry_case_array = [];
-				$case_entries = InvoiceFunctions::get_invoice_entries(array('integration' => 0, 'month_id' => $month_id , 'permanent_employee_entries' => 1, 'employee_user_id' => $params['user_id'], 'join_with_tatig' => 0 ,'replace_hours' => 1, 'judge_id' => $params['judge_id']));
-		
-					
-
-				$month_data = [];				
-				list($month_data['working_days'],$month_data['holidays'],$month_data['all_month_days']) = self::working_days_of_month( array('month' => $month, 'year' => $year));
-
-				$week_hours = self::user_week_hours(array('month' => $month, 'year' => $year, 'user_id' => $params['user_id'] , 'week_hours' => $params['week_hours']));
-				$weekdays = ($params['week_days'] == 0) ? 5 : 6;
-
-							
-
-				list($working_days_of_user,$date_ranges_mod) =    self::working_days_of_user(array('month' => $month, 'year' => $year, 'user_id' => $params['user_id'], 'month_working_days' => $month_data['working_days'] , 'monthly_holidays' => $month_data['holidays'], 'include_sick_leaves' => 1 , 'all_month_days' => $month_data['all_month_days'],'return_date_ranges_mod' => 1  ));
-
-				//echo "<pre>";
-				//print_r($date_ranges_mod);
-
-				// total weekhours
-				$monatsstd = 0;
-				if ( (is_array($date_ranges_mod)) && (count($date_ranges_mod) > 0) ){
-					$week_hours_v = "";
-					foreach ($date_ranges_mod as $key=>$date_range){
-						$monatsstd +=  ((float) $date_range['hrs'] / $weekdays) * (float) $date_range['tot_days'];
-					}
-				}else{
-					$monatsstd =  ((float) $week_hours / $weekdays) * $working_days_of_user;
-				}
-				
-				
-
-				 
-				// also find the freelancer hours
-				$user_freelancer_entries = InvoiceFreelancerFunctions::get_invoice_entries_freelancers( array('user_id' => $params['user_id'], 'month_id' => $month_id, 'month' => $month, 'year' => $year));
-				$grand_total += ((isset($user_freelancer_entries['month_hours_total'])) ? $user_freelancer_entries['month_hours_total'] : 0);
-
-				
-				
-				// find the KUG hours				
-				$grand_total += self::freelancers_kug_hours(array('month_id' => $month_id, 'user_id' => $params['user_id']));
-
-			
-
-				// sum up all the billable hrs (hours or total_hours_1) + drive for each entry 
-				$entry_case_array = $case_entries['entry_case_array'];
-				if ((is_array($entry_case_array)) && (isset($entry_case_array['total_hrs']))){
-					foreach ($entry_case_array['total_hrs'] as $case_id=>$total_hrs){ 
-						$grand_total += $total_hrs + $entry_case_array['drive'][$case_id];						
-					}
-				} 
-				 
-				$difference = $monatsstd - $grand_total;
-				
-				echo "<br/>diff: ".$difference;
-				$unter += $difference;
-				
-				
-				// if ($difference > 0){
-				// 	$unter += (0 - $difference);
-				// }else{
-				// 	$unter += abs($difference);
-				// }
-
-				 
-				
-			}
-			
-		}else{
-			// if there are no hours found in the given month we will only calculate the default of that month the
-			// user was supposed to work for. and use this in the base hour calculation
-			echo "<Br/>inside else";
-			$month_data = [];				
-			list($month_data['working_days'],$month_data['holidays'],$month_data['all_month_days']) = self::working_days_of_month( array('month' => $params['month'], 'year' => $params['year']));
-
-			$week_hours = self::user_week_hours(array('month' => $params['month'], 'year' => $params['year'], 'user_id' => $params['user_id'] , 'week_hours' => $params['week_hours']));
-			$weekdays = ($params['week_days'] == 0) ? 5 : 6;
-
-
-			list($working_days_of_user,$date_ranges_mod) =    self::working_days_of_user(array('month' => $params['month'], 'year' => $params['year'], 'user_id' => $params['user_id'], 'month_working_days' => $month_data['working_days'] , 'monthly_holidays' => $month_data['holidays'], 'include_sick_leaves' => 1 , 'all_month_days' => $month_data['all_month_days'],'return_date_ranges_mod' => 1  ));
-
-			//echo "<pre>";
-			//print_r($date_ranges_mod);
-
-			// total weekhours
-			$monatsstd = 0;
-			if ( (is_array($date_ranges_mod)) && (count($date_ranges_mod) > 0) ){
-				$week_hours_v = "";
-				foreach ($date_ranges_mod as $key=>$date_range){
-					$monatsstd +=  ((float) $date_range['hrs'] / $weekdays) * (float) $date_range['tot_days'];
-				}
-			}else{
-				$monatsstd =  ((float) $week_hours / $weekdays) * $working_days_of_user;
-			}
-
-			$grand_total = 0;
-
-			// also find the freelancer hours
-			$user_freelancer_entries = InvoiceFreelancerFunctions::get_invoice_entries_freelancers( array('user_id' => $params['user_id'], 'month_id' => $params['month']."-".$params['year'], 'month' => $params['month'], 'year' => $params['year']));
-			$grand_total += ((isset($user_freelancer_entries['month_hours_total'])) ? $user_freelancer_entries['month_hours_total'] : 0);
-
-			
-			
-			// find the KUG hours				
-			$grand_total += self::freelancers_kug_hours(array('month_id' => $params['month']."-".$params['year'], 'user_id' => $params['user_id']));
-
-		
-
-			$unter = $monatsstd - $grand_total;
-			
-		}
-		*/
-		return $unter;
 	}
  
 
@@ -378,6 +229,10 @@ class MISFunctions
 							}
 						}
 						
+						// if the base hours are 0 check if the previous month is saved
+						if (($base_hours == 0) && (isset($params['previous_month_total']))){
+							$base_hours = $params['previous_month_total'];
+						}
 					}
  
 					 
@@ -616,13 +471,7 @@ class MISFunctions
 					}
 
 					// monatsstd: means hours the user was supposed to work for - laufender_monat means hours he actually worked.
-					$monthly_total_hrs = $monatsstd + $laufender_monat;
-					/*$month_unter_val_user = 0;
-					if ($difference > 0){
-						$month_unter_val_user = 0 - $difference;
-					}else{
-						$month_unter_val_user = abs($difference);
-					}*/
+					$monthly_total_hrs = $monatsstd + $laufender_monat;					
 					
 					$user_data[$i+1]['actual_laufender_monat'] = $laufender_monat;
 					$user_data[$i+1]['laufender_monat'] = $monthly_total_hrs;
@@ -924,40 +773,8 @@ class MISFunctions
 				$days_count = $params['month_working_days'] - $total_leaves + $total_overdays;	
 				//Log::info("Pass 2: ".$days_count);
 			}
-
-			//Log::info("final d: ".$consider_only_days_from_user_start_dt);
-			//Log::info("all month days".print_r($params['all_month_days'],1));
-			//Log::info("final user days".print_r($date_ranges_mod,1));
-			
-
-			/*$no_days = [];
-			if (is_object($user)){
-				foreach ($user as $user_data){
-					
-					//$no_days[$user_data->week_hours_user] = (!isset($no_days[$user_data->week_hours_user])) ? 1 : $no_days[$user_data->week_hours_user]++;
-					
-					
-					Log::info("Date till: ".$user_data->date_till);
-					foreach ($params['all_month_days'] as $dt){
-						if (strtotime($dt) >= strtotime($user->date_till)){
-
-						}
-					}
-				}
-				Log::info("no_days".print_r($no_days,1));
-			}*/
-			/*if ((is_object($user)) && ($user->date_till) ){
-				
-				Log::info("Date till: ".$user->date_till."==".strtotime($user->date_till));
-				foreach ($params['all_month_days'] as $dt){
-					if (strtotime($dt) >= strtotime($user->date_till)){
-						Log::info("Date: ".$dt."==greater than ".$user->date_till);
-						$consider_only_days_from_user_start_dt++;
-					}else{
-						Log::info("Date: ".$dt."==less  than ".$user->date_till);
-					}
-				}
-			}*/
+ 
+			 
 			//Log::info("consider_only_days_from_user_start_dt: ".$consider_only_days_from_user_start_dt."==".$total_leaves."==".$total_overdays);
 			
 			//Log::info("days_count".$days_count);

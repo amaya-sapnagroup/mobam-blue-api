@@ -27,6 +27,7 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 	private $cell_merge = [];
 	private $cell_with_grey_fill = [];
 	private $cell_with_center_align = [];
+	private $prev_month_totals = [];
 
 	public function __construct(array $params)
     {
@@ -38,12 +39,15 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 		$this->cached = (int) (isset($params['cached'])) ? $params['cached'] : 0;
 		$this->pdf_generate = (int) (isset($params['pdf_generate'])) ? $params['pdf_generate'] : 0;
 		$this->integration = (int) (isset($params['integration'])) ? $params['integration'] : 0;
-		
     }
 
 	function get_excel_rows_data($params)
 	{
-		list($user_data,$month_data) = MISFunctions::user_data(array('month' => $params['month'], 'year' => $params['year'], 'user_id' => $params['user_id'], 'jud_id' => $params['jud_id'] ,'cached' => $this->cached, 'integration' => $this->integration  ));		
+
+		$prev_mt = date("m", mktime(0, 0, 0, $params['month']-1 , 1, $params['year']));
+		$prev_yr = date("Y", mktime(0, 0, 0, $params['month']-1 , 1, $params['year']));
+
+		list($user_data,$month_data) = MISFunctions::user_data(array('month' => $params['month'], 'year' => $params['year'], 'user_id' => $params['user_id'], 'jud_id' => $params['jud_id'] ,'cached' => $this->cached, 'integration' => $this->integration ,'previous_month_total' => ((isset($this->prev_month_totals[$prev_mt][$prev_yr]))? $this->prev_month_totals[$prev_mt][$prev_yr] : 0 ) ) );		
 		//Log::info("get_excel_rows_data: month-year: ".$params['month']."=".$params['year']);
 		//Log::info("user_data: ".print_r($user_data,1));
 		
@@ -111,8 +115,9 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 					// this is where we show the overtime or undertime in a given month
 					if (isset($user_details['laufender_monat']))									$row[$d++] = $user_details['laufender_monat_label'].":    ".AdminHelper::format_number(abs($user_details['laufender_monat']));
 					// this is where we add the current month overtime/undertime to the previous overtime/undertime
-					if (isset($user_details['base_hours_minus_diff']))								$row[$d++] = $user_details['base_hours_minus_diff_label'].":    ".AdminHelper::format_number(abs($user_details['base_hours_minus_diff']));
+					if (isset($user_details['base_hours_minus_diff']))								$row[$d++] = $user_details['base_hours_minus_diff_label'].":    ".AdminHelper::format_number(abs($user_details['base_hours_minus_diff'])) ;
 					if (isset($user_details['holidays_left']))										$row[$d++] = "Urlaubssaldo:    ".AdminHelper::format_number($user_details['holidays_left']);
+					$this->prev_month_totals[$params['month']][$params['year']] = $user_details['base_hours_minus_diff'];
 
 					$last_row_displayed = 1;
 
