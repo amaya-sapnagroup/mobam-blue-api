@@ -133,6 +133,8 @@ class MISFunctions
 		$date_2010 = date("Y-m-d",mktime (0,0,0,12,31,2010));
 		$date_nov_2021 = date("Y-m-d",mktime (0,0,0,10,30,2021));
 		$date_aug_2020 = date("Y-m-d",mktime (0,0,0,07,31,2020));
+		$prev_mt = date("m", mktime(0, 0, 0, $month-1 , 1, $year));
+		$prev_yr = date("Y", mktime(0, 0, 0, $month-1 , 1, $year));
 
 		// get all the users
 		$Query = DB::table('users as a');
@@ -230,8 +232,8 @@ class MISFunctions
 						}
 						
 						// if the base hours are 0 check if the previous month is saved
-						if (($base_hours == 0) && (isset($params['previous_month_total']))){
-							$base_hours = $params['previous_month_total'];
+						if (($base_hours == 0) && (isset($params['previous_month_total'])) && (isset($params['previous_month_total'][$prev_mt][$prev_yr][$users[$i]->id])) ){
+							$base_hours = $params['previous_month_total'][$prev_mt][$prev_yr][$users[$i]->id];
 						}
 					}
  
