@@ -34,19 +34,19 @@ $router->get('/v1/invoice/download','InvoiceController@download_invoice');
 $router->get('/v1/download_file','ExportsController@download_file');
 $router->get('/v1/download_zip_file','MonthClosedController@download_zip_file');
 //$router->get('/v1/store_excel','ExportsController@export');
-$router->get('/v1/invoice/store_glacier_integration_normal','InvoiceController@store_glacier_integration_normal');
-$router->get('/v1/invoice/store_glacier_integration_freelancer','InvoiceController@store_glacier_integration_freelancer');
+$router->get('/v1/invoice/store_glacier_integration_normal','InvoiceController@store_glacier_integration_normal');// create and store the glacier zip
+$router->get('/v1/invoice/store_glacier_integration_freelancer','InvoiceController@store_glacier_integration_freelancer');// create and store the glacier zip
 $router->get('/v1/mis/download_statistics_report_normal','MisReportController@download_statistics_report_normal');
 $router->get('/v1/mis/store_report_normal_download','MisReportController@store_report_normal_download');
 $router->get('/v1/mis/download_statistics_report_freelancer','MisReportController@download_statistics_report_freelancer');
 
 // crons
-$router->get('/v1/invoice/store_glacier_mobam_normal','InvoiceController@store_glacier_mobam_normal'); 
-$router->get('/v1/invoice/store_glacier_mobam_freelancer','InvoiceController@store_glacier_mobam_freelancer');
-$router->get('/v1/cron/cron_base_hours_mobam','MisReportController@cron_base_hours_mobam');
-$router->get('/v1/cron/cron_base_hours_mobam_yearly','MisReportController@cron_base_hours_mobam_yearly');
-$router->get('/v1/cron/cron_base_hours_integration','MisReportController@cron_base_hours_integration');
-$router->get('/v1/cron/cron_base_hours_integration_yearly','MisReportController@cron_base_hours_integration_yearly');
+$router->get('/v1/invoice/store_glacier_mobam_normal','InvoiceController@store_glacier_mobam_normal'); // create and store the glacier zip
+$router->get('/v1/invoice/store_glacier_mobam_freelancer','InvoiceController@store_glacier_mobam_freelancer');// create and store the glacier zip
+$router->get('/v1/cron/cron_base_hours_mobam','MisReportController@cron_base_hours_mobam'); // for all users from begining. to run in batches of 10, offset 0-limit10,offset 10,10 
+$router->get('/v1/cron/cron_base_hours_mobam_yearly','MisReportController@cron_base_hours_mobam_yearly'); // for all users run daily
+$router->get('/v1/cron/cron_base_hours_integration','MisReportController@cron_base_hours_integration'); // for all users from begining. to run in batches of 10, offset 0-limit10,offset 10,10 
+$router->get('/v1/cron/cron_base_hours_integration_yearly','MisReportController@cron_base_hours_integration_yearly');  // for all users run daily
 $router->get('/v1/cron/satz_cron','CronsController@satz_cron');
 $router->get('/v1/cron/set_months_cron','CronsController@set_months_cron'); // Creates entry in MonthClsoed table for current month
 $router->get('/v1/cron/set_months_integration_cron','CronsController@set_months_integration_cron'); // Creates entry in MonthClsoedIntegration table for current month
