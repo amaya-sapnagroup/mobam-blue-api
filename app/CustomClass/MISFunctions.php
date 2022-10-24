@@ -485,7 +485,7 @@ class MISFunctions
 					$user_data[$i+1]['base_hours_minus_diff_label'] = (($user_data[$i+1]['base_hours_minus_diff']  > 0) ? "Überstunden gesamt" : "Unterstunden gesamt");
 
 					// Alana user: year holidays 37.5 (28 (current) + 7 (prev) + 2.50 (prev)) - used leaves of this year 11
-					list($leaves_requested,$o) =  self::total_leaves_of_user(array('month' => $month, 'year' => $year, 'user_id' => $users[$i]->id ,'monthly_holidays' => $month_data['holidays'] ));
+					list($leaves_requested,$o) =  self::total_leaves_of_user(array('month' => 0, 'year' => $year, 'user_id' => $users[$i]->id ,'monthly_holidays' => $month_data['holidays'] ));
 					$user_data[$i+1]['holidays_left'] = self::user_yearly_holidays_available(array('user_id' => $users[$i]->id , 'month' => $month, 'year' => $year)) - $leaves_requested;					
 					 
 					 
