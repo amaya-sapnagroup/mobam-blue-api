@@ -47,7 +47,7 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 		$prev_mt = date("m", mktime(0, 0, 0, $params['month']-1 , 1, $params['year']));
 		$prev_yr = date("Y", mktime(0, 0, 0, $params['month']-1 , 1, $params['year']));
 
-		list($user_data,$month_data) = MISFunctions::user_data(array('month' => $params['month'], 'year' => $params['year'], 'user_id' => $params['user_id'], 'jud_id' => $params['jud_id'] ,'cached' => $this->cached, 'integration' => $this->integration ,'previous_month_total' => ((isset($this->prev_month_totals[$prev_mt][$prev_yr]))? $this->prev_month_totals[$prev_mt][$prev_yr] : 0 ) ) );		
+		list($user_data,$month_data) = MISFunctions::user_data(array('month' => $params['month'], 'year' => $params['year'], 'user_id' => $params['user_id'], 'jud_id' => $params['jud_id'] ,'cached' => $this->cached, 'integration' => $this->integration ,'previous_month_total' => ((isset($this->prev_month_totals[$prev_mt][$prev_yr][$params['user_id']]))? $this->prev_month_totals[$prev_mt][$prev_yr][$params['user_id']] : 0 ) ) );		
 		//Log::info("get_excel_rows_data: month-year: ".$params['month']."=".$params['year']);
 		//Log::info("user_data: ".print_r($user_data,1));
 		
@@ -117,7 +117,7 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 					// this is where we add the current month overtime/undertime to the previous overtime/undertime
 					if (isset($user_details['base_hours_minus_diff']))								$row[$d++] = $user_details['base_hours_minus_diff_label'].":    ".AdminHelper::format_number(abs($user_details['base_hours_minus_diff'])) ;
 					if (isset($user_details['holidays_left']))										$row[$d++] = "Urlaubssaldo:    ".AdminHelper::format_number($user_details['holidays_left']);
-					$this->prev_month_totals[$params['month']][$params['year']] = $user_details['base_hours_minus_diff'];
+					$this->prev_month_totals[$params['month']][$params['year']][$params['user_id']] = $user_details['base_hours_minus_diff'];
 
 					$last_row_displayed = 1;
 
