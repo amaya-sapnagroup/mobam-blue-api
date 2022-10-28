@@ -493,7 +493,7 @@ class MISFunctions
 					//Log::info($month_data_all['holidays']);
 					//Log::info($leaves_requested);
 
-					$user_data[$i+1]['holidays_left'] = self::user_yearly_holidays_available(array('user_id' => $users[$i]->id , 'month' => $month, 'year' => $year)) - $leaves_requested;					
+					$user_data[$i+1]['holidays_left'] = self::user_yearly_holidays_available(array('user_id' => $users[$i]->id , 'month' => 0, 'year' => $year)) - $leaves_requested;					
 					 
 					 
 				}
@@ -845,7 +845,9 @@ class MISFunctions
 	 * cron flag -> if this is set as 1 we will not add the previous balance of holidays.
 	 */
 	static function user_yearly_holidays_available($params){
-
+		if ($params['month'] == 0){
+			$params['month'] = 12;
+		}
 		$curMY = date("Y-m-t", mktime(0, 0, 0, $params['month'], 1, $params['year']));
 
 		$yearly_holidays_1 = DB::table('user_monthly_deta')->where('user_id',$params['user_id'])->where('for_task',2)->whereRaw("DATE_FORMAT(date_till,'%Y') <= ? and date_till <= ?",[$params['year'] , $curMY])->select('year_holiday_user AS tothol','date_till AS dt');
