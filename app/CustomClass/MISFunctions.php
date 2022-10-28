@@ -151,6 +151,10 @@ class MISFunctions
 	
 		$month_data = [];
 		list($month_data['working_days'],$month_data['holidays'],$month_data['all_month_days']) = self::working_days_of_month( array('month' => $month, 'year' => $year));
+
+		$month_data_all = [];				
+		list($month_data_all['working_days'],$month_data_all['holidays'],$month_data_all['all_month_days']) = self::working_days_of_month( array('month' => 0, 'year' => $year));
+        //Log::info($month_data_all);
 		
 		$user_data = [];
 		$user_count = 0;
@@ -485,7 +489,10 @@ class MISFunctions
 					$user_data[$i+1]['base_hours_minus_diff_label'] = (($user_data[$i+1]['base_hours_minus_diff']  > 0) ? "Überstunden gesamt" : "Unterstunden gesamt");
 
 					// Alana user: year holidays 37.5 (28 (current) + 7 (prev) + 2.50 (prev)) - used leaves of this year 11
-					list($leaves_requested,$o) =  self::total_leaves_of_user(array('month' => 0, 'year' => $year, 'user_id' => $users[$i]->id ,'monthly_holidays' => $month_data['holidays'] ));
+					list($leaves_requested,$o) =  self::total_leaves_of_user(array('month' => 0, 'year' => $year, 'user_id' => $users[$i]->id ,'monthly_holidays' => $month_data_all['holidays'] ));
+					//Log::info($month_data_all['holidays']);
+					//Log::info($leaves_requested);
+
 					$user_data[$i+1]['holidays_left'] = self::user_yearly_holidays_available(array('user_id' => $users[$i]->id , 'month' => $month, 'year' => $year)) - $leaves_requested;					
 					 
 					 
@@ -559,6 +566,7 @@ class MISFunctions
 		$params['year'] = (!$params['year']) ? date('Y') : $params['year'];
 		$total_days = 0;
 		$monthly_holidays = [];
+		$all_month_days = [];
 
 		// if the month is not selected and only year is passed we need to fetch for entire year
 		if ($params['month'] == 0){
