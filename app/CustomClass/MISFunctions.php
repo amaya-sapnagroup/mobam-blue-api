@@ -492,8 +492,10 @@ class MISFunctions
 					list($leaves_requested,$o) =  self::total_leaves_of_user(array('month' => 0, 'year' => $year, 'user_id' => $users[$i]->id ,'monthly_holidays' => $month_data_all['holidays'] ));
 					//Log::info($month_data_all['holidays']);
 					//Log::info($leaves_requested);
+					$leaves_overdays =  self::total_overdays_of_user(array('month' => 0, 'year' => $year, 'user_id' => $users[$i]->id));
 
-					$user_data[$i+1]['holidays_left'] = self::user_yearly_holidays_available(array('user_id' => $users[$i]->id , 'month' => 0, 'year' => $year)) - $leaves_requested;					
+					//Log::info("leaves_overdays".$leaves_overdays);
+					$user_data[$i+1]['holidays_left'] = self::user_yearly_holidays_available(array('user_id' => $users[$i]->id , 'month' => 0, 'year' => $year)) - ($leaves_requested - $leaves_overdays);					
 					 
 					 
 				}
@@ -504,6 +506,32 @@ class MISFunctions
 		return array($user_data,$month_data);
 	}
 
+	static function total_overdays_of_user($params)
+	{
+		$Query = DB::table('holiday_req')->join('users','users.id', '=', 'holiday_req.user_id')->where([['holiday_req.status','=',1],['holiday_req.type','=',0]]);
+		$year	=	trim($params['year']);
+		if($year > 0)
+		{
+			$Query->where(function ($query) use($year){
+				$query->where(DB::raw('YEAR(from_date)'),'=',$year)->orWhere(DB::raw('YEAR(to_date)'),'=',$year);
+			});
+			//$Query->where( DB::raw('YEAR(from_date)'),'=',$request['year']);
+		}
+		$user_id	=	trim($params['user_id']);
+		if($user_id > 0)
+		{
+			$Query->where('holiday_req.user_id', '=', $user_id);
+		}
+		$Query->selectRaw('holiday_req.*');
+		$holiday_data = $Query->get();
+		$total_overdays = 0;
+		foreach($holiday_data as $k1=>$data){
+			if($data->over_days > 0){
+				$total_overdays += $data->over_days;
+			}
+		}
+		return $total_overdays;
+	}
 	/**
 	 * Function to calulate the working days of month
 	 */
