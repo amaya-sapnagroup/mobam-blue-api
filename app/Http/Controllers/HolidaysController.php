@@ -91,19 +91,32 @@ class HolidaysController extends Controller
 		$grid_data									=	array();
 		$grid										=	array();
 		$row_count									=	0;
-		
+		$current_year = Carbon::now()->format('Y');
+		$holiday_dates = array();
+		$request['show_yearly']	=	trim($request['show_yearly']);
 		foreach($data_array as $k1=>$data)
 		{
 			// if ($db_field == "holiday"){
 			// 	$grid_data[$row_count][$grd_field]	=	str_replace("on","",$data[$db_field]);
 			// }
-
+            $holiday_dates[] = $data['holiday'];
 			foreach($this->GridField_array as $grd_field=>$db_field)
 			{
 				
 				$grid_data[$row_count][$grd_field]	=	$data[$db_field];
 			}		
 			$row_count++;
+			
+			if($data['yearly'] == 1 && $request['show_yearly'] == 1){
+				$date_arr = explode('-', $data['holiday']);
+				$new_date = date("Y-m-d", mktime(0, 0, 0, $date_arr[1], $date_arr[2], $current_year));
+				if(!in_array($new_date,$holiday_dates)){
+					$grid_data[$row_count]['Holiday']	=	$data['event'];
+					$grid_data[$row_count]['Date']	=	$new_date;
+					$grid_data[$row_count]['Halfday']	=	$data['half_day'];
+					$row_count++;
+				}
+			}
 		}
 		
 		$grid['title']			=	$this->GridTitle_array;
