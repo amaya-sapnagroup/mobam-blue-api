@@ -557,7 +557,7 @@ class MISFunctions
 		$holidays = 0;
 		$Query = DB::table('bank_holiday as h');
 		$Query->select('id','half_day','holiday',DB::raw("DATE_FORMAT(holiday, '".$curMY."-%d') as hday"));		
-		$Query->whereRaw(" (((DATE_FORMAT(holiday, '%m')=?) and yearly='1') or (DATE_FORMAT(holiday, '%m-%Y')=?)) and DATE_FORMAT(DATE_FORMAT(holiday, '".$params['year']."-".$params['month']."-%d'), '%w') not in(0,6)   ",[$params['month'],$params['month']."-".$params['year']]);
+		$Query->whereRaw(" (((DATE_FORMAT(holiday, '%m')=?) and yearly='1') or (DATE_FORMAT(holiday, '%m-%Y')=?)) and DATE_FORMAT(DATE_FORMAT(holiday, '".$params['year']."-".$params['month']."-%d'), '%w') not in(0,6)  and h.status=1 ",[$params['month'],$params['month']."-".$params['year']]);
 		$holiday_data = $Query->get();
 		$monthly_holidays = [];
 		
