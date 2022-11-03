@@ -340,7 +340,9 @@ class MISFunctions
 								
 								// add all billable hours
 								if (is_array($invoice_entries['invoice_table_1_hours'])){
+									$month_addi_percent = isset($invoice_entries['month_addi_percent']) ? $invoice_entries['month_addi_percent'] : 0;
 									foreach ($invoice_entries['invoice_table_1_hours'] as $k=>$v){
+										$v = (($v) + ($month_addi_percent));
 										$case_total += $v *   (float) str_replace("'","",$k);
 									}
 
@@ -399,7 +401,9 @@ class MISFunctions
 								
 								// add all billable hours
 								if (is_array($invoice_entries['invoice_table_1_hours'])){
+									$month_addi_percent = isset($invoice_entries['month_addi_percent']) ? $invoice_entries['month_addi_percent'] : 0;
 									foreach ($invoice_entries['invoice_table_1_hours'] as $k=>$v){
+										$v = (($v) + ($month_addi_percent));
 										$case_total += $v *   (float) str_replace("'","",$k);
 									}
 

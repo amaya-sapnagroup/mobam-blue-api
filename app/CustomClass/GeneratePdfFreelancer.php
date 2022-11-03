@@ -65,15 +65,15 @@ class GeneratePdfFreelancer extends GeneratePdf
         $total = 0;
         if (  ($live_dt != '') && (  strtotime(date("Y-m-d")) >= strtotime($live_dt) ) && (is_array($params['case_data']->entries['invoice_table_1_hours'])) && (count($params['case_data']->entries['invoice_table_1_hours']) > 0) ) {
             // in new invoices there could be multiple rates in given month
-            
+            $month_addi_percent = isset($params['case_data']->entries['month_addi_percent']) ? $params['case_data']->entries['month_addi_percent'] : 0;
                 foreach ($params['case_data']->entries['invoice_table_1_hours'] as $k=>$v){
-
+                    $v = (($v) + ($month_addi_percent));
                     // if both hour value and rate value are 0 then we skip showing in table
                     if (( (float) $v == 0 ) && ( (float) $k == 0 )){
                         continue;
                     }
                     $invoice_amount_row = 0;
-                    $invoice_amount_row = $v *   (float) str_replace("'","",$k);
+                    $invoice_amount_row = ((($v) *   (float) str_replace("'","",$k)) + ($month_addi_percent));
                     $this->Row(array($this->format_number($v), $this->format_number( (float) str_replace("'","",$k))." ".$this->euro_sign(),utf8_decode("Honararstunden innerhalb und außerhalb"), $this->format_number($invoice_amount_row)." ".$this->euro_sign()    ));
                     Log::info($invoice_amount_row);
                     $total += $invoice_amount_row;

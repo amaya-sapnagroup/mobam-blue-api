@@ -681,7 +681,7 @@ class GenerateInvoicePdf extends GeneratePdf
             $live_dt =  env("APP_GO_LIVE_MONTH");
             if (  ($live_dt != '') && (  strtotime(date("Y-m-d")) >= strtotime($live_dt) ) && (is_array($params['entries']['invoice_table_1_hours'])) && (count($params['entries']['invoice_table_1_hours']) > 0) ) {
                 // in new invoices there could be multiple rates in given month
-                    $month_addi_percent = $params['entries']['month_addi_percent'];
+                    $month_addi_percent = isset($params['entries']['month_addi_percent']) ? $params['entries']['month_addi_percent'] : 0;
                     foreach ($params['entries']['invoice_table_1_hours'] as $k=>$v){
 
                         // if both hour value and rate value are 0 then we skip showing in table

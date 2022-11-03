@@ -34,6 +34,7 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 		$month = $request['month'];
 		$year = $request['year'];
         $returnArr = [];
+		if(is_array($field_array)){
 		foreach($field_array as $f=>$value){
 			if($request['bill_type'] == 0){
 				$h_konto = $value['booking_acc_er'];
@@ -80,6 +81,7 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 				//fputcsv($fd, array(0,0,$km_gkonto,$value['invoice_no'],0,$value['invoice_date'],$km_konto,0,0,0,$buchtext,0,0,$inv_amt_dist[0],$inv_amt_dist[1],0,0,0,0,0,0,0,0,0,0,0));
 				$returnArr[] = [$value['invoice_km_dist_sum'],'',$km_gkonto,$value['invoice_no'],'',$value['invoice_date'],$km_konto,'','','',$buchtext,'','',''];
 			}
+		}
 		}
         return $returnArr;
        /* return [
@@ -203,7 +205,9 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 				$betrag = 0;
 				$total_km = 0;
 				if(($live_dt != '') && (strtotime(date("Y-m-d")) >= strtotime($live_dt)) && (is_array($retArr['invoice_table_1_hours'])) && (count($retArr['invoice_table_1_hours']) > 0)){
+					$month_addi_percent = isset($retArr['month_addi_percent']) ? $retArr['month_addi_percent'] : 0;
 					foreach($retArr['invoice_table_1_hours'] as $k=>$v){
+						$v = (($v) + ($month_addi_percent));
 						$tot_betrag = $v *   (float) str_replace("'","",$k);
 						$betrag += $tot_betrag;
 					}
@@ -368,7 +372,9 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 				$betrag = 0;
 				$total_km = 0;
 				if(($live_dt != '') && (strtotime(date("Y-m-d")) >= strtotime($live_dt)) && (is_array($retArr['invoice_table_1_hours'])) && (count($retArr['invoice_table_1_hours']) > 0)){
+					$month_addi_percent = isset($retArr['month_addi_percent']) ? $retArr['month_addi_percent'] : 0;
 					foreach($retArr['invoice_table_1_hours'] as $k=>$v){
+						$v = (($v) + ($month_addi_percent));
 						$tot_betrag = $v *   (float) str_replace("'","",$k);
 						$betrag += $tot_betrag;
 					}
