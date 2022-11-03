@@ -681,14 +681,14 @@ class GenerateInvoicePdf extends GeneratePdf
             $live_dt =  env("APP_GO_LIVE_MONTH");
             if (  ($live_dt != '') && (  strtotime(date("Y-m-d")) >= strtotime($live_dt) ) && (is_array($params['entries']['invoice_table_1_hours'])) && (count($params['entries']['invoice_table_1_hours']) > 0) ) {
                 // in new invoices there could be multiple rates in given month
-                
+                    $month_addi_percent = $params['entries']['month_addi_percent'];
                     foreach ($params['entries']['invoice_table_1_hours'] as $k=>$v){
 
                         // if both hour value and rate value are 0 then we skip showing in table
                         if (( (float) $v == 0 ) && ( (float) $k == 0 )){
                             continue;
                         }
-
+                        $v = (($v) + ($month_addi_percent));
                         $this->Row(array($this->format_number($v), $this->format_number( (float) str_replace("'","",$k))." ".$this->euro_sign(),utf8_decode($params['case_data']->case_name), ((isset($params['invoice_amount_row'][$k])) ?  $this->format_number( $params['invoice_amount_row'][$k]  )  : "0")." ".$this->euro_sign()    ));
                         
                     }
