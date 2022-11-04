@@ -673,9 +673,9 @@ class MISFunctions
 					}else if(in_array(date("w", strtotime($leaveDate)), array(0,6))){
 						// we leave out sat and sun
 					}else{
-						if($fHalf == 1){
+						if($fHalf == 1 && $lHalf == 0){
 							$leaveDays[$leaveDate] = 0.5;
-						}else if($lHalf == 1){
+						}else if($lHalf == 1 && $fHalf == 0){
 							$leaveDays[$leaveDate] = 0.5;
 						}else{
 							$leaveDays[$leaveDate] = 1;
