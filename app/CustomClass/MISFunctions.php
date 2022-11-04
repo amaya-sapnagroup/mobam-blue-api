@@ -626,27 +626,47 @@ class MISFunctions
 	/**
 	 * Function to calculate the working days of user for specific month
 	 * There is also an option here to ignore sickleaves. This is used in MIS when calculating holidays left of the user
+	 * find_leaves_dt_range - 0, 1- this is when we are calculating for dt ranges. specially when different hrs are added in users module
+	 * start_date, if find_leaves_dt_range = 1, then this is passed YYYY-MM-DD
+	 * end_date, if find_leaves_dt_range = 1, then this is passed YYYY-MM-DD
 	 */
 	static function calc_leaves_of_user($params)
 	{
 		$curMnt = $params['month'];
 		$curYre = $params['year'];
-		$curMY = date("Y-m", mktime(0, 0, 0, $params['month'], 1, $params['year']));
-		$stDate = date("Y-m-d", mktime(0, 0, 0, $params['month'], 1, $params['year']));
-		$edDate = date("Y-m-t", mktime(0, 0, 0, $params['month'], 1, $params['year']));
+		
 		$include_sick_leaves = ((isset($params['include_sick_leaves'])) && ($params['include_sick_leaves'] == 1))? 1 : 0;
  
+		if ((isset($params['find_leaves_dt_range'])) && ($params['find_leaves_dt_range'] == 1) && ($params['start_date']) && ($params['end_date'])){
 
-		$holiday_request = DB::table('holiday_req as h')->where('user_id',$params['user_id'])->whereRaw(" ( (DATE_FORMAT( from_date, '%Y-%m' ) = ?) OR (DATE_FORMAT( to_date, '%Y-%m' ) = ?) OR (cast(? as DATE) between from_date and to_date) OR (cast(? as DATE) between from_date and to_date) )  ",[$curMY , $curMY, $stDate, $edDate])->where('approved',1)->selectRaw("if (date_format(from_date,'%c')=?, from_date, ?) as frmDate, if(date_format(from_date,'%c')=?, first_half, 0) as fHalf, if(date_format(to_date,'%c')=?, last_half, 0) as lHalf, if (date_format(to_date,'%c')=?, to_date, ?) as toDate, over_days",[$curMnt , $stDate, $curMnt, $curMnt, $curMnt, $edDate]);
-		
-		
-		if ($include_sick_leaves == 1){
-			$sickday_req = DB::table('sickday_req as h')->where('user_id',$params['user_id'])->whereRaw(" ( (DATE_FORMAT( from_date, '%Y-%m' ) = ?) OR (DATE_FORMAT( to_date, '%Y-%m' ) = ?) OR (cast(? as DATE) between from_date and to_date) OR (cast(? as DATE) between from_date and to_date) ) ",[$curMY, $curMY, $stDate, $edDate])->where('approved',1)->selectRaw(" if (date_format(from_date,'%c')=?, from_date, ?) as frmDate, if(date_format(from_date,'%c')= ?, first_half, 0) as fHalf, if(date_format(to_date,'%c')=? , last_half, 0) as lHalf, if (date_format(to_date,'%c')=?, to_date, ?) as toDate, '0' as over_days",[ $curMnt, $stDate ,$curMnt, $curMnt, $curMnt,$edDate]);
+			$holiday_request = DB::table('holiday_req as h')->where('user_id',$params['user_id'])->where('approved',1)->where('status',1)->whereRaw("  from_date >= ? and to_date <= ? ",[$params['start_date'],$params['end_date']])->selectRaw("`from_date` as frmDate,`first_half` as fHalf, `last_half` as lHalf,`to_date` as toDate,`over_days`");
+			if ($include_sick_leaves == 1){
+				$sickday_req = DB::table('sickday_req as h')->where('user_id',$params['user_id'])->where('approved',1)->where('status',1)->whereRaw("  from_date >= ? and to_date <= ? ",[$params['start_date'],$params['end_date']])->selectRaw("`from_date` as frmDate,`first_half` as fHalf, `last_half` as lHalf,`to_date` as toDate,'0' as over_days");
 
-			$leaves_requested = $holiday_request->union($sickday_req)->get();
+				$leaves_requested = $holiday_request->union($sickday_req)->get();
+			}else{
+				$leaves_requested = $holiday_request->get();
+			}
+
 		}else{
-			$leaves_requested = $holiday_request->get();
+
+			$curMY = date("Y-m", mktime(0, 0, 0, $params['month'], 1, $params['year']));
+			$stDate = date("Y-m-d", mktime(0, 0, 0, $params['month'], 1, $params['year']));
+			$edDate = date("Y-m-t", mktime(0, 0, 0, $params['month'], 1, $params['year']));
+
+			$holiday_request = DB::table('holiday_req as h')->where('user_id',$params['user_id'])->whereRaw(" ( (DATE_FORMAT( from_date, '%Y-%m' ) = ?) OR (DATE_FORMAT( to_date, '%Y-%m' ) = ?) OR (cast(? as DATE) between from_date and to_date) OR (cast(? as DATE) between from_date and to_date) )  ",[$curMY , $curMY, $stDate, $edDate])->where('approved',1)->selectRaw("if (date_format(from_date,'%c')=?, from_date, ?) as frmDate, if(date_format(from_date,'%c')=?, first_half, 0) as fHalf, if(date_format(to_date,'%c')=?, last_half, 0) as lHalf, if (date_format(to_date,'%c')=?, to_date, ?) as toDate, over_days",[$curMnt , $stDate, $curMnt, $curMnt, $curMnt, $edDate]);
+		
+		
+			if ($include_sick_leaves == 1){
+				$sickday_req = DB::table('sickday_req as h')->where('user_id',$params['user_id'])->whereRaw(" ( (DATE_FORMAT( from_date, '%Y-%m' ) = ?) OR (DATE_FORMAT( to_date, '%Y-%m' ) = ?) OR (cast(? as DATE) between from_date and to_date) OR (cast(? as DATE) between from_date and to_date) ) ",[$curMY, $curMY, $stDate, $edDate])->where('approved',1)->selectRaw(" if (date_format(from_date,'%c')=?, from_date, ?) as frmDate, if(date_format(from_date,'%c')= ?, first_half, 0) as fHalf, if(date_format(to_date,'%c')=? , last_half, 0) as lHalf, if (date_format(to_date,'%c')=?, to_date, ?) as toDate, '0' as over_days",[ $curMnt, $stDate ,$curMnt, $curMnt, $curMnt,$edDate]);
+	
+				$leaves_requested = $holiday_request->union($sickday_req)->get();
+			}else{
+				$leaves_requested = $holiday_request->get();
+			}
 		}
+
+		
 		
 
 		$days_count = $total_overdays = $total_leaves = 0;
@@ -797,6 +817,13 @@ class MISFunctions
 					$each_dt_range_count_days = 0;
 					if ( (is_array($date_ranges_mod)) && (count($date_ranges_mod) > 0) ){
 						foreach ($date_ranges_mod as $key=>$date_range){
+
+							$params['find_leaves_dt_range'] = 1;
+							$params['start_date'] = $date_range['start'];
+							$params['end_date'] = $date_range['end'];
+
+							list($total_leaves_dt_range, $total_overdays_dt_range) = self::total_leaves_of_user($params);
+
 							$each_dt_range_count_days = 0;
 							// loop through each month date (excludes weekdays and holidays already)
 							foreach ($params['all_month_days'] as $dt){
@@ -807,7 +834,7 @@ class MISFunctions
 								}
 							}
 
-							$date_ranges_mod[$key]['tot_days'] = $each_dt_range_count_days;
+							$date_ranges_mod[$key]['tot_days'] = $each_dt_range_count_days - ($total_leaves_dt_range ? $total_leaves_dt_range : 0) + $total_overdays_dt_range;
 							
 							//$d = round((strtotime($date_range['end']) - strtotime($date_range['start'])) / (60 * 60 * 24));
 							//$consider_only_days_from_user_start_dt += $d; 
@@ -854,6 +881,9 @@ class MISFunctions
 	 * month
 	 * year
 	 * monthly_holidays
+	 * find_leaves_dt_range - 0, 1- this is when we are calculating for dt ranges. specially when different hrs are added in users module
+	 * start_date, if find_leaves_dt_range = 1, then this is passed YYYY-MM-DD
+	 * end_date, if find_leaves_dt_range = 1, then this is passed YYYY-MM-DD
 	 */
 	static function total_leaves_of_user($params)
 	{
