@@ -19,6 +19,7 @@ class CreateUsersTable extends Migration
             $table->string('last_name')->default('');
             $table->string('email')->index()->default('');
             $table->string('password')->default('');
+			$table->datetime('passwordSetDate')->nullable();
             $table->rememberToken();
             $table->tinyInteger('status')->default(0)->comment("1:Active,0:Inactive,2-Deleted");
 			$table->tinyInteger('case_accompany')->default(0);
