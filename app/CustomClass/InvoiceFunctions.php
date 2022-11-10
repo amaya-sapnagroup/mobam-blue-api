@@ -442,6 +442,9 @@ class InvoiceFunctions
 			}
 
 		}
+
+		$Query->where("e.mod_check", (($integration == 1)? 1 : 0));
+		
 		$Query->orderBy('e.date');
 		$entries = $Query->get();
 
@@ -604,7 +607,11 @@ class InvoiceFunctions
 				
 				
 				$invoice_table_1_hours_tmp["'".$entry_array[$entry_values->id]['entry_hourly_rate'] ."'"][] = (float) str_replace(",",".",$entry_array[$entry_values->id]['hours']);
-				$invoice_table_1_kms_tmp["'".$entry_array[$entry_values->id]['entry_km_charge'] ."'"][] = (float) str_replace(",",".",$entry_array[$entry_values->id]['km']);
+				if(isset($params['freelancer_entries']) &&  $params['freelancer_entries'] == 1){
+					$invoice_table_1_kms_tmp["'".$entry_array[$entry_values->id]['entry_km_charge'] ."'"][] = ((float) str_replace(",",".",$entry_array[$entry_values->id]['km']) + (float) str_replace(",",".",$entry_array[$entry_values->id]['km_non']));
+				}else{
+					$invoice_table_1_kms_tmp["'".$entry_array[$entry_values->id]['entry_km_charge'] ."'"][] = (float) str_replace(",",".",$entry_array[$entry_values->id]['km']);
+				}
 
 				
  
@@ -1014,7 +1021,9 @@ class InvoiceFunctions
 							
 							// table with rows for hourly rate
 							if (is_array($return_data[$case_data[$i]->case_id][$j]['entries']['invoice_table_1_hours'])){
+								$month_addi_percent = isset($return_data[$case_data[$i]->case_id][$j]['entries']['month_addi_percent']) ? $return_data[$case_data[$i]->case_id][$j]['entries']['month_addi_percent'] : 0;
 								foreach ($return_data[$case_data[$i]->case_id][$j]['entries']['invoice_table_1_hours'] as $k=>$v){
+									$v = (($v) + ($month_addi_percent));
 									// for each rate we will ahve a total associated
 									$return_data[$case_data[$i]->case_id][$j]['invoice_amount_row'][$k] = $v *   (float) str_replace("'","",$k);
 
@@ -1154,7 +1163,9 @@ class InvoiceFunctions
 					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['invoice_amount_grand_total'] = 0;
 
 					if (is_array($return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['entries']['invoice_table_1_hours'])){
+						$month_addi_percent = isset($return_data[$case_data[$i]->case_id][$j]['entries']['month_addi_percent']) ? $return_data[$case_data[$i]->case_id][$j]['entries']['month_addi_percent'] : 0 ;
 						foreach ($return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['entries']['invoice_table_1_hours'] as $k=>$v){
+							$v = (($v) + ($month_addi_percent));
 							// for each rate we will ahve a total associated
 							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['invoice_amount_row'][$k] = $v *   (float) str_replace("'","",$k);
 
@@ -1312,7 +1323,7 @@ class InvoiceFunctions
 			$kmval[0]= 0.35;
 			$kmval[1]= 0.25;
 			$kmval[2]= 0.30;
-			$km_charge_cached_value =  $kmval[$params['km_charge']];
+			$km_charge_cached_value =  (isset($kmval[$params['km_charge']]) && $kmval[$params['km_charge']]) ? $kmval[$params['km_charge']] : 0;
 		}
 
 		// lets put a rate now for each date of the month. if no rate exists it will be zero

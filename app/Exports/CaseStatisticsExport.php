@@ -213,7 +213,9 @@ class CaseStatisticsExport implements FromArray,ShouldAutoSize,WithHeadings,With
 				$betrag = 0;
 				$total_km = 0;
 				if(($live_dt != '') && (strtotime(date("Y-m-d")) >= strtotime($live_dt)) && (is_array($retArr['invoice_table_1_hours'])) && (count($retArr['invoice_table_1_hours']) > 0)){
+					$month_addi_percent = isset($retArr['month_addi_percent']) ? $retArr['month_addi_percent'] : 0;
 					foreach($retArr['invoice_table_1_hours'] as $k=>$v){
+						$v = (($v) + ($month_addi_percent));
 						$grandMonthHours += (float) $v;
 						$final_arr[$month_year][$actual_judge]['grandMonthHours'] = $grandMonthHours;
 						$tot_betrag = $v *   (float) str_replace("'","",$k);

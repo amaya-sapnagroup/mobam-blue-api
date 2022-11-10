@@ -18,7 +18,7 @@ use App\CustomClass\ExportFunctions;
 class EntrieController extends Controller
 {
 	
-	private $dbField_array		=	array('total_hours'=>'total_hours', 'name'=>'name', 'drive'=>'drive', 'km'=>'km','km_non'=>'km_non', 'hours_non'=>'hours_non', 'description'=>'description', 'date'=>'date', 'entry_type'=>'entry_type', 'hrs_from'=>'hrs_from', 'mins_from'=>'mins_from', 'hrs_to'=>'hrs_to', 'mins_to'=>'mins_to','case_id'=>'case_id','month_year'=>'month_year','user_id'=>'user_id','hours'=>'hours','total_hours_1'=>'total_hours_1','bamberg_date'=>'bamberg_date','entry_judge'=>'entry_judge','motivation'=>'motivation','prognose'=>'prognose','particular'=>'particular','stunden_option'=>'stunden_option','sonstiges' => 'sonstiges');
+	private $dbField_array		=	array('total_hours'=>'total_hours', 'name'=>'name', 'drive'=>'drive', 'km'=>'km','km_non'=>'km_non', 'hours_non'=>'hours_non', 'description'=>'description', 'date'=>'date', 'entry_type'=>'entry_type', 'hrs_from'=>'hrs_from', 'mins_from'=>'mins_from', 'hrs_to'=>'hrs_to', 'mins_to'=>'mins_to','case_id'=>'case_id','month_year'=>'month_year','user_id'=>'user_id','hours'=>'hours','total_hours_1'=>'total_hours_1','bamberg_date'=>'bamberg_date','entry_judge'=>'entry_judge','motivation'=>'motivation','prognose'=>'prognose','particular'=>'particular','stunden_option'=>'stunden_option','sonstiges' => 'sonstiges','mod_check' => 'mod_check');
 	
 	private $GridField_array	=	array('GID'=>'id', 'cTotalhours'=>'total_hours','cDate'=>'date','cDrive'=>'drive','cHoursNon'=>'hours_non','cKm'=>'km','ckmNon'=>'km_non','cEntryType'=>'entry_type_label','cInitial'=>'initial','entry_date'=>'entry_date','stunden_option'=>'stunden_option');
 	
@@ -45,7 +45,11 @@ class EntrieController extends Controller
 		$Query ->leftJoin('tatig','entries.entry_type', '=', 'tatig.id');
 		$Query->whereNotNull('entries.date');
 		$Query->whereNotNull('entries.entry_judge');
-		$mod_check	=	trim($request['mod_check']);
+		// $mod_check	=	trim($request['mod_check']);
+		
+		$request['mod_check']	=	trim($request['mod_check']);
+	
+			$Query->where('entries.mod_check', '=', "{$request['mod_check']}");
 		// if($mod_check == '0'){
 			// $Query->where('entries.stunden_option','!=',2);
 		// }
@@ -551,6 +555,7 @@ class EntrieController extends Controller
 									$MabData_array['bamberg_date']=$input['bamberg_date'];
 									$MabData_array['stunden_option']=$input['stunden_option'];
 									$MabData_array['sonstiges']=$input['sonstiges'];
+									$MabData_array['mod_check']=$input['mod_check'];
 									$MabData_array['entry_judge']=$entry_judge;
 									$variable = Entrie::create($MabData_array);
 								}else{

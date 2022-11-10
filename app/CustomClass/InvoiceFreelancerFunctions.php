@@ -6,8 +6,8 @@ use App\Helpers\AdminHelper;
 use App\Models\InvoiceNumber;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
-use Log;
 use App\CustomClass\InvoiceFunctions;
+use Illuminate\Support\Facades\Log;
 
 class InvoiceFreelancerFunctions
 {
@@ -163,6 +163,82 @@ class InvoiceFreelancerFunctions
 		return array("user_name" => "", "rate" => (float) str_replace(",",".",$hourly_rate_value));	
 	}
 
+	static function get_hourly_rate_daily($params)
+	{
+		$hourly_rate_value = 0;
+		$startDate = date("Y-m-d", mktime(0, 0, 0, $params['month'], 1, $params['year']));
+		$edDate = date("Y-m-d", mktime(0, 0, 0, $params['month'], date("t", mktime(0, 0, 0, $params['month'], 1, $params['year'])), $params['year']));
+		$prevMonth =    date('Y-m-d',strtotime('-1 day' , strtotime($startDate)));
+
+		
+		$date_ranges = [];
+		$daily_rates = [];
+		$daily_rates_tmp = [];
+		$date_ranges_mod = [];
+
+		//lets find the base rate.. this is applied if no recs exists for date ranges in given month
+
+		$Query = Db::table('rates');
+		$Query->where('main_id',$params['user_id']);
+		$Query->where('rate_for',2); // 2 - users, 3- is for integration
+		$Query->whereRaw(' (valid_from <= ?)',[$prevMonth]);
+		$Query->orderBy('valid_from','DESC');
+		$Query->select("rate_val","valid_from");
+		$hourly_rate_base = $Query->first();
+		if ((is_object($hourly_rate_base)) && ($hourly_rate_base->rate_val != '') && ( (float)  $hourly_rate_base->rate_val > 0) ){
+			$daily_rates_tmp[$startDate] = (float) $hourly_rate_base->rate_val; // this will form the base rate and can get overwritten in the code below.
+		}
+
+		// now lets check for date ranges in given month e.g. 7-19, 20-31 etc
+		$Query = Db::table('rates');
+		$Query->where('main_id',$params['user_id']);
+		$Query->where('rate_for',2); // 2 - users, 3- is for integration
+		$Query->whereRaw(' (valid_from >= ?)',[$startDate]);
+		$Query->whereRaw(' (valid_from <= ?)',[$edDate]);
+		$Query->orderBy('valid_from','ASC');
+		$Query->select("rate_val","valid_from");
+		$hourly_rate = $Query->get();
+
+		
+		if ((isset($hourly_rate)) && is_object($hourly_rate) && (count($hourly_rate))){
+			$i=0;
+			foreach ($hourly_rate as $daily_rate){
+				$date_ranges['dates'][$i] = $daily_rate->valid_from;
+				$date_ranges['hourly_rate'][$i] = (float) str_replace(",",".",$daily_rate->rate_val);
+				$i++;
+			}
+
+			if ( (is_array($date_ranges)) && (count($date_ranges['dates']) > 0) ){
+				$counter = 0;				
+				foreach ($date_ranges['dates'] as $k=>$date_range){
+					if ($counter > 0){
+						$previous_day = date('Y-m-d',strtotime('-1 day' , strtotime($date_range)));
+						$date_ranges_mod[$counter-1]['end'] = $previous_day;
+					}
+					$date_ranges_mod[$counter]['start'] = $date_range;
+					$date_ranges_mod[$counter]['hourly_rate'] = $date_ranges['hourly_rate'][$k];// we also need to store these hours to show it in report for each date range
+					$counter++;
+				}
+				$date_ranges_mod[$counter-1]['end'] = $edDate;
+				
+				// get all the dates and their rate
+				foreach ($date_ranges_mod as $k=>$range_data){
+					for ($i = strtotime($range_data['start']) ; $i <=  strtotime($range_data['end']) ; $i = strtotime('+1 day' ,$i) ){
+						$daily_rates_tmp[date('Y-m-d', $i)] = $date_ranges_mod[$k]['hourly_rate'];
+					}
+				}
+
+			}	
+		}
+		// lets put a rate now for each date of the month. if no rate exists it will be zero
+		for ($i = strtotime($startDate) ; $i <=  strtotime($edDate ) ; $i = strtotime('+1 day' ,$i) ){
+			$daily_rates[date('Y-m-d', $i)] = str_replace(",",".", (isset($daily_rates_tmp[date('Y-m-d', $i)])) ? $daily_rates_tmp[date('Y-m-d', $i)] : ((isset($daily_rates_tmp[$startDate])) ? $daily_rates_tmp[$startDate] : 0));
+		}
+		$return['date_ranges'] = $date_ranges_mod;
+		$return['daily_rates_for_a_month'] = $daily_rates;
+		return $return;
+	}
+
 	static function get_handgeld_value($params){
 		// Lets first get the km charge saved for a given case + month
 		$Query = DB::table('handgeld_meter')->where('case_id',$params['case_id'])->where('month_id',$params['month_id']);
@@ -223,7 +299,14 @@ class InvoiceFreelancerFunctions
 			$total_Cases = count($case_data);
 			for ($i=0; $i  < count($case_data); $i++){
 				$return_data['case_data'][$i]->variable_name = InvoiceFunctions::get_variable_name( array('case_id' => $case_data[$i]->case_id,'case_variable_id' => $case_data[$i]->variable_id, 'case_mab_text' => $case_data[$i]->mab_text, "month" => $month, "year" => $year) );
+				
+				$hourly_rate_daily =  self::get_hourly_rate_daily(["user_id" => $case_data[$i]->freelancer_id, "month" => $month, "year" => $year  ] );
 
+				$km_charge_daily = InvoiceFunctions::get_case_km_charge_daily(array( 'km_charge' => $case_data[$i]->case_km_charge, 'case_km_charge' => $case_data[$i]->case_km_charge, 'integration' =>$integration,"month" => $month, "year" => $year, 'freelancer' => 1,  'jugendamt_id' =>  $case_data[$i]->judge_id, 'jugendamt_km_judge' => $case_data[$i]->jugendamt_km_judge , 'case_id' => $case_data[$i]->case_id, 'month_id' => $month_id));
+				Log::info($km_charge_daily);
+				$return_data['case_data'][$i]->hourly_rate_daily = $hourly_rate_daily;
+				$return_data['case_data'][$i]->km_charge_daily = $km_charge_daily;
+				//Log::info($hourly_rate_daily);
 				$return_data['case_data'][$i]->entries = InvoiceFunctions::get_invoice_entries(array(
 					'case_id' => $case_data[$i]->case_id,
 					'month_id' => $month_id,						
@@ -231,9 +314,11 @@ class InvoiceFreelancerFunctions
 					'integration' => $integration,
 					'replace_hours' => 1,
 					'freelancer_entries' => 1,
-					'freelancer_user_id' => $case_data[$i]->freelancer_id
+					'freelancer_user_id' => $case_data[$i]->freelancer_id,
+					'hourly_rate_daily' => $hourly_rate_daily,
+					'km_charge_daily' => $km_charge_daily
 					));
-
+				Log::info($return_data['case_data'][$i]->entries);
 				$return_data['case_data'][$i]->hourly_rate =  self::get_hourly_rate(["user_id" => $case_data[$i]->freelancer_id, "month" => $month, "year" => $year  ] );
 
 
