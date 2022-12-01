@@ -338,6 +338,8 @@ class MISFunctions
 									'km_charge_daily' => $km_charge_daily
 									));
 								
+								
+
 								// add all billable hours
 								if (is_array($invoice_entries['invoice_table_1_hours'])){
 									$month_addi_percent = isset($invoice_entries['month_addi_percent']) ? $invoice_entries['month_addi_percent'] : 0;
@@ -396,9 +398,13 @@ class MISFunctions
 									'current_date_judge' => $current_date_judge,
 									'date_nov_2021' => $date_nov_2021,
 									'hourly_rate_daily' => $hourly_rate_daily,
-									'km_charge_daily' => $km_charge_daily));
+									'km_charge_daily' => $km_charge_daily,
+									'employee_user_id' => $users[$i]->id,
+									'permanent_employee_entries' => 1								
+								));
 
-								
+									Log::info(print_r($invoice_entries['invoice_table_1_hours'], 1));
+									Log::info(print_r($invoice_entries['invoice_table_1_kms'], 1));
 								// add all billable hours
 								if (is_array($invoice_entries['invoice_table_1_hours'])){
 									$month_addi_percent = isset($invoice_entries['month_addi_percent']) ? $invoice_entries['month_addi_percent'] : 0;
@@ -494,13 +500,13 @@ class MISFunctions
 
 					// Alana user: year holidays 37.5 (28 (current) + 7 (prev) + 2.50 (prev)) - used leaves of this year 11
 					list($leaves_requested,$o) =  self::total_leaves_of_user(array('month' => 0, 'year' => $year, 'user_id' => $users[$i]->id ,'monthly_holidays' => $month_data_all['holidays'] ));
-					Log::info($month_data_all['holidays']);
-					Log::info("leaves_requested".$leaves_requested);
+					//Log::info($month_data_all['holidays']);
+					//Log::info("leaves_requested".$leaves_requested);
 					$leaves_overdays =  self::total_overdays_of_user(array('month' => 0, 'year' => $year, 'user_id' => $users[$i]->id));
 
-					Log::info("leaves_overdays".$leaves_overdays);
+					//Log::info("leaves_overdays".$leaves_overdays);
 					$user_yearly_holidays_available = self::user_yearly_holidays_available(array('user_id' => $users[$i]->id , 'month' => 0, 'year' => $year));
-					Log::info("user_yearly_holidays_available".$user_yearly_holidays_available);
+					//Log::info("user_yearly_holidays_available".$user_yearly_holidays_available);
 					$user_data[$i+1]['holidays_left'] = self::user_yearly_holidays_available(array('user_id' => $users[$i]->id , 'month' => 0, 'year' => $year)) - ($leaves_requested - $leaves_overdays);					
 					 
 					 
@@ -673,7 +679,7 @@ class MISFunctions
 		$leaveDays = null; $overDays = null;
 		
 		if ( (is_object($leaves_requested)) && (count($leaves_requested)) ){
-			log::info($leaves_requested);
+			//log::info($leaves_requested);
 			foreach ($leaves_requested as $leave){
 				$xy = strtotime($leave->toDate);
 				$xi = strtotime($leave->frmDate);
@@ -722,7 +728,7 @@ class MISFunctions
 		}
 
 		if (is_array($leaveDays)) {
-			Log::info($leaveDays);
+			//Log::info($leaveDays);
 			foreach ($leaveDays as $leave_cnt){
 				$total_leaves += $leave_cnt;
 			}

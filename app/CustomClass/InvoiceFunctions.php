@@ -1163,7 +1163,7 @@ class InvoiceFunctions
 					$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['invoice_amount_grand_total'] = 0;
 
 					if (is_array($return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['entries']['invoice_table_1_hours'])){
-						$month_addi_percent = isset($return_data[$case_data[$i]->case_id][$j]['entries']['month_addi_percent']) ? $return_data[$case_data[$i]->case_id][$j]['entries']['month_addi_percent'] : 0 ;
+						$month_addi_percent = isset($return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['entries']['month_addi_percent']) ? $return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['entries']['month_addi_percent'] : 0 ;
 						foreach ($return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['entries']['invoice_table_1_hours'] as $k=>$v){
 							$v = (($v) + ($month_addi_percent));
 							// for each rate we will ahve a total associated
