@@ -403,8 +403,8 @@ class MISFunctions
 									'permanent_employee_entries' => 1								
 								));
 
-									Log::info(print_r($invoice_entries['invoice_table_1_hours'], 1));
-									Log::info(print_r($invoice_entries['invoice_table_1_kms'], 1));
+								//	Log::info(print_r($invoice_entries['invoice_table_1_hours'], 1));
+								//	Log::info(print_r($invoice_entries['invoice_table_1_kms'], 1));
 								// add all billable hours
 								if (is_array($invoice_entries['invoice_table_1_hours'])){
 									$month_addi_percent = isset($invoice_entries['month_addi_percent']) ? $invoice_entries['month_addi_percent'] : 0;
