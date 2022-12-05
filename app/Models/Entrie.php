@@ -28,7 +28,7 @@ class Entrie extends Model
     //use HasApiTokens, Authenticatable, Authorizable, HasFactory, Notifiable;
 	//protected $table = 'variables';
 	 protected $fillable = [
-        'name','total_hours','drive','km','km_non','hours_non','description','date', 'entry_type','hrs_from','mins_from','hrs_to','mins_to','case_id','month_year','user_id','hours','total_hours_1','bamberg_date','entry_judge','motivation','prognose','particular','created_by','updated_by','stunden_option','sonstiges','mod_check'
+        'name','total_hours','drive','km','km_non','hours_non','description','date', 'entry_type','hrs_from','mins_from','hrs_to','mins_to','case_id','month_year','user_id','hours','total_hours_1','bamberg_date','entry_judge','motivation','prognose','particular','created_by','updated_by','stunden_option','sonstiges','mod_check','ort_uncheck','ort_option','method','ziel','ziel_kein','ziel_urla','erreicht','code_val'
     ];
     public $timestamps = true;
 
