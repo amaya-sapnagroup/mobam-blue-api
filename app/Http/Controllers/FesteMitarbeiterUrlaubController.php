@@ -45,6 +45,8 @@ class FesteMitarbeiterUrlaubController extends Controller
 	}
 	public function list(Request $request)
 	{
+		// mail("w","w",print_r($request['user_type'],1));
+
 		$Query				=	FesteMitarbeiterUrlaub::query()->join('users','users.id', '=', 'holiday_req.user_id')->where([['holiday_req.status','=',1],['holiday_req.type','=',0]]);//->where('deleted_at', NULL);
 		
 		$request['showLeaves']	=	trim($request['showLeaves']);
@@ -79,6 +81,19 @@ class FesteMitarbeiterUrlaubController extends Controller
 		{
 			$Query->where('holiday_req.user_id', '=', $request['user_id']);
 		}
+
+		$request['userid']	=	trim($request['userid']);
+		if($request['userid'] != "" )
+		{
+			$Query->where('holiday_req.user_id', '=', $request['userid']);
+		}
+		
+		$request['mod_check']	=	trim($request['mod_check']);
+		if($request['mod_check'])
+		{
+			$Query->where('users.mod_check', '=', $request['mod_check']);
+		}
+
 		
 		$request['from_date']	=	trim($request['from_date']);
 		if($request['from_date'])
@@ -234,6 +249,11 @@ class FesteMitarbeiterUrlaubController extends Controller
 		if($request['fester'])
 		{
 			$Query->where('users.fester', '=', $request['fester']);
+		}
+		$request['mod_check']	=	trim($request['mod_check']);
+		if($request['mod_check'])
+		{
+			$Query->where('users.mod_check', '=', $request['mod_check']);
 		}
 
 		$Query->orderBy('user_id', 'asc');

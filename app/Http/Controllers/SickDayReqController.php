@@ -71,6 +71,18 @@ class SickDayReqController extends Controller
 		{
 			$Query->where('sickday_req.user_id', '=', $request['user_id']);
 		}
+
+		$request['userid']	=	trim($request['userid']);
+		if($request['userid'] != "" )
+		{
+			$Query->where('sickday_req.user_id', '=', $request['userid']);
+		}
+		
+		$request['mod_check']	=	trim($request['mod_check']);
+		if($request['mod_check'])
+		{
+			$Query->where('users.mod_check', '=', $request['mod_check']);
+		}
 		
 		$request['from_date']	=	trim($request['from_date']);
 		if($request['from_date'])
@@ -215,6 +227,13 @@ class SickDayReqController extends Controller
 	{
 		//$Query				=	SickDay::where('status', 1);
 		$Query				=	SickDay::query()->join('users','users.id', '=', 'sickday_req.user_id')->where([['sickday_req.status','=',1],['sickday_req.approved','=',1],['users.fester','=',2]]);//->where('deleted_at', NULL);
+
+		$request['mod_check']	=	trim($request['mod_check']);
+		if($request['mod_check'])
+		{
+			$Query->where('users.mod_check', '=', $request['mod_check']);
+		}
+
 		$Query->orderBy('user_id', 'asc');
 		$Query->selectRaw('sickday_req.*,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as uname');
 		// Get the results and return them.
