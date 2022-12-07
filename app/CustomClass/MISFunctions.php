@@ -403,8 +403,8 @@ class MISFunctions
 									'permanent_employee_entries' => 1								
 								));
 
-								//	Log::info(print_r($invoice_entries['invoice_table_1_hours'], 1));
-								//	Log::info(print_r($invoice_entries['invoice_table_1_kms'], 1));
+								//Log::info(print_r($invoice_entries['invoice_table_1_hours'], 1));
+								//Log::info(print_r($invoice_entries['invoice_table_1_kms'], 1));
 								// add all billable hours
 								if (is_array($invoice_entries['invoice_table_1_hours'])){
 									$month_addi_percent = isset($invoice_entries['month_addi_percent']) ? $invoice_entries['month_addi_percent'] : 0;
@@ -458,8 +458,9 @@ class MISFunctions
 								$user_data[$i+1]['case_details'][$j+1]['other_details']['case_total'] = $case_total;
 								
 							}
-							
-							$user_data[$i+1]['case_details'][$j+1]['other_details']['user_sallery'] = self::user_sallery(array('user_id' => $users[$i]->id,'month_id' => $month_id, 'user_sallery' =>  $users[$i]->sallery));
+							//Log::info($month);
+							//Log::info($year);
+							$user_data[$i+1]['case_details'][$j+1]['other_details']['user_sallery'] = self::user_sallery(array('user_id' => $users[$i]->id,'month_id' => $month_id,'month' => $month,'year' => $year,'user_sallery' =>  $users[$i]->sallery));
 							
 							$user_data[$i+1]['case_details'][$j+1]['other_details']['km_charge'] = $km_charge;
 							$user_data[$i+1]['case_details'][$j+1]['other_details']['km_charge_for_office'] = $km_charge_for_office;
@@ -481,6 +482,8 @@ class MISFunctions
 							
 						}
 					}else{
+						//Log::info($month);
+					    //Log::info($year);
 						$user_data[$i+1]['case_details'][1]['name'] = '';
 						$user_data[$i+1]['case_details'][1]['other_details'] = null;
 						$user_data[$i+1]['case_details'][1]['other_noncase_details']['freelancer_team_hrs'] = $user_freelancer_entriehrs;
@@ -965,15 +968,35 @@ class MISFunctions
 	static function user_sallery($params)
 	{
 		// get historic data
+		//Log::info($params);
 		$Query = DB::table('monthly_sallery as m');
 		$Query->where('user_id',$params['user_id']);
 		$Query->where('month_id',$params['month_id']);
 		$Query->select('sallery');
 		$user_sallery = $Query->first();
-		if ((is_object($user_sallery)) && ($user_sallery->sallery) && ($user_sallery->sallery != '')){
+		if ((is_object($user_sallery)) && ($user_sallery->sallery) && (!empty($user_sallery->sallery))){
+			//Log::info(1);
 			return str_replace(",",".",$user_sallery->sallery);
-		}else if ($params['user_sallery'] != ''){
+		}else if (!empty($params['user_sallery']) != ''){
+			//Log::info(2);
 			return str_replace(",",".",$params['user_sallery']);
+		}else{
+			$edDate = date("Y-m-d", mktime(0, 0, 0, $params['month'], date("t", mktime(0, 0, 0, $params['month'], 1, $params['year'])), $params['year']));
+			//Log::info($edDate);
+			$Query = Db::table('rates');
+			$Query->where('main_id',$params['user_id']);
+			$Query->where('rate_for',2); // 2 - User
+			$Query->whereRaw(' (valid_from <= ?)',[$edDate]);
+			$Query->orderBy('valid_from','DESC');
+			$Query->select("rate_val");
+			$user_rates = $Query->first();
+			if ((is_object($user_rates)) && ($user_rates->rate_val != '') && ( (float)  $user_rates->rate_val > 0) ){
+				//Log::info(4);
+				return $user_sallery = $user_rates->rate_val;
+			}else{
+				//Log::info(5);
+				return 0;
+			}
 		}
 		return 0;
 	}
