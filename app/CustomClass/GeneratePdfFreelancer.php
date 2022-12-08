@@ -143,7 +143,9 @@ class GeneratePdfFreelancer extends GeneratePdf
         if ((isset($params['case_data']->entries))  && (count($params['case_data']->entries['entry_array']))){
             $this->setStyle("black", "white", '', 9,'');
             foreach ($params['case_data']->entries['entry_array'] as $key=>$entry_values){
-                $this->Row(array($entry_values['date'], utf8_decode($entry_values['entry_name']), $this->format_number(($entry_values['hours'] + $entry_values['hours_non']))." @ " .$this->format_number($entry_values['entry_hourly_rate'])." ".$this->euro_sign() , $this->format_number($entry_values['km'] + $entry_values['km_non'])." @ " .$this->format_number($entry_values['entry_km_charge'])." ".$this->euro_sign()));
+                //$this->Row(array($entry_values['date'], utf8_decode($entry_values['entry_name']), $this->format_number(($entry_values['hours'] + $entry_values['hours_non']))." @ " .$this->format_number($entry_values['entry_hourly_rate'])." ".$this->euro_sign() , $this->format_number($entry_values['km'] + $entry_values['km_non'])." @ " .$this->format_number($entry_values['entry_km_charge'])." ".$this->euro_sign()));
+
+                $this->Row(array($entry_values['date'], utf8_decode($entry_values['entry_name']), $this->format_number(($entry_values['hours'] + $entry_values['hours_non'])) , $this->format_number($entry_values['km'] + $entry_values['km_non'])));
             }
             $this->SetTableBorder(false);
             $this->SetWidths(array( 25,80,30,45));
