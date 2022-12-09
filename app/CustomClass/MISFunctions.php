@@ -350,13 +350,13 @@ class MISFunctions
 
 								}
 								// add all billable kms
-								/*if ($show_in_km_entry == 1){
+								if ($show_in_km_entry == 1){
 									if (is_array($invoice_entries['invoice_table_1_kms'])){
 										foreach ($invoice_entries['invoice_table_1_kms'] as $k=>$v){
 											$case_total += $v *   (float) str_replace("'","",$k);
 										}
 									}
-								}*/
+								}
 								//////////// kms start ///////////////
 								$km_charge = InvoiceFreelancerFunctions::get_case_km_charge(array('case_km_charge' => $case_details[$j]->km_charge, 'case_id' => $case_details[$j]->id, 'month_id' => $month_id, 'km_charge' => $case_details[$j]->km_charge , 'integration' => $integration , 'jugendamt_id' => $user_entries['case_details'][$case_details[$j]->id]['judge_id'] , 'jugendamt_km_judge' => (isset($office_details->jugendamt_km_judge) ? $office_details->jugendamt_km_judge : 0) , "month" => $month, "year" => $year , "freelancer" => 1)); 
   
@@ -415,13 +415,13 @@ class MISFunctions
 
 								}
 								// add all billable kms
-								/*if ($show_in_km_entry == 1){
+								if ($show_in_km_entry == 1){
 									if (is_array($invoice_entries['invoice_table_1_kms'])){
 										foreach ($invoice_entries['invoice_table_1_kms'] as $k=>$v){
 											$case_total += $v *   (float) str_replace("'","",$k);
 										}
 									}
-								}*/
+								}
 								//	return array($case_total,1);
 								
 							}
