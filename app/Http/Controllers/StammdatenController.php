@@ -783,6 +783,17 @@ public function save(Request $request)
 						$JudgeData_array['judgeAsd']= (!empty($mVal['case_asd'])) ? $mVal['case_asd']:0;
 						$JudgeData_array['admin_id']=$input['user_id'];
 						$judgeMon = JudgeMonthlyData::create($JudgeData_array);
+
+						list($year, $month, $day) = explode("-", $mVal['date_till_judge_p']);
+						$current_year = Carbon::now()->format('Y');
+						$edDate = date("Y-m-d", mktime(0, 0, 0,$month, date("t", mktime(0, 0, 0, $month, 1, $year)), $year));
+						if($year >= $current_year){
+							$affected = DB::table('entries as e');
+							//$affected->whereRaw(" e.date >= ? and e.date <= ?", [$mVal['date_till_judge_p'],$edDate]);
+							$affected->where("e.date", ">=",[$mVal['date_till_judge_p']]);	
+							$affected->where("e.entry_judge", "!=",$mVal['case_judge']);	
+							$affected->update(['e.entry_judge' => $mVal['case_judge']]);
+						}
 					}
 				}
 			}
@@ -886,6 +897,17 @@ public function save(Request $request)
 						$JudgeData_array['judgeAsd']=(!empty($mVal['case_asd'])) ? $mVal['case_asd']:0;
 						$JudgeData_array['admin_id']=$input['user_id'];
 						$judgeMon = JudgeMonthlyData::create($JudgeData_array);
+
+						list($year, $month, $day) = explode("-", $mVal['date_till_judge_p']);
+						$current_year = Carbon::now()->format('Y');
+						$edDate = date("Y-m-d", mktime(0, 0, 0,$month, date("t", mktime(0, 0, 0, $month, 1, $year)), $year));
+						if($year >= $current_year){
+							$affected = DB::table('entries as e');
+							//$affected->whereRaw(" e.date >= ? and e.date <= ?", [$mVal['date_till_judge_p'],$edDate]);
+							$affected->where("e.date", ">=",[$mVal['date_till_judge_p']]);	
+							$affected->where("e.entry_judge", "!=",$mVal['case_judge']);	
+							$affected->update(['e.entry_judge' => $mVal['case_judge']]);
+						}
 					}
 				}
 			}
