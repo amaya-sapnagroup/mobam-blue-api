@@ -790,6 +790,7 @@ public function save(Request $request)
 						if($year >= $current_year){
 							$affected = DB::table('entries as e');
 							//$affected->whereRaw(" e.date >= ? and e.date <= ?", [$mVal['date_till_judge_p'],$edDate]);
+							$affected->where("e.case_id",$cases->id);	
 							$affected->where("e.date", ">=",[$mVal['date_till_judge_p']]);	
 							$affected->where("e.entry_judge", "!=",$mVal['case_judge']);	
 							$affected->update(['e.entry_judge' => $mVal['case_judge']]);
@@ -904,6 +905,7 @@ public function save(Request $request)
 						if($year >= $current_year){
 							$affected = DB::table('entries as e');
 							//$affected->whereRaw(" e.date >= ? and e.date <= ?", [$mVal['date_till_judge_p'],$edDate]);
+							$affected->where("e.case_id",$cases->id);	
 							$affected->where("e.date", ">=",[$mVal['date_till_judge_p']]);	
 							$affected->where("e.entry_judge", "!=",$mVal['case_judge']);	
 							$affected->update(['e.entry_judge' => $mVal['case_judge']]);
