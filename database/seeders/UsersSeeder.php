@@ -5,6 +5,8 @@ namespace Database\Seeders;
 use Illuminate\Database\Seeder;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use Carbon\Carbon;
+
 class UsersSeeder extends Seeder
 {
 	
@@ -62,7 +64,8 @@ class UsersSeeder extends Seeder
 					  'password' => 'Paris1900@',
 					]
 				 ];
-
+		$date = Carbon::now();
+		$passwordSetDate = $date->format('Y-m-d H:i:s');
 	  foreach($users as $user)
 	  {
 		  User::create([
@@ -72,7 +75,8 @@ class UsersSeeder extends Seeder
 		   'user_type' => $user['user_type'],
 		   'status' => $user['status'],
 		   'password' => Hash::make($user['password']),
-		   'user_role' => (isset($user['user_role']))? $user['user_role'] : 0
+		   'user_role' => (isset($user['user_role']))? $user['user_role'] : 0,
+		   'passwordSetDate' => $passwordSetDate,
 		 ]);
 	   }
     }
