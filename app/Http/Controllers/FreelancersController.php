@@ -38,6 +38,18 @@ class FreelancersController extends Controller
 			$Query->where('freelancers.user_id', '=', $request['user_id']);
 		//}
 
+		$request['userid']	=	trim($request['userid']);
+		if($request['userid'] != "" )
+		{
+			$Query->where('freelancers.user_id', '=', $request['userid']);
+		}
+		
+		$request['mod_check']	=	trim($request['mod_check']);
+		if($request['mod_check'])
+		{
+			$Query->where('users.mod_check', '=', $request['mod_check']);
+		}
+
 		// $total_data				=	$Query->get(DB::raw('count(freelancers.id) as count_records'));
 		
 		// $reorder_by			=	$request['OrderBy'];
