@@ -462,7 +462,7 @@ class ReportsController extends Controller
 					$current_date_judge = date("Y-m-d",mktime (0,0,0,$month  ,1,$year)) ;
 					$date_aug_2020 = date("Y-m-d",mktime (0,0,0,07,31,2020));
 
-					$judgeDetails = ExportFunctions::caseJudgement(["month_id" => $month_year, 'integration' => $integration, 'case_id' => $case_id,"month" => $month,"year" => $year]);
+					$judgeDetails = ExportFunctions::caseJudgement(["month_id" => $month_year, 'integration' => $integration, 'case_id' => $case_id,"month" => $month,"year" => $year,"judge_id" => $data['actual_judge']]);
 					if((isset($judgeDetails['judgeId'])) && ($judgeDetails['judgeId'] > 0)){
 						$actual_judge = $judgeDetails['judgeId'];	
 						$j_satz = ((isset($judgeDetails['satz']) && $judgeDetails['satz'] > 0) ? $judgeDetails['satz'] : 0);

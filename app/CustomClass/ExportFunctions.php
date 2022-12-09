@@ -28,6 +28,9 @@ class ExportFunctions
 			$Query->select('j.id as judgeId', 'j.name', 'j.address', 'j.postcode', 'j.town',
             'j.tel_office', 'j.fax', 'j.satz', 'j.km_judge', 'j.name1', 'j.customer_account', 'j.km_selecttick', 'm.judgeAsd','j.apply_setting','j.percent_judge','j.apply_from', DB::raw('concat(a.first_name,\' \', a.surname) as asdName'),DB::raw('DATE_FORMAT(m.date_from, "%d.%m.%Y") as from_date_1'));
 			$Query->where("m.user_id",$case_id);
+			if($params['judge_id'] > 0){
+				$Query->where("m.judge",$params['judge_id']);
+			}
 			$Query->where("m.date_from","<=",$edDate);
 			$Query->orderBy("m.date_from","DESC");
 			$judge_data =  $Query->first();
