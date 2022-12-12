@@ -18,7 +18,7 @@ class MonthClosedIntegration extends Model
      */
     protected $table = 'month_closed_integration';
     protected $fillable = [
-        'month', 'open_closed','judgement_id_val','month_locked','pdf_generated','archiveId','archive_name','dateTime','pdf_generated_freelencer','archiveId_freelencer','archive_name_freelencer','dateTime_freelencer','team_meeting_closed'
+        'month', 'open_closed','judgement_id_val','month_locked','pdf_generated','archiveId','archive_name','dateTime','pdf_generated_freelencer','archiveId_freelencer','archive_name_freelencer','dateTime_freelencer','team_meeting_closed','month_id'
       
     ];
 

@@ -23,6 +23,7 @@ use App\Models\UserBackUpHolidays;
 use App\Notifications\CronMonthlyMissingHoursMail;
 use App\Notifications\CronHoursNotSetMail;
 use App\Notifications\CronReminderProfAssesMail;
+use App\Notifications\CronWeekMissingDataMail;
 use App\CustomClass\MISFunctions;
 use App\Helpers\AdminHelper;
 use Log;
@@ -79,6 +80,7 @@ class CronsController extends Controller
 		$current_month = __('months.format_1.'.Str::padLeft(date('m'), 2,"0"))." ".date("Y");
 
 		$field_array['month'] = $current_month;
+		$field_array['month_id'] = Str::padLeft(date('m'), 2,"0")."-".date("Y");
 		MonthClosed::create($field_array);
 		
 		echo "Cron ran successfully";
@@ -95,6 +97,7 @@ class CronsController extends Controller
 		$current_month = __('months.format_1.'.Str::padLeft(date('m'), 2,"0"))." ".date("Y");
 
 		$field_array['month'] = $current_month;
+		$field_array['month_id'] = Str::padLeft(date('m'), 2,"0")."-".date("Y");
 		MonthClosedIntegration::create($field_array);
 		
 		echo "Cron ran successfully";
@@ -127,11 +130,12 @@ class CronsController extends Controller
 				MonthlySallery::create($field_array);
 			}
 		}
-
+		echo "Cron ran successfully";
 	}
 
 	/**
 	 * If any fields are missing in cases table an email is sent to the social worker asigned or to Lars
+	 * Mails get sent to Lars and CC to user Susanne Morgenthum susanne.morgenthum@mobam.de
 	 */
 	public function week_missing_cron()
 	{
@@ -241,10 +245,13 @@ class CronsController extends Controller
 
 			}
 		}
-
+		echo "Cron ran successfully";
 	}
 
 
+	/**
+	 * This cron will send a mail to Lars and CC Susane.
+	 */
 	public function monthly_missing_hours()
 	{
 		set_time_limit(0);
@@ -341,6 +348,7 @@ class CronsController extends Controller
 	}
 
 	/**
+	 * Inserts into case_month_judge
 	 * Stores the latest jug assigned to a case in previous month.
 	 * Earlier the cron used to run for several months. But dont think that's needed.
 	 * Also earlier cron had a bug where the judgment name was matched and hence a case could get linked to two offices with same name (integration+normal). This was 
@@ -389,6 +397,7 @@ class CronsController extends Controller
 	}
 
 	/**
+	 * Inserts into monthly_km_judge
 	 * Store the km values for previous month for all youth offices
 	 */
 	public function monthly_km_judge()
@@ -422,6 +431,7 @@ class CronsController extends Controller
 
 
 	/**
+	 * Inserts into monthy_judge_kmselect
 	 * stored cache values from judgment table 
 	 */
 	public function monthly_judege_kmselect()
@@ -451,6 +461,7 @@ class CronsController extends Controller
 
 
 	/**
+	 * Inserts into months_altrates and cron_monthyear
 	 * Stores the value for alt_rate. This determines whether for a case we need to store alt rates
 	 * Runs for current month
 	 */
@@ -490,7 +501,9 @@ class CronsController extends Controller
 	}
 
 	/**
+	 * Inserts into monthly_case_ignorekunde
 	 *  There is a field "Kunde nicht auf Rechnung anzeigen" in case module. A cron then runs to store the value in this table
+	 *  Runs for previous month
 	 */
 	public function monthly_case_ignorekunde()
 	{
@@ -518,7 +531,7 @@ class CronsController extends Controller
 	}
 
 	/**
-	 * Cached table: charge per km
+	 * Cached table: monthly_case_km: charge per km
 	 * Also whether to show km a flag is stored
 	 */
 	public function monthly_case_km()
@@ -573,6 +586,7 @@ class CronsController extends Controller
 				
 			}
 		}
+		echo "Cron ran successfully.";
 	}
 
 	/**
@@ -764,7 +778,11 @@ class CronsController extends Controller
 					);
 				}
 				echo "Mail triggered";
+			}else{
+				echo "Cron ran. No mail to send.";
 			}
+
+			
 		}else{
 			echo "no entries found";
 		}
@@ -794,7 +812,7 @@ class CronsController extends Controller
 		}
 		
 		// loop through
-		DB::enableQueryLog();
+		//DB::enableQueryLog();
 		list($curYre,$curMnt) = explode("-", $prev_month);		
 		$edDateStart = date("Y-m-d", mktime(0, 0, 0, $curMnt, 1, $curYre));
 		$edDate = date("Y-m-d", mktime(0, 0, 0, $curMnt, date("t", mktime(0, 0, 0, $curMnt, 1, $curYre)), $curYre));
@@ -846,9 +864,9 @@ class CronsController extends Controller
 				}				
 			}
 		}
-		Log::info((DB::getQueryLog()));
-		echo "sss<pre>";
-		print_r($caseDataArr);
+		//Log::info((DB::getQueryLog()));
+		//echo "sss<pre>";
+		//print_r($caseDataArr);
 
 		$mail_body = '';
 		if (is_array($caseDataArr)){
@@ -872,8 +890,7 @@ class CronsController extends Controller
 
     public function check_htpass_if_empty()
     {
-        echo "inside check_if_empty_htpass";
-        
+               
         $fileContentsEmptyCheck = file_get_contents(env('CONFIG_MAIN_HTPASSWD_PATH').'/.htpasswd');
         
         if(empty($fileContentsEmptyCheck)){
@@ -897,7 +914,7 @@ class CronsController extends Controller
 
     public function htpass_change_reminder()
     {
-        echo "inside htpass_change_reminder";
+        
 		$prev_month = date('Y-m-d', strtotime('-6 month'));
 
 		// $sql = HtPassword::whereRaw("id = 1 and send_reminder=1 and updated_at!='0000-00-00 00:00:00'")->select("id", "updated_at")->first();
