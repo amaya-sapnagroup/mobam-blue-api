@@ -133,8 +133,9 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 				$km_charge = $case_data[$i]->km_charge;
 				$apply_alternate_rates = $case_data[$i]->apply_alternate_rates;
 				$show_in_km_entry = $case_data[$i]->show_in_km_entry;
+				$actual_judge_main = $case_data[$i]->actual_judge;
 
-				$judgeDetails = ExportFunctions::caseJudgement(["month_id" => $month_id, 'integration' => $integration, 'case_id' => $case_id,"month" => $month,"year" => $year]);
+				$judgeDetails = ExportFunctions::caseJudgement(["month_id" => $month_id, 'integration' => $integration, 'case_id' => $case_id,"month" => $month,"year" => $year,"judge_id" => $actual_judge_main]);
 				//$km_selecttick  =  $judgeDetails['km_selecttick'];
 				$mabnahme = "";
 				$booking_acc_er = "";	

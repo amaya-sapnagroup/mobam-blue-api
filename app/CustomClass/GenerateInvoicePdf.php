@@ -516,9 +516,9 @@ class GenerateInvoicePdf extends GeneratePdf
                     $this->Row(array(__('company_address.address_3.line_1')."\n".__('company_address.address_3.line_2')."\n".__('company_address.address_3.line_3')."\n".__('company_address.address_3.tel')."\n".__('company_address.address_3.fax')."\n".__('company_address.address_3.email'),utf8_decode(__('months.format_1.'.Str::padLeft($params['month'], 2,"0")))." ".$params['year'] ) );
 
                 
-                    $this->printSmallBoxes(utf8_decode($params['case_data']->jugendamt_name), $this->x, $this->y+10, 100, "L", 0);	
-                    if (isset($params['case_data']->jugendamt_address)) $this->printSmallBoxes(utf8_decode($params['case_data']->jugendamt_address), $this->x, $this->y, 80, "L", 0);	
-                    if ((isset($params['case_data']->jugendamt_postcode)) && (isset($params['case_data']->jugendamt_town))) $this->printSmallBoxes($params['case_data']->jugendamt_postcode." ".utf8_decode($params['case_data']->jugendamt_town), $this->x, $this->y, 80, "L", 0);
+                    $this->printSmallBoxes(utf8_decode($params['actual_jugendamt_name']), $this->x, $this->y+10, 100, "L", 0);	
+                    if (isset($params['actual_jugendamt_address'])) $this->printSmallBoxes(utf8_decode($params['actual_jugendamt_address']), $this->x, $this->y, 80, "L", 0);	
+                    if ((isset($params['actual_jugendamt_postcode'])) && (isset($params['actual_jugendamt_town']))) $this->printSmallBoxes($params['actual_jugendamt_postcode']." ".utf8_decode($params['actual_jugendamt_town']), $this->x, $this->y, 80, "L", 0);
                 
                     if ($params['year'] >= 2008){
                         $this->setStyle("black", "grey", '', 11,'B');
