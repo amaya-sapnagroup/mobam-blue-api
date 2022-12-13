@@ -48,7 +48,7 @@ return [
 
         'daily' => [
             'driver' => 'daily',
-            'path' => storage_path('logs/lumen.log'),
+            'path' => base_path("../logs/lumen.log"), //storage_path('logs/lumen.log'),
             'level' => 'debug',
             'days' => 14,
         ],
@@ -96,14 +96,14 @@ return [
 
         'cron_mis_freelancer' => [
             'driver' => 'daily',
-            'path' => storage_path('logs/cron/mis-freelancer-excel-export.log'),
+            'path' => base_path("../logs/cron-mis-freelancer-excel-export.log"), //storage_path('logs/cron/mis-freelancer-excel-export.log'),
             'level' => 'info',
             'days' => 3,
         ],
 
         'select_sqls' => [
             'driver' => 'daily',
-            'path' => storage_path('logs/mariadb/lumen-select-sql.log'),
+            'path' => base_path("../logs/mariadb-lumen-select-sql.log"), //storage_path('logs/mariadb/lumen-select-sql.log'),
             'level' => 'info',
             'days' => 3,
             'permission' => 0777,
@@ -111,21 +111,21 @@ return [
 
         'update_sqls' => [
             'driver' => 'daily',
-            'path' => storage_path('logs/mariadb/lumen-update-sql.log'),
+            'path' => base_path("../logs/mariadb-lumen-update-sql.log"),//storage_path('logs/mariadb/lumen-update-sql.log'),
             'level' => 'info',
             'days' => 3,
             'permission' => 0777,
         ],
         'insert_sqls' => [
             'driver' => 'daily',
-            'path' => storage_path('logs/mariadb/lumen-insert-sql.log'),
+            'path' => base_path("../logs/mariadb-lumen-insert-sql.log"), //storage_path('logs/mariadb/lumen-insert-sql.log'),
             'level' => 'info',
             'days' => 3,
             'permission' => 0777,
         ],
         'delete_sqls' => [
             'driver' => 'daily',
-            'path' => storage_path('logs/mariadb/lumen-delete-sql.log'),
+            'path' => base_path("../logs/mariadb-lumen-delete-sql.log"), //storage_path('logs/mariadb/lumen-delete-sql.log'),
             'level' => 'info',
             'days' => 3,
             'permission' => 0777,
