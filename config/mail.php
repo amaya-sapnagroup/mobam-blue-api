@@ -24,7 +24,7 @@ return [
 | the Mailgun mail service which will provide reliable deliveries.
 |
 */
-'host' => env('MAIL_HOST', 'https://dev-mobam8-api.devdomain.biz/'),
+'host' => env('MAIL_HOST', 'https://api.bugerburg.de/'),
 /*
 | — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — —
 | SMTP Host Port
