@@ -138,7 +138,7 @@ class InvoiceFunctions
 		$Query->select( (($fetch_alt_rate == 1) ? "rate_val_alt as rate_val" : "rate_val"),"valid_from");
 		$hourly_rate_base = $Query->first();
 		if ((is_object($hourly_rate_base)) && ($hourly_rate_base->rate_val != '') && ( (float)  $hourly_rate_base->rate_val > 0) ){
-			$daily_rates_tmp[$startDate] = (float) $hourly_rate_base->rate_val; // this will form the base rate and can get overwritten in the code below.
+			$daily_rates_tmp[$startDate] = $hourly_rate_base->rate_val; // this will form the base rate and can get overwritten in the code below.
 		}
 
 		// now lets check for date ranges in given month e.g. 7-19, 20-31 etc
