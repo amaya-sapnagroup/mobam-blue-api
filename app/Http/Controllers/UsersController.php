@@ -373,6 +373,7 @@ class UsersController extends Controller
 				$admin_field_array['vendor_account'] 	= 	0;
 				$admin_field_array['htpasswd_det'] 	= 	'';
 				$admin_field_array['last_login'] 	= 	Carbon::now();
+				$admin_field_array['passwordSetDate'] 	= 	Carbon::now();
 				$user = Admin::create($admin_field_array);
 				//end of make entry in admin table of mobam old system
 
