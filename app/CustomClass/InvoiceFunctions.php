@@ -533,21 +533,44 @@ class InvoiceFunctions
 				$entry_values->drive = (float) str_replace(",",".",	((isset($entry_values->drive)) && ($entry_values->drive != ''))	? $entry_values->drive : 0 );
 				if (!isset($entry_case_array['billable_hrs'][$entry_values->case_id])){
 					$entry_case_array['case_details'][$entry_values->case_id]['judge_id'] = $entry_values->entry_judge; 
+					$entry_case_array['case_details'][$entry_values->case_id]['multi_judge_id'][$entry_values->entry_judge] = $entry_values->entry_judge; 
 					$entry_case_array['billable_hrs'][$entry_values->case_id] = $entry_array[$entry_values->id]['hours'];
 					$entry_case_array['nonbillable_hrs'][$entry_values->case_id] = $entry_array[$entry_values->id]['hours_non'];
 					$entry_case_array['total_hrs'][$entry_values->case_id] = $entry_array[$entry_values->id]['hours'] + $entry_array[$entry_values->id]['hours_non'];
 					$entry_case_array['drive'][$entry_values->case_id] = $entry_values->drive;
 					$entry_case_array['billable_kms'][$entry_values->case_id] = $entry_array[$entry_values->id]['km'];
 					$entry_case_array['nonbillable_kms'][$entry_values->case_id] = $entry_array[$entry_values->id]['km_non'];
+
 				}else{
 					$entry_case_array['case_details'][$entry_values->case_id]['judge_id'] = $entry_values->entry_judge; 
+					$entry_case_array['case_details'][$entry_values->case_id]['multi_judge_id'][$entry_values->entry_judge] = $entry_values->entry_judge; 
 					$entry_case_array['billable_hrs'][$entry_values->case_id] +=  $entry_array[$entry_values->id]['hours'];
 					$entry_case_array['nonbillable_hrs'][$entry_values->case_id] +=  $entry_array[$entry_values->id]['hours_non'];
 					$entry_case_array['total_hrs'][$entry_values->case_id] +=  $entry_array[$entry_values->id]['hours'] + $entry_array[$entry_values->id]['hours_non'];
 					$entry_case_array['drive'][$entry_values->case_id] += $entry_values->drive;
 					$entry_case_array['billable_kms'][$entry_values->case_id] +=  $entry_array[$entry_values->id]['km'];
 					$entry_case_array['nonbillable_kms'][$entry_values->case_id] +=  $entry_array[$entry_values->id]['km_non'];
+
 				}
+
+				// new changes done per youth office hrs to be shown in mis report
+				if (isset($entry_case_array['total_hrs_each_youth_off'][$entry_values->entry_judge])){
+					$entry_case_array['total_hrs_each_youth_off'][$entry_values->entry_judge] +=  $entry_array[$entry_values->id]['hours'] + $entry_array[$entry_values->id]['hours_non'];
+					$entry_case_array['billable_hrs_each_youth_off'][$entry_values->entry_judge] +=  $entry_array[$entry_values->id]['hours'];
+					$entry_case_array['nonbillable_hrs_each_youth_off'][$entry_values->entry_judge] +=  $entry_array[$entry_values->id]['hours_non'];
+					$entry_case_array['drive_each_youth_off'][$entry_values->entry_judge] +=  $entry_values->drive;
+					$entry_case_array['billable_kms_each_youth_off'][$entry_values->entry_judge] +=  $entry_array[$entry_values->id]['km'];
+					$entry_case_array['nonbillable_kms_each_youth_off'][$entry_values->entry_judge] +=  $entry_array[$entry_values->id]['km_non'];
+				}else{
+					$entry_case_array['total_hrs_each_youth_off'][$entry_values->entry_judge] =  $entry_array[$entry_values->id]['hours'] + $entry_array[$entry_values->id]['hours_non'];
+					$entry_case_array['billable_hrs_each_youth_off'][$entry_values->entry_judge] =  $entry_array[$entry_values->id]['hours'];
+					$entry_case_array['nonbillable_hrs_each_youth_off'][$entry_values->entry_judge] =  $entry_array[$entry_values->id]['hours_non'];
+					$entry_case_array['drive_each_youth_off'][$entry_values->entry_judge] = $entry_values->drive;
+					$entry_case_array['billable_kms_each_youth_off'][$entry_values->entry_judge] = $entry_array[$entry_values->id]['km'];
+					$entry_case_array['nonbillable_kms_each_youth_off'][$entry_values->entry_judge] = $entry_array[$entry_values->id]['km_non'];
+				}
+				
+
 				
 				$entry_array[$entry_values->id]['hrs_from'] = (float) str_replace(",",".",( ($entry_values->hrs_from) ? $entry_values->hrs_from.(($entry_values->mins_from) ? ".".$entry_values->mins_from : '') : 0));
 
@@ -593,7 +616,8 @@ class InvoiceFunctions
 				}
 
 				$entry_array[$entry_values->id]['tatigmeth'] = (!$entry_values->sonstiges) ? $entry_array[$entry_values->id]['entry_name'] : $entry_values->sonstiges;
-				
+				$entry_array[$entry_values->id]['youth_office_id'] = $entry_values->entry_judge;
+
 				if($method_val != '') $entry_array[$entry_values->id]['tatigmeth'] .= ' ('.$method_val.')';
 
 				

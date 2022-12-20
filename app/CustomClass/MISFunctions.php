@@ -163,10 +163,8 @@ class MISFunctions
 			for ($i=0; $i  < $total_users; $i++){
 				
 				// only those which have entries logged will be exported
-				
 				$case_entries = InvoiceFunctions::get_invoice_entries(array('integration' => $integration, 'month_id' => $month_id , 'permanent_employee_entries' => 1, 'employee_user_id' => $users[$i]->id, 'join_with_tatig' => 0 ,'replace_hours' => 1 , 'judge_id' => $jud_id, 'fetch_year' => $year));
 				
-				 
 				$user_entries = $case_entries['entry_case_array'];
 
 				$show_user = 0;
@@ -194,6 +192,9 @@ class MISFunctions
 					}				
 				}
 				
+				Log::info("************************************************");
+				Log::info("User: ".$users[$i]->id);
+				Log::info(print_r($case_entries,1));
 
 				if ($show_user == 1){
 
@@ -294,191 +295,277 @@ class MISFunctions
 					// add the KUG hours
 					if ($user_data[$i+1]['kug_hrs'] > 0)  $laufender_monat += $user_data[$i+1]['kug_hrs'];
 					if ($user_data[$i+1]['kug_hrs'] > 0)  $laufender_monat_str .= "kug hrs: ".$user_data[$i+1]['kug_hrs'];
-
+					
+					//Log::info(print_r($case_details,1));
 					if ((isset($case_details)) && (is_object($case_details)) && (count($case_details) > 0) ){
 						for ($j=0; $j< count($case_details); $j++){
 							
-							// get the youth office details
-							$Query = DB::table('jugendamt as j');
-							$Query->where('j.id',$user_entries['case_details'][$case_details[$j]->id]['judge_id']);
-							$Query->select('j.satz as jugendamt_satz','j.km_judge as jugendamt_km_judge');
-							$office_details = $Query->first();
+							if (is_array($user_entries['case_details'][$case_details[$j]->id]['multi_judge_id'])){
 
-							// decide whether to include kms in invoice total
-							$show_in_km_entry = InvoiceFunctions::show_in_km_entry(array('case_id' => $case_details[$j]->id, 'month_id' => $month_id, 'show_in_km_entry' => $case_details[$j]->show_in_km_entry, "integration" => $integration, 'jugendamt_id' => $user_entries['case_details'][$case_details[$j]->id]['judge_id'], 'current_date_judge' => $current_date_judge, 'date_aug_2020' => $date_aug_2020 ));
+								 
+
+								$y = 0;
+								foreach ($user_entries['case_details'][$case_details[$j]->id]['multi_judge_id'] as $youth_off_id){
+									
+
+									// get the youth office details
+									$Query = DB::table('jugendamt as j');
+									$Query->where('j.id',$youth_off_id);
+									$Query->select('j.name as youth_office_name','j.satz as jugendamt_satz','j.km_judge as jugendamt_km_judge');
+									$office_details = $Query->first();
+
+									// decide whether to include kms in invoice total
+									$show_in_km_entry = InvoiceFunctions::show_in_km_entry(array('case_id' => $case_details[$j]->id, 'month_id' => $month_id, 'show_in_km_entry' => $case_details[$j]->show_in_km_entry, "integration" => $integration, 'jugendamt_id' => $youth_off_id, 'current_date_judge' => $current_date_judge, 'date_aug_2020' => $date_aug_2020 ));
 							
+									// get hourly rate for cases. Cached tables are also checked here
+									$case_total = 0;
 
-							// get hourly rate for cases. Cached tables are also checked here
-							$case_total = 0;
-							if ($fester == 1){
+									if ($fester == 1){
+										
+										//////////// hours start ///////////////
+										$show_in_km_entry = InvoiceFreelancerFunctions::show_in_km_entry(array( 'month_id' => $month_id,   "integration" => $integration,"month" => $month, "year" => $year  ));
 
-								//////////// hours start ///////////////
-								$show_in_km_entry = InvoiceFreelancerFunctions::show_in_km_entry(array( 'month_id' => $month_id,   "integration" => $integration,"month" => $month, "year" => $year  ));
+										// for freelancer
+										$hourly_rate = InvoiceFreelancerFunctions::get_hourly_rate(["month" => $month, "year" => $year , "user_id" => $users[$i]->id]);
 
-								// for freelancer
-								$hourly_rate = InvoiceFreelancerFunctions::get_hourly_rate(["month" => $month, "year" => $year , "user_id" => $users[$i]->id]);
+										//this rate is used for Col F in report for freelancers.
+										$hourly_rate_for_case = InvoiceFunctions::get_hourly_rate(["case_id" => $case_details[$j]->id,"judge_id" => $youth_off_id, "month" => $month, "year" => $year , "integration" => $integration, "case_satz" =>  $case_details[$j]->stundensatz ,"jugendamt_satz" => (isset($office_details->jugendamt_satz) ? $office_details->jugendamt_satz : 0) ] );
+										//////////// hours end ///////////////
 
-								//this rate is used for Col F in report for freelancers.
-								$hourly_rate_for_case = InvoiceFunctions::get_hourly_rate(["case_id" => $case_details[$j]->id,"judge_id" => $user_entries['case_details'][$case_details[$j]->id]['judge_id'], "month" => $month, "year" => $year , "integration" => $integration, "case_satz" =>  $case_details[$j]->stundensatz ,"jugendamt_satz" => (isset($office_details->jugendamt_satz) ? $office_details->jugendamt_satz : 0) ] );
-								//////////// hours end ///////////////
+										$hourly_rate_daily =  InvoiceFreelancerFunctions::get_hourly_rate_daily(["user_id" => $users[$i]->id, "month" => $month, "year" => $year  ] );
 
-								$hourly_rate_daily =  InvoiceFreelancerFunctions::get_hourly_rate_daily(["user_id" => $users[$i]->id, "month" => $month, "year" => $year  ] );
+										$km_charge_daily = InvoiceFunctions::get_case_km_charge_daily(array( 'km_charge' => $case_details[$j]->km_charge, 'case_km_charge' => $case_details[$j]->km_charge, 'integration' =>$integration,"month" => $month, "year" => $year, 'freelancer' => 1,  'jugendamt_id' =>  $youth_off_id, 'jugendamt_km_judge' => (isset($office_details->jugendamt_km_judge) ? $office_details->jugendamt_km_judge : 0) , 'case_id' => $case_details[$j]->id, 'month_id' => $month_id));
 
-								$km_charge_daily = InvoiceFunctions::get_case_km_charge_daily(array( 'km_charge' => $case_details[$j]->km_charge, 'case_km_charge' => $case_details[$j]->km_charge, 'integration' =>$integration,"month" => $month, "year" => $year, 'freelancer' => 1,  'jugendamt_id' =>  $user_entries['case_details'][$case_details[$j]->id]['judge_id'], 'jugendamt_km_judge' => (isset($office_details->jugendamt_km_judge) ? $office_details->jugendamt_km_judge : 0) , 'case_id' => $case_details[$j]->id, 'month_id' => $month_id));
+										$invoice_entries = InvoiceFunctions::get_invoice_entries(array(
+											'case_id' => $case_details[$j]->id,
+											'month_id' => $month_id,						
+											'join_with_tatig' => 1,
+											'integration' => $integration,
+											'replace_hours' => 1,
+											'freelancer_entries' => 1,
+											'freelancer_user_id' => $users[$i]->id,
+											'hourly_rate_daily' => $hourly_rate_daily,
+											'km_charge_daily' => $km_charge_daily
+											));
+										
+										
 
-								$invoice_entries = InvoiceFunctions::get_invoice_entries(array(
-									'case_id' => $case_details[$j]->id,
-									'month_id' => $month_id,						
-									'join_with_tatig' => 1,
-									'integration' => $integration,
-									'replace_hours' => 1,
-									'freelancer_entries' => 1,
-									'freelancer_user_id' => $users[$i]->id,
-									'hourly_rate_daily' => $hourly_rate_daily,
-									'km_charge_daily' => $km_charge_daily
-									));
-								
-								
+										// add all billable hours
+										if (is_array($invoice_entries['invoice_table_1_hours'])){
+											$month_addi_percent = isset($invoice_entries['month_addi_percent']) ? $invoice_entries['month_addi_percent'] : 0;
+											foreach ($invoice_entries['invoice_table_1_hours'] as $k=>$v){
+												$v = (($v) + ($month_addi_percent));
+												$case_total += $v *   (float) str_replace("'","",$k);
+											}
 
-								// add all billable hours
-								if (is_array($invoice_entries['invoice_table_1_hours'])){
-									$month_addi_percent = isset($invoice_entries['month_addi_percent']) ? $invoice_entries['month_addi_percent'] : 0;
-									foreach ($invoice_entries['invoice_table_1_hours'] as $k=>$v){
-										$v = (($v) + ($month_addi_percent));
-										$case_total += $v *   (float) str_replace("'","",$k);
-									}
-
-								}
-								// add all billable kms
-								/*if ($show_in_km_entry == 1){
-									if (is_array($invoice_entries['invoice_table_1_kms'])){
-										foreach ($invoice_entries['invoice_table_1_kms'] as $k=>$v){
-											$case_total += $v *   (float) str_replace("'","",$k);
 										}
-									}
-								}*/
-								//////////// kms start ///////////////
-								$km_charge = InvoiceFreelancerFunctions::get_case_km_charge(array('case_km_charge' => $case_details[$j]->km_charge, 'case_id' => $case_details[$j]->id, 'month_id' => $month_id, 'km_charge' => $case_details[$j]->km_charge , 'integration' => $integration , 'jugendamt_id' => $user_entries['case_details'][$case_details[$j]->id]['judge_id'] , 'jugendamt_km_judge' => (isset($office_details->jugendamt_km_judge) ? $office_details->jugendamt_km_judge : 0) , "month" => $month, "year" => $year , "freelancer" => 1)); 
-  
+										// add all billable kms
+										/*if ($show_in_km_entry == 1){
+											if (is_array($invoice_entries['invoice_table_1_kms'])){
+												foreach ($invoice_entries['invoice_table_1_kms'] as $k=>$v){
+													$case_total += $v *   (float) str_replace("'","",$k);
+												}
+											}
+										}*/
+								 		//////////// kms start ///////////////
+										$km_charge = InvoiceFreelancerFunctions::get_case_km_charge(array('case_km_charge' => $case_details[$j]->km_charge, 'case_id' => $case_details[$j]->id, 'month_id' => $month_id, 'km_charge' => $case_details[$j]->km_charge , 'integration' => $integration , 'jugendamt_id' => $youth_off_id , 'jugendamt_km_judge' => (isset($office_details->jugendamt_km_judge) ? $office_details->jugendamt_km_judge : 0) , "month" => $month, "year" => $year , "freelancer" => 1)); 
+		
 
-								$km_charge_for_office = $km_charge;
-								
-								// youth office freelancer
-								$km_charge_for_office_freelancer = InvoiceFreelancerFunctions::get_youthoffice_km_charge(array('case_id' => $case_details[$j]->id, 'month_id' => $month_id, 'km_charge' => $case_details[$j]->km_charge , 'integration' => $integration , 'jugendamt_id' => $user_entries['case_details'][$case_details[$j]->id]['judge_id'] , 'jugendamt_km_judge' => (isset($office_details->jugendamt_km_judge) ? $office_details->jugendamt_km_judge : 0) , "month" => $month, "year" => $year , "freelancer" => 1 ));
+										$km_charge_for_office = $km_charge;
+										
+										// youth office freelancer
+										$km_charge_for_office_freelancer = InvoiceFreelancerFunctions::get_youthoffice_km_charge(array('case_id' => $case_details[$j]->id, 'month_id' => $month_id, 'km_charge' => $case_details[$j]->km_charge , 'integration' => $integration , 'jugendamt_id' => $youth_off_id , 'jugendamt_km_judge' => (isset($office_details->jugendamt_km_judge) ? $office_details->jugendamt_km_judge : 0) , "month" => $month, "year" => $year , "freelancer" => 1 ));
 
-								$km_charge_for_office_normal = InvoiceFreelancerFunctions::get_youthoffice_km_charge(array('case_id' => $case_details[$j]->id, 'month_id' => $month_id, 'km_charge' => $case_details[$j]->km_charge , 'integration' => $integration , 'jugendamt_id' => $user_entries['case_details'][$case_details[$j]->id]['judge_id'] , 'jugendamt_km_judge' => (isset($office_details->jugendamt_km_judge) ? $office_details->jugendamt_km_judge : 0) , "month" => $month, "year" => $year ));
-								//////////// kms end ///////////////
-							}else{
-								//////////// hours start ///////////////
-								$hourly_rate = InvoiceFunctions::get_hourly_rate(["case_id" => $case_details[$j]->id,"judge_id" => $user_entries['case_details'][$case_details[$j]->id]['judge_id'], "month" => $month, "year" => $year , "integration" => $integration, "case_satz" =>  $case_details[$j]->stundensatz ,"jugendamt_satz" => (isset($office_details->jugendamt_satz) ? $office_details->jugendamt_satz : 0) ] );
-								
-								$hourly_rate_for_case = $hourly_rate;
+										$km_charge_for_office_normal = InvoiceFreelancerFunctions::get_youthoffice_km_charge(array('case_id' => $case_details[$j]->id, 'month_id' => $month_id, 'km_charge' => $case_details[$j]->km_charge , 'integration' => $integration , 'jugendamt_id' => $youth_off_id , 'jugendamt_km_judge' => (isset($office_details->jugendamt_km_judge) ? $office_details->jugendamt_km_judge : 0) , "month" => $month, "year" => $year ));
+										//////////// kms end ///////////////
 
-								$hourly_rate_daily = InvoiceFunctions::get_hourly_rate_daily(["case_id" => $case_details[$j]->id,"judge_id" => $user_entries['case_details'][$case_details[$j]->id]['judge_id'], "month" => $month, "year" => $year , "integration" => $integration, "case_satz" =>  $case_details[$j]->stundensatz ,"jugendamt_satz" => (isset($office_details->jugendamt_satz) ? $office_details->jugendamt_satz : 0) , "case_apply_alternate_rates" =>  $case_details[$j]->apply_alternate_rates ] );	
-								//////////// hours end ///////////////
 
-								//////////// kms start ///////////////
-								// Find out the charge per km
-								$km_charge = InvoiceFunctions::get_case_km_charge(array('case_id' => $case_details[$j]->id, 'month_id' => $month_id, 'km_charge' => $case_details[$j]->km_charge , 'integration' => $integration , 'jugendamt_id' => $user_entries['case_details'][$case_details[$j]->id]['judge_id'] , 'jugendamt_km_judge' => (isset($office_details->jugendamt_km_judge) ? $office_details->jugendamt_km_judge : 0) , "month" => $month, "year" => $year ));
-								
-								$km_charge_for_office_freelancer = $km_charge_for_office_normal = $km_charge_for_office = $km_charge;
-								
-								$km_charge_daily = InvoiceFunctions::get_case_km_charge_daily(array('case_id' => $case_details[$j]->id, 'month_id' => $month_id, 'km_charge' => $case_details[$j]->km_charge , 'integration' => $integration , 'jugendamt_id' => $user_entries['case_details'][$case_details[$j]->id]['judge_id'] , 'jugendamt_km_judge' => (isset($office_details->jugendamt_km_judge) ? $office_details->jugendamt_km_judge : 0) , "month" => $month, "year" => $year ));
-								//////////// kms end ///////////////
+										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['hourly_rate'] = $hourly_rate['rate'];
+										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['hourly_rate_for_case'] = $hourly_rate_for_case['rate'];
+										$user_data[$i+1]['case_details'][$j+1]['id'] = $case_details[$j]->id;
+										$user_data[$i+1]['case_details'][$j+1]['name'] = $case_details[$j]->case_name;							
+										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['monthly_total_hrs'] = (isset($user_entries['total_hrs'][$case_details[$j]->id])) ? $user_entries['total_hrs'][$case_details[$j]->id] : 0;
+										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['monthly_billable_hrs'] = ((isset($user_entries['billable_hrs'][$case_details[$j]->id])) ? $user_entries['billable_hrs'][$case_details[$j]->id] : 0);
+										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['monthly_non_billable_hrs'] = ((isset($user_entries['nonbillable_hrs'][$case_details[$j]->id])) ? $user_entries['nonbillable_hrs'][$case_details[$j]->id] : 0);
+										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['entry_case_array_drive'] = (isset($user_entries['drive'][$case_details[$j]->id])) ? $user_entries['drive'][$case_details[$j]->id] : 0;
+										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['entry_case_array_billable_kms'] = ((isset($user_entries['billable_kms'][$case_details[$j]->id])) ? $user_entries['billable_kms'][$case_details[$j]->id] : 0);
+										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['entry_case_array_nonbillable_kms'] =((isset($user_entries['nonbillable_kms'][$case_details[$j]->id])) ? $user_entries['nonbillable_kms'][$case_details[$j]->id] : 0);
+										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['grand_monthly_total_hrs'] =( $user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['monthly_total_hrs'] + $user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['entry_case_array_drive'] );
+										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['freelancer_team_hrs'] = $user_freelancer_entriehrs;
 
-								// for this one more time we fetch the entries. This is to get the table same as that sued to generate invoice.
-								$invoice_entries = InvoiceFunctions::get_invoice_entries(array(
-									'case_id' => $case_details[$j]->id,
-									'month_id' => $month_id,
-									'judge_id' => $user_entries['case_details'][$case_details[$j]->id]['judge_id'],
-									'join_with_tatig' => 1,
-									'integration' => $integration,
-									'replace_hours' => 1,
-									'invoice_layout_type' => InvoiceFunctions::invoice_layout_type(array('jud_id' => $user_entries['case_details'][$case_details[$j]->id]['judge_id'] , 'current_date_judge' => $current_date_judge, 'date_2010' => $date_2010  ) ) ,
-									'current_date_judge' => $current_date_judge,
-									'date_nov_2021' => $date_nov_2021,
-									'hourly_rate_daily' => $hourly_rate_daily,
-									'km_charge_daily' => $km_charge_daily,
-									'employee_user_id' => $users[$i]->id,
-									'permanent_employee_entries' => 1								
-								));
 
-								//Log::info(print_r($invoice_entries['invoice_table_1_hours'], 1));
-								//Log::info(print_r($invoice_entries['invoice_table_1_kms'], 1));
-								// add all billable hours
-								if (is_array($invoice_entries['invoice_table_1_hours'])){
-									$month_addi_percent = isset($invoice_entries['month_addi_percent']) ? $invoice_entries['month_addi_percent'] : 0;
-									foreach ($invoice_entries['invoice_table_1_hours'] as $k=>$v){
-										$v = (($v) + ($month_addi_percent));
-										$case_total += $v *   (float) str_replace("'","",$k);
-									}
+										// total monthly hrs							
+										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['judge_id'] = $youth_off_id;
 
-								}
-								// add all billable kms
-								/*if ($show_in_km_entry == 1){
-									if (is_array($invoice_entries['invoice_table_1_kms'])){
-										foreach ($invoice_entries['invoice_table_1_kms'] as $k=>$v){
-											$case_total += $v *   (float) str_replace("'","",$k);
+										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['case_total_kms'] = ($user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['entry_case_array_billable_kms'] * $km_charge);
+
+										// total shown in col K in the export. Here we need a split of hours + daily rate
+										if ($fester == 1){
+											$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['case_total'] = $case_total;
+											
+										}else{
+											// for others we will calculate the and use the daily rate
+											$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['case_total'] = $case_total;
+											
 										}
+
+
+										//Log::info($month);
+										//Log::info($year);
+										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['user_sallery'] = self::user_sallery(array('user_id' => $users[$i]->id,'month_id' => $month_id,'month' => $month,'year' => $year,'user_sallery' =>  $users[$i]->sallery));
+
+										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['km_charge'] = $km_charge;
+										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['km_charge_for_office'] = $km_charge_for_office;
+										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['km_charge_for_office_freelancer'] = $km_charge_for_office_freelancer;
+										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['km_charge_for_office_normal'] = $km_charge_for_office_normal;
+
+										// Find out if kms need to be shown.
+										$current_date_judge = date("Y-m-d",mktime (0,0,0,$month  ,1,$year)) ;
+										$date_aug_2020 = date("Y-m-d",mktime (0,0,0,07,31,2020));
+										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['show_in_km_entry'] =  InvoiceFunctions::show_in_km_entry(array('case_id' =>  $case_details[$j]->id, 'month_id' => $month_id, 'show_in_km_entry' => $case_details[$j]->show_in_km_entry, "integration" => $integration, 'jugendamt_id' => $youth_off_id, 'current_date_judge' => $current_date_judge, 'date_aug_2020' => $date_aug_2020 ));
+
+
+
+										$laufender_monat +=  $user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['monthly_total_hrs'] + $user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['entry_case_array_drive'];
+										$laufender_monat_str .= " ; ".$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['monthly_total_hrs'] . " + ".$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['entry_case_array_drive'];
+
+
+										 //Log::info(print_r($user_data,1));
+ 
+									}else{
+
+										//////////// hours start ///////////////
+										$hourly_rate = InvoiceFunctions::get_hourly_rate(["case_id" => $case_details[$j]->id,"judge_id" => $youth_off_id , "month" => $month, "year" => $year , "integration" => $integration, "case_satz" =>  $case_details[$j]->stundensatz ,"jugendamt_satz" => (isset($office_details->jugendamt_satz) ? $office_details->jugendamt_satz : 0) ] );
+
+
+										$hourly_rate_for_case = $hourly_rate;
+
+
+										$hourly_rate_daily = InvoiceFunctions::get_hourly_rate_daily(["case_id" => $case_details[$j]->id,"judge_id" => $youth_off_id , "month" => $month, "year" => $year , "integration" => $integration, "case_satz" =>  $case_details[$j]->stundensatz ,"jugendamt_satz" => (isset($office_details->jugendamt_satz) ? $office_details->jugendamt_satz : 0) , "case_apply_alternate_rates" =>  $case_details[$j]->apply_alternate_rates ] );	
+										//////////// hours end ///////////////
+
+										//////////// kms start ///////////////
+										// Find out the charge per km
+										$km_charge = InvoiceFunctions::get_case_km_charge(array('case_id' => $case_details[$j]->id, 'month_id' => $month_id, 'km_charge' => $case_details[$j]->km_charge , 'integration' => $integration , 'jugendamt_id' =>   $youth_off_id , 'jugendamt_km_judge' => (isset($office_details->jugendamt_km_judge) ? $office_details->jugendamt_km_judge : 0) , "month" => $month, "year" => $year ));
+								
+										$km_charge_for_office_freelancer = $km_charge_for_office_normal = $km_charge_for_office = $km_charge;
+
+
+										$km_charge_daily = InvoiceFunctions::get_case_km_charge_daily(array('case_id' => $case_details[$j]->id, 'month_id' => $month_id, 'km_charge' => $case_details[$j]->km_charge , 'integration' => $integration , 'jugendamt_id' => $youth_off_id  , 'jugendamt_km_judge' => (isset($office_details->jugendamt_km_judge) ? $office_details->jugendamt_km_judge : 0) , "month" => $month, "year" => $year ));
+										//////////// kms end ///////////////
+
+
+										// for this one more time we fetch the entries. This is to get the table same as that sued to generate invoice.
+										$invoice_entries = InvoiceFunctions::get_invoice_entries(array(
+											'case_id' => $case_details[$j]->id,
+											'month_id' => $month_id,
+											'judge_id' =>  $youth_off_id,
+											'join_with_tatig' => 1,
+											'integration' => $integration,
+											'replace_hours' => 1,
+											'invoice_layout_type' => InvoiceFunctions::invoice_layout_type(array('jud_id' => $user_entries['case_details'][$case_details[$j]->id]['judge_id'] , 'current_date_judge' => $current_date_judge, 'date_2010' => $date_2010  ) ) ,
+											'current_date_judge' => $current_date_judge,
+											'date_nov_2021' => $date_nov_2021,
+											'hourly_rate_daily' => $hourly_rate_daily,
+											'km_charge_daily' => $km_charge_daily,
+											'employee_user_id' => $users[$i]->id,
+											'permanent_employee_entries' => 1								
+										));
+
+
+										//Log::info(print_r($invoice_entries['invoice_table_1_hours'], 1));
+										//Log::info(print_r($invoice_entries['invoice_table_1_kms'], 1));
+										// add all billable hours
+										if (is_array($invoice_entries['invoice_table_1_hours'])){
+											$month_addi_percent = isset($invoice_entries['month_addi_percent']) ? $invoice_entries['month_addi_percent'] : 0;
+											foreach ($invoice_entries['invoice_table_1_hours'] as $k=>$v){
+												$v = (($v) + ($month_addi_percent));
+												$case_total += $v *   (float) str_replace("'","",$k);
+											}
+
+										}
+										// add all billable kms
+										/*if ($show_in_km_entry == 1){
+											if (is_array($invoice_entries['invoice_table_1_kms'])){
+												foreach ($invoice_entries['invoice_table_1_kms'] as $k=>$v){
+													$case_total += $v *   (float) str_replace("'","",$k);
+												}
+											}
+										}*/
+										//	return array($case_total,1);
+
+										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['hourly_rate'] = $hourly_rate['rate'];
+										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['hourly_rate_for_case'] = $hourly_rate_for_case['rate'];
+										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['youth_office_name'] =  $office_details->youth_office_name;
+										$user_data[$i+1]['case_details'][$j+1]['id'] = $case_details[$j]->id;
+										$user_data[$i+1]['case_details'][$j+1]['name'] = $case_details[$j]->case_name;
+										$user_data[$i+1]['case_details'][$j+1]['multi_judge_id'] =  $user_entries['case_details'][$case_details[$j]->id]['multi_judge_id'];
+										
+										//Log::info("youth : ".$youth_off_id);
+										//Log::info("youth : ".$user_data[$i+1]['case_details'][$j+1]['name']);
+										//Log::info($user_entries['total_hrs_each_youth_off']);
+
+										//$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['monthly_total_hrs'] = (isset($user_entries['total_hrs'][$case_details[$j]->id])) ? $user_entries['total_hrs'][$case_details[$j]->id] : 0;
+										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['monthly_total_hrs'] = (isset($user_entries['total_hrs_each_youth_off'][$youth_off_id])) ? $user_entries['total_hrs_each_youth_off'][$youth_off_id] : 0;
+										//$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['monthly_billable_hrs'] = ((isset($user_entries['billable_hrs'][$case_details[$j]->id])) ? $user_entries['billable_hrs'][$case_details[$j]->id] : 0);
+										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['monthly_billable_hrs'] = ((isset($user_entries['billable_hrs_each_youth_off'][$youth_off_id])) ? $user_entries['billable_hrs_each_youth_off'][$youth_off_id] : 0);
+										//$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['monthly_non_billable_hrs'] = ((isset($user_entries['nonbillable_hrs'][$case_details[$j]->id])) ? $user_entries['nonbillable_hrs'][$case_details[$j]->id] : 0);
+										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['monthly_non_billable_hrs'] = ((isset($user_entries['nonbillable_hrs_each_youth_off'][$youth_off_id])) ? $user_entries['nonbillable_hrs_each_youth_off'][$youth_off_id] : 0);
+										//$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['entry_case_array_drive'] = (isset($user_entries['drive'][$case_details[$j]->id])) ? $user_entries['drive'][$case_details[$j]->id] : 0;
+										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['entry_case_array_drive'] = (isset($user_entries['drive_each_youth_off'][$youth_off_id])) ? $user_entries['drive_each_youth_off'][$youth_off_id] : 0;
+										//$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['entry_case_array_billable_kms'] = ((isset($user_entries['billable_kms'][$case_details[$j]->id])) ? $user_entries['billable_kms'][$case_details[$j]->id] : 0);
+										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['entry_case_array_billable_kms'] = ((isset($user_entries['billable_kms_each_youth_off'][$youth_off_id])) ? $user_entries['billable_kms_each_youth_off'][$youth_off_id] : 0);
+										//$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['entry_case_array_nonbillable_kms'] =((isset($user_entries['nonbillable_kms'][$case_details[$j]->id])) ? $user_entries['nonbillable_kms'][$case_details[$j]->id] : 0);
+										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['entry_case_array_nonbillable_kms'] =((isset($user_entries['nonbillable_kms_each_youth_off'][$youth_off_id])) ? $user_entries['nonbillable_kms_each_youth_off'][$youth_off_id] : 0);
+										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['grand_monthly_total_hrs'] =( $user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['monthly_total_hrs'] + $user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['entry_case_array_drive'] );
+										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['freelancer_team_hrs'] = $user_freelancer_entriehrs;
+
+										
+										// total monthly hrs							
+										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['judge_id'] = $user_entries['case_details'][$case_details[$j]->id]['judge_id'];
+
+										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['case_total_kms'] = ($user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['entry_case_array_billable_kms'] * $km_charge);
+
+										// total shown in col K in the export. Here we need a split of hours + daily rate
+										if ($fester == 1){
+											$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['case_total'] = $case_total;
+											
+										}else{
+											// for others we will calculate the and use the daily rate
+											$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['case_total'] = $case_total;
+											
+										}
+
+
+										//Log::info($month);
+										//Log::info($year);
+										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['user_sallery'] = self::user_sallery(array('user_id' => $users[$i]->id,'month_id' => $month_id,'month' => $month,'year' => $year,'user_sallery' =>  $users[$i]->sallery));
+										
+										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['km_charge'] = $km_charge;
+										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['km_charge_for_office'] = $km_charge_for_office;
+										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['km_charge_for_office_freelancer'] = $km_charge_for_office_freelancer;
+										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['km_charge_for_office_normal'] = $km_charge_for_office_normal;
+										
+										// Find out if kms need to be shown.
+										$current_date_judge = date("Y-m-d",mktime (0,0,0,$month  ,1,$year)) ;
+										$date_aug_2020 = date("Y-m-d",mktime (0,0,0,07,31,2020));
+										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['show_in_km_entry'] =  InvoiceFunctions::show_in_km_entry(array('case_id' =>  $case_details[$j]->id, 'month_id' => $month_id, 'show_in_km_entry' => $case_details[$j]->show_in_km_entry, "integration" => $integration, 'jugendamt_id' => $user_entries['case_details'][$case_details[$j]->id]['judge_id'], 'current_date_judge' => $current_date_judge, 'date_aug_2020' => $date_aug_2020 ));
+							
+							
+
+										$laufender_monat +=  $user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['monthly_total_hrs'] + $user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['entry_case_array_drive'];
+										$laufender_monat_str .= " ; ".$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['monthly_total_hrs'] . " + ".$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['entry_case_array_drive'];
+
+
+										// we noticed KUG hrs are not added to $laufender_monat. but when calculating base hours its added
+
+										
 									}
-								}*/
-								//	return array($case_total,1);
-								
+
+									$y++;
+								}
 							}
-							$user_data[$i+1]['case_details'][$j+1]['other_details']['hourly_rate'] = $hourly_rate['rate'];
-							$user_data[$i+1]['case_details'][$j+1]['other_details']['hourly_rate_for_case'] = $hourly_rate_for_case['rate'];
-							
 
-							$user_data[$i+1]['case_details'][$j+1]['id'] = $case_details[$j]->id;
-							$user_data[$i+1]['case_details'][$j+1]['name'] = $case_details[$j]->case_name;							
-							$user_data[$i+1]['case_details'][$j+1]['other_details']['monthly_total_hrs'] = (isset($user_entries['total_hrs'][$case_details[$j]->id])) ? $user_entries['total_hrs'][$case_details[$j]->id] : 0;
-							$user_data[$i+1]['case_details'][$j+1]['other_details']['monthly_billable_hrs'] = ((isset($user_entries['billable_hrs'][$case_details[$j]->id])) ? $user_entries['billable_hrs'][$case_details[$j]->id] : 0);
-							$user_data[$i+1]['case_details'][$j+1]['other_details']['monthly_non_billable_hrs'] = ((isset($user_entries['nonbillable_hrs'][$case_details[$j]->id])) ? $user_entries['nonbillable_hrs'][$case_details[$j]->id] : 0);
-							$user_data[$i+1]['case_details'][$j+1]['other_details']['entry_case_array_drive'] = (isset($user_entries['drive'][$case_details[$j]->id])) ? $user_entries['drive'][$case_details[$j]->id] : 0;
-							$user_data[$i+1]['case_details'][$j+1]['other_details']['entry_case_array_billable_kms'] = ((isset($user_entries['billable_kms'][$case_details[$j]->id])) ? $user_entries['billable_kms'][$case_details[$j]->id] : 0);
-							$user_data[$i+1]['case_details'][$j+1]['other_details']['entry_case_array_nonbillable_kms'] =((isset($user_entries['nonbillable_kms'][$case_details[$j]->id])) ? $user_entries['nonbillable_kms'][$case_details[$j]->id] : 0);
-							$user_data[$i+1]['case_details'][$j+1]['other_details']['grand_monthly_total_hrs'] =( $user_data[$i+1]['case_details'][$j+1]['other_details']['monthly_total_hrs'] + $user_data[$i+1]['case_details'][$j+1]['other_details']['entry_case_array_drive'] );
-							$user_data[$i+1]['case_details'][$j+1]['other_details']['freelancer_team_hrs'] = $user_freelancer_entriehrs;
-
-							 
-							 
-							
-							// total monthly hrs
-							
-							$user_data[$i+1]['case_details'][$j+1]['other_details']['judge_id'] = $user_entries['case_details'][$case_details[$j]->id]['judge_id'];
-
-							$user_data[$i+1]['case_details'][$j+1]['other_details']['case_total_kms'] = ($user_data[$i+1]['case_details'][$j+1]['other_details']['entry_case_array_billable_kms'] * $km_charge);
-
-							// total shown in col K in the export. Here we need a split of hours + daily rate
-							if ($fester == 1){
-								$user_data[$i+1]['case_details'][$j+1]['other_details']['case_total'] = $case_total;
-								
-							}else{
-								// for others we will calculate the and use the daily rate
-								$user_data[$i+1]['case_details'][$j+1]['other_details']['case_total'] = $case_total;
-								
-							}
-							//Log::info($month);
-							//Log::info($year);
-							$user_data[$i+1]['case_details'][$j+1]['other_details']['user_sallery'] = self::user_sallery(array('user_id' => $users[$i]->id,'month_id' => $month_id,'month' => $month,'year' => $year,'user_sallery' =>  $users[$i]->sallery));
-							
-							$user_data[$i+1]['case_details'][$j+1]['other_details']['km_charge'] = $km_charge;
-							$user_data[$i+1]['case_details'][$j+1]['other_details']['km_charge_for_office'] = $km_charge_for_office;
-							$user_data[$i+1]['case_details'][$j+1]['other_details']['km_charge_for_office_freelancer'] = $km_charge_for_office_freelancer;
-							$user_data[$i+1]['case_details'][$j+1]['other_details']['km_charge_for_office_normal'] = $km_charge_for_office_normal;
-							
-							// Find out if kms need to be shown.
-							$current_date_judge = date("Y-m-d",mktime (0,0,0,$month  ,1,$year)) ;
-							$date_aug_2020 = date("Y-m-d",mktime (0,0,0,07,31,2020));
-							$user_data[$i+1]['case_details'][$j+1]['other_details']['show_in_km_entry'] =  InvoiceFunctions::show_in_km_entry(array('case_id' =>  $case_details[$j]->id, 'month_id' => $month_id, 'show_in_km_entry' => $case_details[$j]->show_in_km_entry, "integration" => $integration, 'jugendamt_id' => $user_entries['case_details'][$case_details[$j]->id]['judge_id'], 'current_date_judge' => $current_date_judge, 'date_aug_2020' => $date_aug_2020 ));
-				
-				
-
-							$laufender_monat +=  $user_data[$i+1]['case_details'][$j+1]['other_details']['monthly_total_hrs'] + $user_data[$i+1]['case_details'][$j+1]['other_details']['entry_case_array_drive'];
-							$laufender_monat_str .= " ; ".$user_data[$i+1]['case_details'][$j+1]['other_details']['monthly_total_hrs'] . " + ".$user_data[$i+1]['case_details'][$j+1]['other_details']['entry_case_array_drive'];
-
-
-							// we noticed KUG hrs are not added to $laufender_monat. but when calculating base hours its added
 							
 						}
 					}else{

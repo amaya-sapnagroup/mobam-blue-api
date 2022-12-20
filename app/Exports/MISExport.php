@@ -122,59 +122,76 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 
 					$col_totals = ['C' => 0, 'D' => 0, 'E' => 0, 'F' => 0 ,'G' => 0, 'H' => 0, 'I' => 0, 'J' => 0, 'K' => 0, 'L' => 0];
 					
+					//Log::info(print_r($user_details,1));
 					foreach($user_details['case_details'] as $case_id=>$case_details){
 						
-						if ($c == 1) {
-							if ((isset($case_details['other_details'])) && ($case_details['other_details'] != null)){
-								$returnArr[] = [$user_details['user_name'] ,$case_details['name'], AdminHelper::format_number($case_details['other_details']['monthly_total_hrs']), AdminHelper::format_number($case_details['other_details']['monthly_billable_hrs']) , AdminHelper::format_number($case_details['other_details']['monthly_non_billable_hrs']) , AdminHelper::format_number($case_details['other_details']['entry_case_array_drive']), AdminHelper::format_number($case_details['other_details']['freelancer_team_hrs']), AdminHelper::format_number($case_details['other_details']['entry_case_array_billable_kms']), AdminHelper::format_number($case_details['other_details']['entry_case_array_nonbillable_kms']), AdminHelper::format_number($case_details['other_details']['grand_monthly_total_hrs'] + $case_details['other_details']['freelancer_team_hrs']) ,  AdminHelper::format_number($case_details['other_details']['case_total']) , AdminHelper::format_number($case_details['other_details']['user_sallery']) , ""];
+						$y = 0;
 
-								$col_totals['L'] =  $case_details['other_details']['user_sallery'];
-								$col_totals['G'] = $case_details['other_details']['freelancer_team_hrs'];
-							}else{
-								// this  is when there are only freelancer team hours and no case assigned
-								$returnArr[] = [$user_details['user_name'] , $case_details['name'] , "" , "" ,"" , "", AdminHelper::format_number((isset($case_details['other_noncase_details']['freelancer_team_hrs'])) ? $case_details['other_noncase_details']['freelancer_team_hrs'] : "") ];
-
-								$col_totals['G'] = $case_details['other_noncase_details']['freelancer_team_hrs'];
-							}
-							
-
-							$this->cell_with_bold[][] = "A".$next_row;
-							$this->cell_with_black_border[] = array("B".$next_row.":M".$next_row);
-
-							
-						}else{
-							if ((isset($case_details['other_details'])) && ($case_details['other_details'] != null)){
-								$returnArr[] = [ (isset($row[$c]) ? $row[$c] : '') ,$case_details['name'], AdminHelper::format_number($case_details['other_details']['monthly_total_hrs']), AdminHelper::format_number($case_details['other_details']['monthly_billable_hrs']) , AdminHelper::format_number($case_details['other_details']['monthly_non_billable_hrs']) , AdminHelper::format_number($case_details['other_details']['entry_case_array_drive']) , "", AdminHelper::format_number($case_details['other_details']['entry_case_array_billable_kms']) , AdminHelper::format_number($case_details['other_details']['entry_case_array_nonbillable_kms']), AdminHelper::format_number($case_details['other_details']['grand_monthly_total_hrs']) , AdminHelper::format_number($case_details['other_details']['case_total']) ,  "" , ""];
-							}else{
-								$returnArr[] = [ (isset($row[$c]) ? $row[$c] : '') , $case_details['name']];
-							}
-							$last_row_displayed = $c;
-							
-							if (isset($row[$c])) $this->cell_with_black_border[] = array("A".$next_row);
+						if ((isset($case_details['multi_judge_id'])) && (is_array($case_details['multi_judge_id']))) {
+							foreach ($case_details['multi_judge_id'] as $youth_office_id){
+								
+								if ($c == 1) {
 
 
+									if ((isset($case_details['other_details'])) && ($case_details['other_details'] != null) && (is_array($case_details['other_details'][$y]))){
+										$returnArr[] = [$user_details['user_name'] ,$case_details['name']." (".$case_details['other_details'][$y]['youth_office_name'].")", AdminHelper::format_number($case_details['other_details'][$y]['monthly_total_hrs']), AdminHelper::format_number($case_details['other_details'][$y]['monthly_billable_hrs']) , AdminHelper::format_number($case_details['other_details'][$y]['monthly_non_billable_hrs']) , AdminHelper::format_number($case_details['other_details'][$y]['entry_case_array_drive']), AdminHelper::format_number($case_details['other_details'][$y]['freelancer_team_hrs']), AdminHelper::format_number($case_details['other_details'][$y]['entry_case_array_billable_kms']), AdminHelper::format_number($case_details['other_details'][$y]['entry_case_array_nonbillable_kms']), AdminHelper::format_number($case_details['other_details'][$y]['grand_monthly_total_hrs'] + $case_details['other_details'][$y]['freelancer_team_hrs']) ,  AdminHelper::format_number($case_details['other_details'][$y]['case_total']) , AdminHelper::format_number($case_details['other_details'][$y]['user_sallery']) , ""];
 
-						}
-							
-						$this->cell_with_bold[][] = "B".$next_row++;
-						$this->cell_with_black_border[] = array("B".($start_row+1).":F".$next_row);
-						$this->cell_with_black_border[] = array("H".($start_row+1).":K".$next_row);
-						$this->cell_with_black_right_border[] = array("L".($start_row+1).":L".$next_row);
-						$this->cell_with_black_right_border[] = array("M".($start_row+1).":M".$next_row);
+										$col_totals['L'] =  $case_details['other_details'][$y]['user_sallery'];
+										$col_totals['G'] = $case_details['other_details'][$y]['freelancer_team_hrs'];
+									}else{
+										// this  is when there are only freelancer team hours and no case assigned
+										$returnArr[] = [$user_details['user_name'] , $case_details['name'] , "" , "" ,"" , "", AdminHelper::format_number((isset($case_details['other_noncase_details']['freelancer_team_hrs'])) ? $case_details['other_noncase_details']['freelancer_team_hrs'] : "") ];
 
-						if ((isset($case_details['other_details'])) && ($case_details['other_details'] != null)){
-							$col_totals['C'] = ((!isset($col_totals['C'])) && (array_key_exists('C',$col_totals)))  ? $case_details['other_details']['monthly_total_hrs'] : ((float) $col_totals['C'] + $case_details['other_details']['monthly_total_hrs']);
-							$col_totals['D'] = ((!isset($col_totals['D'])) && (array_key_exists('D',$col_totals)))  ? $case_details['other_details']['monthly_billable_hrs'] : ((float) $col_totals['D'] + $case_details['other_details']['monthly_billable_hrs']);
-							$col_totals['E'] = ((!isset($col_totals['E'])) && (array_key_exists('E',$col_totals)))  ? $case_details['other_details']['monthly_non_billable_hrs'] : ((float) $col_totals['E'] + $case_details['other_details']['monthly_non_billable_hrs']);
-							$col_totals['F'] = ((!isset($col_totals['F'])) && (array_key_exists('F',$col_totals)))  ? $case_details['other_details']['entry_case_array_drive'] : ((float) $col_totals['F'] + $case_details['other_details']['entry_case_array_drive']);							
-							$col_totals['H'] = ((!isset($col_totals['H'])) && (array_key_exists('H',$col_totals)))  ? $case_details['other_details']['entry_case_array_billable_kms'] : ((float) $col_totals['H'] + $case_details['other_details']['entry_case_array_billable_kms']);
-							$col_totals['I'] = ((!isset($col_totals['I'])) && (array_key_exists('I',$col_totals)))  ? $case_details['other_details']['entry_case_array_nonbillable_kms'] : ((float) $col_totals['I'] + $case_details['other_details']['entry_case_array_nonbillable_kms']);
-							$col_totals['J'] = ((!isset($col_totals['J'])) && (array_key_exists('J',$col_totals)))  ? $case_details['other_details']['grand_monthly_total_hrs'] : ((float) $col_totals['J']  + $case_details['other_details']['grand_monthly_total_hrs']  );
-							$col_totals['J'] += ($c == 1)? $case_details['other_details']['freelancer_team_hrs'] : 0;
-							$col_totals['J'] +=  ( ($c == 1) && (isset($user_details['kug_hrs'])) && ($user_details['kug_hrs'] > 0))? $user_details['kug_hrs'] : 0;
-							$col_totals['K'] = ((!isset($col_totals['K'])) && (array_key_exists('K',$col_totals)))  ? $case_details['other_details']['case_total'] : ((float) $col_totals['K'] + $case_details['other_details']['case_total']);
+										$col_totals['G'] = $case_details['other_noncase_details']['freelancer_team_hrs'];
+									}
+									
 
-							
+									$this->cell_with_bold[][] = "A".$next_row;
+									$this->cell_with_black_border[] = array("B".$next_row.":M".$next_row);
+
+									
+								}else{
+									
+									if ((isset($case_details['other_details'])) && ($case_details['other_details'] != null) && (is_array($case_details['other_details'][$y]))){
+										
+										$returnArr[] = [ (isset($row[$c]) ? $row[$c] : '') ,$case_details['name']." (".$case_details['other_details'][$y]['youth_office_name'].")", AdminHelper::format_number($case_details['other_details'][$y]['monthly_total_hrs']), AdminHelper::format_number($case_details['other_details'][$y]['monthly_billable_hrs']) , AdminHelper::format_number($case_details['other_details'][$y]['monthly_non_billable_hrs']) , AdminHelper::format_number($case_details['other_details'][$y]['entry_case_array_drive']) , "", AdminHelper::format_number($case_details['other_details'][$y]['entry_case_array_billable_kms']) , AdminHelper::format_number($case_details['other_details'][$y]['entry_case_array_nonbillable_kms']), AdminHelper::format_number($case_details['other_details'][$y]['grand_monthly_total_hrs']) , AdminHelper::format_number($case_details['other_details'][$y]['case_total']) ,  "" , ""];
+										
+									}else{
+										$returnArr[] = [ (isset($row[$c]) ? $row[$c] : '') , $case_details['name']];
+									}
+									$last_row_displayed = $c;
+									
+									if (isset($row[$c])) $this->cell_with_black_border[] = array("A".$next_row);
+
+
+
+								}
+									
+								$this->cell_with_bold[][] = "B".$next_row++;
+								$this->cell_with_black_border[] = array("B".($start_row+1).":F".$next_row);
+								$this->cell_with_black_border[] = array("H".($start_row+1).":K".$next_row);
+								$this->cell_with_black_right_border[] = array("L".($start_row+1).":L".$next_row);
+								$this->cell_with_black_right_border[] = array("M".($start_row+1).":M".$next_row);
+
+								if ((isset($case_details['other_details'])) && ($case_details['other_details'] != null)){
+									$col_totals['C'] = ((!isset($col_totals['C'])) && (array_key_exists('C',$col_totals)))  ? $case_details['other_details'][$y]['monthly_total_hrs'] : ((float) $col_totals['C'] + $case_details['other_details'][$y]['monthly_total_hrs']);
+									$col_totals['D'] = ((!isset($col_totals['D'])) && (array_key_exists('D',$col_totals)))  ? $case_details['other_details'][$y]['monthly_billable_hrs'] : ((float) $col_totals['D'] + $case_details['other_details'][$y]['monthly_billable_hrs']);
+									$col_totals['E'] = ((!isset($col_totals['E'])) && (array_key_exists('E',$col_totals)))  ? $case_details['other_details'][$y]['monthly_non_billable_hrs'] : ((float) $col_totals['E'] + $case_details['other_details'][$y]['monthly_non_billable_hrs']);
+									$col_totals['F'] = ((!isset($col_totals['F'])) && (array_key_exists('F',$col_totals)))  ? $case_details['other_details'][$y]['entry_case_array_drive'] : ((float) $col_totals['F'] + $case_details['other_details'][$y]['entry_case_array_drive']);							
+									$col_totals['H'] = ((!isset($col_totals['H'])) && (array_key_exists('H',$col_totals)))  ? $case_details['other_details'][$y]['entry_case_array_billable_kms'] : ((float) $col_totals['H'] + $case_details['other_details'][$y]['entry_case_array_billable_kms']);
+									$col_totals['I'] = ((!isset($col_totals['I'])) && (array_key_exists('I',$col_totals)))  ? $case_details['other_details'][$y]['entry_case_array_nonbillable_kms'] : ((float) $col_totals['I'] + $case_details['other_details'][$y]['entry_case_array_nonbillable_kms']);
+									$col_totals['J'] = ((!isset($col_totals['J'])) && (array_key_exists('J',$col_totals)))  ? $case_details['other_details'][$y]['grand_monthly_total_hrs'] : ((float) $col_totals['J']  + $case_details['other_details'][$y]['grand_monthly_total_hrs']  );
+									$col_totals['J'] += ($c == 1)? $case_details['other_details'][$y]['freelancer_team_hrs'] : 0;
+									$col_totals['J'] +=  ( ($c == 1) && (isset($user_details['kug_hrs'])) && ($user_details['kug_hrs'] > 0))? $user_details['kug_hrs'] : 0;
+									$col_totals['K'] = ((!isset($col_totals['K'])) && (array_key_exists('K',$col_totals)))  ? $case_details['other_details'][$y]['case_total'] : ((float) $col_totals['K'] + $case_details['other_details'][$y]['case_total']);
+
+									
+								}
+
+								
+
+								$y++;
+							} // end of youth office
 						}
 
 						$c++;
