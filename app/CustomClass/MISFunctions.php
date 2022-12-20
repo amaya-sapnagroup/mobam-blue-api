@@ -192,9 +192,9 @@ class MISFunctions
 					}				
 				}
 				
-				Log::info("************************************************");
-				Log::info("User: ".$users[$i]->id);
-				Log::info(print_r($case_entries,1));
+				//Log::info("************************************************");
+				//Log::info("User: ".$users[$i]->id);
+				//Log::info(print_r($case_entries,1));
 
 				if ($show_user == 1){
 
@@ -380,57 +380,71 @@ class MISFunctions
 										//////////// kms end ///////////////
 
 
-										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['hourly_rate'] = $hourly_rate['rate'];
-										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['hourly_rate_for_case'] = $hourly_rate_for_case['rate'];
+										$user_data[$i+1]['case_details'][$j+1]['other_details']['hourly_rate'] = $hourly_rate['rate'];
+										$user_data[$i+1]['case_details'][$j+1]['other_details']['hourly_rate_for_case'] = $hourly_rate_for_case['rate'];
+										$user_data[$i+1]['case_details'][$j+1]['id'] = $case_details[$j]->id;
+										$user_data[$i+1]['case_details'][$j+1]['name'] = $case_details[$j]->case_name;		
+															
 										$user_data[$i+1]['case_details'][$j+1]['id'] = $case_details[$j]->id;
 										$user_data[$i+1]['case_details'][$j+1]['name'] = $case_details[$j]->case_name;							
-										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['monthly_total_hrs'] = (isset($user_entries['total_hrs'][$case_details[$j]->id])) ? $user_entries['total_hrs'][$case_details[$j]->id] : 0;
-										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['monthly_billable_hrs'] = ((isset($user_entries['billable_hrs'][$case_details[$j]->id])) ? $user_entries['billable_hrs'][$case_details[$j]->id] : 0);
-										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['monthly_non_billable_hrs'] = ((isset($user_entries['nonbillable_hrs'][$case_details[$j]->id])) ? $user_entries['nonbillable_hrs'][$case_details[$j]->id] : 0);
-										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['entry_case_array_drive'] = (isset($user_entries['drive'][$case_details[$j]->id])) ? $user_entries['drive'][$case_details[$j]->id] : 0;
-										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['entry_case_array_billable_kms'] = ((isset($user_entries['billable_kms'][$case_details[$j]->id])) ? $user_entries['billable_kms'][$case_details[$j]->id] : 0);
-										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['entry_case_array_nonbillable_kms'] =((isset($user_entries['nonbillable_kms'][$case_details[$j]->id])) ? $user_entries['nonbillable_kms'][$case_details[$j]->id] : 0);
-										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['grand_monthly_total_hrs'] =( $user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['monthly_total_hrs'] + $user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['entry_case_array_drive'] );
-										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['freelancer_team_hrs'] = $user_freelancer_entriehrs;
+										$user_data[$i+1]['case_details'][$j+1]['other_details']['monthly_total_hrs'] = (isset($user_entries['total_hrs'][$case_details[$j]->id])) ? $user_entries['total_hrs'][$case_details[$j]->id] : 0;
+										$user_data[$i+1]['case_details'][$j+1]['other_details']['monthly_billable_hrs'] = ((isset($user_entries['billable_hrs'][$case_details[$j]->id])) ? $user_entries['billable_hrs'][$case_details[$j]->id] : 0);
+										$user_data[$i+1]['case_details'][$j+1]['other_details']['monthly_non_billable_hrs'] = ((isset($user_entries['nonbillable_hrs'][$case_details[$j]->id])) ? $user_entries['nonbillable_hrs'][$case_details[$j]->id] : 0);
+										$user_data[$i+1]['case_details'][$j+1]['other_details']['entry_case_array_drive'] = (isset($user_entries['drive'][$case_details[$j]->id])) ? $user_entries['drive'][$case_details[$j]->id] : 0;
+										$user_data[$i+1]['case_details'][$j+1]['other_details']['entry_case_array_billable_kms'] = ((isset($user_entries['billable_kms'][$case_details[$j]->id])) ? $user_entries['billable_kms'][$case_details[$j]->id] : 0);
+										$user_data[$i+1]['case_details'][$j+1]['other_details']['entry_case_array_nonbillable_kms'] =((isset($user_entries['nonbillable_kms'][$case_details[$j]->id])) ? $user_entries['nonbillable_kms'][$case_details[$j]->id] : 0);
+										$user_data[$i+1]['case_details'][$j+1]['other_details']['grand_monthly_total_hrs'] =( $user_data[$i+1]['case_details'][$j+1]['other_details']['monthly_total_hrs'] + $user_data[$i+1]['case_details'][$j+1]['other_details']['entry_case_array_drive'] );
+										$user_data[$i+1]['case_details'][$j+1]['other_details']['freelancer_team_hrs'] = $user_freelancer_entriehrs;
 
 
-										// total monthly hrs							
-										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['judge_id'] = $youth_off_id;
 
-										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['case_total_kms'] = ($user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['entry_case_array_billable_kms'] * $km_charge);
+
+										// total monthly hrs
+							
+										$user_data[$i+1]['case_details'][$j+1]['other_details']['judge_id'] = $user_entries['case_details'][$case_details[$j]->id]['judge_id'];
+
+										$user_data[$i+1]['case_details'][$j+1]['other_details']['case_total_kms'] = ($user_data[$i+1]['case_details'][$j+1]['other_details']['entry_case_array_billable_kms'] * $km_charge);
 
 										// total shown in col K in the export. Here we need a split of hours + daily rate
 										if ($fester == 1){
-											$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['case_total'] = $case_total;
+											$user_data[$i+1]['case_details'][$j+1]['other_details']['case_total'] = $case_total;
 											
 										}else{
 											// for others we will calculate the and use the daily rate
-											$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['case_total'] = $case_total;
+											$user_data[$i+1]['case_details'][$j+1]['other_details']['case_total'] = $case_total;
 											
 										}
 
-
 										//Log::info($month);
 										//Log::info($year);
-										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['user_sallery'] = self::user_sallery(array('user_id' => $users[$i]->id,'month_id' => $month_id,'month' => $month,'year' => $year,'user_sallery' =>  $users[$i]->sallery));
-
-										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['km_charge'] = $km_charge;
-										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['km_charge_for_office'] = $km_charge_for_office;
-										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['km_charge_for_office_freelancer'] = $km_charge_for_office_freelancer;
-										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['km_charge_for_office_normal'] = $km_charge_for_office_normal;
-
+										$user_data[$i+1]['case_details'][$j+1]['other_details']['user_sallery'] = self::user_sallery(array('user_id' => $users[$i]->id,'month_id' => $month_id,'month' => $month,'year' => $year,'user_sallery' =>  $users[$i]->sallery));
+										
+										$user_data[$i+1]['case_details'][$j+1]['other_details']['km_charge'] = $km_charge;
+										$user_data[$i+1]['case_details'][$j+1]['other_details']['km_charge_for_office'] = $km_charge_for_office;
+										$user_data[$i+1]['case_details'][$j+1]['other_details']['km_charge_for_office_freelancer'] = $km_charge_for_office_freelancer;
+										$user_data[$i+1]['case_details'][$j+1]['other_details']['km_charge_for_office_normal'] = $km_charge_for_office_normal;
+										
 										// Find out if kms need to be shown.
 										$current_date_judge = date("Y-m-d",mktime (0,0,0,$month  ,1,$year)) ;
 										$date_aug_2020 = date("Y-m-d",mktime (0,0,0,07,31,2020));
-										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['show_in_km_entry'] =  InvoiceFunctions::show_in_km_entry(array('case_id' =>  $case_details[$j]->id, 'month_id' => $month_id, 'show_in_km_entry' => $case_details[$j]->show_in_km_entry, "integration" => $integration, 'jugendamt_id' => $youth_off_id, 'current_date_judge' => $current_date_judge, 'date_aug_2020' => $date_aug_2020 ));
+										$user_data[$i+1]['case_details'][$j+1]['other_details']['show_in_km_entry'] =  InvoiceFunctions::show_in_km_entry(array('case_id' =>  $case_details[$j]->id, 'month_id' => $month_id, 'show_in_km_entry' => $case_details[$j]->show_in_km_entry, "integration" => $integration, 'jugendamt_id' => $user_entries['case_details'][$case_details[$j]->id]['judge_id'], 'current_date_judge' => $current_date_judge, 'date_aug_2020' => $date_aug_2020 ));
+							
+							
+
+										$laufender_monat +=  $user_data[$i+1]['case_details'][$j+1]['other_details']['monthly_total_hrs'] + $user_data[$i+1]['case_details'][$j+1]['other_details']['entry_case_array_drive'];
+										$laufender_monat_str .= " ; ".$user_data[$i+1]['case_details'][$j+1]['other_details']['monthly_total_hrs'] . " + ".$user_data[$i+1]['case_details'][$j+1]['other_details']['entry_case_array_drive'];
 
 
+										// for freelancers we need kms charge total based on each day
+										$case_total_km_freelancer = 0;
+										if (is_array($invoice_entries['invoice_table_1_kms'])){
+											foreach ($invoice_entries['invoice_table_1_kms'] as $k=>$v){
+												$case_total_km_freelancer += $v *   (float) str_replace("'","",$k);
+											}
+										}
+										$user_data[$i+1]['case_details'][$j+1]['other_details']['kms_with_charge_total_per_case'] = $case_total_km_freelancer;
 
-										$laufender_monat +=  $user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['monthly_total_hrs'] + $user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['entry_case_array_drive'];
-										$laufender_monat_str .= " ; ".$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['monthly_total_hrs'] . " + ".$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['entry_case_array_drive'];
-
-
-										 //Log::info(print_r($user_data,1));
+										// we noticed KUG hrs are not added to $laufender_monat. but when calculating base hours its added
  
 									}else{
 
