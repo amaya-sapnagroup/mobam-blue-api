@@ -75,9 +75,9 @@ class GeneratePdfFreelancer extends GeneratePdf
                     $invoice_amount_row = 0;
                     $invoice_amount_row = ((($v) *   (float) str_replace("'","",$k)) + ($month_addi_percent));
                     $this->Row(array($this->format_number($v), $this->format_number( (float) str_replace("'","",$k))." ".$this->euro_sign(),utf8_decode("Honararstunden innerhalb und außerhalb"), $this->format_number($invoice_amount_row)." ".$this->euro_sign()    ));
-                    Log::info($invoice_amount_row);
+                    //Log::info($invoice_amount_row);
                     $total += $invoice_amount_row;
-                    Log::info($total);
+                    //Log::info($total);
                     
                 }
                 

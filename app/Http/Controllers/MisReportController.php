@@ -678,7 +678,7 @@ class MisReportController extends Controller
 				'integration' => $integration
 			)), $filename);
 
-			if ($this->log_sqls) Log::info((DB::getQueryLog()));
+			//if ($this->log_sqls) Log::info((DB::getQueryLog()));
 			if ($this->log_sqls) Log::channel('cron_mis_freelancer')->info("END OF EXPORT new");
 
 			return response(['message' => 'SUCCESS', 'path' => $filename ], 200);

@@ -234,13 +234,16 @@ class UsersController extends Controller
 
 				//make entry in admin table of mobam old system
 				$admin 				= 	Admin::find($input['GID']);
-				$admin->first_name	= 	$input['first_name'];
-				$admin->last_name	= 	$input['last_name'];
-				$admin->email 	= 	$input['email'];
-				$admin->active	= 	$input['status'];
-				$admin->mod_check	= 	$input['mod_check'];
-				$admin->gender	= 	$input['gender'];
-				$admin->save();
+				if ($admin){
+					$admin->first_name	= 	$input['first_name'];
+					$admin->last_name	= 	$input['last_name'];					
+					$admin->email 	= 	$input['email'];
+					$admin->active	= 	$input['status'];
+					$admin->mod_check	= 	$input['mod_check'];
+					$admin->gender	= 	$input['gender'];
+					$admin->save();
+				}
+				
 				//end of make entry in admin table of mobam old system
 
 				$sal_details = $input['sal_details'];
@@ -374,6 +377,7 @@ class UsersController extends Controller
 				$admin_field_array['htpasswd_det'] 	= 	'';
 				$admin_field_array['last_login'] 	= 	Carbon::now();
 				$admin_field_array['passwordSetDate'] 	= 	Carbon::now();
+				$admin_field_array['username'] 	= 	rand(5,10);
 				$user = Admin::create($admin_field_array);
 				//end of make entry in admin table of mobam old system
 
