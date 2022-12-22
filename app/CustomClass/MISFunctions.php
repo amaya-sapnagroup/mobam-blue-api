@@ -510,7 +510,7 @@ class MISFunctions
 
 										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['hourly_rate'] = $hourly_rate['rate'];
 										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['hourly_rate_for_case'] = $hourly_rate_for_case['rate'];
-										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['youth_office_name'] =  $office_details->youth_office_name;
+										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['youth_office_name'] =  (isset($office_details->youth_office_name)) ? $office_details->youth_office_name : "";
 										$user_data[$i+1]['case_details'][$j+1]['id'] = $case_details[$j]->id;
 										$user_data[$i+1]['case_details'][$j+1]['name'] = $case_details[$j]->case_name;
 										$user_data[$i+1]['case_details'][$j+1]['multi_judge_id'] =  $user_entries['case_details'][$case_details[$j]->id]['multi_judge_id'];
