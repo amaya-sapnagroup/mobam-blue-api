@@ -588,6 +588,7 @@ class MISFunctions
 						$user_data[$i+1]['case_details'][1]['name'] = '';
 						$user_data[$i+1]['case_details'][1]['other_details'] = null;
 						$user_data[$i+1]['case_details'][1]['other_noncase_details']['freelancer_team_hrs'] = $user_freelancer_entriehrs;
+						$user_data[$i+1]['case_details'][1]['multi_judge_id'][] = 0;  
 					}
 
 					// monatsstd: means hours the user was supposed to work for - laufender_monat means hours he actually worked.
