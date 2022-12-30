@@ -25,7 +25,7 @@ use App\Exports\CaseStatisticsOfficesExport;
 use App\Exports\PaymentStatusExport;
 use App\Exports\ExportList;
 use Maatwebsite\Excel\Facades\Excel;
-
+use Log;
 class ReportsController extends Controller
 {
 	private $GridField_array	=	array('GID'=>'id', 'cName'=>'case_name', 'cStartDate'=>'approval_until_date');
@@ -486,12 +486,18 @@ class ReportsController extends Controller
 					$show_in_km_entry = InvoiceFunctions::show_in_km_entry(array('case_id' => $case_id, 'month_id' => $month_year, 'show_in_km_entry' => $show_in_km_entry, "integration" => $integration, 'jugendamt_id' => $actual_judge, 'current_date_judge' => $current_date_judge, 'date_aug_2020' => $date_aug_2020 ));
 
 					$hourly_rate = InvoiceFunctions::get_hourly_rate(['judge_id'=>$actual_judge,'month'=>$month,'year'=>$year,'case_id'=>$case_id,'integration'=>$integration,'case_satz' => $stundensatz ,'jugendamt_satz' => $j_satz]);
-					if(isset($hourly_rate['rate'])){
+					/*if(isset($hourly_rate['rate'])){
 						$j_satz = str_replace(",", ".", $hourly_rate['rate']);
-					}
+					}*/
 
 					$hourly_rate_daily = InvoiceFunctions::get_hourly_rate_daily(['judge_id'=>$actual_judge,'month'=>$month,'year'=>$year,'case_id'=>$case_id,'integration'=>$integration,'case_satz' => $stundensatz ,'jugendamt_satz' => $j_satz, "case_apply_alternate_rates" =>  $apply_alternate_rates]);
-
+					Log::info($actual_judge);
+					Log::info($integration);
+					Log::info($case_id);
+					Log::info($stundensatz);
+					Log::info($j_satz);
+					Log::info($apply_alternate_rates);
+					Log::info($hourly_rate_daily);
 					$km_charge = InvoiceFunctions::get_case_km_charge(['jugendamt_id'=>$actual_judge,'month_id'=>$month_year,'month'=>$month,'year'=>$year,'case_id'=>$case_id,'integration'=>$integration,'jugendamt_km_judge'=>$j_km_judge,'km_charge' => $km_charge]);
 
 					$km_charge_daily = InvoiceFunctions::get_case_km_charge_daily(['jugendamt_id'=>$actual_judge,'month_id'=>$month_year,'month'=>$month,'year'=>$year,'case_id'=>$case_id,'integration'=>$integration,'jugendamt_km_judge'=>$j_km_judge,'km_charge' => $km_charge]);

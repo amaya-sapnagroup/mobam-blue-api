@@ -314,7 +314,7 @@ class InvoiceController extends Controller
 		// We first run swls to fetch data and generate the invoice number. This function also returns 
 		// required data of entries so we do not run sqls again. In next step we will left join with this create invoice number
 		$invoice_data = InvoiceFunctions::generate_and_save_invoice_number_db_entry(["month_id" => $month_id, 'integration' => $integration, 'case_id' => $case_id, 'the_judge_id' => $the_judge_id , "month" => $month , "year" => $year ]);
-
+        //Log::info($invoice_data);
 	 	//$show_only_second_page = 0; // to be checked again for 19.. one more button needs to id PENDING
 
 		// Again query cases left join with this create invoice number this time since we we sort data
@@ -353,76 +353,86 @@ class InvoiceController extends Controller
 				// lets loop through entries
 				if ((isset($invoice_data[$case_data[$i]->case_id])) && (is_array($invoice_data[$case_data[$i]->case_id])) ) {
 					$off = 0;
-					foreach ( $invoice_data[$case_data[$i]->case_id] as $jud_id => $case_judge_entries){
+					foreach ( $invoice_data[$case_data[$i]->case_id] as $jud_id => $ent){
+						foreach ($ent as $k => $case_judge_entries){
+							
+							if ($k > 0){					
+								$this->fpdf->AddPage("P", 'A4');					
+							}
 
-						if ($glacier_store == 1){
-							// we create a new pdf for every invoice when storing in zip	
-							$this->fpdf = new GenerateInvoicePdf("P","mm","A4");
-							$this->fpdf->setShowHeaderRow(true);
-							$this->fpdf->setShowLogo(true);
-							$this->fpdf->SetLeftMargin(15);
-							$this->fpdf->SetTopMargin(5);															
-							$this->fpdf->AddPage("P", 'A4');
+							if ($glacier_store == 1){
+								// we create a new pdf for every invoice when storing in zip	
+								$this->fpdf = new GenerateInvoicePdf("P","mm","A4");
+								$this->fpdf->setShowHeaderRow(true);
+								$this->fpdf->setShowLogo(true);
+								$this->fpdf->SetLeftMargin(15);
+								$this->fpdf->SetTopMargin(5);															
+								$this->fpdf->AddPage("P", 'A4');
+							}
+
+							$params['current_date_judge'] = (isset($case_judge_entries['current_date_judge'])) ? $case_judge_entries['current_date_judge'] : '';
+							$params['date_march_2011'] = (isset($case_judge_entries['date_march_2011'])) ? $case_judge_entries['date_march_2011'] : '';
+							$params['date_march_2014'] = (isset($case_judge_entries['date_march_2014'])) ? $case_judge_entries['date_march_2014'] : '';
+							$params['date_2010'] = (isset($case_judge_entries['date_2010'])) ? $case_judge_entries['date_2010'] : '';
+							$params['date_nov_2021'] = (isset($case_judge_entries['date_nov_2021'])) ? $case_judge_entries['date_nov_2021'] : '';
+							$params['date_aug_2020'] = (isset($case_judge_entries['date_aug_2020'])) ? $case_judge_entries['date_aug_2020'] : '';
+							$params['amd_name'] = (isset($case_judge_entries['amd_name'])) ? $case_judge_entries['amd_name'] : '';						
+							$params['invoice_type'] = (isset($case_judge_entries['invoice_type'])) ? $case_judge_entries['invoice_type'] : '';	
+							$params['actual_judge'] = $jud_id; 
+							$params['actual_jugendamt_name'] = (isset($case_judge_entries['jugendamt_name'])) ? $case_judge_entries['jugendamt_name'] : '';	
+							$params['actual_jugendamt_address'] = (isset($case_judge_entries['jugendamt_address'])) ? $case_judge_entries['jugendamt_address'] : '';	
+							$params['actual_jugendamt_postcode'] = (isset($case_judge_entries['jugendamt_postcode'])) ? $case_judge_entries['jugendamt_postcode'] : '';	
+							$params['actual_jugendamt_town'] = (isset($case_judge_entries['jugendamt_town'])) ? $case_judge_entries['jugendamt_town'] : '';	
+							$params['case_id'] = $case_data[$i]->case_id;
+							$params['month'] = $month;
+							$params['year'] = $year;						
+							$params['case_data'] = $case_data[$i];
+							$params['ignore_kunde'] = 0; // this we need to fetch from monthly_case_ignorekunde
+							$params['ansprechpartner_name'] = (isset($case_judge_entries['asd_name'])) ? $case_judge_entries['asd_name'] : '';	
+							$params['hourly_rate'] = (isset($case_judge_entries['hourly_rate'])) ? $case_judge_entries['hourly_rate'] : 0;						
+							$params['co_worker_names'] = ((isset($case_judge_entries['co_worker_names'])) ? $case_judge_entries['co_worker_names'] : '');
+							$params['betreuer_from_entries'] = (isset($case_data[$i]->betreuer_from_entries)) ? $case_data[$i]->betreuer_from_entries : '';
+							$params['variable_name'] =  (isset($case_judge_entries['variable_name'])) ? $case_judge_entries['variable_name'] : 0;
+							$params['other_hours'] = InvoiceFunctions::second_page_other_hours(array('jud_id' => $jud_id, 'variable_name' => $params['variable_name']));
+							$params['entries'] = (isset($case_judge_entries['entries'])) ? $case_judge_entries['entries'] : null;
+							$params['invoice_amount_row'] = (isset($case_judge_entries['invoice_amount_row'])) ? $case_judge_entries['invoice_amount_row'] : 0; // when there was only one rate for entire month we would use this... for new invoices we can have multiple rates in given month
+							$params['invoice_number'] = (isset($case_judge_entries['invoice_number'])) ? $case_judge_entries['invoice_number'] : '';
+							$params['invoice_amount_grand_total'] = (isset($case_judge_entries['invoice_amount_grand_total'])) ? $case_judge_entries['invoice_amount_grand_total'] : 0;
+							$params['case_studen'] = (isset($case_judge_entries['case_studen'])) ? $case_judge_entries['case_studen'] : null;
+							$params['case_km_entry'] = (isset($case_judge_entries['case_km_entry'])) ? $case_judge_entries['case_km_entry'] : 0;
+							$params['show_in_km_entry'] = (isset($case_judge_entries['show_in_km_entry'])) ? $case_judge_entries['show_in_km_entry'] : 0;
+							$params['km_charge'] = (isset($case_judge_entries['km_charge'])) ? $case_judge_entries['km_charge'] : 0;						
+							$params['case_km_hide'] = (isset($case_judge_entries['case_km_hide'])) ? $case_judge_entries['case_km_hide'] : 0;
+							$params['integration'] = $integration;
+							$params['case_ignore_kunde'] = (isset($case_judge_entries['case_ignore_kunde'])) ? $case_judge_entries['case_ignore_kunde'] : 0;
+							$params['date_from_formatted'] = (isset($case_judge_entries['date_from_formatted'])) ? $case_judge_entries['date_from_formatted'] : '';
+							$params['entry_special_vals'] = (isset($case_judge_entries['entry_special_vals'])) ? $case_judge_entries['entry_special_vals'] : null;
+							$params['handgeld'] = (isset($case_judge_entries['handgeld'])) ? $case_judge_entries['handgeld'] : 0;
+							$params['betreuer'] = InvoiceFunctions::betreuer_name(array('integration' => $integration , 'betreuer' => $params['case_data']->betreuer , 'betreuer_from_entries' => $params['betreuer_from_entries'] ,'hourly_rate_username' => $params['hourly_rate']['user_name'] ));
+							$params['secondPage'] = $second_page;
+							$params['hourly_rate_daily'] = (isset($case_judge_entries['hourly_rate_daily'])) ? $case_judge_entries['hourly_rate_daily'] : null;
+							$params['km_charge_daily'] = (isset($case_judge_entries['km_charge_daily'])) ? $case_judge_entries['km_charge_daily'] : null;
+							$params['invoice_amount_row_km'] = (isset($case_judge_entries['invoice_amount_row_km'])) ? $case_judge_entries['invoice_amount_row_km'] : 0; // when there was only one rate for entire month we would use this... for new invoices we can have multiple rates in given month
+							
+							// mark the invoice as opened
+							//InvoiceFunctions::set_invoice_as_opened(); -> uses invoice_copy table, but searched to see where this table is used and couldnt find
+
+							$this->fpdf->printData($params);
+
+							
+							//Log::info("---Before: ".$case_data[$i]->case_id."==".$params['invoice_number']."==".$off."==".count($invoice_data[$case_data[$i]->case_id])."==".(count($invoice_data[$case_data[$i]->case_id])-1) );
+							
+							//Log::info("---After: ".$case_data[$i]->case_id."==".$params['invoice_number']."==".$off."==".count($invoice_data[$case_data[$i]->case_id])."==".(count($invoice_data[$case_data[$i]->case_id])-1) );
+							
 						}
-
-						$params['current_date_judge'] = (isset($case_judge_entries['current_date_judge'])) ? $case_judge_entries['current_date_judge'] : '';
-						$params['date_march_2011'] = (isset($case_judge_entries['date_march_2011'])) ? $case_judge_entries['date_march_2011'] : '';
-						$params['date_march_2014'] = (isset($case_judge_entries['date_march_2014'])) ? $case_judge_entries['date_march_2014'] : '';
-						$params['date_2010'] = (isset($case_judge_entries['date_2010'])) ? $case_judge_entries['date_2010'] : '';
-						$params['date_nov_2021'] = (isset($case_judge_entries['date_nov_2021'])) ? $case_judge_entries['date_nov_2021'] : '';
-						$params['date_aug_2020'] = (isset($case_judge_entries['date_aug_2020'])) ? $case_judge_entries['date_aug_2020'] : '';
-						$params['amd_name'] = (isset($case_judge_entries['amd_name'])) ? $case_judge_entries['amd_name'] : '';						
-						$params['invoice_type'] = (isset($case_judge_entries['invoice_type'])) ? $case_judge_entries['invoice_type'] : '';	
-						$params['actual_judge'] = $jud_id; 
-						$params['actual_jugendamt_name'] = (isset($case_judge_entries['jugendamt_name'])) ? $case_judge_entries['jugendamt_name'] : '';	
-						$params['actual_jugendamt_address'] = (isset($case_judge_entries['jugendamt_address'])) ? $case_judge_entries['jugendamt_address'] : '';	
-						$params['actual_jugendamt_postcode'] = (isset($case_judge_entries['jugendamt_postcode'])) ? $case_judge_entries['jugendamt_postcode'] : '';	
-						$params['actual_jugendamt_town'] = (isset($case_judge_entries['jugendamt_town'])) ? $case_judge_entries['jugendamt_town'] : '';	
-						$params['case_id'] = $case_data[$i]->case_id;
-						$params['month'] = $month;
-						$params['year'] = $year;						
-						$params['case_data'] = $case_data[$i];
-						$params['ignore_kunde'] = 0; // this we need to fetch from monthly_case_ignorekunde
-						$params['ansprechpartner_name'] = (isset($case_judge_entries['asd_name'])) ? $case_judge_entries['asd_name'] : '';	
-						$params['hourly_rate'] = (isset($case_judge_entries['hourly_rate'])) ? $case_judge_entries['hourly_rate'] : 0;						
-						$params['co_worker_names'] = ((isset($case_judge_entries['co_worker_names'])) ? $case_judge_entries['co_worker_names'] : '');
-						$params['betreuer_from_entries'] = (isset($case_data[$i]->betreuer_from_entries)) ? $case_data[$i]->betreuer_from_entries : '';
-						$params['variable_name'] =  (isset($case_judge_entries['variable_name'])) ? $case_judge_entries['variable_name'] : 0;
-						$params['other_hours'] = InvoiceFunctions::second_page_other_hours(array('jud_id' => $jud_id, 'variable_name' => $params['variable_name']));
-						$params['entries'] = (isset($case_judge_entries['entries'])) ? $case_judge_entries['entries'] : null;
-						$params['invoice_amount_row'] = (isset($case_judge_entries['invoice_amount_row'])) ? $case_judge_entries['invoice_amount_row'] : 0; // when there was only one rate for entire month we would use this... for new invoices we can have multiple rates in given month
-						$params['invoice_number'] = (isset($case_judge_entries['invoice_number'])) ? $case_judge_entries['invoice_number'] : '';
-						$params['invoice_amount_grand_total'] = (isset($case_judge_entries['invoice_amount_grand_total'])) ? $case_judge_entries['invoice_amount_grand_total'] : 0;
-						$params['case_studen'] = (isset($case_judge_entries['case_studen'])) ? $case_judge_entries['case_studen'] : null;
-						$params['case_km_entry'] = (isset($case_judge_entries['case_km_entry'])) ? $case_judge_entries['case_km_entry'] : 0;
-						$params['show_in_km_entry'] = (isset($case_judge_entries['show_in_km_entry'])) ? $case_judge_entries['show_in_km_entry'] : 0;
-						$params['km_charge'] = (isset($case_judge_entries['km_charge'])) ? $case_judge_entries['km_charge'] : 0;						
-						$params['case_km_hide'] = (isset($case_judge_entries['case_km_hide'])) ? $case_judge_entries['case_km_hide'] : 0;
-						$params['integration'] = $integration;
-						$params['case_ignore_kunde'] = (isset($case_judge_entries['case_ignore_kunde'])) ? $case_judge_entries['case_ignore_kunde'] : 0;
-						$params['date_from_formatted'] = (isset($case_judge_entries['date_from_formatted'])) ? $case_judge_entries['date_from_formatted'] : '';
-						$params['entry_special_vals'] = (isset($case_judge_entries['entry_special_vals'])) ? $case_judge_entries['entry_special_vals'] : null;
-						$params['handgeld'] = (isset($case_judge_entries['handgeld'])) ? $case_judge_entries['handgeld'] : 0;
-						$params['betreuer'] = InvoiceFunctions::betreuer_name(array('integration' => $integration , 'betreuer' => $params['case_data']->betreuer , 'betreuer_from_entries' => $params['betreuer_from_entries'] ,'hourly_rate_username' => $params['hourly_rate']['user_name'] ));
-						$params['secondPage'] = $second_page;
-						$params['hourly_rate_daily'] = (isset($case_judge_entries['hourly_rate_daily'])) ? $case_judge_entries['hourly_rate_daily'] : null;
-						$params['km_charge_daily'] = (isset($case_judge_entries['km_charge_daily'])) ? $case_judge_entries['km_charge_daily'] : null;
-						$params['invoice_amount_row_km'] = (isset($case_judge_entries['invoice_amount_row_km'])) ? $case_judge_entries['invoice_amount_row_km'] : 0; // when there was only one rate for entire month we would use this... for new invoices we can have multiple rates in given month
-						
-						// mark the invoice as opened
-						//InvoiceFunctions::set_invoice_as_opened(); -> uses invoice_copy table, but searched to see where this table is used and couldnt find
-
-						$this->fpdf->printData($params);
-
-						
-						//Log::info("---Before: ".$case_data[$i]->case_id."==".$params['invoice_number']."==".$off."==".count($invoice_data[$case_data[$i]->case_id])."==".(count($invoice_data[$case_data[$i]->case_id])-1) );
-						if ($off < (count($invoice_data[$case_data[$i]->case_id])-1)){					
-							$this->fpdf->AddPage("P", 'A4');					
+						//Log::info(count($invoice_data[$case_data[$i]->case_id]));
+						if(count($invoice_data[$case_data[$i]->case_id]) > 1){
+							if ($off < (count($invoice_data[$case_data[$i]->case_id][$jud_id])-1)){					
+								$this->fpdf->AddPage("P", 'A4');					
+							}
 						}
-						//Log::info("---After: ".$case_data[$i]->case_id."==".$params['invoice_number']."==".$off."==".count($invoice_data[$case_data[$i]->case_id])."==".(count($invoice_data[$case_data[$i]->case_id])-1) );
 						$off++;
 					}
-
 
 					if ($glacier_store == 1){
 						$generated_file = $this->fpdf->Output('S');						
