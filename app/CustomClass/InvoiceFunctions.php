@@ -1136,7 +1136,8 @@ class InvoiceFunctions
 							$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_amount_grand_total_case'] = 2;
 
 							// Invoice number generation
-							$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_number'] = InvoiceNumber::generate_invoice_number($params['month'],$params['year'],((isset($case_data[$i]))? $case_data[$i]->case_name : "" ),$case_data[$i]->case_id,1,$judge_monthly_data_values->judge,$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_amount_grand_total'] );
+							Log::info($date_ranges['hourly_rate']);
+							$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_number'] = InvoiceNumber::generate_invoice_number($params['month'],$params['year'],((isset($case_data[$i]))? $case_data[$i]->case_name : "" ),$case_data[$i]->case_id,1,$judge_monthly_data_values->judge,$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_amount_grand_total'],$date_ranges['hourly_rate']);
 						
 							$return_data[$case_data[$i]->case_id][$j][$jKey]['entry_special_vals'] = self::get_invoice_entries_for_month(array('case_id' => $case_data[$i]->case_id, 'jugendamt_id' => $judge_monthly_data_values->judge, 'month_id' => $month_id   ));
 						}
@@ -1262,7 +1263,7 @@ class InvoiceFunctions
 						$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['invoice_amount_grand_total'] +=  $handgeld ;		
 
 						// Invoice number generation
-						$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['invoice_number'] = InvoiceNumber::generate_invoice_number($params['month'],$params['year'],((isset($case_data[$i]))? $case_data[$i]->case_name : "" ),$case_data[$i]->case_id,1, $case_data[$i]->jugendamt_id,$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['invoice_amount_grand_total'] );
+						$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['invoice_number'] = InvoiceNumber::generate_invoice_number($params['month'],$params['year'],((isset($case_data[$i]))? $case_data[$i]->case_name : "" ),$case_data[$i]->case_id,1, $case_data[$i]->jugendamt_id,$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['invoice_amount_grand_total'],$date_ranges['hourly_rate']);
 						
 
 						$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['entry_special_vals'] = self::get_invoice_entries_for_month(array('case_id' => $case_data[$i]->case_id, 'jugendamt_id' => $case_data[$i]->jugendamt_id, 'month_id' => $month_id ));

@@ -19,7 +19,7 @@ class InvoiceNumber extends Model
      * @var array
      */
     protected $fillable = [
-        'month_year', 'month_year_num','case_name','case_id','invoice','type','invoice_judge','invoice_amount','payment_status','payment_date','paid_amount'
+        'month_year', 'month_year_num','case_name','case_id','invoice','type','invoice_judge','invoice_amount','payment_status','payment_date','paid_amount','invoice_rate'
     ];
 
     
@@ -32,7 +32,7 @@ class InvoiceNumber extends Model
      * invoice_judge -> passed as actual_judge
      * amount -> passed as total
      */
-    public static function generate_invoice_number($month="01",$year="2001",$case_name="",$case_id=0,$type=1,$invoice_judge=0,$amount=0)
+    public static function generate_invoice_number($month="01",$year="2001",$case_name="",$case_id=0,$type=1,$invoice_judge=0,$amount=0,$invoice_rate=0)
     {
         
         $month_year = Str::padLeft($month, 2,"0")."-".$year;
@@ -41,11 +41,20 @@ class InvoiceNumber extends Model
             $last_month_date = date("Y-m-t", mktime(0,0,0, Str::padLeft($month, 2,"0") ,1, $year));
         }
 
+        if(!empty($invoice_rate)){
+            $last_month_date_rate = date("Y-m-t", mktime(0,0,0, Str::padLeft($month, 2,"0") ,1, $year));
+        }
+
         // check if the invoice exists
         $Query = self::where('month_year_num',$month_year)->where('case_id',$case_id)->where('type',$type);
         if (($invoice_judge > 0) && ($last_month_date >= "2013-02-28")){
             $Query->where('invoice_judge',$invoice_judge);
         }
+
+        if (!empty($invoice_rate) && ($last_month_date_rate >= "2022-08-31")){
+            $Query->where('invoice_rate',$invoice_rate);
+        }
+
         $invoice_check = $Query->select('id','invoice','case_id')->first();
         if ((isset($invoice_check)) && (is_object($invoice_check)) && ($invoice_check->invoice > 0)){
             
@@ -74,6 +83,7 @@ class InvoiceNumber extends Model
             $field_array['invoice_judge'] = (isset($invoice_judge))? $invoice_judge : 0;
             $field_array['invoice_amount'] = $amount;               
             $field_array['payment_date'] = Carbon::now(); 
+            $field_array['invoice_rate'] = (!empty($invoice_rate))? $invoice_rate : 0;
             self::create($field_array);
 
         }
