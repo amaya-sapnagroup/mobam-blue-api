@@ -133,11 +133,11 @@ class CaseStatisticsOfficesExport implements FromArray,ShouldAutoSize,WithHeadin
 			$km_charge = $data['km_charge'];
 			$apply_alternate_rates = $data['apply_alternate_rates'];
 			$show_in_km_entry = $data['show_in_km_entry'];
-
+			$actual_judge_main = $data['actual_judge'];
 			$current_date_judge = date("Y-m-d",mktime (0,0,0,$month  ,1,$year)) ;
 			$date_aug_2020 = date("Y-m-d",mktime (0,0,0,07,31,2020));
 
-			$judgeDetails = ExportFunctions::caseJudgement(["month_id" => $month_year, 'integration' => $integration, 'case_id' => $case_id,"month" => $month,"year" => $year]);
+			$judgeDetails = ExportFunctions::caseJudgement(["month_id" => $month_year, 'integration' => $integration, 'case_id' => $case_id,"month" => $month,"year" => $year,"judge_id" => $actual_judge_main]);
 			if((isset($judgeDetails['judgeId'])) && ($judgeDetails['judgeId'] > 0)){
 				$actual_judge = $judgeDetails['judgeId'];	
 				$j_satz = ((isset($judgeDetails['satz']) && $judgeDetails['satz'] > 0) ? $judgeDetails['satz'] : 0);
@@ -188,13 +188,13 @@ class CaseStatisticsOfficesExport implements FromArray,ShouldAutoSize,WithHeadin
 
 			$current_date_judge = date("Y-m-d",mktime (0,0,0,$month  ,1,$year));
 			$date_nov_2021 = date("Y-m-d",mktime (0,0,0,10,30,2021));
-
+			foreach($hourly_rate_daily['date_ranges'] as $jKey=>$date_ranges){
 			if($actual_judge == '1'){
-				$retArr = InvoiceFunctions::get_invoice_entries(['integration'=>$integration,'replace_hours'=>1,'judge_id'=>$actual_judge,'join_with_tatig' => 0,'agenda_export'=> 1,'month_id'=>$month_year,'case_id'=>$case_id,'mis_report' => 1,'apply_setting' => $apply_setting,'percent_judge' => $percent_judge,'apply_from' => $apply_from,'current_date_judge' => $current_date_judge,'date_nov_2021' => $date_nov_2021,'hourly_rate_daily' => $hourly_rate_daily,'km_charge_daily' => $km_charge_daily]);
+				$retArr = InvoiceFunctions::get_invoice_entries(['integration'=>$integration,'replace_hours'=>1,'judge_id'=>$actual_judge,'join_with_tatig' => 0,'agenda_export'=> 1,'month_id'=>$month_year,'case_id'=>$case_id,'mis_report' => 1,'apply_setting' => $apply_setting,'percent_judge' => $percent_judge,'apply_from' => $apply_from,'current_date_judge' => $current_date_judge,'date_nov_2021' => $date_nov_2021,'hourly_rate_daily' => $date_ranges,'km_charge_daily' => $km_charge_daily,'show_in_invoice' => 1]);
 				$handgeld =  0;
 			}else{
 				$handgeld = InvoiceFunctions::get_handgeld_value(array('case_id' => $case_id, 'month_id' => $month_year));
-				$retArr = InvoiceFunctions::get_invoice_entries(['integration'=>$integration,'replace_hours'=>1,'judge_id'=>$actual_judge,'join_with_tatig' => 0,'agenda_export'=> 1,'month_id'=>$month_year,'case_id'=>$case_id,'mis_report' => 1,'apply_setting' => $apply_setting,'percent_judge' => $percent_judge,'apply_from' => $apply_from,'current_date_judge' => $current_date_judge,'date_nov_2021' => $date_nov_2021,'hourly_rate_daily' => $hourly_rate_daily,'km_charge_daily' => $km_charge_daily]);
+				$retArr = InvoiceFunctions::get_invoice_entries(['integration'=>$integration,'replace_hours'=>1,'judge_id'=>$actual_judge,'join_with_tatig' => 0,'agenda_export'=> 1,'month_id'=>$month_year,'case_id'=>$case_id,'mis_report' => 1,'apply_setting' => $apply_setting,'percent_judge' => $percent_judge,'apply_from' => $apply_from,'current_date_judge' => $current_date_judge,'date_nov_2021' => $date_nov_2021,'hourly_rate_daily' => $date_ranges,'km_charge_daily' => $km_charge_daily,'show_in_invoice' => 1]);
 			}
 		
 			$grandMonthHoursNon += (float) $retArr['month_hours_non_total'];
@@ -262,6 +262,7 @@ class CaseStatisticsOfficesExport implements FromArray,ShouldAutoSize,WithHeadin
 			$final_arr[$month_year]['grandMonthKmNon'] = $grandMonthKmNon;
 			$grandTotalDrive += (float) $retArr['month_drive_total'];
 			$final_arr[$month_year]['grandTotalDrive'] = $grandTotalDrive;
+			}
 		}
 		if(count($final_arr)  > 0){
 			foreach($final_arr as $key => $val){

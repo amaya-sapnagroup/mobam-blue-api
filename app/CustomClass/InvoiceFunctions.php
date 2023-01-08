@@ -1015,43 +1015,12 @@ class InvoiceFunctions
 						Log::info($hourly_rate_daily);
 						// case related data
 						foreach($hourly_rate_daily['date_ranges'] as $jKey=>$date_ranges){
-							$return_data[$case_data[$i]->case_id][$j][$jKey]['jugendamt_name'] =  $judge_monthly_data_values->jugendamt_name; // not sure where this is actually used in older system.
-							$return_data[$case_data[$i]->case_id][$j][$jKey]['jugendamt_address'] =  $judge_monthly_data_values->jugendamt_address; // not sure where this is actually used in older system.
-							$return_data[$case_data[$i]->case_id][$j][$jKey]['jugendamt_postcode'] =  $judge_monthly_data_values->jugendamt_postcode; // not sure where this is actually used in older system.
-							$return_data[$case_data[$i]->case_id][$j][$jKey]['jugendamt_town'] =  $judge_monthly_data_values->jugendamt_town; // not sure where this is actually used in older system.
-							$return_data[$case_data[$i]->case_id][$j][$jKey]['case_km_entry'] = $case_data[$i]->km_entry; // not sure where this is actually used in older system.
-							$return_data[$case_data[$i]->case_id][$j][$jKey]['show_in_km_entry'] = $show_in_km_entry;						
-							$return_data[$case_data[$i]->case_id][$j][$jKey]['km_charge'] = $km_charge;	
-							$return_data[$case_data[$i]->case_id][$j][$jKey]['variable_name'] = $variable_name;
-							// I don't think we can rely on this field anymore
-							$return_data[$case_data[$i]->case_id][$j][$jKey]['case_km_hide'] = self::case_km_hide(array("judge_id" => $judge_monthly_data_values->judge, 'case_km_hide' => $case_data[$i]->km_hide , 'current_date_judge' => $current_date_judge, 'date_aug_2020' => $date_aug_2020 ));
-							$return_data[$case_data[$i]->case_id][$j][$jKey]['case_ignore_kunde'] = $ignore_kunde;
-							$return_data[$case_data[$i]->case_id][$j][$jKey]['betreuer_from_entries'] = $case_data[$i]->betreuer_from_entries;
-							$return_data[$case_data[$i]->case_id][$j][$jKey]['asd_name'] = $judge_monthly_data_values->asdName;
-							$return_data[$case_data[$i]->case_id][$j][$jKey]['date_from_formatted'] = $judge_monthly_data_values->date_from_formatted;
-							$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_type'] = self::invoice_layout_type(array('jud_id' => ( ((isset($judge_monthly_data_values->judge)) && ($judge_monthly_data_values->judge > 0) ) ? $judge_monthly_data_values->judge : 0), 'current_date_judge' => $current_date_judge, 'date_2010' => $date_2010 , '' ) ); 
-							$return_data[$case_data[$i]->case_id][$j][$jKey]['current_date_judge'] = $current_date_judge;
-							$return_data[$case_data[$i]->case_id][$j][$jKey]['date_march_2011'] = $date_march_2011;
-							$return_data[$case_data[$i]->case_id][$j][$jKey]['date_march_2014'] = $date_march_2014;
-							$return_data[$case_data[$i]->case_id][$j][$jKey]['date_2010'] = $date_2010;
-							$return_data[$case_data[$i]->case_id][$j][$jKey]['date_nov_2021'] = $date_nov_2021;
-							$return_data[$case_data[$i]->case_id][$j][$jKey]['date_aug_2020'] = $date_aug_2020;
-							$return_data[$case_data[$i]->case_id][$j][$jKey]['amd_name'] = self::case_amd_name($case_data[$i]->case_id,$date_check_for_amd_name );
 							
-
-							$case_studen = self::get_case_stunden(array('case_id' => $case_data[$i]->case_id, 'jugendamt_id' => $judge_monthly_data_values->judge, 'month' => $month, 'year' => $year, "integration" => $integration ,'invoice_type' => $return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_type']));
-							
-							$return_data[$case_data[$i]->case_id][$j][$jKey]['case_studen'] = $case_studen;
-
-							
-							
-							$return_data[$case_data[$i]->case_id][$j][$jKey]['hourly_rate'] = $hourly_rate;
-							$return_data[$case_data[$i]->case_id][$j][$jKey]['hourly_rate_daily'] = $date_ranges;
-							$return_data[$case_data[$i]->case_id][$j][$jKey]['km_charge_daily'] = $km_charge_daily;
-							
-
+						   $invoice_type = self::invoice_layout_type(array('jud_id' => ( ((isset($judge_monthly_data_values->judge)) && ($judge_monthly_data_values->judge > 0) ) ? $judge_monthly_data_values->judge : 0), 'current_date_judge' => $current_date_judge, 'date_2010' => $date_2010 , '' ) ); 
+						   
 							// entries 
-							$return_data[$case_data[$i]->case_id][$j][$jKey]['entries'] = InvoiceFunctions::get_invoice_entries(array(
+							$case_entries_array = array();
+							$case_entries_array = InvoiceFunctions::get_invoice_entries(array(
 								'case_id' => $case_data[$i]->case_id,
 								'month_id' => $month_id,
 								'judge_id' => $judge_monthly_data_values->judge,
@@ -1061,85 +1030,123 @@ class InvoiceFunctions
 								'join_with_tatig' => 1,
 								'integration' => $integration,
 								'replace_hours' => 1,
-								'invoice_layout_type' => $return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_type'],
+								'invoice_layout_type' => $invoice_type,
 								'current_date_judge' => $current_date_judge,
 								'date_nov_2021' => $date_nov_2021,
 								'hourly_rate_daily' => $date_ranges,
 								'show_in_invoice' => 1,
 								'km_charge_daily' => $km_charge_daily));
-
-							$include_arr = array($case_data[$i]->co_worker_id , $case_data[$i]->co_worker_id2 , $case_data[$i]->co_worker_id3);
-							if (isset($return_data[$case_data[$i]->case_id][$j]['entries']['entry_user_names'])){
-								$include_arr = array_merge(  $include_arr , array_keys($return_data[$case_data[$i]->case_id][$j]['entries']['entry_user_names']) );
-							}
-
-							// related to looped jug ID
-							$return_data[$case_data[$i]->case_id][$j][$jKey]['co_worker_names'] = InvoiceFunctions::get_co_worker_names($judge_monthly_data_values->judgeAsd, $include_arr , array( $case_data[$i]->betreuer_from_entries_id));
-							
-							$return_data[$case_data[$i]->case_id][$j][$jKey]['handgeld'] = $handgeld;
-							
-							$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_amount_row'] = null;
-							$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_amount_grand_total'] = 0;
-
-							// for new invoices this invoice rows will be multiple
-							$live_dt =  env("APP_GO_LIVE_MONTH");
-							if (  ($live_dt != '') && (  strtotime(date("Y-m-d")) >= strtotime($live_dt) ) ) {
 								
-								// table with rows for hourly rate
-								if (is_array($return_data[$case_data[$i]->case_id][$j][$jKey]['entries']['invoice_table_1_hours'])){
-									$month_addi_percent = isset($return_data[$case_data[$i]->case_id][$j][$jKey]['entries']['month_addi_percent']) ? $return_data[$case_data[$i]->case_id][$j][$jKey]['entries']['month_addi_percent'] : 0;
-									foreach ($return_data[$case_data[$i]->case_id][$j][$jKey]['entries']['invoice_table_1_hours'] as $k=>$v){
-										$v = (($v) + ($month_addi_percent));
-										// for each rate we will ahve a total associated
-										$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_amount_row'][$k] = $v *   (float) str_replace("'","",$k);
+							if(count($case_entries_array['entry_array']) > 0){
+								$return_data[$case_data[$i]->case_id][$j][$jKey]['entries'] = $case_entries_array;
+								$return_data[$case_data[$i]->case_id][$j][$jKey]['jugendamt_name'] =  $judge_monthly_data_values->jugendamt_name; // not sure where this is actually used in older system.
+								$return_data[$case_data[$i]->case_id][$j][$jKey]['jugendamt_address'] =  $judge_monthly_data_values->jugendamt_address; // not sure where this is actually used in older system.
+								$return_data[$case_data[$i]->case_id][$j][$jKey]['jugendamt_postcode'] =  $judge_monthly_data_values->jugendamt_postcode; // not sure where this is actually used in older system.
+								$return_data[$case_data[$i]->case_id][$j][$jKey]['jugendamt_town'] =  $judge_monthly_data_values->jugendamt_town; // not sure where this is actually used in older system.
+								$return_data[$case_data[$i]->case_id][$j][$jKey]['case_km_entry'] = $case_data[$i]->km_entry; // not sure where this is actually used in older system.
+								$return_data[$case_data[$i]->case_id][$j][$jKey]['show_in_km_entry'] = $show_in_km_entry;						
+								$return_data[$case_data[$i]->case_id][$j][$jKey]['km_charge'] = $km_charge;	
+								$return_data[$case_data[$i]->case_id][$j][$jKey]['variable_name'] = $variable_name;
+								// I don't think we can rely on this field anymore
+								$return_data[$case_data[$i]->case_id][$j][$jKey]['case_km_hide'] = self::case_km_hide(array("judge_id" => $judge_monthly_data_values->judge, 'case_km_hide' => $case_data[$i]->km_hide , 'current_date_judge' => $current_date_judge, 'date_aug_2020' => $date_aug_2020 ));
+								$return_data[$case_data[$i]->case_id][$j][$jKey]['case_ignore_kunde'] = $ignore_kunde;
+								$return_data[$case_data[$i]->case_id][$j][$jKey]['betreuer_from_entries'] = $case_data[$i]->betreuer_from_entries;
+								$return_data[$case_data[$i]->case_id][$j][$jKey]['asd_name'] = $judge_monthly_data_values->asdName;
+								$return_data[$case_data[$i]->case_id][$j][$jKey]['date_from_formatted'] = $judge_monthly_data_values->date_from_formatted;
+								$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_type'] = $invoice_type; 
+								$return_data[$case_data[$i]->case_id][$j][$jKey]['current_date_judge'] = $current_date_judge;
+								$return_data[$case_data[$i]->case_id][$j][$jKey]['date_march_2011'] = $date_march_2011;
+								$return_data[$case_data[$i]->case_id][$j][$jKey]['date_march_2014'] = $date_march_2014;
+								$return_data[$case_data[$i]->case_id][$j][$jKey]['date_2010'] = $date_2010;
+								$return_data[$case_data[$i]->case_id][$j][$jKey]['date_nov_2021'] = $date_nov_2021;
+								$return_data[$case_data[$i]->case_id][$j][$jKey]['date_aug_2020'] = $date_aug_2020;
+								$return_data[$case_data[$i]->case_id][$j][$jKey]['amd_name'] = self::case_amd_name($case_data[$i]->case_id,$date_check_for_amd_name );
+								
 
-										$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_amount_grand_total'] += $return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_amount_row'][$k];
-									}							
+								$case_studen = self::get_case_stunden(array('case_id' => $case_data[$i]->case_id, 'jugendamt_id' => $judge_monthly_data_values->judge, 'month' => $month, 'year' => $year, "integration" => $integration ,'invoice_type' => $invoice_type));
+								
+								$return_data[$case_data[$i]->case_id][$j][$jKey]['case_studen'] = $case_studen;
 
+								
+								
+								$return_data[$case_data[$i]->case_id][$j][$jKey]['hourly_rate'] = $hourly_rate;
+								$return_data[$case_data[$i]->case_id][$j][$jKey]['hourly_rate_daily'] = $date_ranges;
+								$return_data[$case_data[$i]->case_id][$j][$jKey]['km_charge_daily'] = $km_charge_daily;
+								
+
+								$include_arr = array($case_data[$i]->co_worker_id , $case_data[$i]->co_worker_id2 , $case_data[$i]->co_worker_id3);
+								if (isset($return_data[$case_data[$i]->case_id][$j]['entries']['entry_user_names'])){
+									$include_arr = array_merge(  $include_arr , array_keys($return_data[$case_data[$i]->case_id][$j]['entries']['entry_user_names']) );
 								}
-								
-								
-								// table with rows for kms
-								if ($show_in_km_entry == 1){
-									
-									if (is_array($return_data[$case_data[$i]->case_id][$j][$jKey]['entries']['invoice_table_1_kms'])){
-										foreach ($return_data[$case_data[$i]->case_id][$j][$jKey]['entries']['invoice_table_1_kms'] as $k=>$v){
-											// for each rate we will ahve a total associated
-											$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_amount_row_km'][$k] = $v *   (float) str_replace("'","",$k);
 
-											$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_amount_grand_total'] += $return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_amount_row_km'][$k];
+								// related to looped jug ID
+								$return_data[$case_data[$i]->case_id][$j][$jKey]['co_worker_names'] = InvoiceFunctions::get_co_worker_names($judge_monthly_data_values->judgeAsd, $include_arr , array( $case_data[$i]->betreuer_from_entries_id));
+								
+								$return_data[$case_data[$i]->case_id][$j][$jKey]['handgeld'] = $handgeld;
+								
+								$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_amount_row'] = null;
+								$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_amount_grand_total'] = 0;
+
+								// for new invoices this invoice rows will be multiple
+								$live_dt =  env("APP_GO_LIVE_MONTH");
+								if (  ($live_dt != '') && (  strtotime(date("Y-m-d")) >= strtotime($live_dt) ) ) {
+									
+									// table with rows for hourly rate
+									if (is_array($return_data[$case_data[$i]->case_id][$j][$jKey]['entries']['invoice_table_1_hours'])){
+										$month_addi_percent = isset($return_data[$case_data[$i]->case_id][$j][$jKey]['entries']['month_addi_percent']) ? $return_data[$case_data[$i]->case_id][$j][$jKey]['entries']['month_addi_percent'] : 0;
+										foreach ($return_data[$case_data[$i]->case_id][$j][$jKey]['entries']['invoice_table_1_hours'] as $k=>$v){
+											$v = (($v) + ($month_addi_percent));
+											// for each rate we will ahve a total associated
+											$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_amount_row'][$k] = $v *   (float) str_replace("'","",$k);
+
+											$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_amount_grand_total'] += $return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_amount_row'][$k];
+										}							
+
+									}
+									
+									
+									// table with rows for kms
+									if ($show_in_km_entry == 1){
+										
+										if (is_array($return_data[$case_data[$i]->case_id][$j][$jKey]['entries']['invoice_table_1_kms'])){
+											foreach ($return_data[$case_data[$i]->case_id][$j][$jKey]['entries']['invoice_table_1_kms'] as $k=>$v){
+												// for each rate we will ahve a total associated
+												$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_amount_row_km'][$k] = $v *   (float) str_replace("'","",$k);
+
+												$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_amount_grand_total'] += $return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_amount_row_km'][$k];
+											}
 										}
 									}
-								}
-								
-								$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_amount_grand_total'] += $handgeld;
-								
-								$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_amount_grand_total_case'] = 1;
-								
-							}else{
-								if (($return_data[$case_data[$i]->case_id][$j][$jKey]['entries']['month_hours_total'] != '') && ($hourly_rate['rate'] > 0)){							
-									$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_amount_row'] = ($return_data[$case_data[$i]->case_id][$j][$jKey]['entries']['month_hours_total'] * $hourly_rate['rate']);
-								}else{
-									$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_amount_row'] = 0;
-								}
-								
-								if ($show_in_km_entry == 1){
-									//old system $total = (($satz_value*$month_hours)+($km_value*$total_km)+($handgeld_value));
-									// Formula total = ( total month hours * rate ) + (total kms * km_charge)
-									$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_amount_grand_total'] = ($return_data[$case_data[$i]->case_id][$j][$jKey]['entries']['month_hours_total'] * $hourly_rate['rate']) + ( $return_data[$case_data[$i]->case_id][$j][$jKey]['entries']['month_km_total'] * $km_charge) + $handgeld;
+									
+									$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_amount_grand_total'] += $handgeld;
+									
+									$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_amount_grand_total_case'] = 1;
 									
 								}else{
-									$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_amount_grand_total'] = ($return_data[$case_data[$i]->case_id][$j][$jKey]['entries']['month_hours_total'] * $hourly_rate['rate']) + $handgeld ;								
-								} 
-							}                    
+									if (($return_data[$case_data[$i]->case_id][$j][$jKey]['entries']['month_hours_total'] != '') && ($hourly_rate['rate'] > 0)){							
+										$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_amount_row'] = ($return_data[$case_data[$i]->case_id][$j][$jKey]['entries']['month_hours_total'] * $hourly_rate['rate']);
+									}else{
+										$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_amount_row'] = 0;
+									}
+									
+									if ($show_in_km_entry == 1){
+										//old system $total = (($satz_value*$month_hours)+($km_value*$total_km)+($handgeld_value));
+										// Formula total = ( total month hours * rate ) + (total kms * km_charge)
+										$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_amount_grand_total'] = ($return_data[$case_data[$i]->case_id][$j][$jKey]['entries']['month_hours_total'] * $hourly_rate['rate']) + ( $return_data[$case_data[$i]->case_id][$j][$jKey]['entries']['month_km_total'] * $km_charge) + $handgeld;
+										
+									}else{
+										$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_amount_grand_total'] = ($return_data[$case_data[$i]->case_id][$j][$jKey]['entries']['month_hours_total'] * $hourly_rate['rate']) + $handgeld ;								
+									} 
+								}                    
 
-							$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_amount_grand_total_case'] = 2;
+								$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_amount_grand_total_case'] = 2;
 
-							// Invoice number generation
-							Log::info($date_ranges['hourly_rate']);
-							$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_number'] = InvoiceNumber::generate_invoice_number($params['month'],$params['year'],((isset($case_data[$i]))? $case_data[$i]->case_name : "" ),$case_data[$i]->case_id,1,$judge_monthly_data_values->judge,$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_amount_grand_total'],$date_ranges['hourly_rate']);
-						
-							$return_data[$case_data[$i]->case_id][$j][$jKey]['entry_special_vals'] = self::get_invoice_entries_for_month(array('case_id' => $case_data[$i]->case_id, 'jugendamt_id' => $judge_monthly_data_values->judge, 'month_id' => $month_id   ));
+								// Invoice number generation
+								Log::info($date_ranges['hourly_rate']);
+								$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_number'] = InvoiceNumber::generate_invoice_number($params['month'],$params['year'],((isset($case_data[$i]))? $case_data[$i]->case_name : "" ),$case_data[$i]->case_id,1,$judge_monthly_data_values->judge,$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_amount_grand_total'],$date_ranges['hourly_rate']);
+							
+								$return_data[$case_data[$i]->case_id][$j][$jKey]['entry_special_vals'] = self::get_invoice_entries_for_month(array('case_id' => $case_data[$i]->case_id, 'jugendamt_id' => $judge_monthly_data_values->judge, 'month_id' => $month_id   ));
+							}
 						}
                         
                     }
@@ -1164,42 +1171,11 @@ class InvoiceFunctions
 					// when no entries exist in the judge_monthly_deta table
 					// case related data returned
 					foreach($hourly_rate_daily['date_ranges'] as $jKey=>$date_ranges){
-						$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['jugendamt_name'] =  $case_data[$i]->jugendamt_name;
-						$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['jugendamt_address'] =  $case_data[$i]->jugendamt_address;
-						$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['jugendamt_postcode'] =  $case_data[$i]->jugendamt_postcode;
-						$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['jugendamt_town'] =  $case_data[$i]->jugendamt_town;
-						$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['case_km_entry'] = $case_data[$i]->km_entry; 
-						$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['show_in_km_entry'] = $show_in_km_entry;						
-						$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['km_charge'] = $km_charge;	
-						$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['variable_name'] = $variable_name;
-						$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['case_km_hide'] = self::case_km_hide(array("judge_id" => $case_data[$i]->jugendamt_id , 'case_km_hide' => $case_data[$i]->km_hide, 'current_date_judge' => $current_date_judge, 'date_aug_2020' => $date_aug_2020)); ;
-						$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['case_ignore_kunde'] = $ignore_kunde;
-						$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['betreuer_from_entries'] = $case_data[$i]->betreuer_from_entries;
-						$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['asd_name'] = $case_data[$i]->asd;
-						$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['invoice_type'] = self::invoice_layout_type(array('jud_id' => ( ((isset($case_data[$i]->jugendamt_id)) && ($case_data[$i]->jugendamt_id> 0) ) ? $case_data[$i]->jugendamt_id : 0),'current_date_judge' => $current_date_judge, 'date_2010' => $date_2010  ) ); 
-						$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['current_date_judge'] = $current_date_judge;
-						$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['date_march_2011'] = $date_march_2011;
-						$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['date_march_2014'] = $date_march_2014;
-						$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['date_2010'] = $date_2010;
-						$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['date_nov_2021'] = $date_nov_2021;
-						$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['date_aug_2020'] = $date_aug_2020;
-						$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['amd_name'] = self::case_amd_name($case_data[$i]->case_id,$date_check_for_amd_name );
 						
+						$invoice_type = self::invoice_layout_type(array('jud_id' => ( ((isset($case_data[$i]->jugendamt_id)) && ($case_data[$i]->jugendamt_id> 0) ) ? $case_data[$i]->jugendamt_id : 0),'current_date_judge' => $current_date_judge, 'date_2010' => $date_2010  ) ); 
 						
-						$case_studen = self::get_case_stunden(array('case_id' => $case_data[$i]->case_id, 'jugendamt_id' =>  $case_data[$i]->jugendamt_id, 'month' => $month, 'year' => $year, "integration" => $integration ,'invoice_type' => $return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['invoice_type']));
-							
-						$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['case_studen'] = $case_studen;
-
-						
-						
-						
-						$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['hourly_rate'] = $hourly_rate;
-						$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['hourly_rate_daily'] = $hourly_rate_daily;
-						$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['km_charge_daily'] = $km_charge_daily;
-						
-
-						// entries
-						$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['entries'] = InvoiceFunctions::get_invoice_entries(array(
+						$case_entries_array = array();
+						$case_entries_array = InvoiceFunctions::get_invoice_entries(array(
 							'case_id' => $case_data[$i]->case_id,
 							'month_id' => $month_id,						
 							'join_with_tatig' => 1,
@@ -1209,67 +1185,106 @@ class InvoiceFunctions
 							'percent_judge' => $case_data[$i]->percent_judge,
 							'apply_from' => $case_data[$i]->apply_from,
 							'replace_hours' => 1,
-							'invoice_layout_type' => $return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['invoice_type'],
+							'invoice_layout_type' => $invoice_type,
 							'current_date_judge' => $current_date_judge,
 							'date_nov_2021' => $date_nov_2021,
 							'hourly_rate_daily' => $date_ranges,
 							'km_charge_daily' => $km_charge_daily));
+							
+						if(count($case_entries_array['entry_array']) > 0){
+							$return_data[$case_data[$i]->case_id][$j][$jKey]['entries'] = $case_entries_array;	
+							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['jugendamt_name'] =  $case_data[$i]->jugendamt_name;
+							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['jugendamt_address'] =  $case_data[$i]->jugendamt_address;
+							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['jugendamt_postcode'] =  $case_data[$i]->jugendamt_postcode;
+							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['jugendamt_town'] =  $case_data[$i]->jugendamt_town;
+							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['case_km_entry'] = $case_data[$i]->km_entry; 
+							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['show_in_km_entry'] = $show_in_km_entry;						
+							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['km_charge'] = $km_charge;	
+							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['variable_name'] = $variable_name;
+							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['case_km_hide'] = self::case_km_hide(array("judge_id" => $case_data[$i]->jugendamt_id , 'case_km_hide' => $case_data[$i]->km_hide, 'current_date_judge' => $current_date_judge, 'date_aug_2020' => $date_aug_2020)); ;
+							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['case_ignore_kunde'] = $ignore_kunde;
+							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['betreuer_from_entries'] = $case_data[$i]->betreuer_from_entries;
+							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['asd_name'] = $case_data[$i]->asd;
+							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['invoice_type'] = $invoice_type;
+							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['current_date_judge'] = $current_date_judge;
+							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['date_march_2011'] = $date_march_2011;
+							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['date_march_2014'] = $date_march_2014;
+							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['date_2010'] = $date_2010;
+							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['date_nov_2021'] = $date_nov_2021;
+							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['date_aug_2020'] = $date_aug_2020;
+							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['amd_name'] = self::case_amd_name($case_data[$i]->case_id,$date_check_for_amd_name );
+							
+							
+							$case_studen = self::get_case_stunden(array('case_id' => $case_data[$i]->case_id, 'jugendamt_id' =>  $case_data[$i]->jugendamt_id, 'month' => $month, 'year' => $year, "integration" => $integration ,'invoice_type' => $invoice_type));
+								
+							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['case_studen'] = $case_studen;
 
-							// related to looped jug ID
-							//$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['co_worker_names'] = InvoiceFunctions::get_co_worker_names($case_data[$i]->jugendamt_id, array($case_data[$i]->co_worker_id , $case_data[$i]->co_worker_id2 , $case_data[$i]->co_worker_id3) , array($case_data[$i]->betreuer_from_entries_id));
+							
+							
+							
+							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['hourly_rate'] = $hourly_rate;
+							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['hourly_rate_daily'] = $hourly_rate_daily;
+							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['km_charge_daily'] = $km_charge_daily;
 							
 
-						$include_arr = array($case_data[$i]->co_worker_id , $case_data[$i]->co_worker_id2 , $case_data[$i]->co_worker_id3);
-						if (isset($return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['entries']['entry_user_names'])){
-							$include_arr = array_merge(  $include_arr , array_keys($return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['entries']['entry_user_names']) );
-						}
+							// entries
 
-						$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['co_worker_names'] = InvoiceFunctions::get_co_worker_names($case_data[$i]->jugendamt_id, $include_arr , array($case_data[$i]->betreuer_from_entries_id));
-						
+								// related to looped jug ID
+								//$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id]['co_worker_names'] = InvoiceFunctions::get_co_worker_names($case_data[$i]->jugendamt_id, array($case_data[$i]->co_worker_id , $case_data[$i]->co_worker_id2 , $case_data[$i]->co_worker_id3) , array($case_data[$i]->betreuer_from_entries_id));
+								
 
-						$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['invoice_amount_grand_total'] = 0;
+							$include_arr = array($case_data[$i]->co_worker_id , $case_data[$i]->co_worker_id2 , $case_data[$i]->co_worker_id3);
+							if (isset($return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['entries']['entry_user_names'])){
+								$include_arr = array_merge(  $include_arr , array_keys($return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['entries']['entry_user_names']) );
+							}
 
-						if (is_array($return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['entries']['invoice_table_1_hours'])){
-							$month_addi_percent = isset($return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['entries']['month_addi_percent']) ? $return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['entries']['month_addi_percent'] : 0 ;
-							foreach ($return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['entries']['invoice_table_1_hours'] as $k=>$v){
-								$v = (($v) + ($month_addi_percent));
-								// for each rate we will ahve a total associated
-								$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['invoice_amount_row'][$k] = $v *   (float) str_replace("'","",$k);
+							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['co_worker_names'] = InvoiceFunctions::get_co_worker_names($case_data[$i]->jugendamt_id, $include_arr , array($case_data[$i]->betreuer_from_entries_id));
+							
 
-								$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['invoice_amount_grand_total'] += $return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['invoice_amount_row'][$k];
+							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['invoice_amount_grand_total'] = 0;
 
+							if (is_array($return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['entries']['invoice_table_1_hours'])){
+								$month_addi_percent = isset($return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['entries']['month_addi_percent']) ? $return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['entries']['month_addi_percent'] : 0 ;
+								foreach ($return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['entries']['invoice_table_1_hours'] as $k=>$v){
+									$v = (($v) + ($month_addi_percent));
+									// for each rate we will ahve a total associated
+									$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['invoice_amount_row'][$k] = $v *   (float) str_replace("'","",$k);
+
+									$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['invoice_amount_grand_total'] += $return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['invoice_amount_row'][$k];
+
+								}
+								
+
+							}else{
+								$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['invoice_amount_row'] = null; 
 							}
 							
 
-						}else{
-							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['invoice_amount_row'] = null; 
-						}
-						
+							// table with rows for kms
+							if ($show_in_km_entry == 1){
+										
+								if (is_array($return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['entries']['invoice_table_1_kms'])){
+									foreach ($return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['entries']['invoice_table_1_kms'] as $k=>$v){
+										// for each rate we will ahve a total associated
+										$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['invoice_amount_row_km'][$k] = $v *   (float) str_replace("'","",$k);
 
-						// table with rows for kms
-						if ($show_in_km_entry == 1){
-									
-							if (is_array($return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['entries']['invoice_table_1_kms'])){
-								foreach ($return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['entries']['invoice_table_1_kms'] as $k=>$v){
-									// for each rate we will ahve a total associated
-									$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['invoice_amount_row_km'][$k] = $v *   (float) str_replace("'","",$k);
-
-									$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['invoice_amount_grand_total'] += $return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['invoice_amount_row_km'][$k];
+										$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['invoice_amount_grand_total'] += $return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['invoice_amount_row_km'][$k];
+									}
 								}
 							}
+
+							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['handgeld'] = $handgeld;
+							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['invoice_amount_grand_total'] +=  $handgeld ;		
+
+							// Invoice number generation
+							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['invoice_number'] = InvoiceNumber::generate_invoice_number($params['month'],$params['year'],((isset($case_data[$i]))? $case_data[$i]->case_name : "" ),$case_data[$i]->case_id,1, $case_data[$i]->jugendamt_id,$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['invoice_amount_grand_total'],$date_ranges['hourly_rate']);
+							
+
+							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['entry_special_vals'] = self::get_invoice_entries_for_month(array('case_id' => $case_data[$i]->case_id, 'jugendamt_id' => $case_data[$i]->jugendamt_id, 'month_id' => $month_id ));
+
+							
+							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['invoice_amount_grand_total_case'] = 3;
 						}
-
-						$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['handgeld'] = $handgeld;
-						$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['invoice_amount_grand_total'] +=  $handgeld ;		
-
-						// Invoice number generation
-						$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['invoice_number'] = InvoiceNumber::generate_invoice_number($params['month'],$params['year'],((isset($case_data[$i]))? $case_data[$i]->case_name : "" ),$case_data[$i]->case_id,1, $case_data[$i]->jugendamt_id,$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['invoice_amount_grand_total'],$date_ranges['hourly_rate']);
-						
-
-						$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['entry_special_vals'] = self::get_invoice_entries_for_month(array('case_id' => $case_data[$i]->case_id, 'jugendamt_id' => $case_data[$i]->jugendamt_id, 'month_id' => $month_id ));
-
-						
-						$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['invoice_amount_grand_total_case'] = 3;
 					}
 				}
             }
