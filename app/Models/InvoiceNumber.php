@@ -68,7 +68,7 @@ class InvoiceNumber extends Model
             $Query->where('invoice_judge',$invoice_judge);
         }
 
-        if (!empty($invoice_rate) && ($last_month_date_rate >= "2022-12-31")){
+        if (!empty($invoice_rate) && ($last_month_date_rate > "2022-12-31")){
             $Query->where('invoice_rate',$invoice_rate);
         }
 
