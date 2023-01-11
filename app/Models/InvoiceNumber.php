@@ -45,6 +45,20 @@ class InvoiceNumber extends Model
             $last_month_date_rate = date("Y-m-t", mktime(0,0,0, Str::padLeft($month, 2,"0") ,1, $year));
         }
 
+        //update invoice rate for existing invoice entries of 2023 from old system
+        $Query = self::where('month_year_num',$month_year)->where('case_id',$case_id)->where('type',$type);
+        if (($invoice_judge > 0) && ($last_month_date >= "2013-02-28")){
+            $Query->where('invoice_judge',$invoice_judge);
+        }
+        $invoice_rate_check = $Query->select('id','invoice','case_id','invoice_rate')->first();
+        if ((isset($invoice_rate_check)) && (is_object($invoice_rate_check)) && (empty($invoice_rate_check->invoice_rate))){
+
+            // update the invoice rate
+            self::where('id', $invoice_rate_check->id)->update(['invoice_rate' => $invoice_rate]);
+            
+        }
+        //end of update invoice rate for 2023 invoicies
+
         // check if the invoice exists
         $Query = self::where('month_year_num',$month_year)->where('case_id',$case_id)->where('type',$type);
         if (($invoice_judge > 0) && ($last_month_date >= "2013-02-28")){
