@@ -16,6 +16,8 @@ use App\Models\Stammdaten;
 use App\CustomClass\ExportFunctions;
 use App\CustomClass\InvoiceFunctions;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
+use App\Models\InvoiceNumber;
+use Log;
 
 
 class InvoiceUnpaidExport implements FromArray,ShouldAutoSize,WithHeadings,WithEvents
@@ -96,17 +98,28 @@ class InvoiceUnpaidExport implements FromArray,ShouldAutoSize,WithHeadings,WithE
 			$Query->selectRaw("stammdaten.id, stammdaten.case_name,
 			sum(REPLACE (e.hours, ',','.')) as sum_hours, sum(REPLACE (total_hours_1, ',','.')) as sum_hours_none,
 			stammdaten.jugendamt_id, stammdaten.km_charge, j.id as actual_judge,  
-			j.satz, j.id as j_id,j.km_judge,j.name,DATE_FORMAT(e.date, '%Y-%c') as month,inv.id as inv_id,inv.invoice, REPLACE(inv.paid_amount, ',','.') as paid_amount,stammdaten.stundensatz,stammdaten.km_charge,j.name as jud_name,e.month_year,j.apply_setting,j.percent_judge,j.apply_from,stammdaten.apply_alternate_rates,stammdaten.show_in_km_entry");
+			j.satz, j.id as j_id,j.km_judge,j.name,DATE_FORMAT(e.date, '%Y-%c') as month,inv.id as inv_id,inv.invoice,inv.invoice_rate, REPLACE(inv.paid_amount, ',','.') as paid_amount,stammdaten.stundensatz,stammdaten.km_charge,j.name as jud_name,e.month_year,j.apply_setting,j.percent_judge,j.apply_from,stammdaten.apply_alternate_rates,stammdaten.show_in_km_entry");
 
 			$data_array									=	$Query->get();
 			$grid_data									=	array();
 			$grid										=	array();
 			$row_count									=	0;
 			//return $data_array;
+			$invoice_rates_arr = array();
 			foreach($data_array as $k1=>$data){
+				$Query = InvoiceNumber::query()->where('case_id',$data['id']);
+				$Query->where('month_year_num','=',$data['month_year']);
+				$Query->orderBy('invoice', 'desc');
+				$inv_array = $Query->get();
+				if(count($inv_array) > 0){
+					foreach($inv_array as $inv_data){
+						if(isset($inv_data['invoice_rate']) && !empty($inv_data['invoice_rate'])){
+							$invoice_rates_arr[$inv_data['case_id']][$inv_data['invoice_rate']] = $inv_data['invoice'];
+						}
+					}
+				}
 				$monthVal1 = explode("-",$data['month']);
 				$data['month_val'] =  __('months.format_1.'.Str::padLeft($monthVal1[1], 2,"0"))." ".$monthVal1[0];
-				$data['invoice'] = (isset($data['invoice']) && $data['invoice'] != '') ? $data['invoice'] : '';
 				$month_value = $data['month_year'];
 				//foreach($month_arr as $month_value){
 					
@@ -124,8 +137,9 @@ class InvoiceUnpaidExport implements FromArray,ShouldAutoSize,WithHeadings,WithE
 
 					$current_date_judge = date("Y-m-d",mktime (0,0,0,$month  ,1,$year)) ;
 					$date_aug_2020 = date("Y-m-d",mktime (0,0,0,07,31,2020));
-
-					$judgeDetails = ExportFunctions::caseJudgement(["month_id" => $month_year, 'integration' => $integration, 'case_id' => $case_id,"month" => $month,"year" => $year]);
+					$actual_judge_main = $data['actual_judge'];
+					
+					$judgeDetails = ExportFunctions::caseJudgement(["month_id" => $month_year, 'integration' => $integration, 'case_id' => $case_id,"month" => $month,"year" => $year,"judge_id" => $actual_judge_main]);
 					if((isset($judgeDetails['judgeId'])) && ($judgeDetails['judgeId'] > 0)){
 						$actual_judge = $judgeDetails['judgeId'];	
 						$j_satz = ((isset($judgeDetails['satz']) && $judgeDetails['satz'] > 0) ? $judgeDetails['satz'] : 0);
@@ -161,83 +175,94 @@ class InvoiceUnpaidExport implements FromArray,ShouldAutoSize,WithHeadings,WithE
 
 					$current_date_judge = date("Y-m-d",mktime (0,0,0,$month  ,1,$year));
 					$date_nov_2021 = date("Y-m-d",mktime (0,0,0,10,30,2021));
+					foreach($hourly_rate_daily['date_ranges'] as $jKey=>$date_ranges){
+						if(isset($invoice_rates_arr[$case_id][$date_ranges['hourly_rate']]) && !empty($invoice_rates_arr[$case_id][$date_ranges['hourly_rate']])){
+							$data['invoice'] = $invoice_rates_arr[$case_id][$date_ranges['hourly_rate']];
+						}else{
+							$data['invoice'] = (isset($data['invoice']) && $data['invoice'] != '') ? $data['invoice'] : '';
+						}
+						
+						if($actual_judge == '1'){
+							$retArr = InvoiceFunctions::get_invoice_entries(['integration'=>$integration,'replace_hours'=>1,'judge_id'=>$actual_judge,'join_with_tatig' => 1,'month_id'=>$month_year,'case_id'=>$case_id,'apply_setting' => $apply_setting,'percent_judge' => $percent_judge,'apply_from' => $apply_from,'current_date_judge' => $current_date_judge,'date_nov_2021' => $date_nov_2021,'hourly_rate_daily' => $date_ranges,'km_charge_daily' => $km_charge_daily,'show_in_invoice' => 1]);
+							$handgeld =  0;
+						}else{
+							$handgeld = InvoiceFunctions::get_handgeld_value(array('case_id' => $case_id, 'month_id' => $month_year));
+							$retArr = InvoiceFunctions::get_invoice_entries(['integration'=>$integration,'replace_hours'=>1,'judge_id'=>$actual_judge,'join_with_tatig' => 1,'month_id'=>$month_year,'case_id'=>$case_id,'apply_setting' => $apply_setting,'percent_judge' => $percent_judge,'apply_from' => $apply_from,'current_date_judge' => $current_date_judge,'date_nov_2021' => $date_nov_2021,'hourly_rate_daily' => $date_ranges,'km_charge_daily' => $km_charge_daily,'show_in_invoice' => 1]);
+						}
+					
+						$live_dt =  env("APP_GO_LIVE_MONTH");
+						$betrag = 0;
+						$total_km = 0;
+						$data['grandMonthHours'] = 0;
+						$data['grandTotal'] = 0;
+						if(count($retArr['entry_array']) > 0){
+						if(($live_dt != '') && (strtotime(date("Y-m-d")) >= strtotime($live_dt)) && (is_array($retArr['invoice_table_1_hours'])) && (count($retArr['invoice_table_1_hours']) > 0)){
+							$month_addi_percent = isset($retArr['month_addi_percent']) ? $retArr['month_addi_percent'] : 0;
+							foreach($retArr['invoice_table_1_hours'] as $k=>$v){
+								$v = (($v) + ($month_addi_percent));
+								$data['grandMonthHours'] += (float) $v;
+								$tot_betrag = $v *   (float) str_replace("'","",$k);
+								$betrag += $tot_betrag;
+							}
+						}else{
+							if(isset($retArr['month_hours_total'])){
+								$betrag = $retArr['month_hours_total'];
+							}
+							$data['grandMonthHours'] += (float) $betrag;
+							if($j_satz > 0){
+								$betrag = (($betrag)*($j_satz));
+							}
+						}
 
-					if($actual_judge == '1'){
-						$retArr = InvoiceFunctions::get_invoice_entries(['integration'=>$integration,'replace_hours'=>1,'judge_id'=>$actual_judge,'join_with_tatig' => 1,'month_id'=>$month_year,'case_id'=>$case_id,'apply_setting' => $apply_setting,'percent_judge' => $percent_judge,'apply_from' => $apply_from,'current_date_judge' => $current_date_judge,'date_nov_2021' => $date_nov_2021,'hourly_rate_daily' => $hourly_rate_daily,'km_charge_daily' => $km_charge_daily]);
-						$handgeld =  0;
-					}else{
-						$handgeld = InvoiceFunctions::get_handgeld_value(array('case_id' => $case_id, 'month_id' => $month_year));
-						$retArr = InvoiceFunctions::get_invoice_entries(['integration'=>$integration,'replace_hours'=>1,'judge_id'=>$actual_judge,'join_with_tatig' => 1,'month_id'=>$month_year,'case_id'=>$case_id,'apply_setting' => $apply_setting,'percent_judge' => $percent_judge,'apply_from' => $apply_from,'current_date_judge' => $current_date_judge,'date_nov_2021' => $date_nov_2021,'hourly_rate_daily' => $hourly_rate_daily,'km_charge_daily' => $km_charge_daily]);
-					}
-				
-					$live_dt =  env("APP_GO_LIVE_MONTH");
-					$betrag = 0;
-					$total_km = 0;
-					if(($live_dt != '') && (strtotime(date("Y-m-d")) >= strtotime($live_dt)) && (is_array($retArr['invoice_table_1_hours'])) && (count($retArr['invoice_table_1_hours']) > 0)){
-						$month_addi_percent = isset($retArr['month_addi_percent']) ? $retArr['month_addi_percent'] : 0;
-						foreach($retArr['invoice_table_1_hours'] as $k=>$v){
-							$v = (($v) + ($month_addi_percent));
-							$data['grandMonthHours'] += (float) $v;
-							$tot_betrag = $v *   (float) str_replace("'","",$k);
-							$betrag += $tot_betrag;
+						if(($live_dt != '') && (strtotime(date("Y-m-d")) >= strtotime($live_dt)) && (is_array($retArr['invoice_table_1_kms'])) && (count($retArr['invoice_table_1_kms']) > 0) && ($show_in_km_entry == 1)){
+							foreach($retArr['invoice_table_1_kms'] as $k=>$v){
+								$tot_km = $v *   (float) str_replace("'","",$k);
+								$total_km += $tot_km;
+							}
+						}else if ($show_in_km_entry == 1){
+							if(isset($retArr['month_km_total'])){
+								$total_km = $retArr['month_km_total'];
+							}
+							if($km_charge > 0){
+								$total_km = (($total_km)*($km_charge));
+							}	
 						}
-					}else{
-						if(isset($retArr['month_hours_total'])){
-							$betrag = $retArr['month_hours_total'];
-						}
-						$data['grandMonthHours'] += (float) $betrag;
-						if($j_satz > 0){
-							$betrag = (($betrag)*($j_satz));
-						}
-					}
 
-					if(($live_dt != '') && (strtotime(date("Y-m-d")) >= strtotime($live_dt)) && (is_array($retArr['invoice_table_1_kms'])) && (count($retArr['invoice_table_1_kms']) > 0) && ($show_in_km_entry == 1)){
-						foreach($retArr['invoice_table_1_kms'] as $k=>$v){
-							$tot_km = $v *   (float) str_replace("'","",$k);
-							$total_km += $tot_km;
-						}
-					}else if ($show_in_km_entry == 1){
-						if(isset($retArr['month_km_total'])){
-							$total_km = $retArr['month_km_total'];
-						}
-						if($km_charge > 0){
-							$total_km = (($total_km)*($km_charge));
-						}	
-				    }
+						$total = (($betrag)+($total_km)+($handgeld));
 
-					$total = (($betrag)+($total_km)+($handgeld));
+						$cell_color ='green';
+						if($total > $data['paid_amount']){
+							$cell_color = 'red';
+						}
+						$data['grandTotal'] += (float) $total;
+						$data['paid_amount'] = $data['paid_amount'];
+						$data['amount_cell_color'] = $cell_color;
+					//}
 
 					$cell_color ='green';
-					if($total > $data['paid_amount']){
+					if($data['grandTotal'] > $data['paid_amount']){
 						$cell_color = 'red';
 					}
-					$data['grandTotal'] += (float) $total;
-					$data['paid_amount'] = $data['paid_amount'];
 					$data['amount_cell_color'] = $cell_color;
-				//}
-
-				$cell_color ='green';
-				if($data['grandTotal'] > $data['paid_amount']){
-					$cell_color = 'red';
-				}
-				$data['amount_cell_color'] = $cell_color;
-				$data['grandTotal'] = number_format((float) $data['grandTotal'], 2, ',', '.');
-				$data['paid_amount'] = number_format((float) $data['paid_amount'], 2, ',', '.');
-				$data['grandMonthHours'] = number_format((float) $data['grandMonthHours'], 2, ',', '.');
-				$data['retArr'] = $retArr;
-				
-				if((isset($params['btn_export']) && $params['btn_export'] == '1')){
-					foreach($InvoiceUnpaidGridFieldExport_array as $grd_field=>$db_field)
-					{		
-						$grid_data[$row_count][$grd_field]	=	$data[$db_field];
+					$data['grandTotal'] = number_format((float) $data['grandTotal'], 2, ',', '.');
+					$data['paid_amount'] = number_format((float) $data['paid_amount'], 2, ',', '.');
+					$data['grandMonthHours'] = number_format((float) $data['grandMonthHours'], 2, ',', '.');
+					$data['retArr'] = $retArr;
+					
+					if((isset($params['btn_export']) && $params['btn_export'] == '1')){
+						foreach($InvoiceUnpaidGridFieldExport_array as $grd_field=>$db_field)
+						{		
+							$grid_data[$row_count][$grd_field]	=	$data[$db_field];
+						}
+					}else{
+						foreach($InvoiceUnpaidGridField_array as $grd_field=>$db_field)
+						{		
+							$grid_data[$row_count][$grd_field]	=	$data[$db_field];
+						}
 					}
-				}else{
-					foreach($InvoiceUnpaidGridField_array as $grd_field=>$db_field)
-					{		
-						$grid_data[$row_count][$grd_field]	=	$data[$db_field];
+					$row_count++;
 					}
 				}
-				$row_count++;
 			}
 			$grid['title']			=	$InvoiceUnpaidGridTitle_array;
 			$grid['data']			=	$grid_data;
