@@ -35,6 +35,7 @@ class InvoiceNumber extends Model
     public static function generate_invoice_number($month="01",$year="2001",$case_name="",$case_id=0,$type=1,$invoice_judge=0,$amount=0,$invoice_rate=0)
     {
         
+        $current_year = Carbon::now()->format('Y');
         $month_year = Str::padLeft($month, 2,"0")."-".$year;
 
         if($invoice_judge > 0){
@@ -47,6 +48,8 @@ class InvoiceNumber extends Model
 
         //update invoice rate for existing invoice entries of 2023 from old system
         $Query = self::where('month_year_num',$month_year)->where('case_id',$case_id)->where('type',$type);
+        $Query->where('month_year_num', 'LIKE', "%-{$current_year}");
+
         if (($invoice_judge > 0) && ($last_month_date >= "2013-02-28")){
             $Query->where('invoice_judge',$invoice_judge);
         }
