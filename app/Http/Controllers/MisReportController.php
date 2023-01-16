@@ -454,7 +454,7 @@ class MisReportController extends Controller
 		$Query = DB::table('users as a');
 		$Query->select('a.id',DB::raw("concat(a.first_name, ' ', a.last_name) as user_name"),"a.week_hours","a.week_days","a.sallery","a.mod_check");
 		$Query->where('a.fester',2);
-		//$Query->where('a.id',177);//177 Häßner Jutta (Integration), 133 Matthias Hülß (Normal), Bruno Bär (Integration)
+		$Query->where('a.id',203);//177 Häßner Jutta (Integration), 133 Matthias Hülß (Normal), Bruno Bär (Integration)
 		$Query->orderBy('a.first_name');		
 		if (($calculate_for_current_year == 0) && ($limit > 0)){
 			$Query->offset($offset)->limit($limit); // 0-20, 20-20, 40-20, 60-20
@@ -481,15 +481,15 @@ class MisReportController extends Controller
 
 				// if we need to run for this user from the start of contract
 				if ((isset($params['from_contract_dt'])) && ($params['from_contract_dt'] == 1)){
-					$userContractDt = UserMonthlyData::where('user_id', $users[$i]->id)->where("for_task",1)->orderBy('date_till')->selectRaw('date_format(date_till,"%m") as month ,date_format(date_till,"%Y") as year')->first();
+					//$userContractDt = UserMonthlyData::where('user_id', $users[$i]->id)->where("for_task",1)->orderBy('date_till')->selectRaw('date_format(date_till,"%m") as month ,date_format(date_till,"%Y") as year')->first();
 					
-					if ((is_object($userContractDt)) && ($userContractDt->month)){
+					/*if ((is_object($userContractDt)) && ($userContractDt->month)){
 						$from_year = $userContractDt->year;
 						$from_month =  $userContractDt->month;
 						$from_dt = date("Y-m-d", mktime(0, 0, 0, $from_month , 1, $from_year));
-					}else{
+					}else{*/
 						// lets find out from where he started adding entries
-						$Query1 = Entrie::where('user_id', $users[$i]->id)->where("mod_check",$integration)->orderBy('date')->selectRaw('date_format(date,"%m") as month ,date_format(date,"%Y") as year, date as entry_date');
+						$Query1 = Entrie::where('user_id', $users[$i]->id)->where('date', "!=","0000-00-00")->where("mod_check",$integration)->orderBy('date')->selectRaw('date_format(date,"%m") as month ,date_format(date,"%Y") as year, date as entry_date');
 
 						$Query2 = DB::table('users as a');
 						$Query2->join('freelancers as f','a.id',"=","f.user_id");
@@ -500,13 +500,18 @@ class MisReportController extends Controller
 
 						$userContractDt = $Query1->union($Query2)->orderBy('entry_date','ASC')->first();
 
-						if ((is_object($userContractDt)) && ($userContractDt->month)){
+						if ((is_object($userContractDt)) && ($userContractDt->month) && ($userContractDt->month != "00") ){
 							echo "<br/>".$from_year = $userContractDt->year;
 							echo "<br/>".$from_month =  $userContractDt->month;
 							$from_dt = date("Y-m-d", mktime(0, 0, 0, $from_month , 1, $from_year));
+						}else{
+							$userContractDt = UserMonthlyData::where('user_id', $users[$i]->id)->where("for_task",1)->orderBy('date_till')->selectRaw('date_format(date_till,"%m") as month ,date_format(date_till,"%Y") as year')->first();
+							$from_year = $userContractDt->year;
+							$from_month =  $userContractDt->month;
+							$from_dt = date("Y-m-d", mktime(0, 0, 0, $from_month , 1, $from_year));
 						}
 						
-					}
+					/*}*/
 
 					if (($from_year == 0) && ($from_year == 0)){
 						echo "For user either no entries present and no contract date.";
@@ -527,6 +532,7 @@ class MisReportController extends Controller
 					continue;
 				}
 
+				
 				echo "<pre>";
 				print_r($dts);
 				
@@ -567,7 +573,7 @@ class MisReportController extends Controller
 						echo "<br/>** ".$month. " = ".$year;
 
 						// when we run the cron daily, we will calc base hours for all users for last 2 years.
-						if (($calculate_for_current_year == 1) && (!in_array($year, array((date('Y')-1), date('Y') )) )){
+						if (($calculate_for_current_year == 1) && (!in_array($year, array((date('Y')-2), date('Y') )) )){
 							continue;
 						}
 
