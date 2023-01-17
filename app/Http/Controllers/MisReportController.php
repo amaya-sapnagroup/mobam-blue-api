@@ -454,7 +454,7 @@ class MisReportController extends Controller
 		$Query = DB::table('users as a');
 		$Query->select('a.id',DB::raw("concat(a.first_name, ' ', a.last_name) as user_name"),"a.week_hours","a.week_days","a.sallery","a.mod_check");
 		$Query->where('a.fester',2);
-		//$Query->where('a.id',203);//177 Häßner Jutta (Integration), 133 Matthias Hülß (Normal), Bruno Bär (Integration)
+		$Query->where('a.id',18);//177 Häßner Jutta (Integration), 133 Matthias Hülß (Normal), Bruno Bär (Integration)
 		$Query->orderBy('a.first_name');		
 		if (($calculate_for_current_year == 0) && ($limit > 0)){
 			$Query->offset($offset)->limit($limit); // 0-20, 20-20, 40-20, 60-20
@@ -477,7 +477,7 @@ class MisReportController extends Controller
 				}
 
 				$dts = null;
-				$from_month = $from_year = 0;
+				$from_month_contract = $from_year_contract = $from_month = $from_year = 0 ;
 
 				// if we need to run for this user from the start of contract
 				if ((isset($params['from_contract_dt'])) && ($params['from_contract_dt'] == 1)){
@@ -504,15 +504,17 @@ class MisReportController extends Controller
 							echo "<br/>".$from_year = $userContractDt->year;
 							echo "<br/>".$from_month =  $userContractDt->month;
 							$from_dt = date("Y-m-d", mktime(0, 0, 0, $from_month , 1, $from_year));
-						}else{
-							$userContractDt = UserMonthlyData::where('user_id', $users[$i]->id)->where("for_task",1)->orderBy('date_till')->selectRaw('date_format(date_till,"%m") as month ,date_format(date_till,"%Y") as year')->first();
-							if ($userContractDt){
-								$from_year = $userContractDt->year;
-								$from_month =  $userContractDt->month;
-								$from_dt = date("Y-m-d", mktime(0, 0, 0, $from_month , 1, $from_year));
-							}
-							
+						} 
+
+
+						$userContractDtOri = UserMonthlyData::where('user_id', $users[$i]->id)->where("for_task",1)->orderBy('date_till')->selectRaw('date_format(date_till,"%m") as month ,date_format(date_till,"%Y") as year')->first();
+						if ($userContractDtOri){
+							$from_year_contract = $userContractDtOri->year;
+							$from_month_contract =  $userContractDtOri->month;
+							$from_dt_contract = date("Y-m-d", mktime(0, 0, 0, $from_month_contract , 1, $from_year_contract));
 						}
+							
+						
 						
 					/*}*/
 
@@ -521,6 +523,17 @@ class MisReportController extends Controller
 						continue;
 					}
 					
+
+					// check if the contract dt is before the entries dt, then use that
+					if ((isset($from_dt_contract)) && (isset($from_dt))){
+						echo "<br/>from_dt_contract: ".$from_dt_contract; 
+						echo "<br/>".$from_dt;						
+						if (strtotime($from_dt) > strtotime($from_dt_contract)){
+							echo "<br/>fron_dt is later to from_dt_contract";
+							$from_dt = $from_dt_contract;
+						}
+					}
+
 
 					$to_year= date("Y");
 					$to_month = date("m");
@@ -535,6 +548,10 @@ class MisReportController extends Controller
 					continue;
 				}
 
+				
+
+				//echo "<br/>final from dt: ".$from_dt;
+				// exit;
 				
 				echo "<pre>";
 				print_r($dts);
