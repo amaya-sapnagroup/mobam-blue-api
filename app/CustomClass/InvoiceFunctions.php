@@ -1192,7 +1192,7 @@ class InvoiceFunctions
 							'km_charge_daily' => $km_charge_daily));
 							
 						if(count($case_entries_array['entry_array']) > 0){
-							$return_data[$case_data[$i]->case_id][$j][$jKey]['entries'] = $case_entries_array;	
+							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['entries'] = $case_entries_array;	
 							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['jugendamt_name'] =  $case_data[$i]->jugendamt_name;
 							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['jugendamt_address'] =  $case_data[$i]->jugendamt_address;
 							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['jugendamt_postcode'] =  $case_data[$i]->jugendamt_postcode;
