@@ -506,9 +506,12 @@ class MisReportController extends Controller
 							$from_dt = date("Y-m-d", mktime(0, 0, 0, $from_month , 1, $from_year));
 						}else{
 							$userContractDt = UserMonthlyData::where('user_id', $users[$i]->id)->where("for_task",1)->orderBy('date_till')->selectRaw('date_format(date_till,"%m") as month ,date_format(date_till,"%Y") as year')->first();
-							$from_year = $userContractDt->year;
-							$from_month =  $userContractDt->month;
-							$from_dt = date("Y-m-d", mktime(0, 0, 0, $from_month , 1, $from_year));
+							if ($userContractDt){
+								$from_year = $userContractDt->year;
+								$from_month =  $userContractDt->month;
+								$from_dt = date("Y-m-d", mktime(0, 0, 0, $from_month , 1, $from_year));
+							}
+							
 						}
 						
 					/*}*/
