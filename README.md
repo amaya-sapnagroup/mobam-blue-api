@@ -22,8 +22,24 @@ Setup for developers (KOMODO):
 * dev-mobam-main.devdomain.biz
 * dev-mobam-api.devdomain.biz
  
+### Staging Environments
+Domain Name: staging-mobam.devdomain.biz
+DocumentRoot "/home/www/staging-mobam.devdomain.biz/admin-ui/build"
+
+Domain Name: staging-mobam-api.devdomain.biz
+DocumentRoot "/home/www/staging-mobam.devdomain.biz/admin-api/public"
+
+URL: staging-mobam.devdomain.biz
+
+### Rsync
+
+https://staging-mobam.devdomain.biz/rsync-stol
 
 
+### Live 
+Domain Name admin: admin.bugerburg.de
+API: api.bugerburg.de
+For initial data porting scripts: htdocs.bugerburg.de
 
 #### Setup of mobam team environment
 
