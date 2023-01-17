@@ -18,8 +18,10 @@ Setup for developers (KOMODO):
 
 
 ### Development Environments
-
-* **API Domain Name:** https://dev-mobam8-api.devdomain.biz 
+* dev-mobam.devdomain.biz
+* dev-mobam-main.devdomain.biz
+* dev-mobam-api.devdomain.biz
+ 
 
 
 
