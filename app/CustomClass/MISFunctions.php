@@ -215,12 +215,15 @@ class MISFunctions
 							$valPresent = CachedBaseHoursV2::where('user_id',$users[$i]->id)->where('month_year',$previous_month."-".$previous_year)->where('judge_id',$jud_id)->where('mod_check',$integration)->select('id','base_hours')->first();
 							if ((is_object($valPresent)) && ($valPresent->id > 0)){
 								$base_hours = $valPresent->base_hours;
+							}
+							/*if ((is_object($valPresent)) && ($valPresent->id > 0)){
+								$base_hours = $valPresent->base_hours;
 							}else{
 								$valPresent = CachedBaseHoursV1::where('user_id',$users[$i]->id)->where('month_year',$previous_month."-".$previous_year)->where('judge_id',$jud_id)->select('id','base_hours')->first();
 								if ((is_object($valPresent)) && ($valPresent->id > 0)){
 									$base_hours = $valPresent->base_hours;
 								}
-							}
+							}*/
 						}else{
 							// fetching active live values
 							// $base_hours =  self::base_hours(array('user_id' => $users[$i]->id,'month' => $month, 'year' => $year, 'week_days' => $users[$i]->week_days, 'week_hours' => $week_hours , 'judge_id' => $jud_id));
