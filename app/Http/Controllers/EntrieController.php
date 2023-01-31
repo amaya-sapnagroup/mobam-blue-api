@@ -174,6 +174,10 @@ class EntrieController extends Controller
 
 						foreach($this->GridField_array as $grd_field=>$db_field)
 							{	
+								$value[$db_field] = str_replace(",15", ",25", $value[$db_field]);
+								$value[$db_field] = str_replace(",30", ",50", $value[$db_field]);
+								$value[$db_field] = str_replace(",45", ",75", $value[$db_field]);
+
 								$grid_data[$row_count][$grd_field]	=	$value[$db_field];
 									
 							}
