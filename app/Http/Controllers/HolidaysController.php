@@ -92,7 +92,7 @@ class HolidaysController extends Controller
 		$grid										=	array();
 		$row_count									=	0;
 		// $current_year = Carbon::now()->format('Y');
-		$year = $request['year'];
+		$year = (int) $request['year'];
 		// mail("j","j",print_r($year, 1));
 		// $t_year = $request['tyear'];
 		$holiday_dates = array();
@@ -118,10 +118,22 @@ class HolidaysController extends Controller
 						// Log::info($new_date);
 						// mail("j","j",print_r($new_date1, 1));
 				if(!in_array($new_date,$holiday_dates)){
-					$grid_data[$row_count]['Holiday']	=	$data['event'];
-					$grid_data[$row_count]['Date']	=	$new_date;
-					$grid_data[$row_count]['Halfday']	=	$data['half_day'];
-					$row_count++;
+
+					for ($y= $year-2; $y <= date('Y'); $y++){
+						$new_date1 = date("Y-m-d", mktime(0, 0, 0, $date_arr[1], $date_arr[2], $y));
+						$grid_data[$row_count]['Holiday']	=	$data['event'];
+						$grid_data[$row_count]['Date']	=	$new_date1;
+						$grid_data[$row_count]['Halfday']	=	$data['half_day'];
+						if(date("w", mktime(0,0,0, $date_arr[1] ,$date_arr[2], $y))==0 || date("w", mktime(0,0,0, $date_arr[1] ,$date_arr[2], $y))==6){
+							$grid_data[$row_count]['weekend']	=	1; // if its sat/sunday
+						}else{
+							$grid_data[$row_count]['weekend']	=	0;
+						}
+						$row_count++;
+					}
+					
+
+
 				}
 			}
 		}
