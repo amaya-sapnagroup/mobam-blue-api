@@ -273,20 +273,16 @@ class MISFunctions
 						foreach ($date_ranges_mod as $key=>$date_range){
 							$week_hours_v .= "\r\n".date("d.m.Y",strtotime($date_range['start']))." - ".date("d.m.Y",strtotime($date_range['end'])).": ".AdminHelper::format_number($date_range['hrs']);
 							$monatsstd +=  ((float) $date_range['hrs'] / $weekdays) * (float) $date_range['tot_days'];
-							 
 						}
 					}else{
 						// e.g. Wochenstd (25) / Weekdays (5) * working days of user (16) = 5 * 16 = 80
 						$monatsstd =  ((float) $week_hours / $weekdays) * (float) $working_days_of_user;
-						 
 					}
 					$monatsstd = -$monatsstd; // this is done to calculate correctly the undertime
 					
-
 					$user_data[$i+1]['user_id'] = $users[$i]->id;
 					$user_data[$i+1]['user_name'] = ((isset($users[$i]->user_name)) ? $users[$i]->user_name : '');
-					$user_data[$i+1]['working_days_of_user'] =  $working_days_of_user; // calculated based on "Wochenstd: Gültig von (date_till) for a given month"
-					 
+					$user_data[$i+1]['working_days_of_user'] =  $working_days_of_user; // calculated based on "Wochenstd: Gültig von (date_till) for a given month"					 
 					$user_data[$i+1]['week_hours_of_user'] = $week_hours_v; //Wochenstd hours entered in users module. Can be multiple
 					$user_data[$i+1]['monatsstd'] = $monatsstd;			// calculated		
 					$user_data[$i+1]['kug_hrs'] = self::freelancers_kug_hours(array('month_id' => $month_id, 'user_id' => $users[$i]->id));
@@ -754,16 +750,16 @@ class MISFunctions
 		$curYre = $params['year'];
 		
 		$include_sick_leaves = ((isset($params['include_sick_leaves'])) && ($params['include_sick_leaves'] == 1))? 1 : 0;
- Log::info("calc_leaves_of_user");
- if (isset($params['find_leaves_dt_range'])) Log::info($params['find_leaves_dt_range']);
+
+ 	if (isset($params['find_leaves_dt_range'])) Log::info($params['find_leaves_dt_range']);
 		if ((isset($params['find_leaves_dt_range'])) && ($params['find_leaves_dt_range'] == 1) && ($params['start_date']) && ($params['end_date'])){
 
 			//$holiday_request = DB::table('holiday_req as h')->where('user_id',$params['user_id'])->where('approved',1)->where('status',1)->whereRaw("  from_date >= ? and to_date <= ? ",[$params['start_date'],$params['end_date']])->selectRaw("`from_date` as frmDate,`first_half` as fHalf, `last_half` as lHalf,`to_date` as toDate,`over_days`, 'hi' as test");
-			$holiday_request = DB::table('holiday_req as h')->where('user_id',$params['user_id'])->where('approved',1)->where('status',1)->whereRaw(" ( (DATE_FORMAT( from_date, '%Y-%m-%d' ) = ?) OR (DATE_FORMAT( to_date, '%Y-%m-%d' ) = ?) OR (DATE_FORMAT( from_date, '%Y-%m-%d' ) = ?) OR (DATE_FORMAT( to_date, '%Y-%m-%d' ) = ?) OR (cast(? as DATE) between from_date and to_date) OR (cast(? as DATE) between from_date and to_date) ) ",[$params['start_date'], $params['start_date'],$params['end_date'],$params['end_date'], $params['start_date'], $params['end_date']])->selectRaw("`from_date` as frmDate,`first_half` as fHalf, `last_half` as lHalf,`to_date` as toDate,`over_days`, 'hi' as test");
+			$holiday_request = DB::table('holiday_req as h')->where('user_id',$params['user_id'])->where('approved',1)->where('status',1)->whereRaw(" ( (DATE_FORMAT( from_date, '%Y-%m-%d' ) = ?) OR (DATE_FORMAT( to_date, '%Y-%m-%d' ) = ?) OR (DATE_FORMAT( from_date, '%Y-%m-%d' ) = ?) OR (DATE_FORMAT( to_date, '%Y-%m-%d' ) = ?) OR (cast(? as DATE) between from_date and to_date) OR (cast(? as DATE) between from_date and to_date) ) ",[$params['start_date'], $params['start_date'],$params['end_date'],$params['end_date'], $params['start_date'], $params['end_date']])->selectRaw("`from_date` as frmDate,`first_half` as fHalf, `last_half` as lHalf,`to_date` as toDate,`over_days`");
 
 			 
 			if ($include_sick_leaves == 1){
-				$sickday_req = DB::table('sickday_req as h')->where('user_id',$params['user_id'])->where('approved',1)->where('status',1)->whereRaw(" ( (DATE_FORMAT( from_date, '%Y-%m-%d' ) = ?) OR (DATE_FORMAT( to_date, '%Y-%m-%d' ) = ?) OR (DATE_FORMAT( from_date, '%Y-%m-%d' ) = ?) OR (DATE_FORMAT( to_date, '%Y-%m-%d' ) = ?) OR (cast(? as DATE) between from_date and to_date) OR (cast(? as DATE) between from_date and to_date) ) ",[$params['start_date'], $params['start_date'],$params['end_date'],$params['end_date'], $params['start_date'], $params['end_date']])->selectRaw("`from_date` as frmDate,`first_half` as fHalf, `last_half` as lHalf,`to_date` as toDate,'0' as over_days,'hi' as test");
+				$sickday_req = DB::table('sickday_req as h')->where('user_id',$params['user_id'])->where('approved',1)->where('status',1)->whereRaw(" ( (DATE_FORMAT( from_date, '%Y-%m-%d' ) = ?) OR (DATE_FORMAT( to_date, '%Y-%m-%d' ) = ?) OR (DATE_FORMAT( from_date, '%Y-%m-%d' ) = ?) OR (DATE_FORMAT( to_date, '%Y-%m-%d' ) = ?) OR (cast(? as DATE) between from_date and to_date) OR (cast(? as DATE) between from_date and to_date) ) ",[$params['start_date'], $params['start_date'],$params['end_date'],$params['end_date'], $params['start_date'], $params['end_date']])->selectRaw("`from_date` as frmDate,`first_half` as fHalf, `last_half` as lHalf,`to_date` as toDate,'0' as over_days");
 				
 				$leaves_requested = $holiday_request->union($sickday_req)->get();
 			}else{
@@ -794,8 +790,7 @@ class MISFunctions
 		$days_count = $total_overdays = $total_leaves = 0;
 		$leaveDays = null; $overDays = null;
 		
-		if ( (is_object($leaves_requested)) && (count($leaves_requested)) ){
-			 
+		if ( (is_object($leaves_requested)) && (count($leaves_requested)) ){			 
 			foreach ($leaves_requested as $leave){
 				$xy = strtotime($leave->toDate);
 				$xi = strtotime($leave->frmDate);
@@ -976,14 +971,8 @@ class MISFunctions
 						}
 					}
 
-					 
 
-					$params['start_date'] = $params['start_date'];
-					
-
-					 
 					$days_count = $consider_only_days_from_user_start_dt - $total_leaves + $total_overdays;
-					 
 				}else{
 					$days_count = $params['month_working_days'] - $total_leaves + $total_overdays;	
 					//Log::info("Pass 1a: ".$days_count."=".$params['month_working_days']."-".$total_leaves."+".$total_overdays);
