@@ -256,8 +256,11 @@ class MISFunctions
 					// these are all the days of a given month. Also they consider "Wochenstd" date ranges added in users module.
 					// e.g. Gültig von: 08.07.2022, Wochenstd:25,
 					// then working days: 16 days (excluding sundays and sats in July 2022)
+					//Log::info("working days start");
 					list($working_days_of_user,$date_ranges_mod)  = self::working_days_of_user(array('month' => $month, 'year' => $year, 'user_id' => $users[$i]->id, 'month_working_days' => $month_data['working_days'] , 'monthly_holidays' => $month_data['holidays'] , 'include_sick_leaves' => 1 , 'all_month_days' => $month_data['all_month_days'] ,'return_date_ranges_mod' => 1 ));
 					
+					
+					//Log::info($working_days_of_user);
 					// In new system currently the weeekdays are set to 5. But we allow that flecibility to have 6 as well.
 					$weekdays = ($users[$i]->week_days == 0) ? 5 : 6;
 
@@ -268,7 +271,7 @@ class MISFunctions
 					if ( (is_array($date_ranges_mod)) && (count($date_ranges_mod) > 0) ){
 						$week_hours_v = "";
 						foreach ($date_ranges_mod as $key=>$date_range){
-							$week_hours_v .= "\r\n".date("d.m.Y",strtotime($date_range['start']))." - ".date("d.m.Y",strtotime($date_range['end'])).": ".AdminHelper::format_number($date_range['hrs']);
+							$week_hours_v .= "\r\n".(float) $date_range['tot_days']."==".date("d.m.Y",strtotime($date_range['start']))." - ".date("d.m.Y",strtotime($date_range['end'])).": ".AdminHelper::format_number($date_range['hrs']);
 							$monatsstd +=  ((float) $date_range['hrs'] / $weekdays) * (float) $date_range['tot_days'];
 						}
 					}else{
@@ -781,7 +784,17 @@ class MISFunctions
 		}
 
 		
-		
+		$Query = DB::table('user_monthly_deta as u');
+		$Query->where('user_id',$params['user_id']);
+		$Query->where('for_task',1);			
+		$Query->select('date_till','week_hours_user');
+		$Query->orderBy('date_till', 'ASC');		 
+		$user_contract_start_dt_rec = $Query->first();
+		$user_contract_start_dt = '';
+		if ( (is_object($user_contract_start_dt_rec)) && (isset($user_contract_start_dt_rec->date_till)) ){
+			$user_contract_start_dt = $user_contract_start_dt_rec->date_till;
+		}
+
 
 		$days_count = $total_overdays = $total_leaves = 0;
 		$leaveDays = null; $overDays = null;
@@ -804,6 +817,15 @@ class MISFunctions
 						}
 					}
 					
+					// here we also need to check if the leave date we got is less than the contract start date
+					//Log::info("contrct start dt : ".$user_contract_start_dt ." == ".$leaveDate);
+					if ($user_contract_start_dt != ''){
+						if (strtotime($leaveDate) < strtotime($user_contract_start_dt)){
+							// we ignore this leave as its befoe the contract started
+							$xi = strtotime('+1 day', $xi);
+							continue;
+						}
+					}
 
 					if ((is_array($params['monthly_holidays'])) && (isset($params['monthly_holidays'][$leaveDate])) ) {
 						if ($params['monthly_holidays'][$leaveDate] == 1){
