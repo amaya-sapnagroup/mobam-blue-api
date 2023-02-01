@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
-
+use Log;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use App\Models\Holiday;
@@ -91,7 +91,10 @@ class HolidaysController extends Controller
 		$grid_data									=	array();
 		$grid										=	array();
 		$row_count									=	0;
-		$current_year = Carbon::now()->format('Y');
+		// $current_year = Carbon::now()->format('Y');
+		$year = (int) $request['year'];
+		// mail("j","j",print_r($year, 1));
+		// $t_year = $request['tyear'];
 		$holiday_dates = array();
 		$request['show_yearly']	=	trim($request['show_yearly']);
 		foreach($data_array as $k1=>$data)
@@ -109,12 +112,28 @@ class HolidaysController extends Controller
 			
 			if($data['yearly'] == 1 && $request['show_yearly'] == 1){
 				$date_arr = explode('-', $data['holiday']);
-				$new_date = date("Y-m-d", mktime(0, 0, 0, $date_arr[1], $date_arr[2], $current_year));
+				$new_date = date("Y-m-d", mktime(0, 0, 0, $date_arr[1], $date_arr[2], $year));
+				// $new_date1 = date("Y-m-d", mktime(0, 0, 0, $date_arr[1], $date_arr[2], $t_year));
+
+						// Log::info($new_date);
+						// mail("j","j",print_r($new_date1, 1));
 				if(!in_array($new_date,$holiday_dates)){
-					$grid_data[$row_count]['Holiday']	=	$data['event'];
-					$grid_data[$row_count]['Date']	=	$new_date;
-					$grid_data[$row_count]['Halfday']	=	$data['half_day'];
-					$row_count++;
+
+					for ($y= $year-2; $y <= date('Y'); $y++){
+						$new_date1 = date("Y-m-d", mktime(0, 0, 0, $date_arr[1], $date_arr[2], $y));
+						$grid_data[$row_count]['Holiday']	=	$data['event'];
+						$grid_data[$row_count]['Date']	=	$new_date1;
+						$grid_data[$row_count]['Halfday']	=	$data['half_day'];
+						if(date("w", mktime(0,0,0, $date_arr[1] ,$date_arr[2], $y))==0 || date("w", mktime(0,0,0, $date_arr[1] ,$date_arr[2], $y))==6){
+							$grid_data[$row_count]['weekend']	=	1; // if its sat/sunday
+						}else{
+							$grid_data[$row_count]['weekend']	=	0;
+						}
+						$row_count++;
+					}
+					
+
+
 				}
 			}
 		}
