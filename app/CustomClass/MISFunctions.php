@@ -265,9 +265,6 @@ class MISFunctions
 					// total weekhours
 					$week_hours_v = AdminHelper::format_number($week_hours); // this is the default same as month incase the dates are not set in users module for Wochenstd
 					$monatsstd = 0;
-
-					 
-
 					if ( (is_array($date_ranges_mod)) && (count($date_ranges_mod) > 0) ){
 						$week_hours_v = "";
 						foreach ($date_ranges_mod as $key=>$date_range){
@@ -751,7 +748,6 @@ class MISFunctions
 		
 		$include_sick_leaves = ((isset($params['include_sick_leaves'])) && ($params['include_sick_leaves'] == 1))? 1 : 0;
 
- 	if (isset($params['find_leaves_dt_range'])) Log::info($params['find_leaves_dt_range']);
 		if ((isset($params['find_leaves_dt_range'])) && ($params['find_leaves_dt_range'] == 1) && ($params['start_date']) && ($params['end_date'])){
 
 			//$holiday_request = DB::table('holiday_req as h')->where('user_id',$params['user_id'])->where('approved',1)->where('status',1)->whereRaw("  from_date >= ? and to_date <= ? ",[$params['start_date'],$params['end_date']])->selectRaw("`from_date` as frmDate,`first_half` as fHalf, `last_half` as lHalf,`to_date` as toDate,`over_days`, 'hi' as test");
