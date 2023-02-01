@@ -763,9 +763,9 @@ class MISFunctions
 
 			 
 			if ($include_sick_leaves == 1){
-				//$sickday_req = DB::table('sickday_req as h')->where('user_id',$params['user_id'])->where('approved',1)->where('status',1)->whereRaw(" ( (DATE_FORMAT( from_date, '%Y-%m-%d' ) = ?) OR (DATE_FORMAT( to_date, '%Y-%m-%d' ) = ?) OR (DATE_FORMAT( from_date, '%Y-%m-%d' ) = ?) OR (DATE_FORMAT( to_date, '%Y-%m-%d' ) = ?) OR (cast(? as DATE) between from_date and to_date) OR (cast(? as DATE) between from_date and to_date) ) ",[$params['start_date'], $params['start_date'],$params['end_date'],$params['end_date'], $params['start_date'], $params['end_date']])->selectRaw("`from_date` as frmDate,`first_half` as fHalf, `last_half` as lHalf,`to_date` as toDate,'0' as over_days,'hi' as test");
-				$leaves_requested = $holiday_request->get();
-				//$leaves_requested = $holiday_request->union($sickday_req)->get();
+				$sickday_req = DB::table('sickday_req as h')->where('user_id',$params['user_id'])->where('approved',1)->where('status',1)->whereRaw(" ( (DATE_FORMAT( from_date, '%Y-%m-%d' ) = ?) OR (DATE_FORMAT( to_date, '%Y-%m-%d' ) = ?) OR (DATE_FORMAT( from_date, '%Y-%m-%d' ) = ?) OR (DATE_FORMAT( to_date, '%Y-%m-%d' ) = ?) OR (cast(? as DATE) between from_date and to_date) OR (cast(? as DATE) between from_date and to_date) ) ",[$params['start_date'], $params['start_date'],$params['end_date'],$params['end_date'], $params['start_date'], $params['end_date']])->selectRaw("`from_date` as frmDate,`first_half` as fHalf, `last_half` as lHalf,`to_date` as toDate,'0' as over_days,'hi' as test");
+				
+				$leaves_requested = $holiday_request->union($sickday_req)->get();
 			}else{
 				$leaves_requested = $holiday_request->get();
 			}
