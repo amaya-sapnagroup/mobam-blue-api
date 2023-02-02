@@ -256,8 +256,11 @@ class MISFunctions
 					// these are all the days of a given month. Also they consider "Wochenstd" date ranges added in users module.
 					// e.g. Gültig von: 08.07.2022, Wochenstd:25,
 					// then working days: 16 days (excluding sundays and sats in July 2022)
+					//Log::info("working days start");
 					list($working_days_of_user,$date_ranges_mod)  = self::working_days_of_user(array('month' => $month, 'year' => $year, 'user_id' => $users[$i]->id, 'month_working_days' => $month_data['working_days'] , 'monthly_holidays' => $month_data['holidays'] , 'include_sick_leaves' => 1 , 'all_month_days' => $month_data['all_month_days'] ,'return_date_ranges_mod' => 1 ));
 					
+					
+					//Log::info($working_days_of_user);
 					// In new system currently the weeekdays are set to 5. But we allow that flecibility to have 6 as well.
 					$weekdays = ($users[$i]->week_days == 0) ? 5 : 6;
 
@@ -751,11 +754,11 @@ class MISFunctions
 		if ((isset($params['find_leaves_dt_range'])) && ($params['find_leaves_dt_range'] == 1) && ($params['start_date']) && ($params['end_date'])){
 
 			//$holiday_request = DB::table('holiday_req as h')->where('user_id',$params['user_id'])->where('approved',1)->where('status',1)->whereRaw("  from_date >= ? and to_date <= ? ",[$params['start_date'],$params['end_date']])->selectRaw("`from_date` as frmDate,`first_half` as fHalf, `last_half` as lHalf,`to_date` as toDate,`over_days`, 'hi' as test");
-			$holiday_request = DB::table('holiday_req as h')->where('user_id',$params['user_id'])->where('approved',1)->where('status',1)->whereRaw(" ( (DATE_FORMAT( from_date, '%Y-%m-%d' ) = ?) OR (DATE_FORMAT( to_date, '%Y-%m-%d' ) = ?) OR (DATE_FORMAT( from_date, '%Y-%m-%d' ) = ?) OR (DATE_FORMAT( to_date, '%Y-%m-%d' ) = ?) OR (cast(? as DATE) between from_date and to_date) OR (cast(? as DATE) between from_date and to_date) ) ",[$params['start_date'], $params['start_date'],$params['end_date'],$params['end_date'], $params['start_date'], $params['end_date']])->selectRaw("`from_date` as frmDate,`first_half` as fHalf, `last_half` as lHalf,`to_date` as toDate,`over_days`");
+			$holiday_request = DB::table('holiday_req as h')->where('user_id',$params['user_id'])->where('approved',1)->where('status',1)->whereRaw("( (from_date between (cast(? as DATE)) and (cast(? as DATE))) or (to_date between (cast(? as DATE)) and (cast(? as DATE))) )", [$params['start_date'], $params['end_date'],$params['start_date'], $params['end_date']])->selectRaw("`from_date` as frmDate,`first_half` as fHalf, `last_half` as lHalf,`to_date` as toDate,`over_days`");
 
 			 
 			if ($include_sick_leaves == 1){
-				$sickday_req = DB::table('sickday_req as h')->where('user_id',$params['user_id'])->where('approved',1)->where('status',1)->whereRaw(" ( (DATE_FORMAT( from_date, '%Y-%m-%d' ) = ?) OR (DATE_FORMAT( to_date, '%Y-%m-%d' ) = ?) OR (DATE_FORMAT( from_date, '%Y-%m-%d' ) = ?) OR (DATE_FORMAT( to_date, '%Y-%m-%d' ) = ?) OR (cast(? as DATE) between from_date and to_date) OR (cast(? as DATE) between from_date and to_date) ) ",[$params['start_date'], $params['start_date'],$params['end_date'],$params['end_date'], $params['start_date'], $params['end_date']])->selectRaw("`from_date` as frmDate,`first_half` as fHalf, `last_half` as lHalf,`to_date` as toDate,'0' as over_days");
+				$sickday_req = DB::table('sickday_req as h')->where('user_id',$params['user_id'])->where('approved',1)->where('status',1)->whereRaw("( (from_date between (cast(? as DATE)) and (cast(? as DATE))) or (to_date between (cast(? as DATE)) and (cast(? as DATE))) )", [$params['start_date'], $params['end_date'],$params['start_date'], $params['end_date']])->selectRaw("`from_date` as frmDate,`first_half` as fHalf, `last_half` as lHalf,`to_date` as toDate,'0' as over_days");
 				
 				$leaves_requested = $holiday_request->union($sickday_req)->get();
 			}else{
@@ -781,7 +784,17 @@ class MISFunctions
 		}
 
 		
-		
+		$Query = DB::table('user_monthly_deta as u');
+		$Query->where('user_id',$params['user_id']);
+		$Query->where('for_task',1);			
+		$Query->select('date_till','week_hours_user');
+		$Query->orderBy('date_till', 'ASC');		 
+		$user_contract_start_dt_rec = $Query->first();
+		$user_contract_start_dt = '';
+		if ( (is_object($user_contract_start_dt_rec)) && (isset($user_contract_start_dt_rec->date_till)) ){
+			$user_contract_start_dt = $user_contract_start_dt_rec->date_till;
+		}
+
 
 		$days_count = $total_overdays = $total_leaves = 0;
 		$leaveDays = null; $overDays = null;
@@ -804,6 +817,15 @@ class MISFunctions
 						}
 					}
 					
+					// here we also need to check if the leave date we got is less than the contract start date
+					//Log::info("contrct start dt : ".$user_contract_start_dt ." == ".$leaveDate);
+					if ($user_contract_start_dt != ''){
+						if (strtotime($leaveDate) < strtotime($user_contract_start_dt)){
+							// we ignore this leave as its befoe the contract started
+							$xi = strtotime('+1 day', $xi);
+							continue;
+						}
+					}
 
 					if ((is_array($params['monthly_holidays'])) && (isset($params['monthly_holidays'][$leaveDate])) ) {
 						if ($params['monthly_holidays'][$leaveDate] == 1){
