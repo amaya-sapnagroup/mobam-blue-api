@@ -416,28 +416,28 @@ class MisReportController extends Controller
 	*/
 	public function cron_base_hours_mobam(Request $request){
 		set_time_limit(0);
-		
+		mail('clarissa@sapnagroup.com',"cron_base_hours_mobam","ran for ".$request->offset." to ".$request->limit);
 		$this->cron_base_hours_calc(array('from_contract_dt' => 1 , "integration" => 0 , 'calculate_for_current_year' => 0 , 'offset' => $request->offset, 'limit' => $request->limit ));
 	}
 
 	/** we are running this only for last two years */
 	public function cron_base_hours_mobam_yearly(){
 		set_time_limit(0);
-		
+		mail('clarissa@sapnagroup.com',"cron_base_hours_mobam_yearly","ran started ");
 		$this->cron_base_hours_calc(array('from_contract_dt' => 1 , "integration" => 0 , 'calculate_for_current_year' => 1));
 	}
 
 	/** we are running this from the begining when the cotract started */
 	public function cron_base_hours_integration(Request $request){
 		set_time_limit(0);
-		
+		mail('clarissa@sapnagroup.com',"cron_base_hours_integration","ran for ".$request->offset." to ".$request->limit);
 		$this->cron_base_hours_calc(array('from_contract_dt' => 1 , "integration" => 1 , 'calculate_for_current_year' => 0 , 'offset' => $request->offset, 'limit' => $request->limit));
 	}
 
 	/** we are running this only for last two years */
 	public function cron_base_hours_integration_yearly(){
 		set_time_limit(0);
-		
+		mail('clarissa@sapnagroup.com',"cron_base_hours_integration_yearly","ran started ");
 		$this->cron_base_hours_calc(array('from_contract_dt' => 1 , "integration" => 1 , 'calculate_for_current_year' => 1));
 	}
 
@@ -454,7 +454,7 @@ class MisReportController extends Controller
 		$Query = DB::table('users as a');
 		$Query->select('a.id',DB::raw("concat(a.first_name, ' ', a.last_name) as user_name"),"a.week_hours","a.week_days","a.sallery","a.mod_check");
 		$Query->where('a.fester',2);
-		//$Query->where('a.id',166);//177 Häßner Jutta (Integration), 133 Matthias Hülß (Normal), Bruno Bär (Integration)
+		//$Query->where('a.id',131);//177 Häßner Jutta (Integration), 133 Matthias Hülß (Normal), Bruno Bär (Integration)
 		$Query->orderBy('a.first_name');		
 		if (($calculate_for_current_year == 0) && ($limit > 0)){
 			$Query->offset($offset)->limit($limit); // 0-20, 20-20, 40-20, 60-20

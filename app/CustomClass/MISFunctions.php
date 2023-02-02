@@ -807,7 +807,7 @@ class MISFunctions
 				$lHalf = $leave->lHalf;
 				while($xi <= $xy){
 					$leaveDate = date("Y-m-d", $xi);
-					
+					//Log::info("leave dt considered : ".$leaveDate);
 					if ((isset($params['find_leaves_dt_range'])) && ($params['find_leaves_dt_range'] == 1) && ($params['start_date']) && ($params['end_date'])){
 						if ( (strtotime($leaveDate) >= strtotime($params['start_date'])) && (strtotime($leaveDate) <= strtotime($params['end_date'])) ){
 							// we need to consider this date
@@ -848,7 +848,18 @@ class MISFunctions
 					// If there is any over time added those days also add up for extra leaves.
 					if  (($leave->over_days > 0) && (!in_array(date("w", strtotime($leaveDate)), array(0,6)))) {
 						// we remove sat suns as well
-						$overDays[$leaveDate] = 1;
+												
+						if ((is_array($params['monthly_holidays'])) && (isset($params['monthly_holidays'][$leaveDate])) ) {
+							if ($params['monthly_holidays'][$leaveDate] == 1){
+								// we leave out the public holidays								
+							}else if ($params['monthly_holidays'][$leaveDate] == 0.5){
+								$overDays[$leaveDate]  = 0.5;								
+							}else{
+								$overDays[$leaveDate] = 1;
+							}
+						}else{
+							$overDays[$leaveDate] = 1;							
+						}
 					}
 					$fHalf = 0;
 					$lHalf = 0;
