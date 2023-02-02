@@ -848,19 +848,17 @@ class MISFunctions
 					// If there is any over time added those days also add up for extra leaves.
 					if  (($leave->over_days > 0) && (!in_array(date("w", strtotime($leaveDate)), array(0,6)))) {
 						// we remove sat suns as well
-						//$overDays[$leaveDate] = 1;
-						
+												
 						if ((is_array($params['monthly_holidays'])) && (isset($params['monthly_holidays'][$leaveDate])) ) {
 							if ($params['monthly_holidays'][$leaveDate] == 1){
-								// we leave out the public holidays
-								//Log::info("*********overDays ignored : ".$leaveDate);
+								// we leave out the public holidays								
 							}else if ($params['monthly_holidays'][$leaveDate] == 0.5){
-								$overDays[$leaveDate]  = 0.5;
-								//Log::info("*********overDays considered 0.5 : ".$leaveDate);
+								$overDays[$leaveDate]  = 0.5;								
+							}else{
+								$overDays[$leaveDate] = 1;
 							}
 						}else{
-							$overDays[$leaveDate] = 1;
-							//Log::info("*********overDays considered 1 : ".$leaveDate);
+							$overDays[$leaveDate] = 1;							
 						}
 					}
 					$fHalf = 0;
@@ -1006,13 +1004,13 @@ class MISFunctions
 					$days_count = $consider_only_days_from_user_start_dt - $total_leaves + $total_overdays;
 				}else{
 					$days_count = $params['month_working_days'] - $total_leaves + $total_overdays;	
-					Log::info("Pass 1a: ".$days_count."=".$params['month_working_days']."-".$total_leaves."+".$total_overdays);
+					//Log::info("Pass 1a: ".$days_count."=".$params['month_working_days']."-".$total_leaves."+".$total_overdays);
 					//Log::info("date_ranges: ".print_r($date_ranges,1)); 
 				}
 				
 			}else{
 				$days_count = $params['month_working_days'] - $total_leaves + $total_overdays;	
-				Log::info("Pass 2: ".$days_count);
+				//Log::info("Pass 2: ".$days_count);
 			}
  
 			 
@@ -1021,7 +1019,7 @@ class MISFunctions
 			//Log::info("days_count".$days_count);
 		}else{
 			$days_count = $params['month_working_days'] - $total_leaves + $total_overdays;	
-			Log::info("Pass 3: ".$days_count);
+			//Log::info("Pass 3: ".$days_count);
 		}
 		
 		
