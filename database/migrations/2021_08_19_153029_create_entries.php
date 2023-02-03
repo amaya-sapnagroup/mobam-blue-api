@@ -25,7 +25,7 @@ class CreateEntries extends Migration
             $table->integer('entry_type')->nullable()->index();
             $table->integer('case_id')->nullable()->index();
             $table->date('date')->nullable();
-            $table->string('sonstiges')->nullable();
+            $table->text('sonstiges')->nullable();
             $table->tinyInteger('red_stage')->nullable();
             $table->tinyInteger('green_stage')->nullable();
             $table->string('drive')->nullable();
