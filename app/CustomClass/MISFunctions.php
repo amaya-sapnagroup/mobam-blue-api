@@ -292,8 +292,8 @@ class MISFunctions
 					$laufender_monat_str = "";
 					
 					// add the team hours
-					if ($user_freelancer_entriehrs > 0) $laufender_monat += $user_freelancer_entriehrs;
-					if ($user_freelancer_entriehrs > 0) $laufender_monat_str .= "user_freelancer_entriehrs: ".$user_freelancer_entriehrs." ; ";
+					if ($user_freelancer_entriehrs != 0) $laufender_monat += $user_freelancer_entriehrs;
+					if ($user_freelancer_entriehrs != 0) $laufender_monat_str .= "user_freelancer_entriehrs: ".$user_freelancer_entriehrs." ; ";
 
 					// add the KUG hours
 					if ($user_data[$i+1]['kug_hrs'] > 0)  $laufender_monat += $user_data[$i+1]['kug_hrs'];
