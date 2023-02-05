@@ -32,11 +32,14 @@ class AdminHelper{
 		return number_format((float) $number, 2, ',', '.');
 	}
 
+    
     static function replace_hours($hours='')
     {
         if ($hours != ''){
+            // make sure there are two places 
+            $hour = number_format((float) $hours, 2,'.','');
             $hours = str_replace(".15", ".25", $hours);
-            $hours = str_replace(".3", ".50", $hours);
+            //$hours = str_replace(".3", ".50", $hours);
             $hours = str_replace(".30", ".50", $hours);
             $hours = str_replace(".45", ".75", $hours);
         }
