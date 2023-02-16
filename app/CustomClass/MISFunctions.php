@@ -205,17 +205,18 @@ class MISFunctions
 				
 					$base_hours = 0;
 					if ($fester == 2) {
-						if ($cached == 1){
+						/*if ($cached == 1){
 							// fetching of cached value of previous month
 
 							$previous_month_dt = date("Y-m-d",mktime (0,0,0,$month-1  ,1,$year)) ;
 							$previous_month = date('m',strtotime($previous_month_dt));
 							$previous_year = date('Y',strtotime($previous_month_dt));
 
+
 							$valPresent = CachedBaseHoursV2::where('user_id',$users[$i]->id)->where('month_year',$previous_month."-".$previous_year)->where('judge_id',$jud_id)->where('mod_check',$integration)->select('id','base_hours')->first();
 							if ((is_object($valPresent)) && ($valPresent->id > 0)){
 								$base_hours = $valPresent->base_hours;
-							}
+							}*/
 							/*if ((is_object($valPresent)) && ($valPresent->id > 0)){
 								$base_hours = $valPresent->base_hours;
 							}else{
@@ -224,7 +225,7 @@ class MISFunctions
 									$base_hours = $valPresent->base_hours;
 								}
 							}*/
-						}else{
+						//}else{
 							// fetching active live values
 							// $base_hours =  self::base_hours(array('user_id' => $users[$i]->id,'month' => $month, 'year' => $year, 'week_days' => $users[$i]->week_days, 'week_hours' => $week_hours , 'judge_id' => $jud_id));
 
@@ -232,12 +233,26 @@ class MISFunctions
 							$previous_month_dt = date("Y-m-d",mktime (0,0,0,$month-1  ,1,$year)) ;
 							$previous_month = date('m',strtotime($previous_month_dt));
 							$previous_year = date('Y',strtotime($previous_month_dt));
+							 
 
-							$valPresent = CachedBaseHoursV2::where('user_id',$users[$i]->id)->where('month_year',$previous_month."-".$previous_year)->where('judge_id',$jud_id)->where('mod_check',$integration)->select('id','base_hours')->first();
-							if ((is_object($valPresent)) && ($valPresent->id > 0)){
-								$base_hours = $valPresent->base_hours;
+							if (strtotime($current_date_judge) <= strtotime( date("Y-m-d",mktime (0,0,0, 10 ,1, 2022)))){
+								// we need to pick base hrs from old table, but if no record is found for that month base hrs will be 0 
+								 
+								$valPresent = CachedBaseHoursV1::where('user_id',$users[$i]->id)->where('month_year',$month."-".$year)->where('judge_id',$jud_id)->select('id','base_hours')->first();
+								if ((is_object($valPresent)) && ($valPresent->id > 0)){
+									$base_hours = $valPresent->base_hours;
+								}
+								 
+
+							}else{
+								$valPresent = CachedBaseHoursV2::where('user_id',$users[$i]->id)->where('month_year',$previous_month."-".$previous_year)->where('judge_id',$jud_id)->where('mod_check',$integration)->select('id','base_hours')->first();
+								if ((is_object($valPresent)) && ($valPresent->id > 0)){
+									$base_hours = $valPresent->base_hours;
+								}
 							}
-						}
+
+							
+						/*}*/
 						
 						// if the base hours are 0 check if the previous month is saved
 						if (($base_hours == 0) && (isset($params['previous_month_total'])) && (isset($params['previous_month_total'][$prev_mt][$prev_yr][$users[$i]->id])) ){
