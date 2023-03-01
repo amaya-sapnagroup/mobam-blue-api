@@ -239,7 +239,7 @@ class MISFunctions
 							if (strtotime($current_date_judge) <= strtotime( date("Y-m-d",mktime (0,0,0, 10 ,1, 2022)))){
 								// we need to pick base hrs from old table, but if no record is found for that month base hrs will be 0 
 								 
-								$valPresent = CachedBaseHoursV1::where('user_id',$users[$i]->id)->where('month_year',$month."-".$year)->where('judge_id',$jud_id)->select('id','base_hours')->first();
+								$valPresent = CachedBaseHoursV1::where('user_id',$users[$i]->id)->where('month_year',$previous_month."-".$previous_year)->where('judge_id',$jud_id)->select('id','base_hours')->first();
 								if ((is_object($valPresent)) && ($valPresent->id > 0)){
 									$base_hours = $valPresent->base_hours;
 								}
