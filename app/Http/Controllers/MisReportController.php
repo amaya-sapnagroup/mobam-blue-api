@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Auth;
 use App\CustomClass\InvoiceFunctions;
 use App\CustomClass\MISFunctions;
 use App\Models\CachedBaseHoursV2;
+use App\Models\CachedBaseHoursV1;
 use App\Models\UserMonthlyData;
 use App\Models\Entrie;
 
@@ -454,7 +455,7 @@ class MisReportController extends Controller
 		$Query = DB::table('users as a');
 		$Query->select('a.id',DB::raw("concat(a.first_name, ' ', a.last_name) as user_name"),"a.week_hours","a.week_days","a.sallery","a.mod_check");
 		$Query->where('a.fester',2);
-		//$Query->where('a.id',18);//177 Häßner Jutta (Integration), 133 Matthias Hülß (Normal), Bruno Bär (Integration)
+		$Query->where('a.id',203);//177 Häßner Jutta (Integration), 133 Matthias Hülß (Normal), Bruno Bär (Integration)
 		$Query->orderBy('a.first_name');		
 		if (($calculate_for_current_year == 0) && ($limit > 0)){
 			$Query->offset($offset)->limit($limit); // 0-20, 20-20, 40-20, 60-20
@@ -619,6 +620,10 @@ class MisReportController extends Controller
 								$hours_user_worked_in_month = 0 ;
 								$hours_user_worked_in_month = MISFunctions::base_hours(array('user_id' => $users[$i]->id,'month' => $month, 'year' => $year, 'week_days' => $users[$i]->week_days, 'week_hours' => $week_hours , 'judge_id' => $youth_office['value'] , 'integration' => $youth_office['integration']  ));
 								
+								$previous_month_dt = date("Y-m-d",mktime (0,0,0,$month-1  ,1,$year)) ;
+								$previous_month = date('m',strtotime($previous_month_dt));
+								$previous_year = date('Y',strtotime($previous_month_dt));	
+
 								// this will set previous month value to 0 if there are no records
 								//if (!isset($previous_month_total[$youth_office['value']])) $previous_month_total[$youth_office['value']] = 0;
 								if (!isset($previous_month_total[$youth_office['value']])) {
@@ -626,9 +631,7 @@ class MisReportController extends Controller
 									// if we are running the yearly cron then we need to get the value from cached table for the first month in that year
 									if (($month == "01") && ($year == (date('Y')-2))){
 										// mostly Jan month, so we need to fetch of previous month
-										$previous_month_dt = date("Y-m-d",mktime (0,0,0,$month-1  ,1,$year)) ;
-										$previous_month = date('m',strtotime($previous_month_dt));
-										$previous_year = date('Y',strtotime($previous_month_dt));	
+										
 										 
 										$valPresent = CachedBaseHoursV2::where('user_id',$users[$i]->id)->where('month_year',$previous_month."-".$previous_year)->where('judge_id',$youth_office['value'])->where('mod_check',$youth_office['integration'])->select('id','base_hours')->first();
 										if ((is_object($valPresent)) && ($valPresent->id > 0)){
@@ -641,7 +644,14 @@ class MisReportController extends Controller
 										 
 									}else if ($from_dt == "2022-10-01"){
 										// If we are calculating for Nov 2022 onwards
-										$previous_month_total[$youth_office['value']] = 310.56;
+										$valPresent = CachedBaseHoursV1::where('user_id',$users[$i]->id)->where('month_year',$previous_month."-".$previous_year)->where('judge_id',$youth_office['value'])->select('id','base_hours')->first();
+										if ((is_object($valPresent)) && ($valPresent->id > 0)){
+											$previous_month_total[$youth_office['value']] = $valPresent->base_hours;
+										}else{
+											$previous_month_total[$youth_office['value']] = 0;
+										}
+
+										
 									}else{
 										$previous_month_total[$youth_office['value']] = 0;
 									}
@@ -649,6 +659,7 @@ class MisReportController extends Controller
 								} 
 
 								echo "<br/>hours_user_worked_in_month:".$hours_user_worked_in_month;
+								echo "<br/>previous_month_total:".$previous_month_total[$youth_office['value']];
 								
 								// here the previous month value is added to current hours
 								$previous_month_total[$youth_office['value']] += $hours_user_worked_in_month;

@@ -204,6 +204,7 @@ class MISFunctions
 					$week_hours = self::user_week_hours(array('month' => $month, 'year' => $year, 'user_id' => $users[$i]->id , 'week_hours' => $users[$i]->week_hours));
 				
 					$base_hours = 0;
+					$use_old_base_hrs = 0;
 					if ($fester == 2) {
 						/*if ($cached == 1){
 							// fetching of cached value of previous month
@@ -243,6 +244,8 @@ class MISFunctions
 									$base_hours = $valPresent->base_hours;
 								}
 								 
+								
+								$use_old_base_hrs = 1;
 
 							}else{
 								$valPresent = CachedBaseHoursV2::where('user_id',$users[$i]->id)->where('month_year',$previous_month."-".$previous_year)->where('judge_id',$jud_id)->where('mod_check',$integration)->select('id','base_hours')->first();
@@ -253,11 +256,13 @@ class MISFunctions
 
 							
 						/*}*/
+
+						
 						
 						// if the base hours are 0 check if the previous month is saved
-						if (($base_hours == 0) && (isset($params['previous_month_total'])) && (isset($params['previous_month_total'][$prev_mt][$prev_yr][$users[$i]->id])) ){
+						/*if (($base_hours == 0) && (isset($params['previous_month_total'])) && (isset($params['previous_month_total'][$prev_mt][$prev_yr][$users[$i]->id])) ){
 							$base_hours = $params['previous_month_total'][$prev_mt][$prev_yr][$users[$i]->id];
-						}
+						}*/
 					}
  
 					 
@@ -617,8 +622,29 @@ class MISFunctions
 					$user_data[$i+1]['laufender_monat_str'] = $laufender_monat_str;
 					// Unterstunden = undertime, Überstunden = overtime. check wiki for documentation
 					$user_data[$i+1]['laufender_monat_label'] = (($monthly_total_hrs > 0) ? "Überstunden laufender Monat" : "Unterstunden laufender Monat" );
-					$user_data[$i+1]['base_hours'] = $base_hours; // base hours							
-					$user_data[$i+1]['base_hours_minus_diff'] =  $base_hours + $monthly_total_hrs; //(($fester == 2) && ($cached == 1)) ? $base_hours : ($base_hours + $monthly_total_hrs);
+					$user_data[$i+1]['base_hours'] = $base_hours; // base hours		
+					
+					if ($use_old_base_hrs == 1){
+						// if we have used old db base hrs, lets check if base hrs for that month are present
+						if ($base_hours == 0){
+							$user_data[$i+1]['base_hours_minus_diff'] =  $base_hours; // so if the current month=0 in db, it will be 0 here
+						}else{
+							if ((isset($params['previous_month_total'])) && (isset($params['previous_month_total'][$prev_mt][$prev_yr][$users[$i]->id])) ){
+								$user_data[$i+1]['base_hours_minus_diff'] =  $params['previous_month_total'][$prev_mt][$prev_yr][$users[$i]->id] + $monthly_total_hrs; 
+							}else{
+								// this cond is not tested
+								$user_data[$i+1]['base_hours_minus_diff'] =  $base_hours + $monthly_total_hrs; //(($fester == 2) && ($cached == 1)) ? $base_hours : ($base_hours + $monthly_total_hrs);
+							}
+							
+						}			
+					}else{
+						if ((isset($params['previous_month_total'])) && (isset($params['previous_month_total'][$prev_mt][$prev_yr][$users[$i]->id])) ){
+							$base_hours = $params['previous_month_total'][$prev_mt][$prev_yr][$users[$i]->id];
+						}
+						$user_data[$i+1]['base_hours_minus_diff'] =  $base_hours + $monthly_total_hrs;
+					}
+					
+					
 					$user_data[$i+1]['base_hours_minus_diff_label'] = (($user_data[$i+1]['base_hours_minus_diff']  > 0) ? "Überstunden gesamt" : "Unterstunden gesamt");
 
 					// Alana user: year holidays 37.5 (28 (current) + 7 (prev) + 2.50 (prev)) - used leaves of this year 11
