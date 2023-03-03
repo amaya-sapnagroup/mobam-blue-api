@@ -187,7 +187,9 @@ class MisReportController extends Controller
 			}
 		}elseif ((isset($request->month_id)) && ($request->month_id != '') && ($request->month_id != 'Alle')){
 			$Query->where('e.month_year',$request->month_id);
-		}	
+		}elseif ((isset($request->year)) && ($request->year != '') && ($request->year != 'Alle') && ($request->year > 0)){
+			$Query->whereRaw("DATE_FORMAT(e.date,'%Y') = ?",[$request->year]);
+		}
 
 		if ((isset($request->freelancer_year)) && ($request->freelancer_year != '') && ($request->freelancer_year != 'Alle')){
 			$Query->whereRaw("DATE_FORMAT(e.date,'%Y') = ?",[$request->freelancer_year]);
@@ -247,9 +249,11 @@ class MisReportController extends Controller
 			return $return_data;
 		}else if ($request->dropdown_updates == 1){
 			$return_data['monthDrpOptions'] = $this->year_drop_list(array('integration' => $request->integration , 'year' => $year, 'dropdown_updates' => $request->dropdown_updates, 'fester' => 2  ));			
+			$return_data['officeDrpOptions'] = self::youth_office($request,2);
 			return $return_data;
 		}else if ($request->dropdown_updates == 2){
 			$return_data['userDrpOptions'] =  self::users($request,2);
+			$return_data['officeDrpOptions'] = self::youth_office($request,2);
 			return $return_data;
 		}else if ($request->dropdown_updates == 3){			
 			$return_data['officeDrpOptions'] = self::youth_office($request,2);
