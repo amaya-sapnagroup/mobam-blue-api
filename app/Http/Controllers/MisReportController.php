@@ -539,9 +539,9 @@ class MisReportController extends Controller
 						}
 					}
 
-					if (strtotime($from_dt) <= strtotime("2022-10-01")){
-						echo "<br/>from dt is earlier than Oct-2022 so we will use Oct-22";
-						$from_dt = "2022-10-01";
+					if (strtotime($from_dt) <= strtotime("2022-11-01")){
+						echo "<br/>from dt is earlier than Nov-2022 so we will use Nov-22";
+						$from_dt = "2022-11-01";
 					}
 
 					$to_year= date("Y");
@@ -646,7 +646,7 @@ class MisReportController extends Controller
 											$previous_month_total[$youth_office['value']] = 0;
 										}
 										 
-									}else if ($from_dt == "2022-10-01"){
+									}else if ($from_dt == "2022-11-01"){
 										// If we are calculating for Nov 2022 onwards
 										$valPresent = CachedBaseHoursV1::where('user_id',$users[$i]->id)->where('month_year',$previous_month."-".$previous_year)->where('judge_id',$youth_office['value'])->select('id','base_hours')->first();
 										if ((is_object($valPresent)) && ($valPresent->id > 0)){
