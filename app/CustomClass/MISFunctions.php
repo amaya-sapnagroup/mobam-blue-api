@@ -68,7 +68,8 @@ class MISFunctions
 		if ( (is_array($date_ranges_mod)) && (count($date_ranges_mod) > 0) ){
 			$week_hours_v = "";
 			foreach ($date_ranges_mod as $key=>$date_range){
-				$monatsstd +=  ((float) $date_range['hrs'] / $weekdays) * (float) $date_range['tot_days'];
+				$td= (isset($date_range['tot_days'])) ? $date_range['tot_days'] : 0;
+				$monatsstd +=  ((float) $date_range['hrs'] / $weekdays) * (float) $td;
 			}
 		}else{
 			//In a week if he has to work for total 30 hours per week, and in a week he works for 5 days a week. then we calculate per day how much he works 30hrs/5 = 6hrs.
