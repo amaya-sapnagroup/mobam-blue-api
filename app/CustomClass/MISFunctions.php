@@ -250,13 +250,18 @@ class MISFunctions
 								// from october-22 it will query v1 table
 								// we need to pick base hrs from old table, but if no record is found for that month base hrs will be 0 
 								 
-								$valPresent = CachedBaseHoursV1::where('user_id',$users[$i]->id)->where('month_year',$previous_month."-".$previous_year)->where('judge_id',$jud_id)->select('id','base_hours')->first();
+								$valPresent = CachedBaseHours::where('user_id',$users[$i]->id)->where('month_year',$month."-".$year)->where('judge_id',$jud_id)->select('id','base_hours')->first();
+								if ((is_object($valPresent)) && ($valPresent->id > 0)){
+									$base_hours = $valPresent->base_hours;
+								}
+								
+								/*$valPresent = CachedBaseHoursV1::where('user_id',$users[$i]->id)->where('month_year',$previous_month."-".$previous_year)->where('judge_id',$jud_id)->select('id','base_hours')->first();
 								if ((is_object($valPresent)) && ($valPresent->id > 0)){
 									$base_hours = $valPresent->base_hours;
 								}
 								 
 								
-								$use_old_base_hrs = 1;
+								$use_old_base_hrs = 1;*/
 
 							}else{
 								 
