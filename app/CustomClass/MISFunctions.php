@@ -10,6 +10,7 @@ use App\CustomClass\InvoiceFunctions;
 use App\CustomClass\InvoiceFreelancerFunctions;
 use App\Models\CachedBaseHoursV2;
 use App\Models\CachedBaseHoursV1;
+use App\Models\CachedBaseHours;
 
 
 // Question:
@@ -236,8 +237,17 @@ class MISFunctions
 							$previous_month = date('m',strtotime($previous_month_dt));
 							$previous_year = date('Y',strtotime($previous_month_dt));
 							 
-
-							if (strtotime($current_date_judge) <= strtotime( date("Y-m-d",mktime (0,0,0, 10 ,1, 2022)))){
+							// anything before Jan-1-22 we use old formula
+							if (strtotime($current_date_judge) < strtotime( date("Y-m-d",mktime (0,0,0, 1 ,1, 2022)))){
+								 
+								$valPresent = CachedBaseHours::where('user_id',$users[$i]->id)->where('month_year',$month."-".$year)->where('judge_id',$jud_id)->select('id','base_hours')->first();
+								if ((is_object($valPresent)) && ($valPresent->id > 0)){
+									$base_hours = $valPresent->base_hours;
+								}
+								 
+							}else if (strtotime($current_date_judge) <= strtotime( date("Y-m-d",mktime (0,0,0, 10 ,1, 2022)))){
+								 
+								// from october-22 it will query v1 table
 								// we need to pick base hrs from old table, but if no record is found for that month base hrs will be 0 
 								 
 								$valPresent = CachedBaseHoursV1::where('user_id',$users[$i]->id)->where('month_year',$previous_month."-".$previous_year)->where('judge_id',$jud_id)->select('id','base_hours')->first();
@@ -249,6 +259,7 @@ class MISFunctions
 								$use_old_base_hrs = 1;
 
 							}else{
+								 
 								$valPresent = CachedBaseHoursV2::where('user_id',$users[$i]->id)->where('month_year',$previous_month."-".$previous_year)->where('judge_id',$jud_id)->where('mod_check',$integration)->select('id','base_hours')->first();
 								if ((is_object($valPresent)) && ($valPresent->id > 0)){
 									$base_hours = $valPresent->base_hours;
