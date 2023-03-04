@@ -244,7 +244,7 @@ class MISFunctions
 								if ((is_object($valPresent)) && ($valPresent->id > 0)){
 									$base_hours = $valPresent->base_hours;
 								}
-								 
+								$use_old_base_hrs = 1;
 							}else if (strtotime($current_date_judge) <= strtotime( date("Y-m-d",mktime (0,0,0, 10 ,1, 2022)))){
 								 
 								// from october-22 it will query v1 table
@@ -253,7 +253,9 @@ class MISFunctions
 								$valPresent = CachedBaseHours::where('user_id',$users[$i]->id)->where('month_year',$month."-".$year)->where('judge_id',$jud_id)->select('id','base_hours')->first();
 								if ((is_object($valPresent)) && ($valPresent->id > 0)){
 									$base_hours = $valPresent->base_hours;
+									//Log::info("comes here 2 -- ".$month."/".$year." ".$base_hours);
 								}
+								$use_old_base_hrs = 1;
 								
 								/*$valPresent = CachedBaseHoursV1::where('user_id',$users[$i]->id)->where('month_year',$previous_month."-".$previous_year)->where('judge_id',$jud_id)->select('id','base_hours')->first();
 								if ((is_object($valPresent)) && ($valPresent->id > 0)){
@@ -647,12 +649,13 @@ class MISFunctions
 						if ($base_hours == 0){
 							$user_data[$i+1]['base_hours_minus_diff'] =  $base_hours; // so if the current month=0 in db, it will be 0 here
 						}else{
-							if ((isset($params['previous_month_total'])) && (isset($params['previous_month_total'][$prev_mt][$prev_yr][$users[$i]->id])) ){
+							/*if ((isset($params['previous_month_total'])) && (isset($params['previous_month_total'][$prev_mt][$prev_yr][$users[$i]->id])) ){
 								$user_data[$i+1]['base_hours_minus_diff'] =  $params['previous_month_total'][$prev_mt][$prev_yr][$users[$i]->id] + $monthly_total_hrs; 
 							}else{
 								// this cond is not tested
 								$user_data[$i+1]['base_hours_minus_diff'] =  $base_hours + $monthly_total_hrs; //(($fester == 2) && ($cached == 1)) ? $base_hours : ($base_hours + $monthly_total_hrs);
-							}
+							}*/
+							$user_data[$i+1]['base_hours_minus_diff'] =  $base_hours + $monthly_total_hrs;
 							
 						}			
 					}else{
