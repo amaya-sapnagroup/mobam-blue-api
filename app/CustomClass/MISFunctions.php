@@ -1056,7 +1056,7 @@ class MISFunctions
 								}
 							}
 
-							//$date_ranges_mod[$key]['tot_days'] = $each_dt_range_count_days - ($total_leaves_dt_range ? $total_leaves_dt_range : 0) + $total_overdays_dt_range;
+							$date_ranges_mod[$key]['tot_days'] = $each_dt_range_count_days - ($total_leaves_dt_range ? $total_leaves_dt_range : 0) + $total_overdays_dt_range;
 							$final_total_leaves_dt_range  += $total_leaves_dt_range;
 							$final_total_overdays_dt_range  += $total_overdays;
 							
