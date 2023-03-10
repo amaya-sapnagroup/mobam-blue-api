@@ -237,25 +237,25 @@ class MISFunctions
 							$previous_month = date('m',strtotime($previous_month_dt));
 							$previous_year = date('Y',strtotime($previous_month_dt));
 							 
-							// anything before Jan-1-22 we use old formula
-							if (strtotime($current_date_judge) < strtotime( date("Y-m-d",mktime (0,0,0, 1 ,1, 2022)))){
+							// anything before Nov-1-22 we use old formula
+							if (strtotime($current_date_judge) < strtotime( date("Y-m-d",mktime (0,0,0, 11 ,1, 2022)))){
 								 
 								$valPresent = CachedBaseHours::where('user_id',$users[$i]->id)->where('month_year',$month."-".$year)->where('judge_id',$jud_id)->select('id','base_hours')->first();
 								if ((is_object($valPresent)) && ($valPresent->id > 0)){
 									$base_hours = $valPresent->base_hours;
 								}
 								$use_old_base_hrs = 1;
-							}else if (strtotime($current_date_judge) <= strtotime( date("Y-m-d",mktime (0,0,0, 10 ,1, 2022)))){
+							}else if ((strtotime($current_date_judge) >= strtotime( date("Y-m-d",mktime (0,0,0, 11 ,1, 2022)))) && (strtotime($current_date_judge) < strtotime( date("Y-m-d",mktime (0,0,0, 3 ,1, 2023)))) ){
 								 
-								// from october-22 it will query v1 table
-								// we need to pick base hrs from old table, but if no record is found for that month base hrs will be 0 
+								// from Nov-22 till end Feb-2023 it will query v1 table and use the base hrs value as it is
 								 
-								$valPresent = CachedBaseHours::where('user_id',$users[$i]->id)->where('month_year',$month."-".$year)->where('judge_id',$jud_id)->select('id','base_hours')->first();
+								 
+								$valPresent = CachedBaseHoursV1::where('user_id',$users[$i]->id)->where('month_year',$month."-".$year)->where('judge_id',$jud_id)->select('id','base_hours')->first();
 								if ((is_object($valPresent)) && ($valPresent->id > 0)){
 									$base_hours = $valPresent->base_hours;
 									//Log::info("comes here 2 -- ".$month."/".$year." ".$base_hours);
 								}
-								$use_old_base_hrs = 1;
+								$use_old_base_hrs = 2;
 								
 								/*$valPresent = CachedBaseHoursV1::where('user_id',$users[$i]->id)->where('month_year',$previous_month."-".$previous_year)->where('judge_id',$jud_id)->select('id','base_hours')->first();
 								if ((is_object($valPresent)) && ($valPresent->id > 0)){
@@ -658,6 +658,8 @@ class MISFunctions
 							$user_data[$i+1]['base_hours_minus_diff'] =  $base_hours + $monthly_total_hrs;
 							
 						}			
+					}else if ($use_old_base_hrs == 2){
+						$user_data[$i+1]['base_hours_minus_diff'] =  $base_hours; // use base hrs as it is
 					}else{
 						if ((isset($params['previous_month_total'])) && (isset($params['previous_month_total'][$prev_mt][$prev_yr][$users[$i]->id])) ){
 							$base_hours = $params['previous_month_total'][$prev_mt][$prev_yr][$users[$i]->id];
