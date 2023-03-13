@@ -237,14 +237,23 @@ class MISFunctions
 							$previous_month = date('m',strtotime($previous_month_dt));
 							$previous_year = date('Y',strtotime($previous_month_dt));
 							 
-							// anything before Nov-1-22 we use old formula
+							// anything before Nov-1-22 we use old formula. But we first check if we have base hrs in v1 table 
 							if (strtotime($current_date_judge) < strtotime( date("Y-m-d",mktime (0,0,0, 11 ,1, 2022)))){
 								 
-								$valPresent = CachedBaseHours::where('user_id',$users[$i]->id)->where('month_year',$month."-".$year)->where('judge_id',$jud_id)->select('id','base_hours')->first();
+								$valPresent = CachedBaseHoursV1::where('user_id',$users[$i]->id)->where('month_year',$month."-".$year)->where('judge_id',$jud_id)->select('id','base_hours')->first();
 								if ((is_object($valPresent)) && ($valPresent->id > 0)){
 									$base_hours = $valPresent->base_hours;
+									$use_old_base_hrs = 2;
+									//Log::info("comes here 2 -- ".$month."/".$year." ".$base_hours);
+								}else{
+									$valPresent = CachedBaseHours::where('user_id',$users[$i]->id)->where('month_year',$month."-".$year)->where('judge_id',$jud_id)->select('id','base_hours')->first();
+									if ((is_object($valPresent)) && ($valPresent->id > 0)){
+										$base_hours = $valPresent->base_hours;
+									}
+									$use_old_base_hrs = 1;
 								}
-								$use_old_base_hrs = 1;
+
+								
 							}else if ((strtotime($current_date_judge) >= strtotime( date("Y-m-d",mktime (0,0,0, 11 ,1, 2022)))) && (strtotime($current_date_judge) < strtotime( date("Y-m-d",mktime (0,0,0, 3 ,1, 2023)))) ){
 								 
 								// from Nov-22 till end Feb-2023 it will query v1 table and use the base hrs value as it is
