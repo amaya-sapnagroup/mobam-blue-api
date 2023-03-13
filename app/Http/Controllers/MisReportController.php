@@ -133,6 +133,8 @@ class MisReportController extends Controller
 			}
 		}elseif ((isset($request->month_id)) && ($request->month_id != '') && ($request->month_id != 'Alle')){
 			$Query->where('e.month_year',$request->month_id);
+		}elseif ((isset($request->year)) && ($request->year != '') && ($request->year != 'Alle') && ($request->year > 0)){
+			$Query->whereRaw("DATE_FORMAT(e.date,'%Y') = ?",[$request->year]);
 		}		
 		$Query->select(DB::raw("DISTINCT user_id as user_id"),DB::raw("concat(a.first_name, ' ', a.last_name) as user_name"));
 				
@@ -148,6 +150,8 @@ class MisReportController extends Controller
 			}
 		}elseif ((isset($request->month_id)) && ($request->month_id != '') && ($request->month_id != 'Alle')){
 			$Query2->where('f.month_year',$request->month_id);
+		}elseif ((isset($request->year)) && ($request->year != '') && ($request->year != 'Alle') && ($request->year > 0)){
+			$Query2->whereRaw("DATE_FORMAT(f.date,'%Y') = ?",[$request->year]);
 		}
 		$Query2->select(DB::raw("DISTINCT user_id as user_id"),DB::raw("concat(a.first_name, ' ', a.last_name) as user_name"));
 				
@@ -250,6 +254,7 @@ class MisReportController extends Controller
 		}else if ($request->dropdown_updates == 1){
 			$return_data['monthDrpOptions'] = $this->year_drop_list(array('integration' => $request->integration , 'year' => $year, 'dropdown_updates' => $request->dropdown_updates, 'fester' => 2  ));			
 			$return_data['officeDrpOptions'] = self::youth_office($request,2);
+			$return_data['userDrpOptions'] =  self::users($request,2);
 			return $return_data;
 		}else if ($request->dropdown_updates == 2){
 			$return_data['userDrpOptions'] =  self::users($request,2);
