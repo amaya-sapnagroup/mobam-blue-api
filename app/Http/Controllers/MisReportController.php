@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Auth;
 use App\CustomClass\InvoiceFunctions;
 use App\CustomClass\MISFunctions;
 use App\Models\CachedBaseHoursV2;
+use App\Models\CachedBaseHoursV1;
 use App\Models\UserMonthlyData;
 use App\Models\Entrie;
 
@@ -132,6 +133,8 @@ class MisReportController extends Controller
 			}
 		}elseif ((isset($request->month_id)) && ($request->month_id != '') && ($request->month_id != 'Alle')){
 			$Query->where('e.month_year',$request->month_id);
+		}elseif ((isset($request->year)) && ($request->year != '') && ($request->year != 'Alle') && ($request->year > 0)){
+			$Query->whereRaw("DATE_FORMAT(e.date,'%Y') = ?",[$request->year]);
 		}		
 		$Query->select(DB::raw("DISTINCT user_id as user_id"),DB::raw("concat(a.first_name, ' ', a.last_name) as user_name"));
 				
@@ -147,6 +150,8 @@ class MisReportController extends Controller
 			}
 		}elseif ((isset($request->month_id)) && ($request->month_id != '') && ($request->month_id != 'Alle')){
 			$Query2->where('f.month_year',$request->month_id);
+		}elseif ((isset($request->year)) && ($request->year != '') && ($request->year != 'Alle') && ($request->year > 0)){
+			$Query2->whereRaw("DATE_FORMAT(f.date,'%Y') = ?",[$request->year]);
 		}
 		$Query2->select(DB::raw("DISTINCT user_id as user_id"),DB::raw("concat(a.first_name, ' ', a.last_name) as user_name"));
 				
@@ -186,7 +191,9 @@ class MisReportController extends Controller
 			}
 		}elseif ((isset($request->month_id)) && ($request->month_id != '') && ($request->month_id != 'Alle')){
 			$Query->where('e.month_year',$request->month_id);
-		}	
+		}elseif ((isset($request->year)) && ($request->year != '') && ($request->year != 'Alle') && ($request->year > 0)){
+			$Query->whereRaw("DATE_FORMAT(e.date,'%Y') = ?",[$request->year]);
+		}
 
 		if ((isset($request->freelancer_year)) && ($request->freelancer_year != '') && ($request->freelancer_year != 'Alle')){
 			$Query->whereRaw("DATE_FORMAT(e.date,'%Y') = ?",[$request->freelancer_year]);
@@ -246,9 +253,12 @@ class MisReportController extends Controller
 			return $return_data;
 		}else if ($request->dropdown_updates == 1){
 			$return_data['monthDrpOptions'] = $this->year_drop_list(array('integration' => $request->integration , 'year' => $year, 'dropdown_updates' => $request->dropdown_updates, 'fester' => 2  ));			
+			$return_data['officeDrpOptions'] = self::youth_office($request,2);
+			$return_data['userDrpOptions'] =  self::users($request,2);
 			return $return_data;
 		}else if ($request->dropdown_updates == 2){
 			$return_data['userDrpOptions'] =  self::users($request,2);
+			$return_data['officeDrpOptions'] = self::youth_office($request,2);
 			return $return_data;
 		}else if ($request->dropdown_updates == 3){			
 			$return_data['officeDrpOptions'] = self::youth_office($request,2);
@@ -454,7 +464,7 @@ class MisReportController extends Controller
 		$Query = DB::table('users as a');
 		$Query->select('a.id',DB::raw("concat(a.first_name, ' ', a.last_name) as user_name"),"a.week_hours","a.week_days","a.sallery","a.mod_check");
 		$Query->where('a.fester',2);
-		//$Query->where('a.id',131);//177 Häßner Jutta (Integration), 133 Matthias Hülß (Normal), Bruno Bär (Integration)
+		//$Query->where('a.id',203);//177 Häßner Jutta (Integration), 133 Matthias Hülß (Normal), Bruno Bär (Integration)
 		$Query->orderBy('a.first_name');		
 		if (($calculate_for_current_year == 0) && ($limit > 0)){
 			$Query->offset($offset)->limit($limit); // 0-20, 20-20, 40-20, 60-20
@@ -529,11 +539,15 @@ class MisReportController extends Controller
 						echo "<br/>from_dt_contract: ".$from_dt_contract; 
 						echo "<br/>".$from_dt;						
 						if (strtotime($from_dt) > strtotime($from_dt_contract)){
-							echo "<br/>fron_dt is later to from_dt_contract";
+							echo "<br/>fron_dt is later to from_dt_contract - ".$from_dt_contract;
 							$from_dt = $from_dt_contract;
 						}
 					}
 
+					if (strtotime($from_dt) <= strtotime("2022-11-01")){
+						echo "<br/>from dt is earlier than Nov-2022 so we will use Nov-22";
+						$from_dt = "2022-11-01";
+					}
 
 					$to_year= date("Y");
 					$to_month = date("m");
@@ -554,7 +568,8 @@ class MisReportController extends Controller
 				// exit;
 				
 				echo "<pre>";
-				print_r($dts);
+				print_r($dts); 
+				//exit;
 				
 				$users_youth_offices_t = [];
 				$users_youth_offices = [];
@@ -614,6 +629,10 @@ class MisReportController extends Controller
 								$hours_user_worked_in_month = 0 ;
 								$hours_user_worked_in_month = MISFunctions::base_hours(array('user_id' => $users[$i]->id,'month' => $month, 'year' => $year, 'week_days' => $users[$i]->week_days, 'week_hours' => $week_hours , 'judge_id' => $youth_office['value'] , 'integration' => $youth_office['integration']  ));
 								
+								$previous_month_dt = date("Y-m-d",mktime (0,0,0,$month-1  ,1,$year)) ;
+								$previous_month = date('m',strtotime($previous_month_dt));
+								$previous_year = date('Y',strtotime($previous_month_dt));	
+
 								// this will set previous month value to 0 if there are no records
 								//if (!isset($previous_month_total[$youth_office['value']])) $previous_month_total[$youth_office['value']] = 0;
 								if (!isset($previous_month_total[$youth_office['value']])) {
@@ -621,9 +640,8 @@ class MisReportController extends Controller
 									// if we are running the yearly cron then we need to get the value from cached table for the first month in that year
 									if (($month == "01") && ($year == (date('Y')-2))){
 										// mostly Jan month, so we need to fetch of previous month
-										$previous_month_dt = date("Y-m-d",mktime (0,0,0,$month-1  ,1,$year)) ;
-										$previous_month = date('m',strtotime($previous_month_dt));
-										$previous_year = date('Y',strtotime($previous_month_dt));	
+										
+										 
 										$valPresent = CachedBaseHoursV2::where('user_id',$users[$i]->id)->where('month_year',$previous_month."-".$previous_year)->where('judge_id',$youth_office['value'])->where('mod_check',$youth_office['integration'])->select('id','base_hours')->first();
 										if ((is_object($valPresent)) && ($valPresent->id > 0)){
 											$previous_month_total[$youth_office['value']] = $valPresent->base_hours;
@@ -632,6 +650,16 @@ class MisReportController extends Controller
 										}else{
 											$previous_month_total[$youth_office['value']] = 0;
 										}
+										 
+									}else if ($from_dt == "2022-11-01"){
+										// If we are calculating for Nov 2022 onwards
+										$valPresent = CachedBaseHoursV1::where('user_id',$users[$i]->id)->where('month_year',$previous_month."-".$previous_year)->where('judge_id',$youth_office['value'])->select('id','base_hours')->first();
+										if ((is_object($valPresent)) && ($valPresent->id > 0)){
+											$previous_month_total[$youth_office['value']] = $valPresent->base_hours;
+										}else{
+											$previous_month_total[$youth_office['value']] = 0;
+										}
+
 										
 									}else{
 										$previous_month_total[$youth_office['value']] = 0;
@@ -640,11 +668,13 @@ class MisReportController extends Controller
 								} 
 
 								echo "<br/>hours_user_worked_in_month:".$hours_user_worked_in_month;
+								echo "<br/>previous_month_total:".$previous_month_total[$youth_office['value']];
 								
 								// here the previous month value is added to current hours
 								$previous_month_total[$youth_office['value']] += $hours_user_worked_in_month;
 
 								echo "<br/>base_hrs:".$previous_month_total[$youth_office['value']];
+								
 								
 								// if the entry exists we update the base hrs if different
 								$valPresent = CachedBaseHoursV2::where('user_id',$users[$i]->id)->where('month_year',$month."-".$year)->where('judge_id',$youth_office['value'])->where('mod_check',$youth_office['integration'])->select('id','base_hours')->first();
