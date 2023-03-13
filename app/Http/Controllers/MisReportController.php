@@ -135,7 +135,11 @@ class MisReportController extends Controller
 			$Query->where('e.month_year',$request->month_id);
 		}elseif ((isset($request->year)) && ($request->year != '') && ($request->year != 'Alle') && ($request->year > 0)){
 			$Query->whereRaw("DATE_FORMAT(e.date,'%Y') = ?",[$request->year]);
-		}		
+		}	
+		if($request->user()->user_type==2){
+			$Query->where("a.id", Auth::id());
+		}
+		
 		$Query->select(DB::raw("DISTINCT user_id as user_id"),DB::raw("concat(a.first_name, ' ', a.last_name) as user_name"));
 				
 		// for both type of employees we will chekc if there are hours added in freelancers table. permanent and freelancers can also add hours here
@@ -203,6 +207,9 @@ class MisReportController extends Controller
 			$Query->where('e.user_id',$request->freelancer_user_id);
 		}elseif ((isset($request->user_id)) && ($request->user_id != '') && ($request->user_id != 'Alle')){
 			$Query->where('e.user_id',$request->user_id);
+		}
+		if($request->user()->user_type==2){
+			$Query->where("a.id", Auth::id());
 		}
 		$Query->select(DB::raw("DISTINCT entry_judge as entry_judge"),"j.name","s.mod_check as mod_check");
 		$Query->orderBy('name');
