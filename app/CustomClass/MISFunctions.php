@@ -275,7 +275,7 @@ class MISFunctions
 								}
 
 								
-							}else if ((strtotime($current_date_judge) >= strtotime( date("Y-m-d",mktime (0,0,0, 11 ,1, 2022)))) && (strtotime($current_date_judge) < strtotime( date("Y-m-d",mktime (0,0,0, 3 ,1, 2023)))) ){
+							}else if ((strtotime($current_date_judge) >= strtotime( date("Y-m-d",mktime (0,0,0, 11 ,1, 2022)))) && (strtotime($current_date_judge) < strtotime( date("Y-m-d",mktime (0,0,0, CUTOFF_MONTH ,CUTOFF_DAY, CUTOFF_YEAR)))) ){
 								 
 								// from Nov-22 till end Feb-2023 it will query v1 table and use the base hrs value as it is
 								 

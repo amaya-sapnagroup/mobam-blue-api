@@ -47,6 +47,10 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 	{
 
 		
+		$current_date_judge = date("Y-m-d",mktime (0,0,0,$params['month']  ,1,$params['year'])) ;
+		 
+
+		
 
 		list($user_data,$month_data) = MISFunctions::user_data(array('month' => $params['month'], 'year' => $params['year'], 'user_id' => $params['user_id'], 'jud_id' => $params['jud_id'] ,'cached' => $this->cached, 'integration' => $this->integration ,'previous_month_total' => $this->prev_month_totals , 'request_user_type' => $this->request_user_type,  'request_cuid' => $this->request_cuid) );		
 		//Log::info("get_excel_rows_data: month-year: ".$params['month']."=".$params['year']);
@@ -123,7 +127,8 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 					$last_row_displayed = 1;
 
 					$col_totals = ['C' => 0, 'D' => 0, 'E' => 0, 'F' => 0 ,'G' => 0, 'H' => 0, 'I' => 0, 'J' => 0, 'K' => 0, 'L' => 0];
-					
+					$col_j_extra_team_hrs = 0;
+
 					//Log::info(print_r($user_details,1));
 					foreach($user_details['case_details'] as $case_id=>$case_details){
 						
@@ -145,11 +150,23 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 
 										$col_totals['L'] =  $case_details['other_details'][$y]['user_sallery'];
 										$col_totals['G'] = $case_details['other_details'][$y]['freelancer_team_hrs'];
+										//$col_totals['J'] += $case_details['other_details'][$y]['freelancer_team_hrs'];
+
+										// for old reports we add team hrs again. This was actually a bug in old system
+										if ( (strtotime($current_date_judge) < strtotime( date("Y-m-d",mktime (0,0,0, CUTOFF_MONTH , CUTOFF_DAY, CUTOFF_YEAR)))) ){
+											if ($case_details['name'] != '') {
+												// fix for old reports
+												$col_j_extra_team_hrs = $case_details['other_details'][$y]['freelancer_team_hrs'];
+											}
+										}
+										
+
 									}else{
 										// this  is when there are only freelancer team hours and no case assigned
 										$returnArr[] = [$user_details['user_name'] , $case_details['name'] , "" , "" ,"" , "", AdminHelper::format_number((isset($case_details['other_noncase_details']['freelancer_team_hrs'])) ? $case_details['other_noncase_details']['freelancer_team_hrs'] : "") ];
 
 										$col_totals['G'] = $case_details['other_noncase_details']['freelancer_team_hrs'];
+										//$col_totals['J'] +=  $case_details['other_noncase_details']['freelancer_team_hrs'];
 									}
 									
 
@@ -188,7 +205,10 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 									$col_totals['H'] = ((!isset($col_totals['H'])) && (array_key_exists('H',$col_totals)))  ? $case_details['other_details'][$y]['entry_case_array_billable_kms'] : ((float) $col_totals['H'] + $case_details['other_details'][$y]['entry_case_array_billable_kms']);
 									$col_totals['I'] = ((!isset($col_totals['I'])) && (array_key_exists('I',$col_totals)))  ? $case_details['other_details'][$y]['entry_case_array_nonbillable_kms'] : ((float) $col_totals['I'] + $case_details['other_details'][$y]['entry_case_array_nonbillable_kms']);
 									$col_totals['J'] = ((!isset($col_totals['J'])) && (array_key_exists('J',$col_totals)))  ? $case_details['other_details'][$y]['grand_monthly_total_hrs'] : ((float) $col_totals['J']  + $case_details['other_details'][$y]['grand_monthly_total_hrs']  );
-									$col_totals['J'] += ($c == 1)? $case_details['other_details'][$y]['freelancer_team_hrs'] : 0;
+									// 14-03-2023 - we removed ading f team hrs in first row so adding it here now		
+									//$col_totals['J'] += ($c == 1)? $case_details['other_details'][$y]['freelancer_team_hrs'] : 0;
+									//$col_totals['J'] +=  $case_details['other_details'][$y]['freelancer_team_hrs'];
+																
 									$col_totals['J'] +=  ( ($c == 1) && (isset($user_details['kug_hrs'])) && ($user_details['kug_hrs'] > 0))? $user_details['kug_hrs'] : 0;
 									$col_totals['K'] = ((!isset($col_totals['K'])) && (array_key_exists('K',$col_totals)))  ? $case_details['other_details'][$y]['case_total'] : ((float) $col_totals['K'] + $case_details['other_details'][$y]['case_total']);
 
@@ -215,6 +235,8 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 				}
 
 				$col_totals['M'] = $col_totals['K'] - $col_totals['L'];
+
+				$col_totals['J'] = $col_totals['J'] + $col_totals['G'] + $col_j_extra_team_hrs; // added to match old report
 
 				$final_totals['C'] += $col_totals['C'];
 				$final_totals['D'] += $col_totals['D'];
