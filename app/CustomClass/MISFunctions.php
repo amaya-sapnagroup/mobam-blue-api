@@ -11,7 +11,7 @@ use App\CustomClass\InvoiceFreelancerFunctions;
 use App\Models\CachedBaseHoursV2;
 use App\Models\CachedBaseHoursV1;
 use App\Models\CachedBaseHours;
-
+use Illuminate\Support\Facades\Auth;
 
 // Question:
 // Week hours of users doesn't seem to have changed. We dont need the cron.blaueshaus/index/admin_months_cron.php
@@ -138,6 +138,10 @@ class MISFunctions
 		$prev_mt = date("m", mktime(0, 0, 0, $month-1 , 1, $year));
 		$prev_yr = date("Y", mktime(0, 0, 0, $month-1 , 1, $year));
 
+		$request_user_type = (int) ((isset($params['request_user_type'])) && ($params['request_user_type'] > 0)) ? $params['request_user_type'] : 0 ;
+		$request_user_id = (int) ((isset($params['request_user_id'])) && ($params['request_user_id'] > 0)) ? $params['request_user_id'] : 0 ;
+		
+		
 		// get all the users
 		$Query = DB::table('users as a');
 		$Query->select('a.id',DB::raw("concat(a.first_name, ' ', a.last_name) as user_name"),"a.week_hours","a.week_days","a.sallery","a.no_mis");
@@ -146,6 +150,9 @@ class MISFunctions
 		if ($user_id > 0){
 			$Query->where('a.id',$user_id);
 		}		
+		if($request_user_type == 2){
+			$Query->where("a.id", $request_user_id);
+		}
 		$Query->orderBy('a.first_name');		
 		$users = $Query->get();
 		$total_users = count($users);

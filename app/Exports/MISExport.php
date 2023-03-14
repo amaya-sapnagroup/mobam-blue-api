@@ -39,6 +39,8 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 		$this->cached = (int) (isset($params['cached'])) ? $params['cached'] : 0;
 		$this->pdf_generate = (int) (isset($params['pdf_generate'])) ? $params['pdf_generate'] : 0;
 		$this->integration = (int) (isset($params['integration'])) ? $params['integration'] : 0;
+		$this->request_user_type = (int) (isset($params['request_user_type'])) ? $params['request_user_type'] : 0;
+		$this->request_user_id = (int) (isset($params['request_user_id'])) ? $params['request_user_id'] : 0;
     }
 
 	function get_excel_rows_data($params)
@@ -46,7 +48,7 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 
 		
 
-		list($user_data,$month_data) = MISFunctions::user_data(array('month' => $params['month'], 'year' => $params['year'], 'user_id' => $params['user_id'], 'jud_id' => $params['jud_id'] ,'cached' => $this->cached, 'integration' => $this->integration ,'previous_month_total' => $this->prev_month_totals ) );		
+		list($user_data,$month_data) = MISFunctions::user_data(array('month' => $params['month'], 'year' => $params['year'], 'user_id' => $params['user_id'], 'jud_id' => $params['jud_id'] ,'cached' => $this->cached, 'integration' => $this->integration ,'previous_month_total' => $this->prev_month_totals , 'request_user_type' => $this->request_user_type, 'request_user_id' =>  $this->request_user_id) );		
 		//Log::info("get_excel_rows_data: month-year: ".$params['month']."=".$params['year']);
 		//Log::info("user_data: ".print_r($user_data,1));
 		

@@ -26,7 +26,7 @@ class MisReportController extends Controller
 	
 
 	private $fpdf;	
-	private $log_sqls = true;
+	private $log_sqls = false;
 	
 
 	function __construct(){
@@ -416,16 +416,19 @@ class MisReportController extends Controller
 		
 		if ($this->log_sqls) Log::info("START OF EXPORT");
 		
+		
 		$excel =  Excel::store(new MISExport( array(
 				'month' => 0, 
 				'year' => $request->year,
 				'user_id' => 0,
 				'jud_id' => 0,
 				'cached' => (int) $cached,
-				'integration' => (int) $integration
+				'integration' => (int) $integration,
+				'request_user_type' => $request->utpe,
+				'request_user_id' => $request->ru
 		)), $filename);
 
-		if ($this->log_sqls) Log::info((DB::getQueryLog()));
+		//if ($this->log_sqls) Log::info((DB::getQueryLog()));
 		if ($this->log_sqls) Log::info("END OF EXPORT");
 
 		if (Storage::disk('local')->has($filename)){
