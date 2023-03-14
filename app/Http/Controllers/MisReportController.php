@@ -42,6 +42,7 @@ class MisReportController extends Controller
 		$year = ((isset($params['year'])) && ($params['year'] > 0)) ? $params['year'] : 0;
 		$fester = ((isset($params['fester'])) && ($params['fester'] > 0)) ? $params['fester'] : 2; 
 		$integration = ((isset($params['integration'])) && ($params['integration'] == 1)) ? $params['integration'] : 0; 
+		$user_type = ((isset($params['user_type'])) && ($params['user_type'] == 1)) ? $params['user_type'] : 1; 
 
 		// get all the years for which there are entries
 		$Query = DB::table('entries as e');
@@ -53,6 +54,9 @@ class MisReportController extends Controller
 		$Query->where('e.entry_judge','!=','');
 		$Query->where('s.mod_check',$integration);
 		$Query->where('a.mod_check',$integration);
+		if($user_type==2){
+			$Query->where("a.id", Auth::id());
+		}
 		if ($year > 0){
 			$Query->whereRaw("DATE_FORMAT(date,'%Y') = ?",[$year]);
 		}
@@ -66,6 +70,9 @@ class MisReportController extends Controller
 		$Query2->where('a.mod_check',$integration);
 		if ($year > 0){
 			$Query2->whereRaw("DATE_FORMAT(f.date,'%Y') = ?",[$year]);
+		}
+		if($user_type==2){
+			$Query2->where("a.id", Auth::id());
 		}
 		$Query2->select(DB::raw("DISTINCT f.month_year as month_year"), "f.date as entry_date");
 		
@@ -254,15 +261,15 @@ class MisReportController extends Controller
 
 		if ($initial_load){
 			// this is default
-			list($return_data['yearDrpOptions'],$return_data['monthDrpOptions']) = $this->year_drop_list(array('integration' =>$request->integration , 'year' => $year, 'fester' => 2 ));
-			list($return_data['freelancerYearDrpOptions'],$return_data['freelancerMonthDrpOptions']) = $this->year_drop_list(array('integration' =>$request->integration , 'year' => $year, 'fester' => 1 ));
+			list($return_data['yearDrpOptions'],$return_data['monthDrpOptions']) = $this->year_drop_list(array('integration' =>$request->integration , 'year' => $year, 'fester' => 2, 'user_type' => $request->user()->user_type ));
+			list($return_data['freelancerYearDrpOptions'],$return_data['freelancerMonthDrpOptions']) = $this->year_drop_list(array('integration' =>$request->integration , 'year' => $year, 'fester' => 1 , 'user_type' => $request->user()->user_type));
 			$return_data['userDrpOptions'] = self::users($request,2);
 			$return_data['freelancerUserDrpOptions'] = self::users($request,1);
 			$return_data['officeDrpOptions'] = self::youth_office($request,2);
 			$return_data['freelancerOfficeDrpOptions'] = self::youth_office($request,1);
 			return $return_data;
 		}else if ($request->dropdown_updates == 1){
-			$return_data['monthDrpOptions'] = $this->year_drop_list(array('integration' => $request->integration , 'year' => $year, 'dropdown_updates' => $request->dropdown_updates, 'fester' => 2  ));			
+			$return_data['monthDrpOptions'] = $this->year_drop_list(array('integration' => $request->integration , 'year' => $year, 'dropdown_updates' => $request->dropdown_updates, 'fester' => 2 ,'user_type' => $request->user()->user_type ));			
 			$return_data['officeDrpOptions'] = self::youth_office($request,2);
 			$return_data['userDrpOptions'] =  self::users($request,2);
 			return $return_data;
@@ -274,7 +281,7 @@ class MisReportController extends Controller
 			$return_data['officeDrpOptions'] = self::youth_office($request,2);
 			return $return_data;
 		}else if ($request->dropdown_updates == 4){			
-			$return_data['freelancerMonthDrpOptions'] = $this->year_drop_list(array('integration' => $request->integration , 'year' => $freelancer_year, 'dropdown_updates' => $request->dropdown_updates, 'fester' => 1  ));	
+			$return_data['freelancerMonthDrpOptions'] = $this->year_drop_list(array('integration' => $request->integration , 'year' => $freelancer_year, 'dropdown_updates' => $request->dropdown_updates, 'fester' => 1 ,'user_type' => $request->user()->user_type ));	
 			$months = [];
 			if (is_array($return_data['freelancerMonthDrpOptions'])){
 				foreach ($return_data['freelancerMonthDrpOptions'] as $freelancerMonthDrpOption){
