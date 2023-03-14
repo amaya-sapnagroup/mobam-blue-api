@@ -144,14 +144,16 @@ class MISFunctions
 		$request_cuid = (int) ((isset($params['request_cuid'])) && ($params['request_cuid'] > 0)) ? $params['request_cuid'] : 0 ;
 		
 		$request_user_id = '';
-
-		try {
-			$request_user_id = Crypt::decrypt($request_cuid);
-		} catch (DecryptException $e) {
-			exit;
+		if ($request_cuid != 0){
+			try {
+				$request_user_id = Crypt::decrypt($request_cuid);
+			} catch (DecryptException $e) {
+				exit;
+			}
 		}
+		
 
-		Log::info("MIs function ".$request_user_id);
+		//Log::info("MIs function ".$request_user_id);
 
 
 		// get all the users
@@ -162,7 +164,7 @@ class MISFunctions
 		if ($user_id > 0){
 			$Query->where('a.id',$user_id);
 		}		
-		if($request_user_type == 2){
+		if (($request_user_type == 2) && ($request_user_id > 0)){
 			$Query->where("a.id", $request_user_id);
 		}
 		$Query->orderBy('a.first_name');		
