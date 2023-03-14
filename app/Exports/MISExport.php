@@ -154,7 +154,7 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 
 										// for old reports we add team hrs again. This was actually a bug in old system
 										if ( (strtotime($current_date_judge) < strtotime( date("Y-m-d",mktime (0,0,0, CUTOFF_MONTH , CUTOFF_DAY, CUTOFF_YEAR)))) ){
-											if ($case_details['name'] != '') {
+											if (($case_details['name'] != '') && ($params['jud_id'] == 0)) {
 												// fix for old reports
 												$col_j_extra_team_hrs = $case_details['other_details'][$y]['freelancer_team_hrs'];
 											}
