@@ -16,7 +16,7 @@ use App\Models\CachedBaseHoursV2;
 use App\Models\CachedBaseHoursV1;
 use App\Models\UserMonthlyData;
 use App\Models\Entrie;
-
+use Illuminate\Support\Facades\Crypt;
 
 use Codedge\Fpdf\Fpdf\Fpdf;
 use App\CustomClass\GenerateMISPdfFreelancer;
@@ -259,6 +259,8 @@ class MisReportController extends Controller
 		$year = ((isset($request->year)) && ($request->year > 0) && ($request->year != 'Alle')) ? $request->year : 0;
 		$freelancer_year = ((isset($request->freelancer_year)) && ($request->freelancer_year > 0) && ($request->freelancer_year != 'Alle')) ? $request->freelancer_year : 0;
 
+		$return_data['cUId'] = Crypt::encrypt($request->User()->id);
+
 		if ($initial_load){
 			// this is default
 			list($return_data['yearDrpOptions'],$return_data['monthDrpOptions']) = $this->year_drop_list(array('integration' =>$request->integration , 'year' => $year, 'fester' => 2, 'user_type' => $request->user()->user_type ));
@@ -424,8 +426,8 @@ class MisReportController extends Controller
 				'jud_id' => 0,
 				'cached' => (int) $cached,
 				'integration' => (int) $integration,
-				'request_user_type' => $request->utpe,
-				'request_user_id' => $request->ru
+				'request_user_type' => $request->utpe,				
+				'request_cuid' => $request->cu
 		)), $filename);
 
 		//if ($this->log_sqls) Log::info((DB::getQueryLog()));
