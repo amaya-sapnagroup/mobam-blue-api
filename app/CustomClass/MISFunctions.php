@@ -144,14 +144,16 @@ class MISFunctions
 		$request_cuid = (int) ((isset($params['request_cuid'])) && ($params['request_cuid'] > 0)) ? $params['request_cuid'] : 0 ;
 		
 		$request_user_id = '';
-
-		try {
-			$request_user_id = Crypt::decrypt($request_cuid);
-		} catch (DecryptException $e) {
-			exit;
+		if ($request_cuid != 0){
+			try {
+				$request_user_id = Crypt::decrypt($request_cuid);
+			} catch (DecryptException $e) {
+				exit;
+			}
 		}
+		
 
-		Log::info("MIs function ".$request_user_id);
+		//Log::info("MIs function ".$request_user_id);
 
 
 		// get all the users
@@ -162,7 +164,7 @@ class MISFunctions
 		if ($user_id > 0){
 			$Query->where('a.id',$user_id);
 		}		
-		if($request_user_type == 2){
+		if (($request_user_type == 2) && ($request_user_id > 0)){
 			$Query->where("a.id", $request_user_id);
 		}
 		$Query->orderBy('a.first_name');		
@@ -478,13 +480,16 @@ class MISFunctions
 
 										// total shown in col K in the export. Here we need a split of hours + daily rate
 										if ($fester == 1){
-											$user_data[$i+1]['case_details'][$j+1]['other_details']['case_total'] = $case_total;
+											//$user_data[$i+1]['case_details'][$j+1]['other_details']['case_total'] = $case_total;
+											//14-3-23, we are also adding the kms total for each case. to match old reports
+											$user_data[$i+1]['case_details'][$j+1]['other_details']['case_total'] = $case_total + $user_data[$i+1]['case_details'][$j+1]['other_details']['case_total_kms'];
 											
 										}else{
 											// for others we will calculate the and use the daily rate
-											$user_data[$i+1]['case_details'][$j+1]['other_details']['case_total'] = $case_total;
+											$user_data[$i+1]['case_details'][$j+1]['other_details']['case_total'] = $case_total + $user_data[$i+1]['case_details'][$j+1]['other_details']['case_total_kms'];
 											
 										}
+										//$user_data[$i+1]['case_details'][$j+1]['other_details']['case_total_v'] = "here1";
 
 										//Log::info($month);
 										//Log::info($year);
@@ -613,14 +618,17 @@ class MISFunctions
 
 										// total shown in col K in the export. Here we need a split of hours + daily rate
 										if ($fester == 1){
-											$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['case_total'] = $case_total;
+											//$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['case_total'] = $case_total;
+
+											//14-3-23, we are also adding the kms total for each case. to match old reports
+											$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['case_total'] = $case_total + $user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['case_total_kms'];
 											
 										}else{
 											// for others we will calculate the and use the daily rate
-											$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['case_total'] = $case_total;
+											$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['case_total'] = $case_total + $user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['case_total_kms'];
 											
 										}
-
+										//$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['case_total_v'] = "here ".$fester;
 
 										//Log::info($month);
 										//Log::info($year);
