@@ -400,6 +400,7 @@ class MISFunctions
 							
 									// get hourly rate for cases. Cached tables are also checked here
 									$case_total = 0;
+									$case_total_v = "";
 
 									if ($fester == 1){
 										
@@ -426,7 +427,8 @@ class MISFunctions
 											'freelancer_entries' => 1,
 											'freelancer_user_id' => $users[$i]->id,
 											'hourly_rate_daily' => $hourly_rate_daily,
-											'km_charge_daily' => $km_charge_daily
+											'km_charge_daily' => $km_charge_daily,
+											'mis_report' => (strtotime($current_date_judge) <  (strtotime( date("Y-m-d",mktime (0,0,0, CUTOFF_MONTH ,CUTOFF_DAY, CUTOFF_YEAR)))) )? 1 : 0	
 											));
 										
 										
@@ -437,6 +439,7 @@ class MISFunctions
 											foreach ($invoice_entries['invoice_table_1_hours'] as $k=>$v){
 												$v = (($v) + ($month_addi_percent));
 												$case_total += $v *   (float) str_replace("'","",$k);
+												$case_total_v .= $v ."*".   (float) str_replace("'","",$k);
 											}
 
 										}
@@ -497,7 +500,7 @@ class MISFunctions
 											$user_data[$i+1]['case_details'][$j+1]['other_details']['case_total'] = $case_total + $user_data[$i+1]['case_details'][$j+1]['other_details']['case_total_kms'];
 											
 										}
-										//$user_data[$i+1]['case_details'][$j+1]['other_details']['case_total_v'] = "here1";
+										$user_data[$i+1]['case_details'][$j+1]['other_details']['case_total_v'] = $case_total_v;
 
 										//Log::info($month);
 										//Log::info($year);
@@ -567,7 +570,8 @@ class MISFunctions
 											'hourly_rate_daily' => $hourly_rate_daily,
 											'km_charge_daily' => $km_charge_daily,
 											'employee_user_id' => $users[$i]->id,
-											'permanent_employee_entries' => 1								
+											'permanent_employee_entries' => 1,
+											'mis_report' => (strtotime($current_date_judge) <  (strtotime( date("Y-m-d",mktime (0,0,0, CUTOFF_MONTH ,CUTOFF_DAY, CUTOFF_YEAR)))) )? 1 : 0					
 										));
 
 
@@ -579,6 +583,7 @@ class MISFunctions
 											foreach ($invoice_entries['invoice_table_1_hours'] as $k=>$v){
 												$v = (($v) + ($month_addi_percent));
 												$case_total += $v *   (float) str_replace("'","",$k);
+												$case_total_v .= $v ."**".   (float) str_replace("'","",$k);
 											}
 
 										}
@@ -636,7 +641,7 @@ class MISFunctions
 											$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['case_total'] = $case_total + $user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['case_total_kms'];
 											
 										}
-										//$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['case_total_v'] = "here ".$fester;
+										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['case_total_v'] = $case_total_v;
 
 										//Log::info($month);
 										//Log::info($year);
