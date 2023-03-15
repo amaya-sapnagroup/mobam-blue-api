@@ -185,8 +185,16 @@ class MISFunctions
 		if ((isset($users)) && (is_object($users)) && ($total_users > 0) ){
 			for ($i=0; $i  < $total_users; $i++){
 				
-				// only those which have entries logged will be exported
-				$case_entries = InvoiceFunctions::get_invoice_entries(array('integration' => $integration, 'month_id' => $month_id , 'permanent_employee_entries' => 1, 'employee_user_id' => $users[$i]->id, 'join_with_tatig' => 0 ,'replace_hours' => 1 , 'judge_id' => $jud_id, 'fetch_year' => $year));
+				// this is a fix added to match old reports
+				if (strtotime($current_date_judge) <  (strtotime( date("Y-m-d",mktime (0,0,0, CUTOFF_MONTH ,CUTOFF_DAY, CUTOFF_YEAR)))) ){
+					// only those which have entries logged will be exported
+					$case_entries = InvoiceFunctions::get_invoice_entries(array('integration' => $integration, 'month_id' => $month_id , 'permanent_employee_entries' => 1, 'employee_user_id' => $users[$i]->id, 'join_with_tatig' => 0 ,'replace_hours' => 1 , 'judge_id' => $jud_id, 'fetch_year' => $year,'mis_report' => 1));
+				}else{
+					// only those which have entries logged will be exported
+					$case_entries = InvoiceFunctions::get_invoice_entries(array('integration' => $integration, 'month_id' => $month_id , 'permanent_employee_entries' => 1, 'employee_user_id' => $users[$i]->id, 'join_with_tatig' => 0 ,'replace_hours' => 1 , 'judge_id' => $jud_id, 'fetch_year' => $year,'mis_report' => 0));
+				}
+
+				
 				
 				$user_entries = $case_entries['entry_case_array'];
 
