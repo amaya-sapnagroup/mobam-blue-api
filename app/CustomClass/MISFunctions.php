@@ -535,14 +535,43 @@ class MISFunctions
  
 									}else{
 
+										$hourly_rate_was_zero = false;
+										 
 										//////////// hours start ///////////////
 										$hourly_rate = InvoiceFunctions::get_hourly_rate(["case_id" => $case_details[$j]->id,"judge_id" => $youth_off_id , "month" => $month, "year" => $year , "integration" => $integration, "case_satz" =>  $case_details[$j]->stundensatz ,"jugendamt_satz" => (isset($office_details->jugendamt_satz) ? $office_details->jugendamt_satz : 0) ] );
+ 
+										// In old reports we noticed that the hourly rate if 0 it used to pick previous case rate.
+										// fix added only for old reports. If the current rate is 0, it picks the previous value of rate
+										if (strtotime($current_date_judge) < strtotime( date("Y-m-d",mktime (0,0,0, CUTOFF_MONTH ,CUTOFF_DAY, CUTOFF_YEAR)))){
+											if  ($hourly_rate['rate'] > 0){
+												// do nothing
+											}else{
+												$hourly_rate_was_zero = true;
+												if (isset($previous_hourly_rate))  {
+													$hourly_rate = $previous_hourly_rate;
+												}
+											}
+										}
 
+										
 
+										$previous_hourly_rate = $hourly_rate;
+
+										 
 										$hourly_rate_for_case = $hourly_rate;
 
 
 										$hourly_rate_daily = InvoiceFunctions::get_hourly_rate_daily(["case_id" => $case_details[$j]->id,"judge_id" => $youth_off_id , "month" => $month, "year" => $year , "integration" => $integration, "case_satz" =>  $case_details[$j]->stundensatz ,"jugendamt_satz" => (isset($office_details->jugendamt_satz) ? $office_details->jugendamt_satz : 0) , "case_apply_alternate_rates" =>  $case_details[$j]->apply_alternate_rates ] );	
+
+										 
+										// fix for old reports
+										if ( (strtotime($current_date_judge) < strtotime( date("Y-m-d",mktime (0,0,0, CUTOFF_MONTH ,CUTOFF_DAY, CUTOFF_YEAR)))) && ($hourly_rate_was_zero)){
+											if (isset($previous_hourly_rate_daily))  {
+												$hourly_rate_daily = $previous_hourly_rate_daily;
+											}
+										}
+										 
+										$previous_hourly_rate_daily = $hourly_rate_daily;
 										//////////// hours end ///////////////
 
 										//////////// kms start ///////////////
