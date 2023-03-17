@@ -171,7 +171,7 @@ class MISFunctions
 		$users = $Query->get();
 		$total_users = count($users);
 
-	
+		
 		$month_data = [];
 		list($month_data['working_days'],$month_data['holidays'],$month_data['all_month_days']) = self::working_days_of_month( array('month' => $month, 'year' => $year));
 
@@ -184,7 +184,25 @@ class MISFunctions
 
 		if ((isset($users)) && (is_object($users)) && ($total_users > 0) ){
 			for ($i=0; $i  < $total_users; $i++){
+
+				// check if this user has entries for that year else skip
+
 				
+				$Query = DB::table('entries as e');
+				$Query->where('e.user_id', $users[$i]->id	);
+				$Query->where('e.date','!=','0000-00-00');
+				if ((isset($year)) && ($year != '') && ($year != 'Alle') && ($year > 0)){
+					$Query->whereRaw("DATE_FORMAT(e.date,'%Y') = ?",[$year]);
+				}
+				$Query->select("e.user_id");
+				$userCheck = $Query->first();
+
+				if ((is_object($userCheck)) && ($userCheck->user_id > 0)){
+					// go ahead and process
+				}else{
+					continue;
+				}
+
 				// this is a fix added to match old reports
 				if (strtotime($current_date_judge) <  (strtotime( date("Y-m-d",mktime (0,0,0, CUTOFF_MONTH ,CUTOFF_DAY, CUTOFF_YEAR)))) ){
 					// only those which have entries logged will be exported
