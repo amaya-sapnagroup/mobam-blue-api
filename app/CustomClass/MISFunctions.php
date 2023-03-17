@@ -195,7 +195,15 @@ class MISFunctions
 					$Query->whereRaw("DATE_FORMAT(e.date,'%Y') = ?",[$year]);
 				}
 				$Query->select("e.user_id");
-				$userCheck = $Query->first();
+
+				$Query2 = DB::table('freelancers as f');
+				$Query2->where('f.user_id', $users[$i]->id	);
+				$Query2->where('f.date','!=','0000-00-00');
+				if ((isset($year)) && ($year != '') && ($year != 'Alle') && ($year > 0)){
+					$Query2->whereRaw("DATE_FORMAT(f.date,'%Y') = ?",[$year]);
+				}
+				$Query2->select("f.user_id");
+				$userCheck = $Query->union($Query2)->first();
 
 				if ((is_object($userCheck)) && ($userCheck->user_id > 0)){
 					// go ahead and process
