@@ -92,7 +92,7 @@ class HolidaysController extends Controller
 		$grid										=	array();
 		$row_count									=	0;
 		// $current_year = Carbon::now()->format('Y');
-		$year = (int) $request['year'];
+		$year = ($request['year']) ? (int) $request['year'] : date('Y');
 		// mail("j","j",print_r($year, 1));
 		// $t_year = $request['tyear'];
 		$holiday_dates = array();
