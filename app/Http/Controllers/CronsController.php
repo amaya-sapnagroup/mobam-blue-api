@@ -142,7 +142,7 @@ class CronsController extends Controller
 		set_time_limit(0);
 
 		$Query = DB::table('stammdaten as s');
-		$data = $Query->whereRaw("case_name !=''  and status!='Eingestellt'")->select('id','case_name','address','social_worker_id','plz','postcode','km_entry','variable_id','jugendamt_id','asd','co_worker_id','co_worker_hide','co_worker_id2','co_worker2_hide','status','sachkosten','sachkosten_hide','advice1','advice1_hide','advice3','advice3_hide','admin_id','advice2','advice2_hide')->get();
+		$data = $Query->whereRaw("case_name !=''  and status!='Eingestellt'")->select('id','case_name','address','social_worker_id','plz','postcode','km_entry','variable_id','jugendamt_id','asd','co_worker_id','co_worker_hide','co_worker_id2','co_worker2_hide','status','sachkosten','sachkosten_hide','advice1','advice1_hide','advice3','advice3_hide','admin_id','advice2','advice2_hide','km_hide')->get();
 		if (is_object($data)){
 
 			
@@ -168,7 +168,7 @@ class CronsController extends Controller
 					$message .= "Ort\r\n";	
 				}
 
-				if (($item->km_entry == '') && (!$item->km_entry) ) {
+				if (($item->km_entry == '') && (!$item->km_entry) && ($item->km_hide != 1) ) {
 					$message .= "KM\r\n";	
 				}
 				
