@@ -13,7 +13,7 @@ use App\Models\SickDay;
 use Carbon\Carbon;
 use App\Helpers\AdminHelper;
 use App\CustomClass\MISFunctions;
-
+use Log;
 
 
 
@@ -128,7 +128,7 @@ class FesteMitarbeiterUrlaubController extends Controller
 		$total_leaves = MISFunctions::user_yearly_holidays_available(array('user_id' => $request['user_id'], 'month' => 12, 'year' => $year));
 		}
 
-		$sum_total_days			=	$Query->get(DB::raw('sum(holiday_req.total_days) as sum_total_days'));
+		//$sum_total_days			=	$Query->get(DB::raw('sum(holiday_req.total_days) as sum_total_days'));
 		
 		// $reorder_by			=	$request['OrderBy'];
 		$request['Order']		=	(isset($request['Order']) && $request['Order']=='DESC')?'DESC':'ASC';
@@ -149,32 +149,114 @@ class FesteMitarbeiterUrlaubController extends Controller
 		//$page_limit				=	(is_numeric($request['Page_Limit']))? $request['Page_Limit'] : 100;
 		//$Query->offset(($page-1) * $page_limit)->limit($page_limit);
 		
-		$Query->selectRaw('holiday_req.*,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as uname');
+		$Query->selectRaw('holiday_req.*,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as uname,date_format(holiday_req.from_date,"%m") as from_month,date_format(holiday_req.to_date,"%m") as to_month ');
 		
 		$data_array									=	$Query->get();
 		
 		$grid_data									=	array();
 		$grid										=	array();
 		$row_count									=	0;
-		
+		$month_data_fetched = [];
+		$sum_total_days = 0;
+
 		foreach($data_array as $k1=>$data)
 		{
 			// if ($db_field == "holiday"){
 			// 	$grid_data[$row_count][$grd_field]	=	str_replace("on","",$data[$db_field]);
 			// }
+			if ($data['from_month'] != $data['to_month']){
 
-			foreach($this->GridField_array as $grd_field=>$db_field)
-			{
-				
-				$grid_data[$row_count][$grd_field]	=	$data[$db_field];
-			}		
-			$row_count++;
+				$xy = strtotime($data["from_date"]);
+				$xi = strtotime($data["to_date"]);
+				$rows = [];
+
+				$counter = 0;
+				$startDate = date("Y-m-d", $xy);
+				$endDate = date("Y-m-d", $xi);
+
+				$c = 0;
+
+				while($xy <= $xi){
+					$currDate = date("Y-m-d", $xy);
+					$month_check = date("m", $xy);
+					$year_check = date("Y", $xy);
+ 
+					if (!isset($month_data_fetched[$month_check."-".$year_check])){
+						$month_data = [];
+						list($month_data['working_days'],$month_data['holidays'],$month_data['all_month_days']) = MISFunctions::working_days_of_month( array('month' => $month_check, 'year' => $year_check));
+						$month_data_fetched[$month_check."-".$year_check] = $month_data;
+
+					}
+					if ((isset($previous_month)) && ($previous_month != '') && ($previous_month != $month_check)){
+						// next month started
+						$counter++;
+						$rows[$counter]['tot_days'] = 0;
+						// here we need to start new grid row
+						$rows[$counter]['start'] = $currDate;
+					}
+					if ($c == 0) { $rows[$counter]['start'] = $currDate; $rows[$counter]['tot_days'] = 0; }
+					$rows[$counter]['end'] = $currDate;
+
+
+					// check if this date is a weekend / monthly holiday/
+					if(in_array(date("w", strtotime($currDate)), array(0,6))){
+						 // skip adding weekends
+					}else if ( (isset($month_data_fetched[$month_check."-".$year_check])) && (isset($month_data_fetched[$month_check."-".$year_check]['holidays']))  && (isset( $month_data_fetched[$month_check."-".$year_check]['holidays'][$currDate] )) ) {
+						if ($month_data_fetched[$month_check."-".$year_check]['holidays'][$currDate] == 1){
+							// we leave out the public holidays
+						}else if ($month_data_fetched[$month_check."-".$year_check]['holidays'][$currDate] == 0.5){
+							$rows[$counter]['tot_days'] = $rows[$counter]['tot_days'] + 0.5;
+						}
+					}else if ($year_check != $year){
+						// if the leave if of a different year than what is selected we skip that.
+					}else{
+						$rows[$counter]['tot_days']++;
+					}
+
+					$rows[$counter]['year_check'] = $year_check;
+
+					$previous_month = $month_check;
+					$xy = strtotime('+1 day', $xy);
+					$c++;
+				}
+				if (is_array($rows)){
+					foreach ($rows as $i=>$row_data){
+
+						// if the row is of different yera we skip printing this.
+						if ($row_data['year_check'] != $year){
+							continue;
+						}
+
+						foreach($this->GridField_array as $grd_field=>$db_field)
+						{
+							if ($db_field == "from_date") {
+								$grid_data[$row_count][$grd_field]	=	$row_data['start'];
+							}elseif ($db_field == "to_date") {
+								$grid_data[$row_count][$grd_field]	=	$row_data['end'];
+							}else if ($db_field == "total_days") {
+								$grid_data[$row_count][$grd_field]	=	$row_data['tot_days'];
+								$sum_total_days += $row_data['tot_days'];
+							}else{
+								$grid_data[$row_count][$grd_field]	=	$data[$db_field];
+							}
+						}
+						$row_count++;
+					}
+				}
+			}else{
+				foreach($this->GridField_array as $grd_field=>$db_field)
+				{
+					$grid_data[$row_count][$grd_field]	=	$data[$db_field];
+				}
+				$sum_total_days += $data["total_days"];
+				$row_count++;
+			}
 		}
 		
 		$grid['title']			=	$this->GridTitle_array;
 		$grid['data']			=	$grid_data;
 		// $grid['total_records']	=	$total_data[0]['count_records'];
-		$grid['sum_total_days']	=	$sum_total_days[0]['sum_total_days'];
+		$grid['sum_total_days']	=	$sum_total_days; //$sum_total_days[0]['sum_total_days'];
 		$grid['total_leaves']	=	$total_leaves;
 		
 		return $grid;
