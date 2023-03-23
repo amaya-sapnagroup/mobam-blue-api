@@ -186,7 +186,7 @@ class InvoiceFreelancerFunctions
 		$Query->select("rate_val","valid_from");
 		$hourly_rate_base = $Query->first();
 		if ((is_object($hourly_rate_base)) && ($hourly_rate_base->rate_val != '') && ( (float)  $hourly_rate_base->rate_val > 0) ){
-			$daily_rates_tmp[$startDate] = (float) $hourly_rate_base->rate_val; // this will form the base rate and can get overwritten in the code below.
+			$daily_rates_tmp[$startDate] =  $hourly_rate_base->rate_val; // this will form the base rate and can get overwritten in the code below.
 		}
 
 		// now lets check for date ranges in given month e.g. 7-19, 20-31 etc
@@ -303,7 +303,7 @@ class InvoiceFreelancerFunctions
 				$hourly_rate_daily =  self::get_hourly_rate_daily(["user_id" => $case_data[$i]->freelancer_id, "month" => $month, "year" => $year  ] );
 
 				$km_charge_daily = InvoiceFunctions::get_case_km_charge_daily(array( 'km_charge' => $case_data[$i]->case_km_charge, 'case_km_charge' => $case_data[$i]->case_km_charge, 'integration' =>$integration,"month" => $month, "year" => $year, 'freelancer' => 1,  'jugendamt_id' =>  $case_data[$i]->judge_id, 'jugendamt_km_judge' => $case_data[$i]->jugendamt_km_judge , 'case_id' => $case_data[$i]->case_id, 'month_id' => $month_id));
-				Log::info($km_charge_daily);
+				//Log::info($hourly_rate_daily);
 				$return_data['case_data'][$i]->hourly_rate_daily = $hourly_rate_daily;
 				$return_data['case_data'][$i]->km_charge_daily = $km_charge_daily;
 				//Log::info($hourly_rate_daily);
@@ -318,7 +318,7 @@ class InvoiceFreelancerFunctions
 					'hourly_rate_daily' => $hourly_rate_daily,
 					'km_charge_daily' => $km_charge_daily
 					));
-				Log::info($return_data['case_data'][$i]->entries);
+				//Log::info($return_data['case_data'][$i]->entries);
 				$return_data['case_data'][$i]->hourly_rate =  self::get_hourly_rate(["user_id" => $case_data[$i]->freelancer_id, "month" => $month, "year" => $year  ] );
 
 
