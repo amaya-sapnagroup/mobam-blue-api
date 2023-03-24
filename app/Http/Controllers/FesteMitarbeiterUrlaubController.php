@@ -213,6 +213,7 @@ class FesteMitarbeiterUrlaubController extends Controller
 						$rows[$counter]['tot_days']++;
 					}
 
+					$rows[$counter]['ori_tot_days'] = $data["total_days"];
 					$rows[$counter]['year_check'] = $year_check;
 
 					$previous_month = $month_check;
@@ -234,7 +235,7 @@ class FesteMitarbeiterUrlaubController extends Controller
 							}elseif ($db_field == "to_date") {
 								$grid_data[$row_count][$grd_field]	=	$row_data['end'];
 							}else if ($db_field == "total_days") {
-								$grid_data[$row_count][$grd_field]	=	$row_data['tot_days'];
+								$grid_data[$row_count][$grd_field]	=	($i == 0 ) ? $row_data['ori_tot_days'] : '';
 								$sum_total_days += $row_data['tot_days'];
 							}else{
 								$grid_data[$row_count][$grd_field]	=	$data[$db_field];
