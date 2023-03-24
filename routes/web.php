@@ -71,6 +71,7 @@ $router->get('/v1/cron/push_to_glacier_integration_normal','GlacierController@pu
 $router->get('/v1/cron/push_to_glacier_integration_freelancer','GlacierController@push_to_glacier_integration_freelancer'); //Integration freelancers
 $router->get('/v1/cron/check_htpass_if_empty','CronsController@check_htpass_if_empty'); // htpass cron
 $router->get('/v1/cron/htpass_change_reminder','CronsController@htpass_change_reminder'); // htpass cron - htpass_change_reminder
+$router->get('/v1/cron/update_holiday_req_total_days','CronsController@update_holiday_req_total_days'); 
 
 $router->group(['middleware' => 'cors'], function () use ($router) {
 	

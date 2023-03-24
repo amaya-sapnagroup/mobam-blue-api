@@ -29,6 +29,7 @@ use App\Helpers\AdminHelper;
 use Log;
 use App\CustomClass\InvoiceFunctions;
 use App\Notifications\CronCheckHtpass;
+use App\Models\HolidayReq;
 
 class CronsController extends Controller
 {
@@ -951,5 +952,83 @@ class CronsController extends Controller
 		}
 
     }
-   
+ 
+	/**
+	 * We will only update total hrs from March 2023
+	 */
+	function update_holiday_req_total_days(){
+		$recs_tobe_updated = HolidayReq::where("total_days",0)->whereRaw("  (`from_date` > ? or to_date >  ?) ",['2023-03-01','2023-03-01'])->select("id","user_id","from_date","to_date","first_half","last_half")->get();
+		
+		if ((is_object($recs_tobe_updated)) && (count($recs_tobe_updated))){
+			foreach($recs_tobe_updated as $item){
+
+				// check user name
+				$user = User::where("id",$item->user_id)->first();
+
+				echo "<br/>".$item->user_id ." ". $user->last_name." ".$user->first_name;
+				echo "<br/>".$item->id." = ".$item->from_date." : ".$item->to_date;
+
+				$xy = strtotime($item->to_date);
+				$xi = strtotime($item->from_date);
+				$fHalf = $item->first_half;
+				$lHalf = $item->last_half;
+
+				$month_data_holidays = [];				
+        		$leaveDays = [];
+        		$total_leaves = 0;
+
+				while ($xi <= $xy){
+					$leaveDate = date("Y-m-d", $xi);
+					$leave_month = date("m", $xi);
+					$leave_year = date("Y", $xi);
+
+					if (!isset($month_data_holidays[$leave_month."-".$leave_year])){
+						list($xx,$month_data_holidays[$leave_month."-".$leave_year]) = MISFunctions::working_days_of_month( array('month' => $leave_month, 'year' => $leave_year));						
+					}
+
+					if (isset($month_data_holidays[$leave_month."-".$leave_year][$leaveDate])){
+						if ($month_data_holidays[$leave_month."-".$leave_year][$leaveDate] == 1){
+							// we leave out the public holidays
+						}else if ($month_data_holidays[$leave_month."-".$leave_year][$leaveDate] == 0.5){
+							$leaveDays[$leaveDate] = 0.5;
+						}
+					}else if(in_array(date("w", strtotime($leaveDate)), array(0,6))){
+						 // leave out sat/sun
+					}else{
+						if($fHalf == 1 && $lHalf == 0){
+							$leaveDays[$leaveDate] = 0.5;
+						}else if($lHalf == 1 && $fHalf == 0){
+							$leaveDays[$leaveDate] = 0.5;
+						}else{
+							$leaveDays[$leaveDate] = 1;
+						}
+					}
+					$fHalf = 0;
+					$lHalf = 0;
+
+					$xi = strtotime('+1 day', $xi);
+
+					
+				}
+
+				/*echo "<pre>";
+				print_r($leaveDays);*/
+				// check when to remove weekends
+				if (is_array($leaveDays)) {
+					foreach ($leaveDays as $leave_cnt){
+						$total_leaves += $leave_cnt;
+					}
+				}
+			//	echo "<br/>total leaves: ". $total_leaves;
+				
+				echo "<br/>".$sql = "update table  set total_days = '". (($item->over_days > 0) ? ($total_leaves - $item->over_days) : $total_leaves)."' where id='' ;";       
+
+				
+
+			}			
+		}else{
+			echo "No records found";
+			exit;
+		}
+	}
 }
