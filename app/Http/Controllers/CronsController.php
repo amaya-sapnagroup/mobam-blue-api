@@ -957,7 +957,7 @@ class CronsController extends Controller
 	 * We will only update total hrs from March 2023
 	 */
 	function update_holiday_req_total_days(){
-		$recs_tobe_updated = HolidayReq::where("total_days",0)->whereRaw("  (`from_date` > ? or to_date >  ?) ",['2023-03-01','2023-03-01'])->select("id","user_id","from_date","to_date","first_half","last_half")->get();
+		$recs_tobe_updated = HolidayReq::where("total_days",0)->whereRaw("  (`from_date` > ? or to_date >  ?) ",['2023-03-01','2023-03-01'])->select("id","user_id","from_date","to_date","first_half","last_half","over_days")->get();
 		
 		if ((is_object($recs_tobe_updated)) && (count($recs_tobe_updated))){
 			foreach($recs_tobe_updated as $item){
@@ -1011,20 +1011,20 @@ class CronsController extends Controller
 					
 				}
 
-				/*echo "<pre>";
-				print_r($leaveDays);*/
+				//echo "<pre>";
+				//print_r($leaveDays);
 				// check when to remove weekends
 				if (is_array($leaveDays)) {
 					foreach ($leaveDays as $leave_cnt){
 						$total_leaves += $leave_cnt;
 					}
 				}
-			//	echo "<br/>total leaves: ". $total_leaves;
+				//	echo "<br/>total leaves: ". $total_leaves;
 				
-				echo "<br/>".$sql = "update table  set total_days = '". (($item->over_days > 0) ? ($total_leaves - $item->over_days) : $total_leaves)."' where id='' ;";       
+				echo "<br/>update holiday_req  set total_days = '". (float) (($item->over_days > 0) ? ($total_leaves - $item->over_days) : $total_leaves)."' where id='".$item->id."' ;";       
 
+				//$QueryUpdate = DB::table('holiday_req')->where("id",$item->id)->update(array('total_days' => (float) (($item->over_days > 0) ? ($total_leaves - $item->over_days) : $total_leaves)));
 				
-
 			}			
 		}else{
 			echo "No records found";
