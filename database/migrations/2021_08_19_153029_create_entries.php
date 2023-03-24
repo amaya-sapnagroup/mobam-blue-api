@@ -17,7 +17,7 @@ class CreateEntries extends Migration
         Schema::create('entries', function (Blueprint $table) {
             $table->increments('id')->index();
             $table->string('name')->nullable();
-            $table->string('description')->nullable();
+            $table->text('description')->nullable();
             $table->string('km')->nullable();
             $table->string('km_non')->nullable();
             $table->string('hours')->nullable();
