@@ -81,7 +81,6 @@ class FesteMitarbeiterUrlaubController extends Controller
 		{
 			$Query->where('holiday_req.user_id', '=', $request['user_id']);
 		}
-
 		$request['userid']	=	trim($request['userid']);
 		if($request['userid'] != "" )
 		{
@@ -220,6 +219,9 @@ class FesteMitarbeiterUrlaubController extends Controller
 					$xy = strtotime('+1 day', $xy);
 					$c++;
 				}
+
+				$row_text_from_date = $row_text_to_date = "";
+				$row_text_tot_days = 0;
 				if (is_array($rows)){
 					foreach ($rows as $i=>$row_data){
 
@@ -231,24 +233,42 @@ class FesteMitarbeiterUrlaubController extends Controller
 						foreach($this->GridField_array as $grd_field=>$db_field)
 						{
 							if ($db_field == "from_date") {
-								$grid_data[$row_count][$grd_field]	=	$row_data['start'];
+								$row_text_from_date .= Carbon::parse($row_data['start'])->format('d.m.Y') ."\r\n";
 							}elseif ($db_field == "to_date") {
-								$grid_data[$row_count][$grd_field]	=	$row_data['end'];
+								$row_text_to_date .= Carbon::parse($row_data['end'])->format('d.m.Y')."\r\n";
 							}else if ($db_field == "total_days") {
-								$grid_data[$row_count][$grd_field]	=	($i == 0 ) ? $row_data['ori_tot_days'] : '';
+								$row_text_tot_days += $row_data['tot_days'];
 								$sum_total_days += $row_data['tot_days'];
-							}else{
-								$grid_data[$row_count][$grd_field]	=	$data[$db_field];
 							}
 						}
-						$row_count++;
 					}
 				}
-			}else{
+
 				foreach($this->GridField_array as $grd_field=>$db_field)
 				{
 					$grid_data[$row_count][$grd_field]	=	$data[$db_field];
 				}
+				$grid_data[$row_count]["from_date_str"]	=	 $row_text_from_date;
+				$grid_data[$row_count]["to_date_str"]	=	 $row_text_to_date;
+				$grid_data[$row_count]["tot_days_str"]	=	 $row_text_tot_days.(((float) $data['over_days'] > 0) ? " (".AdminHelper::format_number($data['over_days']).")" : 0);
+
+				$sum_total_days += $data["total_days"];
+				$row_count++;
+
+
+			}else{
+				foreach($this->GridField_array as $grd_field=>$db_field)
+				{
+					if ($db_field == "from_date") {
+						$grid_data[$row_count]["from_date_str"]	=	Carbon::parse($data[$db_field])->format('d.m.Y');
+					}elseif ($db_field == "to_date") {
+						$grid_data[$row_count]["to_date_str"]	=	Carbon::parse($data[$db_field])->format('d.m.Y');
+					}elseif ($db_field == "total_days") {
+						$grid_data[$row_count]["tot_days_str"]	=	$data[$db_field].(((float) $data['over_days'] > 0) ? " (".AdminHelper::format_number($data['over_days']).")" : "");	
+					}
+					$grid_data[$row_count][$grd_field]	=	$data[$db_field];
+				}
+				
 				$sum_total_days += $data["total_days"];
 				$row_count++;
 			}
