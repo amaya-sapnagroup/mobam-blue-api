@@ -32,7 +32,11 @@ class AdminHelper{
 		return number_format((float) $number, 2, ',', '.');
 	}
 
-    
+    static function format_number_only_replace($number)
+	{
+		return str_replace(".",",",$number);
+	}
+
     static function replace_hours($hours='')
     {
         if ($hours != ''){
