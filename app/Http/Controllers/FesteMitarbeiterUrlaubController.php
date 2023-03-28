@@ -238,7 +238,7 @@ class FesteMitarbeiterUrlaubController extends Controller
 								$row_text_to_date .= Carbon::parse($row_data['end'])->format('d.m.Y')."\r\n";
 							}else if ($db_field == "total_days") {
 								$row_text_tot_days += $row_data['tot_days'];
-								$sum_total_days += $row_data['tot_days'];
+								//$sum_total_days += $row_data['tot_days'];
 							}
 						}
 					}
@@ -250,9 +250,11 @@ class FesteMitarbeiterUrlaubController extends Controller
 				}
 				$grid_data[$row_count]["from_date_str"]	=	 $row_text_from_date;
 				$grid_data[$row_count]["to_date_str"]	=	 $row_text_to_date;
+				if (($data['last_half'] == 1) || ($data['first_half'] == 1)) {
+					$row_text_tot_days = $row_text_tot_days - 0.5;
+				}
 				$grid_data[$row_count]["tot_days_str"]	=	 $row_text_tot_days.(((float) $data['over_days'] > 0) ? " (".AdminHelper::format_number($data['over_days']).")" : 0);
-
-				$sum_total_days += $data["total_days"];
+				$sum_total_days += $row_text_tot_days;
 				$row_count++;
 
 
