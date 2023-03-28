@@ -73,7 +73,7 @@ class SickDayReqController extends Controller
 		{
 			$Query->where('sickday_req.user_id', '=', $request['user_id']);
 		}
-
+		
 		$request['userid']	=	trim($request['userid']);
 		if($request['userid'] != "" )
 		{
@@ -206,6 +206,8 @@ class SickDayReqController extends Controller
 					$c++;
 				}
 
+				$row_text_from_date = $row_text_to_date = "";
+				$row_text_tot_days = 0;
 				if (is_array($rows)){
 					foreach ($rows as $i=>$row_data){
 
@@ -217,22 +219,43 @@ class SickDayReqController extends Controller
 						foreach($this->GridField_array as $grd_field=>$db_field)
 						{
 							if ($db_field == "from_date") {
-								$grid_data[$row_count][$grd_field]	=	$row_data['start'];
+//								$grid_data[$row_count][$grd_field]	=	$row_data['start'];
+								$row_text_from_date .= Carbon::parse($row_data['start'])->format('d.m.Y') ."\r\n";
 							}elseif ($db_field == "to_date") {
-								$grid_data[$row_count][$grd_field]	=	$row_data['end'];
+								//$grid_data[$row_count][$grd_field]	=	$row_data['end'];
+								$row_text_to_date .= Carbon::parse($row_data['end'])->format('d.m.Y')."\r\n";
 							}else if ($db_field == "total_days") {
-								$grid_data[$row_count][$grd_field]	=	$row_data['tot_days'];
-								$sum_total_days += $row_data['tot_days'];
-							}else{
-								$grid_data[$row_count][$grd_field]	=	$data[$db_field];
+								$row_text_tot_days += $row_data['tot_days'];
+								//$grid_data[$row_count][$grd_field]	=	$row_data['tot_days'];
+								//$sum_total_days += $row_data['tot_days'];
 							}
 						}
-						$row_count++;
+						//$row_count++;
 					}
 				}
+
+				foreach($this->GridField_array as $grd_field=>$db_field)
+				{
+					$grid_data[$row_count][$grd_field]	=	$data[$db_field];
+				}
+				$grid_data[$row_count]["from_date_str"]	=	 $row_text_from_date;
+				$grid_data[$row_count]["to_date_str"]	=	 $row_text_to_date;
+				if (($data['last_half'] == 1) || ($data['first_half'] == 1)) {
+					$row_text_tot_days = $row_text_tot_days - 0.5;
+				}
+				$grid_data[$row_count]["tot_days_str"]	=	 AdminHelper::format_number_only_replace($row_text_tot_days);
+				$sum_total_days += $row_text_tot_days;
+				$row_count++;
 			}else{
 				foreach($this->GridField_array as $grd_field=>$db_field)
 				{
+					if ($db_field == "from_date") {
+						$grid_data[$row_count]["from_date_str"]	=	Carbon::parse($data[$db_field])->format('d.m.Y');
+					}elseif ($db_field == "to_date") {
+						$grid_data[$row_count]["to_date_str"]	=	Carbon::parse($data[$db_field])->format('d.m.Y');
+					}elseif ($db_field == "total_days") {
+						$grid_data[$row_count]["tot_days_str"]	=	 AdminHelper::format_number_only_replace($data[$db_field]);	
+					}
 					$grid_data[$row_count][$grd_field]	=	$data[$db_field];
 				}
 				$sum_total_days += $data["total_days"];
