@@ -1342,10 +1342,9 @@ class InvoiceFunctions
 		$Query->orderBy('valid_from','DESC');
 		$Query->select("rate_val","valid_from");
 		$km_rate_base = $Query->first();
-		if ((is_object($km_rate_base)) && ($km_rate_base->rate_val != '') && ( (float)  $km_rate_base->rate_val > 0) ){
-			$daily_rates_tmp[$startDate] = (float) $km_rate_base->rate_val; // this will form the base rate and can get overwritten in the code below.
+		if ((is_object($km_rate_base)) && ($km_rate_base->rate_val != '')  ){			
+			$daily_rates_tmp[$startDate] = (float) str_replace(",",".",$km_rate_base->rate_val); // this will form the base rate and can get overwritten in the code below.
 		}
-
 
 		$Query = Db::table('rates_km');
 		$Query->where('main_id',$params['jugendamt_id']);			
