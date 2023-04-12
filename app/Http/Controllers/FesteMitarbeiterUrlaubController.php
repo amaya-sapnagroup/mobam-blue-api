@@ -69,6 +69,13 @@ class FesteMitarbeiterUrlaubController extends Controller
 			});
 			//$Query->where( DB::raw('YEAR(from_date)'),'=',$request['year']);
 		}
+		$month	=	trim($request['month']);
+		if($month > 0)
+		{
+			$Query->where(function ($query) use($month){
+				$query->where(DB::raw('MONTH(from_date)'),'=',$month)->orWhere(DB::raw('MONTH(to_date)'),'=',$month);
+			});
+		}
 
 		$request['fester']	=	trim($request['fester']);
 		if($request['fester'])
@@ -455,6 +462,32 @@ class FesteMitarbeiterUrlaubController extends Controller
 		return $dropdown_data;
 		
 	}
+
+	// public function monthDropDownList(Request $request)
+	// {
+	// 	$Query	=	FesteMitarbeiterUrlaub::query()->join('users','users.id', '=', 'holiday_req.user_id')->where([['holiday_req.status','=',1],['holiday_req.type','=',0],['holiday_req.approved','=',1]
+	// 	]);//->where('deleted_at', NULL);
+	// 	$Query->selectRaw('to_date,substr(to_date,6, 2) as month');
+	// 	$Query->orderBy('to_date', 'desc');
+	// 	$Query->groupBy('month');
+
+	// 	$request['fester']	=	trim($request['fester']);
+	// 	if($request['fester'])
+	// 	{
+	// 		$Query->where('users.fester', '=', $request['fester']);
+	// 	}
+	// 	// Get the results and return them.
+	// 	$data_array		=	$Query->get();
+		
+	// 	$dropdown_data	=	array();
+	// 	foreach($data_array as $k1=>$data)
+	// 	{
+	// 		$dropdown_data[] = ['label' => $data['month'], 'value' => $data['month'] ];
+	// 	}
+		
+	// 	return $dropdown_data;
+		
+	// }
 
     public function save(Request $request)
     {

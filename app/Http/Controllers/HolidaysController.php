@@ -30,8 +30,11 @@ class HolidaysController extends Controller
 	}
 	public function list(Request $request)
 	{
+		// SELECT * FROM `bank_holiday` WHERE status=1 and ( (DATE_FORMAT(holiday, '%m')='12') and yearly='1' or (DATE_FORMAT(holiday, '%m-%Y')='12-2023'))
+		$year	=	trim($request['year']);
+		$month	=	trim($request['month']);
 		
-		$Query				=	Holiday::query()->where('status',array(1,0));//->where('deleted_at', NULL);
+		$Query	=	Holiday::query()->where('status',array(1,0))->where(DB::raw("(DATE_FORMAT(holiday,'%m'))"),"$month")->where('yearly',1)->orWhere(DB::raw("(DATE_FORMAT(holiday,'%m-%Y'))"),"$month-$year");//->where('deleted_at', NULL);
 		
 		$request['Holiday']	=	trim($request['Holiday']);
 		if($request['Holiday'])
@@ -55,12 +58,25 @@ class HolidaysController extends Controller
 			$Query->where('half_day', 'LIKE', "%{$request['Halfday']}%");
 		}
 
-        $request['Annual']	=	trim($request['Annual']);
+		if($year > 0)
+		{
+			$Query->where(function ($query) use($year){
+				$query->where(DB::raw('YEAR(holiday)'),'=',$year);
+			});
+			//$Query->where( DB::raw('YEAR(from_date)'),'=',$request['year']);
+		}
+		if($month > 0)
+		{
+			$Query->where(function ($query) use($month){
+				$query->where(DB::raw('MONTH(holiday)'),'=',$month);
+			});
+		}
+		
+		 $request['Annual']	=	trim($request['Annual']);
 		if($request['Annual'])
 		{
 			$Query->where('yearly', 'LIKE', "%{$request['Annual']}%");
 		}
-		
 		// $total_data				=	$Query->get(DB::raw('count(id) as count_records'));
 		
 		// $reorder_by			=	$request['OrderBy'];
@@ -229,6 +245,47 @@ class HolidaysController extends Controller
 		
 		return $dropdown_data;
 	}
+
+	public function hyDropDownList(Request $request)
+	{
+		$Query	=	Holiday::query()->where([['bank_holiday.status','=',1]]);//->where('deleted_at', NULL);
+		$Query->selectRaw('holiday,substr(holiday,1, 4) as year');
+		$Query->orderBy('holiday', 'desc');
+		$Query->groupBy('year');
+
+		// Get the results and return them.
+		$data_array		=	$Query->get();
+		
+		$dropdown_data	=	array();
+		foreach($data_array as $k1=>$data)
+		{
+			$dropdown_data[] = ['label' => $data['year'], 'value' => $data['year'] ];
+		}
+		
+		return $dropdown_data;
+		
+	}
+
+	// public function monthDropDownList(Request $request)
+	// {
+
+	// 	$Query	=	Holiday::query()->where([['bank_holiday.status','=',1]]);//->where('deleted_at', NULL);
+	// 	$Query->selectRaw('holiday,substr(holiday,6, 2) as month');
+	// 	$Query->orderBy('holiday', 'desc');
+	// 	$Query->groupBy('month');
+		
+	// 	// Get the results and return them.
+	// 	$data_array		=	$Query->get();
+		
+	// 	$dropdown_data	=	array();
+	// 	foreach($data_array as $k1=>$data)
+	// 	{
+	// 		$dropdown_data[] = ['label' => $data['month'], 'value' => $data['month'] ];
+	// 	}
+		
+	// 	return $dropdown_data;
+		
+	// }
 
     public function save(Request $request)
     {
