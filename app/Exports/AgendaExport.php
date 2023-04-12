@@ -36,53 +36,110 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
         $returnArr = [];
 		if(is_array($field_array)){
 		foreach($field_array as $f=>$value1){
-			foreach($value1 as $f1=>$value){
-				if($request['bill_type'] == 0){
-					$h_konto = $value['booking_acc_er'];
-					$h_gkonto = $value['customer_account'];
-					$km_konto = '4031';
-					$km_gkonto = $value['customer_account'];
-				}else{
-					$h_konto = $value['customer_account'];
-					$h_gkonto = $value['booking_acc_ar'];
-					$km_konto = $value['customer_account'];
-					$km_gkonto = '8031';
-				}
-				$freelancer_entry = (isset($value['freelancer_entry']))?$value['freelancer_entry']:0;
-				$ap_year = substr($year, 2,2);
-				$initials = '';
-				if(isset($value['u_firstname'])){
-					$u_firstname 	= trim($value['u_firstname']);
-					$u_lastname		= trim($value['u_lastname']);
-					
-					$initials = strtoupper(Str::substr($u_firstname, 0, 1)).strtoupper(Str::substr($u_lastname, 0, 1));
-				}
-				if($freelancer_entry == 1){
-					$value['invoice_months_hrs_sum'] = $value['freelancer_total'];
-					$buchtext = $initials." Team ".$month.$ap_year;
-					//$h_gkonto = '4010';
-					$h_konto = '4010';
-					$h_gkonto = $value['customer_account'];
-				}else{
-					if($request['bill_type'] == 0){
-						$buchtext = $initials." ".$value['case_ref_id']." ".$month.$ap_year;
-					}else{
-						if(trim($initials) != ''){
-							$buchtext = $value['invoice_last_name']." ".$month.$ap_year." ".$initials;
+
+			
+				foreach($value1 as $f1=>$value){
+
+					if (is_array($value)){
+						if($request['bill_type'] == 0){
+							$h_konto = $value['booking_acc_er'];
+							$h_gkonto = $value['customer_account'];
+							$km_konto = '4031';
+							$km_gkonto = $value['customer_account'];
 						}else{
-							$buchtext = $value['invoice_last_name']." ".$month.$ap_year." ".$value['invoice_no'];
+							$h_konto = $value['customer_account'];
+							$h_gkonto = $value['booking_acc_ar'];
+							$km_konto = $value['customer_account'];
+							$km_gkonto = '8031';
+						}
+						$freelancer_entry = (isset($value['freelancer_entry']))?$value['freelancer_entry']:0;
+						$ap_year = substr($year, 2,2);
+						$initials = '';
+						if(isset($value['u_firstname'])){
+							$u_firstname 	= trim($value['u_firstname']);
+							$u_lastname		= trim($value['u_lastname']);
+							
+							$initials = strtoupper(Str::substr($u_firstname, 0, 1)).strtoupper(Str::substr($u_lastname, 0, 1));
+						}
+						if($freelancer_entry == 1){
+							$value['invoice_months_hrs_sum'] = $value['freelancer_total'];
+							$buchtext = $initials." Team ".$month.$ap_year;
+							//$h_gkonto = '4010';
+							$h_konto = '4010';
+							$h_gkonto = $value['customer_account'];
+						}else{
+							if($request['bill_type'] == 0){
+								$buchtext = $initials." ".$value['case_ref_id']." ".$month.$ap_year;
+							}else{
+								if(trim($initials) != ''){
+									$buchtext = $value['invoice_last_name']." ".$month.$ap_year." ".$initials;
+								}else{
+									$buchtext = $value['invoice_last_name']." ".$month.$ap_year." ".$value['invoice_no'];
+								}
+							}
+						}
+						//fputcsv($fd, array(0,0,$h_gkonto,$value['invoice_no'],0,$value['invoice_date'],$h_konto,0,0,0,$buchtext,0,0,$inv_amt[0],$inv_amt[1],0,0,0,0,0,0,0,0,0,0,0));
+		
+						$returnArr[] = [$value['invoice_months_hrs_sum'],'',$h_gkonto,$value['invoice_no'],'',$value['invoice_date'],$h_konto,'','','',$buchtext,'','',''];
+						
+						if($freelancer_entry != 1){
+							//fputcsv($fd, array(0,0,$km_gkonto,$value['invoice_no'],0,$value['invoice_date'],$km_konto,0,0,0,$buchtext,0,0,$inv_amt_dist[0],$inv_amt_dist[1],0,0,0,0,0,0,0,0,0,0,0));
+							$returnArr[] = [$value['invoice_km_dist_sum'],'',$km_gkonto,$value['invoice_no'],'',$value['invoice_date'],$km_konto,'','','',$buchtext,'','',''];
+						}
+					}else{
+						// for freelancers
+						if($request['bill_type'] == 0){
+							$h_konto = $value1['booking_acc_er'];
+							$h_gkonto = $value1['customer_account'];
+							$km_konto = '4031';
+							$km_gkonto = $value1['customer_account'];
+						}else{
+							$h_konto = $value1['customer_account'];
+							$h_gkonto = $value1['booking_acc_ar'];
+							$km_konto = $value1['customer_account'];
+							$km_gkonto = '8031';
+						}
+						$freelancer_entry = (isset($value1['freelancer_entry']))?$value1['freelancer_entry']:0;
+						$ap_year = substr($year, 2,2);
+						$initials = '';
+						if(isset($value1['u_firstname'])){
+							$u_firstname 	= trim($value1['u_firstname']);
+							$u_lastname		= trim($value1['u_lastname']);
+							
+							$initials = strtoupper(Str::substr($u_firstname, 0, 1)).strtoupper(Str::substr($u_lastname, 0, 1));
+						}
+						if($freelancer_entry == 1){
+							$value1['invoice_months_hrs_sum'] = $value1['freelancer_total'];
+							$buchtext = $initials." Team ".$month.$ap_year;
+							//$h_gkonto = '4010';
+							$h_konto = '4010';
+							$h_gkonto = $value1['customer_account'];
+						}else{
+							if($request['bill_type'] == 0){
+								$buchtext = $initials." ".$value1['case_ref_id']." ".$month.$ap_year;
+							}else{
+								if(trim($initials) != ''){
+									$buchtext = $value1['invoice_last_name']." ".$month.$ap_year." ".$initials;
+								}else{
+									$buchtext = $value1['invoice_last_name']." ".$month.$ap_year." ".$value1['invoice_no'];
+								}
+							}
+						}
+						//fputcsv($fd, array(0,0,$h_gkonto,$value['invoice_no'],0,$value['invoice_date'],$h_konto,0,0,0,$buchtext,0,0,$inv_amt[0],$inv_amt[1],0,0,0,0,0,0,0,0,0,0,0));
+		
+						$returnArr[] = [$value1['invoice_months_hrs_sum'],'',$h_gkonto,$value1['invoice_no'],'',$value1['invoice_date'],$h_konto,'','','',$buchtext,'','',''];
+						
+						if($freelancer_entry != 1){
+							//fputcsv($fd, array(0,0,$km_gkonto,$value['invoice_no'],0,$value['invoice_date'],$km_konto,0,0,0,$buchtext,0,0,$inv_amt_dist[0],$inv_amt_dist[1],0,0,0,0,0,0,0,0,0,0,0));
+							$returnArr[] = [$value1['invoice_km_dist_sum'],'',$km_gkonto,$value1['invoice_no'],'',$value1['invoice_date'],$km_konto,'','','',$buchtext,'','',''];
 						}
 					}
+					
 				}
-				//fputcsv($fd, array(0,0,$h_gkonto,$value['invoice_no'],0,$value['invoice_date'],$h_konto,0,0,0,$buchtext,0,0,$inv_amt[0],$inv_amt[1],0,0,0,0,0,0,0,0,0,0,0));
-
-				$returnArr[] = [$value['invoice_months_hrs_sum'],'',$h_gkonto,$value['invoice_no'],'',$value['invoice_date'],$h_konto,'','','',$buchtext,'','',''];
-				
-				if($freelancer_entry != 1){
-					//fputcsv($fd, array(0,0,$km_gkonto,$value['invoice_no'],0,$value['invoice_date'],$km_konto,0,0,0,$buchtext,0,0,$inv_amt_dist[0],$inv_amt_dist[1],0,0,0,0,0,0,0,0,0,0,0));
-					$returnArr[] = [$value['invoice_km_dist_sum'],'',$km_gkonto,$value['invoice_no'],'',$value['invoice_date'],$km_konto,'','','',$buchtext,'','',''];
-				}
-			}
+			 
+			
+			
+			
 		}
 		}
         return $returnArr;
