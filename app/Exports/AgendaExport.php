@@ -38,7 +38,7 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 
 		if(is_array($field_array)){
 
-			if ($request['fester'] == 1){
+			if ($request['fester'] == 1) && ($request['bill_type'] == 0){
 				// freelancers
 				foreach($field_array as $f=>$value1){
 					// for freelancers
