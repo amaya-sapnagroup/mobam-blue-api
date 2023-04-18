@@ -31,11 +31,13 @@ class HolidaysController extends Controller
 	public function list(Request $request)
 	{
 		// SELECT * FROM `bank_holiday` WHERE status=1 and ( (DATE_FORMAT(holiday, '%m')='12') and yearly='1' or (DATE_FORMAT(holiday, '%m-%Y')='12-2023'))
+		
+		$Query	=	Holiday::query()->where('status',array(1,0));
 		$year	=	trim($request['year']);
 		$month	=	trim($request['month']);
-		
+		if((isset($year) && $year > 0) && (isset($month) && $month > 0)){
 		$Query	=	Holiday::query()->where('status',array(1,0))->where(DB::raw("(DATE_FORMAT(holiday,'%m'))"),"$month")->where('yearly',1)->orWhere(DB::raw("(DATE_FORMAT(holiday,'%m-%Y'))"),"$month-$year");//->where('deleted_at', NULL);
-		
+		}
 		$request['Holiday']	=	trim($request['Holiday']);
 		if($request['Holiday'])
 		{
@@ -58,7 +60,7 @@ class HolidaysController extends Controller
 			$Query->where('half_day', 'LIKE', "%{$request['Halfday']}%");
 		}
 
-		if($year > 0)
+		if( $year > 0)
 		{
 			$Query->where(function ($query) use($year){
 				$query->where(DB::raw('YEAR(holiday)'),'=',$year);

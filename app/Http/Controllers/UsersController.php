@@ -567,6 +567,7 @@ class UsersController extends Controller
 		$profile_data['PwdSet']	=	$user->pwd_set;
 		$profile_data['Utype']	=	$user->user_type;
 		$profile_data['UserAllCases']	=	$user->view_all_cases;
+		$profile_data['LimitedAdminRights']	=	$user->limited_admin_rights;
 
 		$prev_month = date('Y-m-d', strtotime('-90 days'));
 		// mail("d","d",print_r($prev_month,1));
@@ -654,7 +655,7 @@ class UsersController extends Controller
 			//$Query->where('user_roles.show_user_drop', '=', $request['show_user_drop']);
 		}
 		$request['userid']	=	trim($request['userid']);
-		if($request['userid'] != "" )
+		if($request['userid'] != ""  && ($user->limited_admin_rights === 0))
 		{
 			$Query->where('users.id', '=', $request['userid']);
 		}

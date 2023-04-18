@@ -45,7 +45,8 @@ class FesteMitarbeiterUrlaubController extends Controller
 	}
 	public function list(Request $request)
 	{
-		// mail("w","w",print_r($request['user_type'],1));
+		$user					=	$request->user();
+		// mail("w","w",($user->limited_admin_rights));
 
 		$Query				=	FesteMitarbeiterUrlaub::query()->join('users','users.id', '=', 'holiday_req.user_id')->where([['holiday_req.status','=',1],['holiday_req.type','=',0]]);//->where('deleted_at', NULL);
 		
@@ -89,7 +90,7 @@ class FesteMitarbeiterUrlaubController extends Controller
 			$Query->where('holiday_req.user_id', '=', $request['user_id']);
 		}
 		$request['userid']	=	trim($request['userid']);
-		if($request['userid'] != "" )
+		if($request['userid'] != "" && ($user->limited_admin_rights === 0))
 		{
 			$Query->where('holiday_req.user_id', '=', $request['userid']);
 		}
