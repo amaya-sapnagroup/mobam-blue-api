@@ -641,6 +641,8 @@ class UsersController extends Controller
     
 	public function userDropDownList(Request $request)
 	{
+		$user					=	$request->user();
+
 		$Query = User::where('users.status', 1);
 
 		if($request['case_accompany'])
