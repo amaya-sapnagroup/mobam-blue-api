@@ -662,7 +662,7 @@ class UsersController extends Controller
 			$Query->where('users.id', '=', $request['userid']);
 		}
 
-		if($request['mod_check'])
+		if($request['mod_check'] || ($user->limited_admin_rights === 1))
 		{
 			$request['mod_check']	=	trim($request['mod_check']);
 			$Query->where('mod_check', '=', $request['mod_check']);
