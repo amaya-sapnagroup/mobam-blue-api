@@ -38,6 +38,7 @@ class SickDayReqController extends Controller
 	}
 	public function list(Request $request)
 	{
+		$user					=	$request->user();
 		
 		$Query				=	SickDay::query()->join('users','users.id', '=', 'sickday_req.user_id')->where('sickday_req.status',1);//->where('deleted_at', NULL);
 		
@@ -62,6 +63,14 @@ class SickDayReqController extends Controller
 			//$Query->where( DB::raw('YEAR(from_date)'),'=',$request['year']);
 		}
 
+		$month	=	trim($request['month']);
+		if($month > 0)
+		{
+			$Query->where(function ($query) use($month){
+				$query->where(DB::raw('MONTH(from_date)'),'=',$month)->orWhere(DB::raw('MONTH(to_date)'),'=',$month);
+			});
+		}
+
 		$request['fester']	=	trim($request['fester']);
 		if($request['fester'])
 		{
@@ -75,7 +84,7 @@ class SickDayReqController extends Controller
 		}
 		
 		$request['userid']	=	trim($request['userid']);
-		if($request['userid'] != "" )
+		if($request['userid'] != ""  && ($user->limited_admin_rights === 0))
 		{
 			$Query->where('sickday_req.user_id', '=', $request['userid']);
 		}

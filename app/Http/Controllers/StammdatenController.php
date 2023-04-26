@@ -50,6 +50,7 @@ class StammdatenController extends Controller
 	
 	public function list(Request $request)
 	{
+		$user					=	$request->user();
 		
 		$Query				=	Stammdaten::query();
 		$Query->leftJoin('users','users.id', '=', 'stammdaten.social_worker_id');
@@ -57,7 +58,7 @@ class StammdatenController extends Controller
 		//$Query->leftJoin('judge_monthly_deta','stammdaten.id', '=', 'judge_monthly_deta.user_id');
 		$view_all_cases	=	trim($request['view_all_cases']);
 		$userId	=	trim($request['userId']);
-		if($view_all_cases == '0'){
+		if($view_all_cases == '0' && ($user->limited_admin_rights === 0)){
 			$Query->join('users as a', function($join)
 			{
 				$join->on('a.id', '=', 'stammdaten.social_worker_id')->orOn('a.id', '=', 'stammdaten.co_worker_id')->orOn('a.id', '=', 'stammdaten.co_worker_id2');
