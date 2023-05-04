@@ -657,14 +657,14 @@ class UsersController extends Controller
 			//$Query->where('user_roles.show_user_drop', '=', $request['show_user_drop']);
 		}
 		$request['userid']	=	trim($request['userid']);
-		if($request['userid'] != ""  && ($user->limited_admin_rights === 0))
+		if($request['userid'] != ""  && ($user->limited_admin_rights == 0))
 		{
 			$Query->where('users.id', '=', $request['userid']);
 		}
 
-		if($request['mod_check'] || ($user->limited_admin_rights === 1))
+		$request['mod_check']	=	trim($request['mod_check']);
+		if(($user->limited_admin_rights == 1))
 		{
-			$request['mod_check']	=	trim($request['mod_check']);
 			$Query->where('mod_check', '=', $request['mod_check']);
 		}
 		$Query->orderBy('first_name', 'asc');
