@@ -73,7 +73,7 @@ class PasswordResetController extends Controller
                 'message' => 'This password reset token is invalid.'
             ], 200);
 		}
-        if (Carbon::parse($passwordReset->updated_at)->addMinutes(720)->isPast()) 
+        if (Carbon::parse($passwordReset->updated_at)->addMinutes(2880)->isPast()) 
 		{
             $passwordReset->delete();
             return response()->json([
