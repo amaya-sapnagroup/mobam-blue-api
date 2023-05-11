@@ -489,6 +489,9 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 				$returnArr[$arr_cnt]['iban'] = $iban;
 				$arr_cnt++;
 				
+				$invoice_number_free = InvoiceNumber::generate_invoice_number($params['month'],$params['year'],((isset($case_data[$i]))? $case_name : "" ),0,1,0,$total);
+
+
 				$retArr1 = ExportFunctions::get_freelancer_invoice_entries(['integration'=>$integration,'replace_hours'=>1,'month_id'=>$month_id,'user_id'=>$user_id,'apply_setting' => $apply_setting,'percent_judge' => $percent_judge,'apply_from' => $apply_from,'current_date_judge' => $current_date_judge]);
 		        if((isset($retArr1['month_hours_total']) && $retArr1['month_hours_total'] > 0) && ($freelancer_id != $user_id)){
 					if(isset($retArr1['month_hours_total'])){
@@ -501,7 +504,7 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 					$returnArr[$arr_cnt]['invoice_months_hrs_sum'] = number_format($betrag, 2, ',', '');
 					$returnArr[$arr_cnt]['invoice_km_dist_sum'] = number_format($total_km, 2, ',', '');
 					$returnArr[$arr_cnt]['invoice_date'] = $current_date;
-					$returnArr[$arr_cnt]['invoice_no'] = $invoice_number;
+					$returnArr[$arr_cnt]['invoice_no'] = $invoice_number_free;
 					$returnArr[$arr_cnt]['invoice_last_name'] = $case_name;
 					$returnArr[$arr_cnt]['booking_acc_ar'] = $booking_acc_ar;
 					$returnArr[$arr_cnt]['u_firstname'] = $freefname;

@@ -28,6 +28,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot()
     {
+
+        error_reporting(E_ERROR | E_PARSE);
+
         DB::listen(function ($query) { 
             $type_sql = strstr($query->sql,' ',true);
 
