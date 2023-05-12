@@ -23,11 +23,11 @@ use App\Notifications\PasswordResetRequest;
 class UsersController extends Controller
 {
 	
-	private $User_DbField_array		=	array('first_name'=>'first_name', 'last_name'=>'last_name', 'address'=>'address','postcode'=>'postcode','password'=>'password','tel_private'=>'tel_private','town'=>'town','tel_office'=>'tel_office','mobile'=>'mobile','fax'=>'fax','email'=>'email','sallery'=>'sallery','satz'=>'satz','satz_team'=>'satz_team','status'=>'status','gender'=>'gender','vendor_account'=>'vendor_account','week_days'=>'week_days','user_type'=>'user_type','case_accompany'=>'case_accompany','fester'=>'fester','user_role'=>'user_role','mod_check'=>'mod_check','bic'=>'bic','iban'=>'iban','orange_login_type'=>'orange_login_type','no_mis'=>'no_mis','year_holiday'=>'year_holiday','week_hours'=>'week_hours','send_no_emails'=>'send_no_emails','locked'=>'locked','login_attempts'=>'login_attempts','view_all_cases'=>'view_all_cases');
+	private $User_DbField_array		=	array('first_name'=>'first_name', 'last_name'=>'last_name', 'address'=>'address','postcode'=>'postcode','password'=>'password','tel_private'=>'tel_private','town'=>'town','tel_office'=>'tel_office','mobile'=>'mobile','fax'=>'fax','email'=>'email','sallery'=>'sallery','satz'=>'satz','satz_team'=>'satz_team','status'=>'status','gender'=>'gender','vendor_account'=>'vendor_account','week_days'=>'week_days','user_type'=>'user_type','case_accompany'=>'case_accompany','fester'=>'fester','user_role'=>'user_role','mod_check'=>'mod_check','bic'=>'bic','iban'=>'iban','orange_login_type'=>'orange_login_type','no_mis'=>'no_mis','year_holiday'=>'year_holiday','week_hours'=>'week_hours','send_no_emails'=>'send_no_emails','locked'=>'locked','login_attempts'=>'login_attempts','view_all_cases'=>'view_all_cases', 'limited_admin_rights'=>'limited_admin_rights');
 	
 	private $User_GridField_array	=	array('GID'=>'id', 'FName'=>'uname','last_name'=>'last_name','UName'=>'email','RoleName'=>'role_name','Status'=>'status','fester'=>'fester','mod_check'=>'mod_check','locked'=>'locked');
 	private $User_GridTitle_array	=	array('FName'=>'First name','last_name'=>'last_name','UName'=>'Email','RoleName'=>'Role Name','Status'=>'Status','fester'=>'fester','mod_check'=>'mod_check','locked'=>'locked');
-	private $User_Edit_array		=	array('GID'=>'id','first_name'=>'first_name', 'last_name'=>'last_name', 'address'=>'address','postcode'=>'postcode','password'=>'password','tel_private'=>'tel_private','town'=>'town','tel_office'=>'tel_office','mobile'=>'mobile','fax'=>'fax','email'=>'email','sallery'=>'sallery','satz'=>'satz','satz_team'=>'satz_team','status'=>'status','gender'=>'gender','vendor_account'=>'vendor_account','week_days'=>'week_days','user_type'=>'user_type','case_accompany'=>'case_accompany','createdAt' => 'created_at', 'updatedAt' => 'updated_at','fester'=>'fester','user_role'=>'user_role','bic'=>'bic','iban'=>'iban','orange_login_type'=>'orange_login_type','mod_check'=>'mod_check','no_mis'=>'no_mis','send_no_emails'=>'send_no_emails','locked'=>'locked','view_all_cases'=>'view_all_cases');
+	private $User_Edit_array		=	array('GID'=>'id','first_name'=>'first_name', 'last_name'=>'last_name', 'address'=>'address','postcode'=>'postcode','password'=>'password','tel_private'=>'tel_private','town'=>'town','tel_office'=>'tel_office','mobile'=>'mobile','fax'=>'fax','email'=>'email','sallery'=>'sallery','satz'=>'satz','satz_team'=>'satz_team','status'=>'status','gender'=>'gender','vendor_account'=>'vendor_account','week_days'=>'week_days','user_type'=>'user_type','case_accompany'=>'case_accompany','createdAt' => 'created_at', 'updatedAt' => 'updated_at','fester'=>'fester','user_role'=>'user_role','bic'=>'bic','iban'=>'iban','orange_login_type'=>'orange_login_type','mod_check'=>'mod_check','no_mis'=>'no_mis','send_no_emails'=>'send_no_emails','locked'=>'locked','view_all_cases'=>'view_all_cases', 'limited_admin_rights'=>'limited_admin_rights');
 
 	public function getDBFields($input)
 	{
@@ -567,6 +567,7 @@ class UsersController extends Controller
 		$profile_data['PwdSet']	=	$user->pwd_set;
 		$profile_data['Utype']	=	$user->user_type;
 		$profile_data['UserAllCases']	=	$user->view_all_cases;
+		$profile_data['LimitedAdminRights']	=	$user->limited_admin_rights;
 
 		$prev_month = date('Y-m-d', strtotime('-90 days'));
 		// mail("d","d",print_r($prev_month,1));
@@ -640,6 +641,8 @@ class UsersController extends Controller
     
 	public function userDropDownList(Request $request)
 	{
+		$user					=	$request->user();
+
 		$Query = User::where('users.status', 1);
 
 		if($request['case_accompany'])
@@ -654,12 +657,12 @@ class UsersController extends Controller
 			//$Query->where('user_roles.show_user_drop', '=', $request['show_user_drop']);
 		}
 		$request['userid']	=	trim($request['userid']);
-		if($request['userid'] != "" )
+		if($request['userid'] != ""  && ($user->limited_admin_rights === 0))
 		{
 			$Query->where('users.id', '=', $request['userid']);
 		}
 
-		if($request['mod_check'])
+		if($request['mod_check'] || ($user->limited_admin_rights === 1))
 		{
 			$request['mod_check']	=	trim($request['mod_check']);
 			$Query->where('mod_check', '=', $request['mod_check']);

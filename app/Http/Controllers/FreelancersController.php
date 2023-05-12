@@ -19,7 +19,7 @@ class FreelancersController extends Controller
 	private $Freelancers_Edit_array =	array('hours'=>'hours', 'user_id'=>'user_id','date'=>'date','uname'=>'uname','month_year'=>'month_year','createdAt' => 'created_at', 'updatedAt' => 'updated_at','name'=>'name','description'=>'description');
 	
 	public function getDBFields($input)
-	{
+	{ 
 		foreach($input as $key=>$value)
 		{
 			$key1				=	(array_key_exists($key, $this->dbField_array)  && $this->dbField_array[$key])?$this->dbField_array[$key]:$key;
@@ -30,6 +30,8 @@ class FreelancersController extends Controller
 	}
 	public function list(Request $request)
 	{
+		$user					=	$request->user();
+
 		$Query				=	Freelancers::query()->join('users','users.id', '=', 'freelancers.user_id')->where('freelancers.status',1);//->where('deleted_at', NULL);
 		
 		$request['user_id']	=	trim($request['user_id']);
@@ -39,7 +41,8 @@ class FreelancersController extends Controller
 		//}
 
 		$request['userid']	=	trim($request['userid']);
-		if($request['userid'] != "" )
+		// if($request['userid'] != ""  && ($user->limited_admin_rights === 0))
+		if($request['userid'] != "")
 		{
 			$Query->where('freelancers.user_id', '=', $request['userid']);
 		}

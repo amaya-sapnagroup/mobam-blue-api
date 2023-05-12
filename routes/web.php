@@ -367,6 +367,15 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	$router->options('/v1/festemitarbeiterurlaub/data/hyDropDownList','FesteMitarbeiterUrlaubController@hyDropDownList');
 	$router->post('/v1/festemitarbeiterurlaub/data/hyDropDownList','FesteMitarbeiterUrlaubController@hyDropDownList');
 
+	// $router->options('/v1/festemitarbeiterurlaub/data/monthDropDownList','FesteMitarbeiterUrlaubController@monthDropDownList');
+	// $router->post('/v1/festemitarbeiterurlaub/data/monthDropDownList','FesteMitarbeiterUrlaubController@monthDropDownList');
+
+	// $router->options('/v1/holiday/data/monthDropDownList','HolidaysController@monthDropDownList');
+	// $router->post('/v1/holiday/data/monthDropDownList','HolidaysController@monthDropDownList');
+	
+	$router->options('/v1/holiday/data/hyDropDownList','HolidaysController@hyDropDownList');
+	$router->post('/v1/holiday/data/hyDropDownList','HolidaysController@hyDropDownList');
+
 	$router->options('/v1/monthclosed/data/list', 'MonthClosedController@list');
 	$router->post('/v1/monthclosed/data/list','MonthClosedController@list');
 
