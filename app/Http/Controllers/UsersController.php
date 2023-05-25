@@ -603,7 +603,7 @@ class UsersController extends Controller
 		{
 			$profile_data['AccessType']	=	'FrontEnd';
 		}
-		
+		$profile_data['orange_login_type']	=	$user->orange_login_type;
 		return $profile_data;
 	}
 	
