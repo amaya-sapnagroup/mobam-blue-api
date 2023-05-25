@@ -174,17 +174,19 @@ class EntrieController extends Controller
 
 						foreach($this->GridField_array as $grd_field=>$db_field)
 							{	
-								$value[$db_field] = str_replace(",15", ",25", $value[$db_field]);
-								$value[$db_field] = str_replace(",30", ",50", $value[$db_field]);
-								$value[$db_field] = str_replace(",45", ",75", $value[$db_field]);
+								$value[$db_field] = AdminHelper::replace_hours($value[$db_field],",");
+								//$value[$db_field] = str_replace(",15", ",25", $value[$db_field]);
+								//$value[$db_field] = str_replace(",30", ",50", $value[$db_field]);
+								//$value[$db_field] = str_replace(",45", ",75", $value[$db_field]);
 
 								$grid_data[$row_count][$grd_field]	=	$value[$db_field];
 									
 							}
 
-						$value['ctotal_hours'] = str_replace(".15", ".25", $value['ctotal_hours']);
-						$value['ctotal_hours'] = str_replace(".30", ".50", $value['ctotal_hours']);
-						$value['ctotal_hours'] = str_replace(".45", ".75", $value['ctotal_hours']);
+						$value['ctotal_hours'] = AdminHelper::replace_hours($value['ctotal_hours']);
+						//$value['ctotal_hours'] = str_replace(".15", ".25", $value['ctotal_hours']);
+						//$value['ctotal_hours'] = str_replace(".30", ".50", $value['ctotal_hours']);
+						//$value['ctotal_hours'] = str_replace(".45", ".75", $value['ctotal_hours']);
 
 						$chours += (isset($value['chours']) && $value['chours'] != '') ? (float)$value['chours'] : 0 ;
 						$chours_non += (isset($value['chours_non']) && $value['chours_non'] != '') ? (float)$value['chours_non'] : 0 ;

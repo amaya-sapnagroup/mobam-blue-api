@@ -16,6 +16,7 @@ use App\Models\Entrie;
 use App\CustomClass\ExportFunctions;
 use Carbon\Carbon;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
+use App\Helpers\AdminHelper;
 
 class MonthlyCheckInvExport implements FromArray,ShouldAutoSize,WithHeadings,WithEvents
 {
@@ -102,10 +103,11 @@ class MonthlyCheckInvExport implements FromArray,ShouldAutoSize,WithHeadings,Wit
 			if($data['hours']){
 				$month_hours = (float) $data['hours'];
 			}else{
-				$total_hours_1 = $data['total_hours_1'];
-				$total_hours_1 = (float) str_replace(".15", ".25", $data['total_hours_1']);
-				$total_hours_1 = (float) str_replace(".30", ".50", $data['total_hours_1']);
-				$total_hours_1 = (float) str_replace(".45", ".75", $data['total_hours_1']);
+				$total_hours_1 = (float) $data['total_hours_1'];
+				$total_hours_1 = AdminHelper::replace_hours($total_hours_1);
+				//$total_hours_1 = (float) str_replace(".15", ".25", $data['total_hours_1']);
+				//$total_hours_1 = (float) str_replace(".30", ".50", $data['total_hours_1']);
+				//$total_hours_1 = (float) str_replace(".45", ".75", $data['total_hours_1']);
 				$month_hours  = $total_hours_1;
 			}
 			$data["month_hours"] = number_format((float) $month_hours, 2, ',', '.');

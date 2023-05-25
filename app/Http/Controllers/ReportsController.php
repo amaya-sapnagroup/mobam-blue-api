@@ -225,10 +225,11 @@ class ReportsController extends Controller
 						$case_hours = (float) $val->case_hours;
 						$month_hours += $case_hours;
 					}else{
-						$case_hours_total = $val->case_hours_total;
-						$case_hours_total = (float) str_replace(".15", ".25", $val->case_hours_total);
-						$case_hours_total = (float) str_replace(".30", ".50", $val->case_hours_total);
-						$case_hours_total = (float) str_replace(".45", ".75", $val->case_hours_total);
+						$case_hours_total = (float) $val->case_hours_total;
+						$case_hours_total = AdminHelper::replace_hours($case_hours_total);
+						//$case_hours_total = (float) str_replace(".15", ".25", $val->case_hours_total);
+						//$case_hours_total = (float) str_replace(".30", ".50", $val->case_hours_total);
+						//$case_hours_total = (float) str_replace(".45", ".75", $val->case_hours_total);
 						$month_hours += $case_hours_total;
 					}
 				}
@@ -247,10 +248,11 @@ class ReportsController extends Controller
 					if($val->case_hours){
 						$month_hours += (float) $val->case_hours;
 					}else{
-						$case_hours_total = $val->case_hours_total;
-						$case_hours_total = (float) str_replace(".15", ".25", $val->case_hours_total);
-						$case_hours_total = (float) str_replace(".30", ".50", $val->case_hours_total);
-						$case_hours_total = (float) str_replace(".45", ".75", $val->case_hours_total);
+						$case_hours_total = (float) $val->case_hours_total;
+						$case_hours_total = AdminHelper::replace_hours($case_hours_total);
+						//$case_hours_total = (float) str_replace(".15", ".25", $val->case_hours_total);
+						//$case_hours_total = (float) str_replace(".30", ".50", $val->case_hours_total);
+						//$case_hours_total = (float) str_replace(".45", ".75", $val->case_hours_total);
 						$month_hours += $case_hours_total;
 					}
 				}
@@ -297,10 +299,11 @@ class ReportsController extends Controller
 							if($val->case_hours){
 								$month_hours += $val->case_hours;
 							}else{
-								$case_hours_total = $val->case_hours_total;
-								$case_hours_total = (float) str_replace(".15", ".25", $case_hours_total);
-								$case_hours_total = (float) str_replace(".30", ".50", $case_hours_total);
-								$case_hours_total = (float) str_replace(".45", ".75", $case_hours_total);
+								$case_hours_total = (float) $val->case_hours_total;
+								$case_hours_total = AdminHelper::replace_hours($case_hours_total);
+								//$case_hours_total = (float) str_replace(".15", ".25", $case_hours_total);
+								//$case_hours_total = (float) str_replace(".30", ".50", $case_hours_total);
+								//$case_hours_total = (float) str_replace(".45", ".75", $case_hours_total);
 								$month_hours += $case_hours_total;
 							}
 						}
@@ -672,10 +675,11 @@ class ReportsController extends Controller
 								if($val->case_hours){
 									$month_hours += (float) $val->case_hours;
 								}else{
-									$case_hours_total = $val->case_hours_total;
-									$case_hours_total = (float) str_replace(".15", ".25", $case_hours_total);
-									$case_hours_total = (float) str_replace(".30", ".50", $case_hours_total);
-									$case_hours_total = (float) str_replace(".45", ".75", $case_hours_total);
+									$case_hours_total = (float) $val->case_hours_total;
+									$case_hours_total = AdminHelper::replace_hours($case_hours_total);
+									//$case_hours_total = (float) str_replace(".15", ".25", $case_hours_total);
+									//$case_hours_total = (float) str_replace(".30", ".50", $case_hours_total);
+									//$case_hours_total = (float) str_replace(".45", ".75", $case_hours_total);
 									$month_hours += $case_hours_total;
 								}
 							}
@@ -691,10 +695,11 @@ class ReportsController extends Controller
 								if($val->case_hours){
 									$month_hours += (float) $val->case_hours;
 								}else{
-									$case_hours_total = $val->case_hours_total;
-									$case_hours_total = (float) str_replace(".15", ".25", $case_hours_total);
-									$case_hours_total = (float) str_replace(".30", ".50", $case_hours_total);
-									$case_hours_total = (float) str_replace(".45", ".75", $case_hours_total);
+									$case_hours_total = (float) $val->case_hours_total;
+									$case_hours_total = AdminHelper::replace_hours($case_hours_total);
+									//$case_hours_total = (float) str_replace(".15", ".25", $case_hours_total);
+									//$case_hours_total = (float) str_replace(".30", ".50", $case_hours_total);
+									//$case_hours_total = (float) str_replace(".45", ".75", $case_hours_total);
 									$month_hours += $case_hours_total;
 								}
 							}
@@ -802,9 +807,10 @@ class ReportsController extends Controller
 				$month_hours = (float) $data['hours'];
 			}else{
 				$total_hours_1 = (float) str_replace(",",".",(($data['total_hours_1'] != '')) ? $data['total_hours_1'] : 0);
-				$total_hours_1 = (float) str_replace(".15", ".25", $total_hours_1);
-				$total_hours_1 = (float) str_replace(".30", ".50", $total_hours_1);
-				$total_hours_1 = (float) str_replace(".45", ".75", $total_hours_1);
+				$total_hours_1 = AdminHelper::replace_hours($total_hours_1);
+				//$total_hours_1 = (float) str_replace(".15", ".25", $total_hours_1);
+				//$total_hours_1 = (float) str_replace(".30", ".50", $total_hours_1);
+				//$total_hours_1 = (float) str_replace(".45", ".75", $total_hours_1);
 				$month_hours  = $total_hours_1;
 			}
 			$month_hours = number_format((float) $month_hours, 2,'.','');

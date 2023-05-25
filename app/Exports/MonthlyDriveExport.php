@@ -14,6 +14,7 @@ use Maatwebsite\Excel\Events\AfterSheet;
 use Maatwebsite\Excel\Concerns\WithEvents;
 use App\Models\Stammdaten;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
+use App\Helpers\AdminHelper;
 
 class MonthlyDriveExport implements FromArray,ShouldAutoSize,WithHeadings,WithEvents
 {
@@ -88,10 +89,11 @@ class MonthlyDriveExport implements FromArray,ShouldAutoSize,WithHeadings,WithEv
 				if($data['hours']){
 					$month_hours = (float) $data['hours'];
 				}else{
-					$total_hours_1 = $data['total_hours_1'];
-					$total_hours_1 = (float) str_replace(".15", ".25", $data['total_hours_1']);
-					$total_hours_1 = (float) str_replace(".30", ".50", $data['total_hours_1']);
-					$total_hours_1 = (float) str_replace(".45", ".75", $data['total_hours_1']);
+					$total_hours_1 = (float) $data['total_hours_1'];
+					$total_hours_1 = AdminHelper::replace_hours($total_hours_1);
+					//$total_hours_1 = (float) str_replace(".15", ".25", $data['total_hours_1']);
+					//$total_hours_1 = (float) str_replace(".30", ".50", $data['total_hours_1']);
+					//$total_hours_1 = (float) str_replace(".45", ".75", $data['total_hours_1']);
 					$month_hours  = $total_hours_1;
 				}
 				$data["month_hours"] = number_format((float) $month_hours, 2, ',', '.');

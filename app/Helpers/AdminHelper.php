@@ -37,15 +37,27 @@ class AdminHelper{
 		return str_replace(".",",",$number);
 	}
 
-    static function replace_hours($hours='')
+    static function replace_hours($hours='',$seperator="")
     {
         if ($hours != ''){
             // make sure there are two places 
-            $hour = number_format((float) $hours, 2,'.','');
-            $hours = str_replace(".15", ".25", $hours);
-            //$hours = str_replace(".3", ".50", $hours);
-            $hours = str_replace(".30", ".50", $hours);
-            $hours = str_replace(".45", ".75", $hours);
+            //$hour = number_format((float) $hours, 2,'.','');
+            $live_dt =  env("APP_HOURS_REPLACE_DISABLED");
+            if ( ($live_dt != '') && (  strtotime(date("Y-m-d")) >= strtotime($live_dt) ) ) {
+                return $hours;
+            }
+
+            if ($seperator == ','){
+                $hours = str_replace(",15", ",25", $hours);
+                $hours = str_replace(",30", ",50", $hours);
+                $hours = str_replace(",45", ",75", $hours);
+            }else{
+                $hours = str_replace(".15", ".25", $hours);
+                //$hours = str_replace(".3", ".50", $hours);
+                $hours = str_replace(".30", ".50", $hours);
+                $hours = str_replace(".45", ".75", $hours);
+            }
+           
         }
         return $hours;
     }
