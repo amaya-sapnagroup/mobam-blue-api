@@ -1107,7 +1107,7 @@ class InvoiceFunctions
 									
 									
 									// table with rows for kms
-									if(strtotime(date("Y-m-d")) > strtotime($km_tick_changes)){	
+									if(strtotime(date("Y-m-d")) >= strtotime($km_tick_changes)){	
 										if ($judge_monthly_data_values->km_selecttick == 1){
 											
 											if (is_array($return_data[$case_data[$i]->case_id][$j][$jKey]['entries']['invoice_table_1_kms'])){

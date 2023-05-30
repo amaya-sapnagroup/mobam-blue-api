@@ -699,7 +699,7 @@ class GenerateInvoicePdf extends GeneratePdf
             }
 
 			
-			if(strtotime(date("Y-m-d")) > strtotime($km_tick_changes)){
+			if(strtotime(date("Y-m-d")) >= strtotime($km_tick_changes)){
 				if (  ($live_dt != '') && (  strtotime(date("Y-m-d")) >= strtotime($live_dt) ) && (is_array($params['entries']['invoice_table_1_kms'])) && (count($params['entries']['invoice_table_1_kms']) > 0) && ( $params['case_data']->km_selecttick == 1) ) {
                 // in new invoices there could be multiple rates in given month
 					foreach ($params['entries']['invoice_table_1_kms'] as $k=>$v){
