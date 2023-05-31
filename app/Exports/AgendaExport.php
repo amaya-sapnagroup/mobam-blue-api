@@ -202,6 +202,7 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 				$km_charge = $case_data[$i]->km_charge;
 				$apply_alternate_rates = $case_data[$i]->apply_alternate_rates;
 				$show_in_km_entry = $case_data[$i]->show_in_km_entry;
+				$km_selecttick = $case_data[$i]->km_selecttick;
 				$actual_judge_main = $case_data[$i]->actual_judge;
 
 				$judgeDetails = ExportFunctions::caseJudgement(["month_id" => $month_id, 'integration' => $integration, 'case_id' => $case_id,"month" => $month,"year" => $year,"judge_id" => $actual_judge_main]);
@@ -292,17 +293,34 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 							}
 						}
 
-						if(($live_dt != '') && (strtotime(date("Y-m-d")) >= strtotime($live_dt)) && (is_array($retArr['invoice_table_1_kms'])) && (count($retArr['invoice_table_1_kms']) > 0) && ($show_in_km_entry == 1)){
-							foreach($retArr['invoice_table_1_kms'] as $k=>$v){
-								$tot_km = $v *   (float) str_replace("'","",$k);
-								$total_km += $tot_km;
+						$km_tick_changes =  env("APP_KM_TICK_CHANGES");
+						if(strtotime(date("Y-m-d")) >= strtotime($km_tick_changes)){
+							if(($live_dt != '') && (strtotime(date("Y-m-d")) >= strtotime($live_dt)) && (is_array($retArr['invoice_table_1_kms'])) && (count($retArr['invoice_table_1_kms']) > 0) && ($km_selecttick == 1)){
+								foreach($retArr['invoice_table_1_kms'] as $k=>$v){
+									$tot_km = $v *   (float) str_replace("'","",$k);
+									$total_km += $tot_km;
+								}
+							}else if ($km_selecttick == 1){
+								if(isset($retArr['month_km_total'])){
+									$total_km = $retArr['month_km_total'];
+								}
+								if($km_charge > 0){
+									$total_km = (($total_km)*($km_charge));
+								}
 							}
-						}else if ($show_in_km_entry == 1){
-							if(isset($retArr['month_km_total'])){
-								$total_km = $retArr['month_km_total'];
-							}
-							if($km_charge > 0){
-								$total_km = (($total_km)*($km_charge));
+						}else{
+							if(($live_dt != '') && (strtotime(date("Y-m-d")) >= strtotime($live_dt)) && (is_array($retArr['invoice_table_1_kms'])) && (count($retArr['invoice_table_1_kms']) > 0) && ($show_in_km_entry == 1)){
+								foreach($retArr['invoice_table_1_kms'] as $k=>$v){
+									$tot_km = $v *   (float) str_replace("'","",$k);
+									$total_km += $tot_km;
+								}
+							}else if ($show_in_km_entry == 1){
+								if(isset($retArr['month_km_total'])){
+									$total_km = $retArr['month_km_total'];
+								}
+								if($km_charge > 0){
+									$total_km = (($total_km)*($km_charge));
+								}
 							}
 						}
 
