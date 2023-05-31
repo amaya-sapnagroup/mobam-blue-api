@@ -248,7 +248,7 @@ class ExportFunctions
 			$Query->where('e.month_year','=',$params['month_id']);
 		}
 		$Query->whereRaw("(REPLACE (e.hours, ',','.')>0)");
-		$Query->select('e.id', DB::raw('DATE_FORMAT(e.date, "%d.%m.%Y") as date'),'e.hours','e.km','e.name as free_name','e.description','e.user_id');
+		$Query->select('e.id', DB::raw('DATE_FORMAT(e.date, "%d.%m.%Y") as date'),'e.hours','e.km','e.name as free_name','e.description','e.user_id', DB::raw('e.date as entry_date'));
 		$Query->orderBy('e.date');
 		$entries = $Query->get();
 
@@ -267,7 +267,7 @@ class ExportFunctions
 				// special case foe jug=1 where some hours are replaced
 				// this code can be improved if we have a new field in tagig table with a flag
 				if ( ((isset($params['judge_id'])) && ($params['judge_id'] == 1) && (isset($entry_values->tatig_id)) && (in_array($entry_values->tatig_id, $special_tatig_array))) || ($params['replace_hours'] == 1) ) {
-					$entry_array[$entry_values->id]['hours'] = AdminHelper::replace_hours($entry_array[$entry_values->id]['hours']);
+					$entry_array[$entry_values->id]['hours'] = AdminHelper::replace_hours($entry_array[$entry_values->id]['hours'],'',$entry_values->entry_date);
 					//$entry_array[$entry_values->id]['hours'] = str_replace(".15", ".25", $entry_array[$entry_values->id]['hours']);
 					//$entry_array[$entry_values->id]['hours'] = str_replace(".30", ".50", $entry_array[$entry_values->id]['hours']);					
 					//$entry_array[$entry_values->id]['hours'] = str_replace(".45", ".75", $entry_array[$entry_values->id]['hours']);

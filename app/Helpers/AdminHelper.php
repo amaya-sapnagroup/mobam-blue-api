@@ -2,6 +2,7 @@
 
 namespace App\Helpers;
 use Carbon\Carbon;
+use Log;
 
 class AdminHelper{
    
@@ -37,13 +38,16 @@ class AdminHelper{
 		return str_replace(".",",",$number);
 	}
 
-    static function replace_hours($hours='',$seperator="")
+    /**
+     * $entry_dt = YYYY-MM-DD format
+     */
+    static function replace_hours($hours='',$seperator="",$entry_dt="")
     {
+        
         if ($hours != ''){
-            // make sure there are two places 
-            //$hour = number_format((float) $hours, 2,'.','');
+            // we already format two places and send
             $live_dt =  env("APP_HOURS_REPLACE_DISABLED");
-            if ( ($live_dt != '') && (  strtotime(date("Y-m-d")) >= strtotime($live_dt) ) ) {
+            if ( ($live_dt != '') && ($entry_dt != '') && (  strtotime($entry_dt) >= strtotime($live_dt) ) ) {
                 return $hours;
             }
 

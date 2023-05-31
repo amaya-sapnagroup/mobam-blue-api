@@ -528,7 +528,7 @@ class InvoiceFunctions
 					if(!empty($total_hours_1)){
 						$entry_array[$entry_values->id]['total_hours_1_extra'] = $total_hours_1;
 						
-						$total_hours_1 = AdminHelper::replace_hours($total_hours_1);
+						$total_hours_1 = AdminHelper::replace_hours($total_hours_1,'',$entry_array[$entry_values->id]['db_date']);
 						
 						$entry_array[$entry_values->id]['hours'] = 	$total_hours_1;
 					}else{
@@ -546,7 +546,8 @@ class InvoiceFunctions
 					if((isset($params['mis_report'])) && ($params['mis_report'] == 1)){
 						//no replace hpurs
 					}else{
-						$entry_array[$entry_values->id]['hours'] = AdminHelper::replace_hours($entry_array[$entry_values->id]['hours']);						
+						// Used in invoices
+						$entry_array[$entry_values->id]['hours'] = AdminHelper::replace_hours($entry_array[$entry_values->id]['hours'],'',$entry_array[$entry_values->id]['db_date']);						
 					}
 				//}
 
@@ -557,7 +558,7 @@ class InvoiceFunctions
 				if((isset($params['mis_report'])) && ($params['mis_report'] == 1)){
 					//no replace hpurs
 				}else{
-					$entry_array[$entry_values->id]['hours_non'] = AdminHelper::replace_hours($entry_array[$entry_values->id]['hours_non']);					
+					$entry_array[$entry_values->id]['hours_non'] = AdminHelper::replace_hours($entry_array[$entry_values->id]['hours_non'],'',$entry_array[$entry_values->id]['db_date']);					
 				}
 				
 				$entry_array[$entry_values->id]['km'] =  (float) str_replace(",",".",( ($entry_values->km) ? $entry_values->km : 0));
@@ -1006,13 +1007,13 @@ class InvoiceFunctions
 						$hourly_rate = self::get_hourly_rate(["case_id" => $case_data[$i]->case_id,"judge_id" => $judge_monthly_data_values->judge, "month" => $month, "year" => $year , "integration" => $integration, "case_satz" => $case_data[$i]->stundensatz ,"jugendamt_satz" =>  $judge_monthly_data_values->jugendamt_satz , "case_apply_alternate_rates" =>  $case_data[$i]->apply_alternate_rates ] );
 
 						$hourly_rate_daily = self::get_hourly_rate_daily(["case_id" => $case_data[$i]->case_id,"judge_id" => $judge_monthly_data_values->judge, "month" => $month, "year" => $year , "integration" => $integration, "case_satz" => $case_data[$i]->stundensatz ,"jugendamt_satz" =>  $judge_monthly_data_values->jugendamt_satz , "case_apply_alternate_rates" =>  $case_data[$i]->apply_alternate_rates ] );
-						Log::info($judge_monthly_data_values->judge);
+						/*Log::info($judge_monthly_data_values->judge);
 						Log::info($integration);
 						Log::info($case_data[$i]->case_id);
 						Log::info($case_data[$i]->stundensatz);
 						Log::info($judge_monthly_data_values->jugendamt_satz);
 						Log::info($case_data[$i]->apply_alternate_rates);
-						Log::info($hourly_rate_daily);
+						Log::info($hourly_rate_daily);*/
 						// case related data
 						foreach($hourly_rate_daily['date_ranges'] as $jKey=>$date_ranges){
 							
@@ -1142,7 +1143,7 @@ class InvoiceFunctions
 								$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_amount_grand_total_case'] = 2;
 
 								// Invoice number generation
-								Log::info($date_ranges['hourly_rate']);
+								//Log::info($date_ranges['hourly_rate']);
 								$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_number'] = InvoiceNumber::generate_invoice_number($params['month'],$params['year'],((isset($case_data[$i]))? $case_data[$i]->case_name : "" ),$case_data[$i]->case_id,1,$judge_monthly_data_values->judge,$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_amount_grand_total'],$date_ranges['hourly_rate']);
 							
 								$return_data[$case_data[$i]->case_id][$j][$jKey]['entry_special_vals'] = self::get_invoice_entries_for_month(array('case_id' => $case_data[$i]->case_id, 'jugendamt_id' => $judge_monthly_data_values->judge, 'month_id' => $month_id   ));

@@ -194,6 +194,7 @@ class ReportsController extends Controller
 		$grid										=	array();
 		$row_count									=	0;
 
+		
 		foreach($data_array as $k1=>$data)
 		{
 			$case_id = $data['id'];
@@ -216,7 +217,7 @@ class ReportsController extends Controller
 			$data['case_hours_m'] = "";
 			$Query = DB::table('entries as e');
 			$Query->where("e.case_id",$case_id);
-			$Query->selectRaw('REPLACE(e.hours, \',\',\'.\') as case_hours,REPLACE (e.total_hours_1, \',\',\'.\') as case_hours_total');
+			$Query->selectRaw('REPLACE(e.hours, \',\',\'.\') as case_hours,REPLACE (e.total_hours_1, \',\',\'.\') as case_hours_total, e.date as db_entry_dt');
 			$entries_data =  $Query->get();
 			$month_hours = 0;
 			if ($entries_data && (count($entries_data) > 0) ){
@@ -226,7 +227,7 @@ class ReportsController extends Controller
 						$month_hours += $case_hours;
 					}else{
 						$case_hours_total = (float) $val->case_hours_total;
-						$case_hours_total = AdminHelper::replace_hours($case_hours_total);
+						$case_hours_total = AdminHelper::replace_hours($case_hours_total,'',$val->db_entry_dt);
 						//$case_hours_total = (float) str_replace(".15", ".25", $val->case_hours_total);
 						//$case_hours_total = (float) str_replace(".30", ".50", $val->case_hours_total);
 						//$case_hours_total = (float) str_replace(".45", ".75", $val->case_hours_total);
@@ -240,7 +241,7 @@ class ReportsController extends Controller
 			$Query = DB::table('entries as e');
 			$Query->where("e.case_id",$case_id);
 			$Query->where("e.month_year",$month_year);
-			$Query->selectRaw('REPLACE (e.hours, \',\',\'.\') as case_hours,REPLACE (e.total_hours_1, \',\',\'.\') as case_hours_total');
+			$Query->selectRaw('REPLACE (e.hours, \',\',\'.\') as case_hours,REPLACE (e.total_hours_1, \',\',\'.\') as case_hours_total, e.date as db_entry_dt');
 			$entries_data =  $Query->get();
 			$month_hours = 0;
 			if ($entries_data && (count($entries_data) > 0) ){
@@ -249,7 +250,7 @@ class ReportsController extends Controller
 						$month_hours += (float) $val->case_hours;
 					}else{
 						$case_hours_total = (float) $val->case_hours_total;
-						$case_hours_total = AdminHelper::replace_hours($case_hours_total);
+						$case_hours_total = AdminHelper::replace_hours($case_hours_total,'',$val->db_entry_dt);
 						//$case_hours_total = (float) str_replace(".15", ".25", $val->case_hours_total);
 						//$case_hours_total = (float) str_replace(".30", ".50", $val->case_hours_total);
 						//$case_hours_total = (float) str_replace(".45", ".75", $val->case_hours_total);
@@ -291,7 +292,7 @@ class ReportsController extends Controller
 					$Query->where("e.case_id",$case_id);
 					$Query->where("e.date",'>=',$date_from);
 					$Query->where("e.date",'<=',$date_till);
-					$Query->selectRaw('REPLACE (e.hours, \',\',\'.\') as case_hours,REPLACE (e.total_hours_1, \',\',\'.\') as case_hours_total');
+					$Query->selectRaw('REPLACE (e.hours, \',\',\'.\') as case_hours,REPLACE (e.total_hours_1, \',\',\'.\') as case_hours_total, e.date as db_entry_dt');
 					$entries_data =  $Query->get();
 					$month_hours = 0;
 					if ($entries_data && (count($entries_data) > 0) ){
@@ -300,7 +301,7 @@ class ReportsController extends Controller
 								$month_hours += $val->case_hours;
 							}else{
 								$case_hours_total = (float) $val->case_hours_total;
-								$case_hours_total = AdminHelper::replace_hours($case_hours_total);
+								$case_hours_total = AdminHelper::replace_hours($case_hours_total,'',$val->db_entry_dt);
 								//$case_hours_total = (float) str_replace(".15", ".25", $case_hours_total);
 								//$case_hours_total = (float) str_replace(".30", ".50", $case_hours_total);
 								//$case_hours_total = (float) str_replace(".45", ".75", $case_hours_total);
@@ -668,7 +669,7 @@ class ReportsController extends Controller
 						$Query = DB::table('entries as e');
 						$Query->where("e.case_id",$case_id);
 						$Query->where("e.month_year",$month_year);
-						$Query->selectRaw('(REPLACE (e.hours, \',\',\'.\')) as case_hours,REPLACE (e.total_hours_1, \',\',\'.\') as case_hours_total');
+						$Query->selectRaw('(REPLACE (e.hours, \',\',\'.\')) as case_hours,REPLACE (e.total_hours_1, \',\',\'.\') as case_hours_total, e.date as db_entry_dt ');
 						$entries_data =  $Query->get();
 						if ($entries_data && (count($entries_data) > 0) ){
 							foreach ($entries_data as $k=>$val){
@@ -676,7 +677,7 @@ class ReportsController extends Controller
 									$month_hours += (float) $val->case_hours;
 								}else{
 									$case_hours_total = (float) $val->case_hours_total;
-									$case_hours_total = AdminHelper::replace_hours($case_hours_total);
+									$case_hours_total = AdminHelper::replace_hours($case_hours_total,'',$val->db_entry_dt);
 									//$case_hours_total = (float) str_replace(".15", ".25", $case_hours_total);
 									//$case_hours_total = (float) str_replace(".30", ".50", $case_hours_total);
 									//$case_hours_total = (float) str_replace(".45", ".75", $case_hours_total);
@@ -688,7 +689,7 @@ class ReportsController extends Controller
 						$Query = DB::table('entries as e');
 						$Query->where("e.case_id",$case_id);
 						//$Query->where("e.month_year",$month_year);
-						$Query->selectRaw('(REPLACE (e.hours, \',\',\'.\')) as case_hours,REPLACE (e.total_hours_1, \',\',\'.\') as case_hours_total');
+						$Query->selectRaw('(REPLACE (e.hours, \',\',\'.\')) as case_hours,REPLACE (e.total_hours_1, \',\',\'.\') as case_hours_total, e.date as db_entry_dt ');
 						$entries_data =  $Query->get();
 						if ($entries_data && (count($entries_data) > 0) ){
 							foreach ($entries_data as $k=>$val){
@@ -696,7 +697,7 @@ class ReportsController extends Controller
 									$month_hours += (float) $val->case_hours;
 								}else{
 									$case_hours_total = (float) $val->case_hours_total;
-									$case_hours_total = AdminHelper::replace_hours($case_hours_total);
+									$case_hours_total = AdminHelper::replace_hours($case_hours_total,'',$val->db_entry_dt);
 									//$case_hours_total = (float) str_replace(".15", ".25", $case_hours_total);
 									//$case_hours_total = (float) str_replace(".30", ".50", $case_hours_total);
 									//$case_hours_total = (float) str_replace(".45", ".75", $case_hours_total);
@@ -793,7 +794,7 @@ class ReportsController extends Controller
 		$Query->orderBy('entries.mins_from', 'desc');
 		$Query->orderBy('entries.mins_to', 'desc');
 		$page =	(is_numeric($request['Page']))? $request['Page'] : 1;
-		$Query->selectRaw('entries.id,stammdaten.case_name, stammdaten.postcode, DATE_FORMAT(entries.date, "%d.%m.%Y") as entry_date,entries.hours, entries.total_hours_1, entries.hours_non, entries.drive, entries.drive, entries.hrs_from, entries.hrs_to, entries.mins_from, entries.mins_to, entries.km, entries.km_non, stammdaten.km_entry');
+		$Query->selectRaw('entries.id,stammdaten.case_name, stammdaten.postcode, DATE_FORMAT(entries.date, "%d.%m.%Y") as entry_date,entries.hours, entries.total_hours_1, entries.hours_non, entries.drive, entries.drive, entries.hrs_from, entries.hrs_to, entries.mins_from, entries.mins_to, entries.km, entries.km_non, stammdaten.km_entry,entries.date as db_entry_date');
 
 		
 
@@ -807,7 +808,7 @@ class ReportsController extends Controller
 				$month_hours = (float) $data['hours'];
 			}else{
 				$total_hours_1 = (float) str_replace(",",".",(($data['total_hours_1'] != '')) ? $data['total_hours_1'] : 0);
-				$total_hours_1 = AdminHelper::replace_hours($total_hours_1);
+				$total_hours_1 = AdminHelper::replace_hours($total_hours_1,'',$data['db_entry_date']);
 				//$total_hours_1 = (float) str_replace(".15", ".25", $total_hours_1);
 				//$total_hours_1 = (float) str_replace(".30", ".50", $total_hours_1);
 				//$total_hours_1 = (float) str_replace(".45", ".75", $total_hours_1);
