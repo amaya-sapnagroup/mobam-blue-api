@@ -134,10 +134,16 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 							//fputcsv($fd, array(0,0,$h_gkonto,$value['invoice_no'],0,$value['invoice_date'],$h_konto,0,0,0,$buchtext,0,0,$inv_amt[0],$inv_amt[1],0,0,0,0,0,0,0,0,0,0,0));
 			
 							$returnArr[] = [$value['invoice_months_hrs_sum'],'',$h_gkonto,$value['invoice_no'],'',$value['invoice_date'],$h_konto,'','','',$buchtext,'','',''];
-							
-							if($freelancer_entry != 1){
-								//fputcsv($fd, array(0,0,$km_gkonto,$value['invoice_no'],0,$value['invoice_date'],$km_konto,0,0,0,$buchtext,0,0,$inv_amt_dist[0],$inv_amt_dist[1],0,0,0,0,0,0,0,0,0,0,0));
-								$returnArr[] = [$value['invoice_km_dist_sum'],'',$km_gkonto,$value['invoice_no'],'',$value['invoice_date'],$km_konto,'','','',$buchtext,'','',''];
+							$km_tick_changes =  env("APP_KM_TICK_CHANGES");
+							if(strtotime(date("Y-m-d")) >= strtotime($km_tick_changes)){
+								if($value['km_selecttick'] == 1){
+									$returnArr[] = [$value['invoice_km_dist_sum'],'',$km_gkonto,$value['invoice_no'],'',$value['invoice_date'],$km_konto,'','','',$buchtext,'','',''];
+								}
+							}else{
+								if($freelancer_entry != 1){
+									//fputcsv($fd, array(0,0,$km_gkonto,$value['invoice_no'],0,$value['invoice_date'],$km_konto,0,0,0,$buchtext,0,0,$inv_amt_dist[0],$inv_amt_dist[1],0,0,0,0,0,0,0,0,0,0,0));
+									$returnArr[] = [$value['invoice_km_dist_sum'],'',$km_gkonto,$value['invoice_no'],'',$value['invoice_date'],$km_konto,'','','',$buchtext,'','',''];
+								}
 							}
 						} 
 						
@@ -167,7 +173,7 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 		$jugId = ((isset($params['jugId'])) && ($params['jugId'] > 0)) ? $params['jugId'] : 0;
 		
 		$Query = DB::table('stammdaten as s');
-		$Query->select('s.id as case_id','s.case_name','s.asd','s.postcode', 's.km_entry', 's.co_worker_id', 's.co_worker_id2','s.case_ref_id','s.stundensatz','s.km_charge',DB::raw("SUBSTRING_INDEX(s.case_name, ' ', -1) as case_lname"),'j.id as actual_judge','j.name', 'j.address', 'j.postcode', 'j.town', 'j.id', 'j.customer_account','j.satz','j.km_judge','a.last_name', 'a.first_name',DB::raw("sum(REPLACE (e.hours, ',','.')) as sum_hours"),DB::raw("sum(REPLACE (total_hours_1, ',','.')) as sum_hours_none"),DB::raw("sum(if(REPLACE(e.hours, ',','.') > 0,e.hours,REPLACE(e.total_hours_1, ',','.'))) as month_hours"),DB::raw("sum(REPLACE(e.km, ',','.')) as month_km"),'j.apply_setting','j.percent_judge','j.apply_from','s.apply_alternate_rates','s.show_in_km_entry');
+		$Query->select('s.id as case_id','s.case_name','s.asd','s.postcode', 's.km_entry', 's.co_worker_id', 's.co_worker_id2','s.case_ref_id','s.stundensatz','s.km_charge',DB::raw("SUBSTRING_INDEX(s.case_name, ' ', -1) as case_lname"),'j.id as actual_judge','j.name', 'j.address', 'j.postcode', 'j.town', 'j.id', 'j.customer_account','j.satz','j.km_judge','a.last_name', 'a.first_name',DB::raw("sum(REPLACE (e.hours, ',','.')) as sum_hours"),DB::raw("sum(REPLACE (total_hours_1, ',','.')) as sum_hours_none"),DB::raw("sum(if(REPLACE(e.hours, ',','.') > 0,e.hours,REPLACE(e.total_hours_1, ',','.'))) as month_hours"),DB::raw("sum(REPLACE(e.km, ',','.')) as month_km"),'j.apply_setting','j.percent_judge','j.apply_from','s.apply_alternate_rates','s.show_in_km_entry','j.km_selecttick');
 		$Query->join('entries as e','s.id','=','e.case_id');
 		$Query->leftJoin('users as a','a.id', '=', 's.social_worker_id');
 		$Query->leftJoin('jugendamt as j','e.entry_judge','=','j.id');
@@ -317,6 +323,7 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 						$returnArr[$case_id][$jKey]['customer_account'] = $customer_account;
 						$returnArr[$case_id][$jKey]['case_ref_id'] = $case_ref_id;
 						$returnArr[$case_id][$jKey]['case_judge_id'] = $actual_judge;
+						$returnArr[$case_id][$jKey]['km_selecttick'] = $case_data[$i]->km_selecttick;
 					}
 				}
 			}
