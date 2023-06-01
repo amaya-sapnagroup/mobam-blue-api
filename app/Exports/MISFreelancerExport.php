@@ -129,12 +129,16 @@ class MISFreelancerExport implements FromArray,ShouldAutoSize, WithEvents
 		
 										
 										// Col F
-										$row_hours_total1 = ($case_details['other_details']['monthly_billable_hrs'] * $freelancer_rate)  ;
+										//$row_hours_total1 = ($case_details['other_details']['monthly_billable_hrs'] * $freelancer_rate)  ;
+										$row_hours_total1 = ($case_details['other_details']['monthly_billable_hrs'] * $case_details['other_details']['hourly_rate_for_case'])  ;
 										/*if (($case_details['other_details']['km_charge_for_office_normal'] != '') && ($case_details['other_details']['show_in_km_entry'] == 1)){
 											$row_hours_total1 += ($case_details['other_details']['entry_case_array_billable_kms'] * $case_details['other_details']['km_charge_for_office_normal']);
 										}*/
-										if (($case_details['other_details']['kms_with_charge_total_per_case'] > 0) && ($case_details['other_details']['show_in_km_entry'] == 1)){
+										/*if (($case_details['other_details']['kms_with_charge_total_per_case'] > 0) && ($case_details['other_details']['show_in_km_entry'] == 1)){
 											$row_hours_total1 += $case_details['other_details']['kms_with_charge_total_per_case'];
+										}*/
+										if (($case_details['other_details']['kms_with_charge_total_per_case'] > 0) && ($case_details['other_details']['show_in_km_entry'] == 1)){
+											$row_hours_total1 += $case_details['other_details']['entry_case_array_billable_kms'] * $case_details['other_details']['km_charge_for_office'] ;
 										}
 										
 										
