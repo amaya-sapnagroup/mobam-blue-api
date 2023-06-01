@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\DB;
 use App\Helpers\AdminHelper;
 use Carbon\Carbon;
 use App\CustomClass\ExportFunctions;
+use Log;
 
 class EntrieController extends Controller
 {
@@ -107,7 +108,7 @@ class EntrieController extends Controller
 		//$Query->offset(($page-1) * $page_limit)->limit($page_limit);
 		
 		// Get the results and return them.
-		$Query->selectRaw('entries.*,TRIM(DATE_FORMAT(entries.date, "%d.%m.%Y")) as date,tatig.name as entry_type_label, REPLACE(entries.hours, ",",".") as chours, REPLACE(entries.hours_non, ",",".") as chours_non,REPLACE(entries.total_hours, ",",".") as ctotal_hours,REPLACE(entries.km, ",",".") as ckm,REPLACE(entries.km_non, ",",".") as ckm_non,REPLACE(entries.drive, ",",".") as cdrive,SUBSTRING(a.first_name,1, 3) as stam_fname, SUBSTRING(a.last_name,1, 3) as stam_lname,    
+		$Query->selectRaw('entries.*, TRIM(DATE_FORMAT(entries.date, "%d.%m.%Y")) as date,tatig.name as entry_type_label, REPLACE(entries.hours, ",",".") as chours, REPLACE(entries.hours_non, ",",".") as chours_non,REPLACE(entries.total_hours, ",",".") as ctotal_hours,REPLACE(entries.km, ",",".") as ckm,REPLACE(entries.km_non, ",",".") as ckm_non,REPLACE(entries.drive, ",",".") as cdrive,SUBSTRING(a.first_name,1, 3) as stam_fname, SUBSTRING(a.last_name,1, 3) as stam_lname,    
 		SUBSTRING(a1.first_name,1, 3) as entry_fname, SUBSTRING(a1.last_name,1, 3) as entry_lname,entries.date as entry_date');
 		
 		$data_array									=	$Query->get();
@@ -171,20 +172,22 @@ class EntrieController extends Controller
 				//$month_field = $data['month'];
 				//$year_field = $data['year'];
 				if($value['stunden_option'] != 2){
-
+						
 						foreach($this->GridField_array as $grd_field=>$db_field)
 							{	
-								$value[$db_field] = str_replace(",15", ",25", $value[$db_field]);
-								$value[$db_field] = str_replace(",30", ",50", $value[$db_field]);
-								$value[$db_field] = str_replace(",45", ",75", $value[$db_field]);
+								if ($db_field == 'total_hours')  $value[$db_field] = AdminHelper::replace_hours($value[$db_field],",",$value['entry_date']);
+								//$value[$db_field] = str_replace(",15", ",25", $value[$db_field]);
+								//$value[$db_field] = str_replace(",30", ",50", $value[$db_field]);
+								//$value[$db_field] = str_replace(",45", ",75", $value[$db_field]);
 
 								$grid_data[$row_count][$grd_field]	=	$value[$db_field];
 									
 							}
 
-						$value['ctotal_hours'] = str_replace(".15", ".25", $value['ctotal_hours']);
-						$value['ctotal_hours'] = str_replace(".30", ".50", $value['ctotal_hours']);
-						$value['ctotal_hours'] = str_replace(".45", ".75", $value['ctotal_hours']);
+						$value['ctotal_hours'] = AdminHelper::replace_hours($value['ctotal_hours'],'',$value['entry_date']);
+						//$value['ctotal_hours'] = str_replace(".15", ".25", $value['ctotal_hours']);
+						//$value['ctotal_hours'] = str_replace(".30", ".50", $value['ctotal_hours']);
+						//$value['ctotal_hours'] = str_replace(".45", ".75", $value['ctotal_hours']);
 
 						$chours += (isset($value['chours']) && $value['chours'] != '') ? (float)$value['chours'] : 0 ;
 						$chours_non += (isset($value['chours_non']) && $value['chours_non'] != '') ? (float)$value['chours_non'] : 0 ;

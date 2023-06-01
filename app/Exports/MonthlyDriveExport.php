@@ -14,6 +14,7 @@ use Maatwebsite\Excel\Events\AfterSheet;
 use Maatwebsite\Excel\Concerns\WithEvents;
 use App\Models\Stammdaten;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
+use App\Helpers\AdminHelper;
 
 class MonthlyDriveExport implements FromArray,ShouldAutoSize,WithHeadings,WithEvents
 {
@@ -76,7 +77,7 @@ class MonthlyDriveExport implements FromArray,ShouldAutoSize,WithHeadings,WithEv
 			if(!isset($params['btn_export'])){
 				$page					=	(is_numeric($params['Page']))? $params['Page'] : 1;
 			}
-			$Query->selectRaw('stammdaten.id,e.id as entry_id, stammdaten.case_name, stammdaten.postcode, DATE_FORMAT(e.date, "%d.%m.%Y") as entry_date,REPLACE(e.hours, \',\',\'.\') as hours, REPLACE(e.total_hours_1, \',\',\'.\') as total_hours_1, e.hours_non, e.drive, e.drive, e.hrs_from, e.hrs_to, e.mins_from, e.mins_to, e.km, e.km_non, stammdaten.km_entry');
+			$Query->selectRaw('stammdaten.id,e.id as entry_id, stammdaten.case_name, stammdaten.postcode, DATE_FORMAT(e.date, "%d.%m.%Y") as entry_date,REPLACE(e.hours, \',\',\'.\') as hours, REPLACE(e.total_hours_1, \',\',\'.\') as total_hours_1, e.hours_non, e.drive, e.drive, e.hrs_from, e.hrs_to, e.mins_from, e.mins_to, e.km, e.km_non, stammdaten.km_entry, e.date as db_entry_dt');
 
 			
 
@@ -88,10 +89,11 @@ class MonthlyDriveExport implements FromArray,ShouldAutoSize,WithHeadings,WithEv
 				if($data['hours']){
 					$month_hours = (float) $data['hours'];
 				}else{
-					$total_hours_1 = $data['total_hours_1'];
-					$total_hours_1 = (float) str_replace(".15", ".25", $data['total_hours_1']);
-					$total_hours_1 = (float) str_replace(".30", ".50", $data['total_hours_1']);
-					$total_hours_1 = (float) str_replace(".45", ".75", $data['total_hours_1']);
+					$total_hours_1 = (float) $data['total_hours_1'];
+					$total_hours_1 = AdminHelper::replace_hours($total_hours_1,'',$data['db_entry_dt']);
+					//$total_hours_1 = (float) str_replace(".15", ".25", $data['total_hours_1']);
+					//$total_hours_1 = (float) str_replace(".30", ".50", $data['total_hours_1']);
+					//$total_hours_1 = (float) str_replace(".45", ".75", $data['total_hours_1']);
 					$month_hours  = $total_hours_1;
 				}
 				$data["month_hours"] = number_format((float) $month_hours, 2, ',', '.');
