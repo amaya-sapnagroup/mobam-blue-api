@@ -63,7 +63,8 @@ class MISFreelancerExport implements FromArray,ShouldAutoSize, WithEvents
 			list($month,$year) = explode("-",$month_year);
 			if (($month != '') && ($year != '')){
 				
-				list($user_data,$month_data) = MISFunctions::user_data(array('month' => $month, 'year' => $year, 'user_id' => $this->user_id, 'jud_id' => $this->jud_id , 'fester' => 1, 'integration' => $this->integration));	
+				// for freelancer report we realised there was no replace of hrs done 045 to 0,75 etc. in MIS. so we passed freelancer_report=1 to determine whether to replace or no
+				list($user_data,$month_data) = MISFunctions::user_data(array('month' => $month, 'year' => $year, 'user_id' => $this->user_id, 'jud_id' => $this->jud_id , 'fester' => 1, 'integration' => $this->integration , 'freelancer_report' => 1));	
 				//Log::info(print_r($user_data,1));
 				if ((is_array($user_data)) && count($user_data)){
 					$returnArr[] = ["MIS für Freie Mitarbeiter ". (($month != 0) ?  __('months.format_1.'.Str::padLeft( $month, 2,"0"))." " : ""). $year];
