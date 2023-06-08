@@ -129,8 +129,10 @@ class MISFreelancerExport implements FromArray,ShouldAutoSize, WithEvents
 		
 										
 										// Col F
+										//$str = "";
 										//$row_hours_total1 = ($case_details['other_details']['monthly_billable_hrs'] * $freelancer_rate)  ;
 										$row_hours_total1 = ($case_details['other_details']['monthly_billable_hrs'] * $case_details['other_details']['hourly_rate_for_case'])  ;
+										//$str .= $case_details['other_details']['monthly_billable_hrs'] ."*". $case_details['other_details']['hourly_rate_for_case'];
 										/*if (($case_details['other_details']['km_charge_for_office_normal'] != '') && ($case_details['other_details']['show_in_km_entry'] == 1)){
 											$row_hours_total1 += ($case_details['other_details']['entry_case_array_billable_kms'] * $case_details['other_details']['km_charge_for_office_normal']);
 										}*/
@@ -140,14 +142,15 @@ class MISFreelancerExport implements FromArray,ShouldAutoSize, WithEvents
 
 										// this is copied from old logic... there is also no check for show_in_km_entry in old logic										
 										//if (($case_details['other_details']['kms_with_charge_total_per_case'] > 0) && ($case_details['other_details']['show_in_km_entry'] == 1)){
-											$row_hours_total1 += $case_details['other_details']['entry_case_array_billable_kms'] * $case_details['other_details']['km_charge_for_office'] ;
+											$row_hours_total1 += $case_details['other_details']['entry_case_array_billable_kms'] * $case_details['other_details']['km_charge_for_office_normal'] ;
+											//$str .= " + ". $case_details['other_details']['entry_case_array_billable_kms'] ."*". $case_details['other_details']['km_charge_for_office_normal'] ;
 										//}
 										
 										
 										
 										$row_hours_total2 =  ($monthly_total_hrs * $freelancer_rate) ;
 										// this is copied from old logic... for some records we were getting rate as 0.30, so that also needs to be as 0.35										
-										if ($case_details['other_details']['km_charge_for_office'] == 1){
+										if ($case_details['other_details']['km_charge_for_office_normal'] == 1){
 											$row_hours_total2 +=  ($case_details['other_details']['entry_case_array_nonbillable_kms'] * 0.25) ;
 										}else{
 											$row_hours_total2 +=  ($case_details['other_details']['entry_case_array_nonbillable_kms'] * 0.35) ;
