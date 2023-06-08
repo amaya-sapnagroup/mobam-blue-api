@@ -33,7 +33,6 @@ class GenerateInvoicePdf extends GeneratePdf
      */
     function printData($params)
     {
-
         // here we define whats different for Integration and Mobam invoices
         if ($params['integration'] == 1){
             $asd_label = "Ansprechpartner";
@@ -679,6 +678,7 @@ class GenerateInvoicePdf extends GeneratePdf
             $this->SetXY($this->x, $this->y+5);
 
             $live_dt =  env("APP_GO_LIVE_MONTH");
+            $km_tick_changes =  env("APP_KM_TICK_CHANGES");
             if (  ($live_dt != '') && (  strtotime(date("Y-m-d")) >= strtotime($live_dt) ) && (is_array($params['entries']['invoice_table_1_hours'])) && (count($params['entries']['invoice_table_1_hours']) > 0) ) {
                 // in new invoices there could be multiple rates in given month
                     $month_addi_percent = isset($params['entries']['month_addi_percent']) ? $params['entries']['month_addi_percent'] : 0;
@@ -698,28 +698,40 @@ class GenerateInvoicePdf extends GeneratePdf
                 $this->Row(array($this->format_number($params['entries']['month_hours_total']) ,$this->format_number($params['hourly_rate']['rate'])." ".$this->euro_sign(),utf8_decode($params['case_data']->case_name), $this->format_number($params['invoice_amount_row'])." ".$this->euro_sign() ));
             }
 
-            
-            if (  ($live_dt != '') && (  strtotime(date("Y-m-d")) >= strtotime($live_dt) ) && (is_array($params['entries']['invoice_table_1_kms'])) && (count($params['entries']['invoice_table_1_kms']) > 0) && ( $params['show_in_km_entry'] == 1) ) {
+			
+			if(strtotime(date("Y-m-d")) >= strtotime($km_tick_changes)){
+				if (  ($live_dt != '') && (  strtotime(date("Y-m-d")) >= strtotime($live_dt) ) && (is_array($params['entries']['invoice_table_1_kms'])) && (count($params['entries']['invoice_table_1_kms']) > 0) && ( $params['case_data']->km_selecttick == 1) ) {
                 // in new invoices there could be multiple rates in given month
-                
-                foreach ($params['entries']['invoice_table_1_kms'] as $k=>$v){
+					foreach ($params['entries']['invoice_table_1_kms'] as $k=>$v){
 
-                    // if both hour value and rate value are 0 then we skip showing in table
-                    if (( (float) $v == 0 ) && ( (float) $k == 0 )){
-                        continue;
-                    }
-                    
-                    $this->Row(array($this->format_number($v),$this->format_number( (float) str_replace("'","",$k))." ".$this->euro_sign(),"Kilometergeld", ((isset($params['invoice_amount_row_km'][$k])) ?  $this->format_number( $params['invoice_amount_row_km'][$k]  )  : "0")." ".$this->euro_sign() ) );
-                }
-                
-            }else if ( $params['show_in_km_entry'] == 1){
-                
-                // old way to display only one rate
-                $this->Row(array($this->format_number($params['entries']['month_km_total']),$this->format_number($params['km_charge'])." ".$this->euro_sign(),"Kilometergeld", $this->format_number($params['entries']['month_km_total'] * $params['km_charge'])." ".$this->euro_sign() ) );
-                 
-            }
-            
-
+						// if both hour value and rate value are 0 then we skip showing in table
+						if (( (float) $v == 0 ) && ( (float) $k == 0 )){
+							continue;
+						}
+						
+						$this->Row(array($this->format_number($v),$this->format_number( (float) str_replace("'","",$k))." ".$this->euro_sign(),"Kilometergeld", ((isset($params['invoice_amount_row_km'][$k])) ?  $this->format_number( $params['invoice_amount_row_km'][$k]  )  : "0")." ".$this->euro_sign() ) );
+					}
+				}else if ( $params['case_data']->km_selecttick == 1){
+					// old way to display only one rate
+					$this->Row(array($this->format_number($params['entries']['month_km_total']),$this->format_number($params['km_charge'])." ".$this->euro_sign(),"Kilometergeld", $this->format_number($params['entries']['month_km_total'] * $params['km_charge'])." ".$this->euro_sign() ) );
+				}
+			}else{
+				if (  ($live_dt != '') && (  strtotime(date("Y-m-d")) >= strtotime($live_dt) ) && (is_array($params['entries']['invoice_table_1_kms'])) && (count($params['entries']['invoice_table_1_kms']) > 0) && ( $params['show_in_km_entry'] == 1) ) {
+					// in new invoices there could be multiple rates in given month
+					foreach ($params['entries']['invoice_table_1_kms'] as $k=>$v){
+						// if both hour value and rate value are 0 then we skip showing in table
+						if (( (float) $v == 0 ) && ( (float) $k == 0 )){
+							continue;
+						}
+						$this->Row(array($this->format_number($v),$this->format_number( (float) str_replace("'","",$k))." ".$this->euro_sign(),"Kilometergeld", ((isset($params['invoice_amount_row_km'][$k])) ?  $this->format_number( $params['invoice_amount_row_km'][$k]  )  : "0")." ".$this->euro_sign() ) );
+					}
+					
+				}else if ( $params['show_in_km_entry'] == 1){
+					// old way to display only one rate
+					$this->Row(array($this->format_number($params['entries']['month_km_total']),$this->format_number($params['km_charge'])." ".$this->euro_sign(),"Kilometergeld", $this->format_number($params['entries']['month_km_total'] * $params['km_charge'])." ".$this->euro_sign() ) );
+					 
+				}
+			}
 
             if ((isset($params['handgeld'])) && ($params['handgeld'] != '') && ((float) $params['handgeld'] > 0 )){
                 //$this->SetXY($this->x, $this->y);
