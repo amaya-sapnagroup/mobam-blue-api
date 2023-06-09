@@ -139,6 +139,7 @@ class MISFunctions
 		$date_aug_2020 = date("Y-m-d",mktime (0,0,0,07,31,2020));
 		$prev_mt = date("m", mktime(0, 0, 0, $month-1 , 1, $year));
 		$prev_yr = date("Y", mktime(0, 0, 0, $month-1 , 1, $year));
+		$freelancer_report = (int) ((isset($params['freelancer_report'])) && ($params['freelancer_report'] > 0)) ? $params['freelancer_report'] : 0 ;
 
 		$request_user_type = (int) ((isset($params['request_user_type'])) && ($params['request_user_type'] > 0)) ? $params['request_user_type'] : 1 ;
 		$request_cuid = (int) ((isset($params['request_cuid'])) && ($params['request_cuid'] > 0)) ? $params['request_cuid'] : 0 ;
@@ -349,7 +350,7 @@ class MISFunctions
 					}
  
 					 
-					$user_freelancer_entries = InvoiceFreelancerFunctions::get_invoice_entries_freelancers( array('user_id' => $users[$i]->id, 'month_id' => $month_id, 'month' => $month, 'year' => $year));
+					$user_freelancer_entries = InvoiceFreelancerFunctions::get_invoice_entries_freelancers( array('user_id' => $users[$i]->id, 'month_id' => $month_id, 'month' => $month, 'year' => $year, 'freelancer_report' => $freelancer_report));
 					$user_freelancer_entriehrs = ((isset($user_freelancer_entries['month_hours_total'])) ? $user_freelancer_entries['month_hours_total'] : 0);
 
 					

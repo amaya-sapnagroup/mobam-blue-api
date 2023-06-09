@@ -528,7 +528,7 @@ class InvoiceFunctions
 					if(!empty($total_hours_1)){
 						$entry_array[$entry_values->id]['total_hours_1_extra'] = $total_hours_1;
 						
-						$total_hours_1 = AdminHelper::replace_hours($total_hours_1);
+						$total_hours_1 = AdminHelper::replace_hours($total_hours_1,'',$entry_array[$entry_values->id]['db_date']);
 						
 						$entry_array[$entry_values->id]['hours'] = 	$total_hours_1;
 					}else{
@@ -546,7 +546,8 @@ class InvoiceFunctions
 					if((isset($params['mis_report'])) && ($params['mis_report'] == 1)){
 						//no replace hpurs
 					}else{
-						$entry_array[$entry_values->id]['hours'] = AdminHelper::replace_hours($entry_array[$entry_values->id]['hours']);						
+						// Used in invoices
+						$entry_array[$entry_values->id]['hours'] = AdminHelper::replace_hours($entry_array[$entry_values->id]['hours'],'',$entry_array[$entry_values->id]['db_date']);						
 					}
 				//}
 
@@ -557,7 +558,7 @@ class InvoiceFunctions
 				if((isset($params['mis_report'])) && ($params['mis_report'] == 1)){
 					//no replace hpurs
 				}else{
-					$entry_array[$entry_values->id]['hours_non'] = AdminHelper::replace_hours($entry_array[$entry_values->id]['hours_non']);					
+					$entry_array[$entry_values->id]['hours_non'] = AdminHelper::replace_hours($entry_array[$entry_values->id]['hours_non'],'',$entry_array[$entry_values->id]['db_date']);					
 				}
 				
 				$entry_array[$entry_values->id]['km'] =  (float) str_replace(",",".",( ($entry_values->km) ? $entry_values->km : 0));
@@ -830,7 +831,7 @@ class InvoiceFunctions
 		// show_in_km_entry is used to determine whether to show km in entry tablle pn page 1 in pdf
 		// km_hide is used to determine if we show the km column in table on page 2 in pdf
         $Query = DB::table('stammdaten as s');
-		$Query->select('s.id as case_id', 's.case_name','s.address as case_address','s.plz as case_postcode','s.postcode as case_location', 's.km_entry','s.show_in_km_entry','s.km_hide','s.km_charge','s.stundensatz','s.co_worker_id','s.co_worker_id2','s.co_worker_id3','s.variable_id','s.mab_text','s.ignore_kunde','s.asd','j.id as jugendamt_id','j.name as jugendamt_name', 'j.address as jugendamt_address', 'j.postcode as jugendamt_postcode', 'j.town as jugendamt_town','j.km_judge as jugendamt_km_judge','j.satz as jugendamt_satz',DB::raw("SUM(REPLACE (e.hours, ',','.')) as sum_hours"), DB::raw("SUM(REPLACE (total_hours_1, ',','.')) as sum_hours_none") , DB::raw(" IF (s.user_id_text != '', s.user_id_text, concat(a.first_name,' ', a.last_name))  as betreuer"), DB::raw(" concat(b.first_name,' ', b.last_name)  as betreuer_from_entries") , "b.id as betreuer_from_entries_id", 's.apply_alternate_rates','j.apply_setting','j.percent_judge','j.apply_from' );
+		$Query->select('s.id as case_id', 's.case_name','s.address as case_address','s.plz as case_postcode','s.postcode as case_location', 's.km_entry','s.show_in_km_entry','s.km_hide','s.km_charge','s.stundensatz','s.co_worker_id','s.co_worker_id2','s.co_worker_id3','s.variable_id','s.mab_text','s.ignore_kunde','s.asd','j.id as jugendamt_id','j.name as jugendamt_name', 'j.address as jugendamt_address', 'j.postcode as jugendamt_postcode', 'j.town as jugendamt_town','j.km_judge as jugendamt_km_judge','j.satz as jugendamt_satz',DB::raw("SUM(REPLACE (e.hours, ',','.')) as sum_hours"), DB::raw("SUM(REPLACE (total_hours_1, ',','.')) as sum_hours_none") , DB::raw(" IF (s.user_id_text != '', s.user_id_text, concat(a.first_name,' ', a.last_name))  as betreuer"), DB::raw(" concat(b.first_name,' ', b.last_name)  as betreuer_from_entries") , "b.id as betreuer_from_entries_id", 's.apply_alternate_rates','j.apply_setting','j.percent_judge','j.apply_from','j.km_selecttick' );
 		
 		$Query->leftJoin('entries as e','s.id','=','e.case_id');
 		$Query->leftJoin('jugendamt as j','e.entry_judge','=','j.id');
@@ -982,7 +983,7 @@ class InvoiceFunctions
 				if ($case_data[$i]->case_id > 0 )	$QueryJudMonth->where('m.user_id',$case_data[$i]->case_id);
 				$QueryJudMonth->where('m.date_from','<=',$edDate);				
 				$QueryJudMonth->orderBy('m.date_from','DESC');
-				$QueryJudMonth->select('m.id',DB::raw("concat(a.first_name, ' ', a.surname) as asdName"),"m.judge","m.judgeAsd",DB::raw("DATE_FORMAT(m.date_from, '%d.%m.%Y') as date_from_formatted"), "j.name as jugendamt_name", "j.address as jugendamt_address", 'j.postcode as jugendamt_postcode', 'j.town as jugendamt_town','j.km_judge as jugendamt_km_judge','j.satz as jugendamt_satz','j.apply_setting','j.percent_judge','j.apply_from');
+				$QueryJudMonth->select('m.id',DB::raw("concat(a.first_name, ' ', a.surname) as asdName"),"m.judge","m.judgeAsd",DB::raw("DATE_FORMAT(m.date_from, '%d.%m.%Y') as date_from_formatted"), "j.name as jugendamt_name", "j.address as jugendamt_address", 'j.postcode as jugendamt_postcode', 'j.town as jugendamt_town','j.km_judge as jugendamt_km_judge','j.satz as jugendamt_satz','j.apply_setting','j.percent_judge','j.apply_from','j.km_selecttick');
 				$judge_monthly_data_arr = $QueryJudMonth->get();
 				$judge_monthly_data = [];
 				if ((isset($judge_monthly_data_arr)) && (is_object($judge_monthly_data_arr)) && count($judge_monthly_data_arr) ){
@@ -1006,13 +1007,13 @@ class InvoiceFunctions
 						$hourly_rate = self::get_hourly_rate(["case_id" => $case_data[$i]->case_id,"judge_id" => $judge_monthly_data_values->judge, "month" => $month, "year" => $year , "integration" => $integration, "case_satz" => $case_data[$i]->stundensatz ,"jugendamt_satz" =>  $judge_monthly_data_values->jugendamt_satz , "case_apply_alternate_rates" =>  $case_data[$i]->apply_alternate_rates ] );
 
 						$hourly_rate_daily = self::get_hourly_rate_daily(["case_id" => $case_data[$i]->case_id,"judge_id" => $judge_monthly_data_values->judge, "month" => $month, "year" => $year , "integration" => $integration, "case_satz" => $case_data[$i]->stundensatz ,"jugendamt_satz" =>  $judge_monthly_data_values->jugendamt_satz , "case_apply_alternate_rates" =>  $case_data[$i]->apply_alternate_rates ] );
-						Log::info($judge_monthly_data_values->judge);
+						/*Log::info($judge_monthly_data_values->judge);
 						Log::info($integration);
 						Log::info($case_data[$i]->case_id);
 						Log::info($case_data[$i]->stundensatz);
 						Log::info($judge_monthly_data_values->jugendamt_satz);
 						Log::info($case_data[$i]->apply_alternate_rates);
-						Log::info($hourly_rate_daily);
+						Log::info($hourly_rate_daily);*/
 						// case related data
 						foreach($hourly_rate_daily['date_ranges'] as $jKey=>$date_ranges){
 							
@@ -1039,6 +1040,7 @@ class InvoiceFunctions
 								
 							if(count($case_entries_array['entry_array']) > 0){
 								$return_data[$case_data[$i]->case_id][$j][$jKey]['entries'] = $case_entries_array;
+								$return_data[$case_data[$i]->case_id][$j][$jKey]['km_selecttick'] = $judge_monthly_data_values->km_selecttick;;
 								$return_data[$case_data[$i]->case_id][$j][$jKey]['jugendamt_name'] =  $judge_monthly_data_values->jugendamt_name; // not sure where this is actually used in older system.
 								$return_data[$case_data[$i]->case_id][$j][$jKey]['jugendamt_address'] =  $judge_monthly_data_values->jugendamt_address; // not sure where this is actually used in older system.
 								$return_data[$case_data[$i]->case_id][$j][$jKey]['jugendamt_postcode'] =  $judge_monthly_data_values->jugendamt_postcode; // not sure where this is actually used in older system.
@@ -1106,14 +1108,28 @@ class InvoiceFunctions
 									
 									
 									// table with rows for kms
-									if ($show_in_km_entry == 1){
-										
-										if (is_array($return_data[$case_data[$i]->case_id][$j][$jKey]['entries']['invoice_table_1_kms'])){
-											foreach ($return_data[$case_data[$i]->case_id][$j][$jKey]['entries']['invoice_table_1_kms'] as $k=>$v){
-												// for each rate we will ahve a total associated
-												$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_amount_row_km'][$k] = $v *   (float) str_replace("'","",$k);
+									if(strtotime(date("Y-m-d")) >= strtotime($km_tick_changes)){	
+										if ($judge_monthly_data_values->km_selecttick == 1){
+											
+											if (is_array($return_data[$case_data[$i]->case_id][$j][$jKey]['entries']['invoice_table_1_kms'])){
+												foreach ($return_data[$case_data[$i]->case_id][$j][$jKey]['entries']['invoice_table_1_kms'] as $k=>$v){
+													// for each rate we will ahve a total associated
+													$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_amount_row_km'][$k] = $v *   (float) str_replace("'","",$k);
 
-												$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_amount_grand_total'] += $return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_amount_row_km'][$k];
+													$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_amount_grand_total'] += $return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_amount_row_km'][$k];
+												}
+											}
+										}
+									}else{
+										if ($show_in_km_entry == 1){
+											
+											if (is_array($return_data[$case_data[$i]->case_id][$j][$jKey]['entries']['invoice_table_1_kms'])){
+												foreach ($return_data[$case_data[$i]->case_id][$j][$jKey]['entries']['invoice_table_1_kms'] as $k=>$v){
+													// for each rate we will ahve a total associated
+													$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_amount_row_km'][$k] = $v *   (float) str_replace("'","",$k);
+
+													$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_amount_grand_total'] += $return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_amount_row_km'][$k];
+												}
 											}
 										}
 									}
@@ -1142,7 +1158,7 @@ class InvoiceFunctions
 								$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_amount_grand_total_case'] = 2;
 
 								// Invoice number generation
-								Log::info($date_ranges['hourly_rate']);
+								//Log::info($date_ranges['hourly_rate']);
 								$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_number'] = InvoiceNumber::generate_invoice_number($params['month'],$params['year'],((isset($case_data[$i]))? $case_data[$i]->case_name : "" ),$case_data[$i]->case_id,1,$judge_monthly_data_values->judge,$return_data[$case_data[$i]->case_id][$j][$jKey]['invoice_amount_grand_total'],$date_ranges['hourly_rate']);
 							
 								$return_data[$case_data[$i]->case_id][$j][$jKey]['entry_special_vals'] = self::get_invoice_entries_for_month(array('case_id' => $case_data[$i]->case_id, 'jugendamt_id' => $judge_monthly_data_values->judge, 'month_id' => $month_id   ));

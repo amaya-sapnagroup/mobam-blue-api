@@ -63,7 +63,8 @@ class MISFreelancerExport implements FromArray,ShouldAutoSize, WithEvents
 			list($month,$year) = explode("-",$month_year);
 			if (($month != '') && ($year != '')){
 				
-				list($user_data,$month_data) = MISFunctions::user_data(array('month' => $month, 'year' => $year, 'user_id' => $this->user_id, 'jud_id' => $this->jud_id , 'fester' => 1, 'integration' => $this->integration));	
+				// for freelancer report we realised there was no replace of hrs done 045 to 0,75 etc. in MIS. so we passed freelancer_report=1 to determine whether to replace or no
+				list($user_data,$month_data) = MISFunctions::user_data(array('month' => $month, 'year' => $year, 'user_id' => $this->user_id, 'jud_id' => $this->jud_id , 'fester' => 1, 'integration' => $this->integration , 'freelancer_report' => 1));	
 				//Log::info(print_r($user_data,1));
 				if ((is_array($user_data)) && count($user_data)){
 					$returnArr[] = ["MIS für Freie Mitarbeiter ". (($month != 0) ?  __('months.format_1.'.Str::padLeft( $month, 2,"0"))." " : ""). $year];
@@ -129,21 +130,37 @@ class MISFreelancerExport implements FromArray,ShouldAutoSize, WithEvents
 		
 										
 										// Col F
-										$row_hours_total1 = ($case_details['other_details']['monthly_billable_hrs'] * $freelancer_rate)  ;
+										//$str = "";
+										//$row_hours_total1 = ($case_details['other_details']['monthly_billable_hrs'] * $freelancer_rate)  ;
+										$row_hours_total1 = ($case_details['other_details']['monthly_billable_hrs'] * $case_details['other_details']['hourly_rate_for_case'])  ;
+										//$str .= $case_details['other_details']['monthly_billable_hrs'] ."*". $case_details['other_details']['hourly_rate_for_case'];
 										/*if (($case_details['other_details']['km_charge_for_office_normal'] != '') && ($case_details['other_details']['show_in_km_entry'] == 1)){
 											$row_hours_total1 += ($case_details['other_details']['entry_case_array_billable_kms'] * $case_details['other_details']['km_charge_for_office_normal']);
 										}*/
-										if (($case_details['other_details']['kms_with_charge_total_per_case'] > 0) && ($case_details['other_details']['show_in_km_entry'] == 1)){
+										/*if (($case_details['other_details']['kms_with_charge_total_per_case'] > 0) && ($case_details['other_details']['show_in_km_entry'] == 1)){
 											$row_hours_total1 += $case_details['other_details']['kms_with_charge_total_per_case'];
-										}
+										}*/
+
+										// this is copied from old logic... there is also no check for show_in_km_entry in old logic										
+										//if (($case_details['other_details']['kms_with_charge_total_per_case'] > 0) && ($case_details['other_details']['show_in_km_entry'] == 1)){
+											$row_hours_total1 += $case_details['other_details']['entry_case_array_billable_kms'] * $case_details['other_details']['km_charge_for_office_normal'] ;
+											//$str .= " + ". $case_details['other_details']['entry_case_array_billable_kms'] ."*". $case_details['other_details']['km_charge_for_office_normal'] ;
+										//}
 										
 										
 										
-										$row_hours_total2 =  ($monthly_total_hrs * $freelancer_rate) +  ($case_details['other_details']['entry_case_array_nonbillable_kms'] * $case_details['other_details']['km_charge_for_office']) + ($case_details['other_details']['entry_case_array_billable_kms'] * $case_details['other_details']['km_charge_for_office_freelancer']);
+										$row_hours_total2 =  ($monthly_total_hrs * $freelancer_rate) ;
+										// this is copied from old logic... for some records we were getting rate as 0.30, so that also needs to be as 0.35										
+										if ($case_details['other_details']['km_charge_for_office_normal'] == 1){
+											$row_hours_total2 +=  ($case_details['other_details']['entry_case_array_nonbillable_kms'] * 0.25) ;
+										}else{
+											$row_hours_total2 +=  ($case_details['other_details']['entry_case_array_nonbillable_kms'] * 0.35) ;
+										}										
+										$row_hours_total2 +=  ($case_details['other_details']['entry_case_array_billable_kms'] * $case_details['other_details']['km_charge_for_office_freelancer']);
 																		
 										
 		
-										$returnArr[] = ["",$case_details['name'], AdminHelper::format_number( $monthly_total_hrs), AdminHelper::format_number((isset($case_details['other_details']['entry_case_array_billable_kms']))? $case_details['other_details']['entry_case_array_billable_kms'] : 0 ), AdminHelper::format_number((isset($case_details['other_details']['entry_case_array_nonbillable_kms']))? $case_details['other_details']['entry_case_array_nonbillable_kms'] : 0 ),    AdminHelper::format_number($row_hours_total1)   ,  AdminHelper::format_number($case_details['other_details']['case_total']),  AdminHelper::format_number($row_hours_total1-$case_details['other_details']['case_total'])  ];
+										$returnArr[] = ["",$case_details['name'], AdminHelper::format_number( $monthly_total_hrs), AdminHelper::format_number((isset($case_details['other_details']['entry_case_array_billable_kms']))? $case_details['other_details']['entry_case_array_billable_kms'] : 0 ), AdminHelper::format_number((isset($case_details['other_details']['entry_case_array_nonbillable_kms']))? $case_details['other_details']['entry_case_array_nonbillable_kms'] : 0 ),    AdminHelper::format_number($row_hours_total1)  ,  AdminHelper::format_number($row_hours_total2),  AdminHelper::format_number($row_hours_total1-$row_hours_total2)  ];
 		
 										$col_totals['C'] += $monthly_total_hrs ;
 										$col_totals['D'] += (isset($case_details['other_details']['entry_case_array_billable_kms']))? $case_details['other_details']['entry_case_array_billable_kms'] : 0 ;
@@ -151,8 +168,8 @@ class MISFreelancerExport implements FromArray,ShouldAutoSize, WithEvents
 										$col_totals['F'] +=  $row_hours_total1;
 		
 										
-										$col_totals['G'] +=  $case_details['other_details']['case_total'];
-										$col_totals['H'] +=  ($row_hours_total1-$case_details['other_details']['case_total']);
+										$col_totals['G'] +=  $row_hours_total2; //$case_details['other_details']['case_total'];
+										$col_totals['H'] +=  ($row_hours_total1-$row_hours_total2); // ($row_hours_total1-$case_details['other_details']['case_total']);
 		
 										$next_row++;
 										$c++;

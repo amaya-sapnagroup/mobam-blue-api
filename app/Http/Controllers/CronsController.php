@@ -687,7 +687,7 @@ class CronsController extends Controller
 	public function entries_more_hrs()
 	{
 		$prev_month = date('Y-m', strtotime('-1 month'));
-		$data = DB::table('entries as e')->join('stammdaten as s','e.case_id','=','s.id')->leftJoin('users as u','s.social_worker_id','=','u.id')->leftJoin('tatig as t','e.entry_type','=','t.id')->whereRaw("e.stunden_option!='2' AND date_format( e.date, '%Y-%m' ) LIKE ? AND ((replace( e.hours, ',', '.' ) > 4) OR (replace( e.total_hours, ',', '.' ) > 4))  ",[$prev_month])->select('e.id','e.hours','e.total_hours','e.entry_judge',DB::raw("date_format(e.date, '%d.%m.%Y') AS entry_date"),"s.case_name",DB::raw("CONCAT(u.first_name, ' ', u.last_name) as username"),"e.entry_type","t.name as tatig_name","e.stunden_option","e.sonstiges")->get();
+		$data = DB::table('entries as e')->join('stammdaten as s','e.case_id','=','s.id')->leftJoin('users as u','s.social_worker_id','=','u.id')->leftJoin('tatig as t','e.entry_type','=','t.id')->whereRaw("e.stunden_option!='2' AND date_format( e.date, '%Y-%m' ) LIKE ? AND ((replace( e.hours, ',', '.' ) > 4) OR (replace( e.total_hours, ',', '.' ) > 4))  ",[$prev_month])->select('e.id','e.hours','e.total_hours','e.entry_judge',DB::raw("date_format(e.date, '%d.%m.%Y') AS entry_date"),"s.case_name",DB::raw("CONCAT(u.first_name, ' ', u.last_name) as username"),"e.entry_type","t.name as tatig_name","e.stunden_option","e.sonstiges",DB::raw("e.date AS db_entry_date"))->get();
 		
 		$mail_body = "";
 		if (is_object($data)){
@@ -704,7 +704,7 @@ class CronsController extends Controller
 					$temp_hours 	= str_replace(",", ".", $item->total_hours);
 				}
 
-				$temp_hours = AdminHelper::replace_hours($temp_hours);
+				$temp_hours = AdminHelper::replace_hours($temp_hours,'',$item->db_entry_date);
 
 				$tatig = "";
 				if ($item->entry_type > 0)
@@ -793,7 +793,7 @@ class CronsController extends Controller
 	{
 		$prev_month = date('Y-m', strtotime('-6 month'));
 
-		$data = DB::table('entries as e')->join('stammdaten as s','e.case_id','=','s.id')->whereRaw("date_format( e.date, '%Y-%m' ) = ?",[$prev_month])->where('case_id',2457)->select('case_id',DB::raw("date_format(e.date, '%d.%m.%Y') AS entry_date"),'e.hours', 'e.total_hours', 'e.total_hours_1')->get();
+		$data = DB::table('entries as e')->join('stammdaten as s','e.case_id','=','s.id')->whereRaw("date_format( e.date, '%Y-%m' ) = ?",[$prev_month])->select('case_id',DB::raw("date_format(e.date, '%d.%m.%Y') AS entry_date"),'e.hours', 'e.total_hours', 'e.total_hours_1',DB::raw("e.date AS db_entry_date"))->get();
 
 		$monthHoursArr = [];
 		if (is_object($data)){
@@ -805,12 +805,12 @@ class CronsController extends Controller
 				}else{
 					$hours = (strstr($item->total_hours_1,","))? str_replace(",",".",$item->total_hours_1) : $item->total_hours_1;
 				}
-
-				$hours = AdminHelper::replace_hours($hours);
+				$hours = AdminHelper::replace_hours($hours,'',$item->db_entry_date);
 				
 				$monthHoursArr[$item->case_id] = (!isset($monthHoursArr[$item->case_id])) ?  (float) $hours : $monthHoursArr[$item->case_id] + (float) $hours;
 			}
 		}
+		
 		
 		// loop through
 		//DB::enableQueryLog();
@@ -853,7 +853,7 @@ class CronsController extends Controller
 								$hours = (strstr($entry_item['total_hours_1'],","))? str_replace(",",".",$entry_item['total_hours_1']) : $entry_item['total_hours_1'];
 							}
 			
-							$hours = AdminHelper::replace_hours($hours);
+							$hours = AdminHelper::replace_hours($hours,'',$entry_item['db_date']);
 
 							if ($item->case_studen == "Gesamtstunden")
 								$caseDataArr[$item->case_id]['monthly_hrs'] = (!isset($caseDataArr[$item->case_id]['monthly_hrs'])) ?  (float) $hours : $caseDataArr[$item->case_id]['monthly_hrs'] + (float) $hours;
