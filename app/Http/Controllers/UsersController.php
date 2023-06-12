@@ -250,7 +250,7 @@ class UsersController extends Controller
 				$sal_details = json_decode($sal_details, true);
 				if (is_array($sal_details) || is_object($sal_details))
 				{
-					$userDel = Rate::where('main_id', $user->id);
+					$userDel = Rate::where('main_id', $user->id)->where('rate_for',2);
                     $userDel->delete();
 					foreach($sal_details as $mKey=>$mVal){
 						if(!empty($mVal['date_from_p'])){
