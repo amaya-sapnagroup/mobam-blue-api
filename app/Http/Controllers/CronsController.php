@@ -1026,9 +1026,20 @@ class CronsController extends Controller
 					}
 				}
 				//	echo "<br/>total leaves: ". $total_leaves;
-				
-				echo "<br/>update holiday_req  set total_days = '". (float) (($item->over_days > 0) ? ($total_leaves - $item->over_days) : $total_leaves)."' where id='".$item->id."' ;";       
 
+				
+				
+				
+
+				$QueryCheck = DB::table('holiday_req')->where("id",$item->id)->first(); 				 
+				$new_total_days = (float) (($item->over_days > 0) ? ($total_leaves - $item->over_days) : $total_leaves);
+				echo "<br/>update holiday_req  set total_days = '". $new_total_days."' where id='".$item->id."' ;";
+				if ($QueryCheck && ($QueryCheck->total_days != $new_total_days) ) {
+					echo " ****UPDATE (".$QueryCheck->total_days.")***** ";
+					$QueryUpdate = DB::table('holiday_req')->where("id",$item->id)->update(array('total_days' => $new_total_days));
+				}
+
+				
 				//$QueryUpdate = DB::table('holiday_req')->where("id",$item->id)->update(array('total_days' => (float) (($item->over_days > 0) ? ($total_leaves - $item->over_days) : $total_leaves)));
 				
 			}			
