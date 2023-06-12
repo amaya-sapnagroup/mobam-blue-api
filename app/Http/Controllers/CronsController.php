@@ -593,6 +593,7 @@ class CronsController extends Controller
 	/**
 	 * This cron will store the previous holiday_left in table user_back_up_holidays
 	 * For refugees its not done yet.
+	 * This cron runs on 1st Jan every year
 	 */
 	public function user_old_holidays()
 	{
@@ -610,7 +611,9 @@ class CronsController extends Controller
 			foreach($data as $item){
 				// we will need to update the holiday_left in user_back_up_holidays
 				
-				// we delete old entries
+				// we delete old entries. If an entry exists for the same dt for which are inserting we delete the entry.
+				$userHolidayEntryF = UserBackUpHolidays::where('user_id', $item->id)->where('date',$last_month_date)->first();	
+				$old_value = $userHolidayEntryF->holiday_left;
 				$userHolidayEntry = UserBackUpHolidays::where('user_id', $item->id)->where('date',$last_month_date);	
 				$userHolidayEntry->delete();
 				// exit;
@@ -624,8 +627,8 @@ class CronsController extends Controller
 					$total_leaves += (float) $leaves_requested;
 				}
 				
-				// yearly holidays
-				$yearly_holidays = MISFunctions::user_yearly_holidays_available(array('user_id' => $item->id , 'month' => date('m'), 'year' => date('Y') ,'cron' => 1 ));
+				// yearly holidays of previous year
+				$yearly_holidays = MISFunctions::user_yearly_holidays_available(array('user_id' => $item->id , 'month' => date('m'), 'year' => date('Y')-1 ,'cron' => 1 ));
 
 				// holidays left
 				$holidays_left = 0;
@@ -647,12 +650,15 @@ class CronsController extends Controller
 				$field_array['date'] = $last_month_date;
 				UserBackUpHolidays::create($field_array);
 				echo "<Br/>User: ".$item->id." == ".$holidays_left;
+				if ($old_value != $holidays_left){
+					echo "----------> old value (".$old_value.") was updated";
+				}
 				
 
 				
 			}
 		}
-		echo "Cron ran for all fester=2 users";
+		echo "<br/>Cron ran for all fester=2 users";
 	}
 
 	public function hours_not_set()
