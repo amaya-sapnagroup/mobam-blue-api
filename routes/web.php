@@ -547,6 +547,9 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 
 	$router->options('/v1/generate_export_list','ReportsController@generate_export_list');
 	$router->post('/v1/generate_export_list','ReportsController@generate_export_list');
+	
+	$router->options('/v1/orangeLogin','OrangeLoginController@orangeLogin');
+	$router->post('/v1/orangeLogin','OrangeLoginController@orangeLogin');
 
 
 });
