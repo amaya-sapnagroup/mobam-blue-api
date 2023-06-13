@@ -142,7 +142,6 @@ class MisReportController extends Controller
 			$Query->whereRaw("DATE_FORMAT(e.date,'%Y') = ?",[$request->year]);
 		}
 		// mail("d1","d1",print_r($request->user()->limited_admin_rights,1));
-
 		if(($request->user()->user_type==2) && ($request->user()->limited_admin_rights == 0)){
 			// mail("d0","d0","inn");
 			$Query->where("a.id", Auth::id());
