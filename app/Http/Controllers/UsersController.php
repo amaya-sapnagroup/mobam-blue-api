@@ -250,7 +250,7 @@ class UsersController extends Controller
 				$sal_details = json_decode($sal_details, true);
 				if (is_array($sal_details) || is_object($sal_details))
 				{
-					$userDel = Rate::where('main_id', $user->id);
+					$userDel = Rate::where('main_id', $user->id)->where('rate_for',2);
                     $userDel->delete();
 					foreach($sal_details as $mKey=>$mVal){
 						if(!empty($mVal['date_from_p'])){
@@ -438,6 +438,19 @@ class UsersController extends Controller
 					}
 			    }
 			}
+			
+			$Url = env('ORANGE_URL')."/admin/bluesUpdateUserDetails.php?userID=".$user->id."&first_name=".$input['first_name']."&last_name=".$input['last_name']."&email=".$input['email']."&orange_login_type=".$input['orange_login_type']."&active=".$input['status'];
+			$header[] = "Accept: application/json";
+			$ch = curl_init();
+			curl_setopt($ch, CURLOPT_URL, $Url);
+			curl_setopt($ch, CURLOPT_HTTPHEADER, $header);
+			curl_setopt($ch, CURLOPT_HEADER, 0);
+			curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+			curl_setopt($ch, CURLOPT_TIMEOUT, 30);
+			$output = curl_exec($ch);
+			curl_close($ch);
+			$arrData = json_decode($output, true);
+		
 			return response()->json(['GID' => $user->id, 'message' => $msg, 'smessage' => __('general_messages.SuccesMessage')], 201);
 			
         } 
@@ -483,6 +496,19 @@ class UsersController extends Controller
 			{
 				list($msg,$id) = User::delete_model($input['GID']);
 			}
+			
+			$Url = env('ORANGE_URL')."/admin/bluesDeleteUser.php?userID=".$id;
+			$header[] = "Accept: application/json";
+			$ch = curl_init();
+			curl_setopt($ch, CURLOPT_URL, $Url);
+			curl_setopt($ch, CURLOPT_HTTPHEADER, $header);
+			curl_setopt($ch, CURLOPT_HEADER, 0);
+			curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+			curl_setopt($ch, CURLOPT_TIMEOUT, 30);
+			$output = curl_exec($ch);
+			curl_close($ch);
+			$arrData = json_decode($output, true);
+			
 			return response()->json(['GID' => $id, 'message' => $msg], 201);
 		}
 		catch (\Exception $e) 
@@ -603,7 +629,7 @@ class UsersController extends Controller
 		{
 			$profile_data['AccessType']	=	'FrontEnd';
 		}
-		
+		$profile_data['orange_login_type']	=	$user->orange_login_type;
 		return $profile_data;
 	}
 	
