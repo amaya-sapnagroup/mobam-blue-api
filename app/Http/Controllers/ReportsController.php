@@ -442,7 +442,7 @@ class ReportsController extends Controller
 		$Query->selectRaw("stammdaten.id, stammdaten.case_name,
 		sum(REPLACE (e.hours, ',','.')) as sum_hours, sum(REPLACE (total_hours_1, ',','.')) as sum_hours_none,
 		stammdaten.jugendamt_id, stammdaten.km_charge, j.id as actual_judge,  
-		j.satz, j.id as j_id,j.km_judge,j.name,DATE_FORMAT(e.date, '%Y-%c') as month,stammdaten.stundensatz,stammdaten.km_charge,j.name as jud_name,j.apply_setting,j.percent_judge,j.apply_from,stammdaten.apply_alternate_rates,stammdaten.show_in_km_entry");
+		j.satz, j.id as j_id,j.km_judge,j.name,DATE_FORMAT(e.date, '%Y-%c') as month,stammdaten.stundensatz,stammdaten.km_charge,j.name as jud_name,j.apply_setting,j.percent_judge,j.apply_from,stammdaten.apply_alternate_rates,stammdaten.show_in_km_entry,j.km_selecttick");
 
 		$data_array									=	$Query->get();
 		$grid_data									=	array();
@@ -462,6 +462,7 @@ class ReportsController extends Controller
 					$km_charge = $data['km_charge'];
 					$apply_alternate_rates = $data['apply_alternate_rates'];
 					$show_in_km_entry = $data['show_in_km_entry'];
+					$km_selecttick = $data['km_selecttick'];
 
 					$current_date_judge = date("Y-m-d",mktime (0,0,0,$month  ,1,$year)) ;
 					$date_aug_2020 = date("Y-m-d",mktime (0,0,0,07,31,2020));
@@ -541,21 +542,41 @@ class ReportsController extends Controller
 					
 					$total_km = 0;
 					$data['grandMonthKm'] = 0;
-					if(($live_dt != '') && (strtotime(date("Y-m-d")) >= strtotime($live_dt)) && (is_array($retArr['invoice_table_1_kms'])) && (count($retArr['invoice_table_1_kms']) > 0) && ($show_in_km_entry == 1)){
-						foreach($retArr['invoice_table_1_kms'] as $k=>$v){
-							$data['grandMonthKm'] += (float) $v;
-							$tot_km = $v *   (float) str_replace("'","",$k);
-							$total_km += $tot_km;
+					
+					$km_tick_changes =  env("APP_KM_TICK_CHANGES");
+					if(strtotime(date("Y-m-d")) >= strtotime($km_tick_changes)){
+						if(($live_dt != '') && (strtotime(date("Y-m-d")) >= strtotime($live_dt)) && (is_array($retArr['invoice_table_1_kms'])) && (count($retArr['invoice_table_1_kms']) > 0) && ($km_selecttick == 1)){
+							foreach($retArr['invoice_table_1_kms'] as $k=>$v){
+								$data['grandMonthKm'] += (float) $v;
+								$tot_km = $v *   (float) str_replace("'","",$k);
+								$total_km += $tot_km;
+							}
+						}else if ($km_selecttick == 1){
+							if(isset($retArr['month_km_total'])){
+								$total_km = $retArr['month_km_total'];
+							}
+							$data['grandMonthKm'] += (float) $total_km;
+							if($km_charge > 0){
+								$total_km = (($total_km)*($km_charge));
+							}	
 						}
-					}else if ($show_in_km_entry == 1){
-						if(isset($retArr['month_km_total'])){
-							$total_km = $retArr['month_km_total'];
+					}else{
+						if(($live_dt != '') && (strtotime(date("Y-m-d")) >= strtotime($live_dt)) && (is_array($retArr['invoice_table_1_kms'])) && (count($retArr['invoice_table_1_kms']) > 0) && ($show_in_km_entry == 1)){
+							foreach($retArr['invoice_table_1_kms'] as $k=>$v){
+								$data['grandMonthKm'] += (float) $v;
+								$tot_km = $v *   (float) str_replace("'","",$k);
+								$total_km += $tot_km;
+							}
+						}else if ($show_in_km_entry == 1){
+							if(isset($retArr['month_km_total'])){
+								$total_km = $retArr['month_km_total'];
+							}
+							$data['grandMonthKm'] += (float) $total_km;
+							if($km_charge > 0){
+								$total_km = (($total_km)*($km_charge));
+							}	
 						}
-						$data['grandMonthKm'] += (float) $total_km;
-						if($km_charge > 0){
-							$total_km = (($total_km)*($km_charge));
-						}	
-				    }
+					}
 
 					$total = (($betrag)+($total_km)+($handgeld));
 
