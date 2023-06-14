@@ -546,15 +546,29 @@ class GenerateInvoicePdf extends GeneratePdf
                     $this->SetAligns(array('L','C','C','R'));   
                     $this->setStyle("black", "white", '', 9,'');
                     $this->SetXY($this->x, $this->y+10);
-                    $this->Row(array("Fahrtkosten:","Km-gesamt: ".$this->format_number($params['entries']['month_km_total']),"x ".$this->format_number($params['km_charge'])." ".$this->euro_sign(), $this->format_number($params['entries']['month_km_total'] * $params['km_charge'] )." ".$this->euro_sign() ));
+					$km_tick_changes =  env("APP_KM_TICK_CHANGES");
+                    if(strtotime(date("Y-m-d")) >= strtotime($km_tick_changes)){
+						if($params['case_data']->km_selecttick == 1){
+							$this->Row(array("Fahrtkosten:","Km-gesamt: ".$this->format_number($params['entries']['month_km_total']),"x ".$this->format_number($params['km_charge'])." ".$this->euro_sign(), $this->format_number($params['entries']['month_km_total'] * $params['km_charge'] )." ".$this->euro_sign() ));
+						}
+					}else{
+						$this->Row(array("Fahrtkosten:","Km-gesamt: ".$this->format_number($params['entries']['month_km_total']),"x ".$this->format_number($params['km_charge'])." ".$this->euro_sign(), $this->format_number($params['entries']['month_km_total'] * $params['km_charge'] )." ".$this->euro_sign() ));
+					}
                     
 
                     $this->SetWidths(array(45,90));
                     $this->SetAligns(array('L','R'));
                     $this->setStyle("black", "white", '', 9,'B');
                     $this->SetXY($this->x+20+5, $this->y+10);
-                    $this->Row(array("Gesamtbetrag:", ($params['entries']['month_km_total'] * $params['km_charge'] ) + ($params['entries']['month_hours_total'] * $params['hourly_rate']['rate'])." ".$this->euro_sign() ));
-
+                    if(strtotime(date("Y-m-d")) >= strtotime($km_tick_changes)){
+						if($params['case_data']->km_selecttick == 1){
+							$this->Row(array("Gesamtbetrag:", ($params['entries']['month_km_total'] * $params['km_charge'] ) + ($params['entries']['month_hours_total'] * $params['hourly_rate']['rate'])." ".$this->euro_sign() ));
+						}else{
+							$this->Row(array("Gesamtbetrag:", ($params['entries']['month_hours_total'] * $params['hourly_rate']['rate'])." ".$this->euro_sign() ));
+						}
+					}else{
+						$this->Row(array("Gesamtbetrag:", ($params['entries']['month_hours_total'] * $params['hourly_rate']['rate'])." ".$this->euro_sign() ));
+					}
                     $this->setStyle("black", "white", '', 9,'BU');
                     $this->printSmallBoxes(utf8_decode("Bankverbindung:"), $this->x  , $this->y+20, 50, "L", 0);
                     $this->setStyle("black", "white", '', 9,'');
