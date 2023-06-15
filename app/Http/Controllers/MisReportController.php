@@ -164,7 +164,7 @@ class MisReportController extends Controller
 		}elseif ((isset($request->year)) && ($request->year != '') && ($request->year != 'Alle') && ($request->year > 0)){
 			$Query2->whereRaw("DATE_FORMAT(f.date,'%Y') = ?",[$request->year]);
 		}
-		if($request->user()->user_type==2){
+		if(($request->user()->user_type==2) && ($request->user()->limited_admin_rights != 1)){
 			$Query2->where("a.id", Auth::id());
 		}
 		$Query2->select(DB::raw("DISTINCT user_id as user_id"),DB::raw("concat(a.first_name, ' ', a.last_name) as user_name"));
