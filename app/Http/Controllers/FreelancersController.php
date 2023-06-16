@@ -42,7 +42,7 @@ class FreelancersController extends Controller
 
 		$request['userid']	=	trim($request['userid']);
 		// if($request['userid'] != ""  && ($user->limited_admin_rights === 0))
-		if($request['userid'] != "")
+		if($request['userid'] != "" && ($user->limited_admin_rights == 0))
 		{
 			$Query->where('freelancers.user_id', '=', $request['userid']);
 		}
