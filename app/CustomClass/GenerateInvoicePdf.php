@@ -793,6 +793,10 @@ class GenerateInvoicePdf extends GeneratePdf
                 $this->SetWidths(array(18,(87 + 45 ),30));
                 $this->SetAligns(array('L','L','C'));
                 $this->Row(array("Datum",utf8_decode("Tätigkeit"),"Stundenzahl (h)"));
+            }else if($params['case_data']->km_selecttick == 0){
+                $this->SetWidths(array(18,(87 + 45 ),30));
+                $this->SetAligns(array('L','L','C'));
+                $this->Row(array("Datum",utf8_decode("Tätigkeit"),"Stundenzahl (h)"));
             }else{
                 $this->SetWidths(array(18,87,30,45));
                 $this->SetAligns(array('L','L','C','C'));
@@ -802,6 +806,8 @@ class GenerateInvoicePdf extends GeneratePdf
 
             $this->setStyle("black", "white", '', 9,'');
             if ($params['case_km_hide'] == 1){
+                $this->SetAligns(array('C','L','C'));  
+            }else if($params['case_data']->km_selecttick == 0){
                 $this->SetAligns(array('C','L','C'));  
             }else{
                 $this->SetAligns(array('C','L','C','C'));  
@@ -818,6 +824,8 @@ class GenerateInvoicePdf extends GeneratePdf
                 if (isset($entry_values['entry_name'])){
                     if ($params['case_km_hide'] == 1){
                         //$this->Row(array($entry_values['date'],utf8_decode($entry_values['entry_name']),$this->format_number($entry_values['hours'])." @ " .$this->format_number($entry_values['entry_hourly_rate'])." ".$this->euro_sign()));
+                        $this->Row(array($entry_values['date'],utf8_decode($entry_values['entry_name']),$this->format_number($entry_values['hours'])));
+                    }else if($params['case_data']->km_selecttick == 0){
                         $this->Row(array($entry_values['date'],utf8_decode($entry_values['entry_name']),$this->format_number($entry_values['hours'])));
                     }else{
                         //$this->Row(array($entry_values['date'],utf8_decode($entry_values['entry_name']),$this->format_number($entry_values['hours']) ." @ ".$this->format_number($entry_values['entry_hourly_rate'])." ".$this->euro_sign(),$this->format_number($entry_values['km'])." @ ".$this->format_number($entry_values['entry_km_charge'])." ".$this->euro_sign() ));
@@ -966,6 +974,17 @@ class GenerateInvoicePdf extends GeneratePdf
         $this->SetAligns(array('L','C','C'));
        
         if ($params['case_km_hide'] == 1){
+            if ($type == 1){
+                $this->SetWidths(array( (18 + 25 + 87 + 45),30));
+                $col1Width = (18 + 25 + 87 + 45);
+            }else{
+                $this->SetWidths(array( (18 +  87 + 45),30));
+                $col1Width = (18 +  87 + 45);
+            }
+            
+            $col2Width = 30; 
+            $this->Row(array("Summe", ( (isset($params['total_hrs'])) ?  $this->format_number($params['total_hrs']) : "" ) ),array('BL','BLR'));
+        }else if($params['case_data']->km_selecttick == 0){
             if ($type == 1){
                 $this->SetWidths(array( (18 + 25 + 87 + 45),30));
                 $col1Width = (18 + 25 + 87 + 45);
