@@ -122,9 +122,7 @@ class MisReportController extends Controller
 
 	public function users(Request $request,$fester=2)
 	{
-		
 		$integration = ((isset($request->integration)) && ($request->integration == 1)) ? $request->integration : 0; 
-
 		$Query = DB::table('entries as e');
 		$Query->join('users as a','e.user_id',"=","a.id");
 		$Query->join('stammdaten as s','e.case_id',"=","s.id");
@@ -142,8 +140,10 @@ class MisReportController extends Controller
 			$Query->where('e.month_year',$request->month_id);
 		}elseif ((isset($request->year)) && ($request->year != '') && ($request->year != 'Alle') && ($request->year > 0)){
 			$Query->whereRaw("DATE_FORMAT(e.date,'%Y') = ?",[$request->year]);
-		}	
-		if($request->user()->user_type==2){
+		}
+		// mail("d1","d1",print_r($request->user()->limited_admin_rights,1));
+		if(($request->user()->user_type==2) && ($request->user()->limited_admin_rights == 0)){
+			// mail("d0","d0","inn");
 			$Query->where("a.id", Auth::id());
 		}
 		
@@ -164,7 +164,7 @@ class MisReportController extends Controller
 		}elseif ((isset($request->year)) && ($request->year != '') && ($request->year != 'Alle') && ($request->year > 0)){
 			$Query2->whereRaw("DATE_FORMAT(f.date,'%Y') = ?",[$request->year]);
 		}
-		if($request->user()->user_type==2){
+		if(($request->user()->user_type==2) && ($request->user()->limited_admin_rights != 1)){
 			$Query2->where("a.id", Auth::id());
 		}
 		$Query2->select(DB::raw("DISTINCT user_id as user_id"),DB::raw("concat(a.first_name, ' ', a.last_name) as user_name"));
@@ -254,6 +254,7 @@ class MisReportController extends Controller
 
 	public function mis_init(Request $request)
 	{
+
 		$return_data = null;
 		$initial_load = ((isset($request['dropdown_updates'])) && ($request['dropdown_updates'] >= 1))? false : true;
 		$year = ((isset($request->year)) && ($request->year > 0) && ($request->year != 'Alle')) ? $request->year : 0;
