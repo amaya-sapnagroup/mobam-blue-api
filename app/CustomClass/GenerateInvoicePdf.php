@@ -546,15 +546,29 @@ class GenerateInvoicePdf extends GeneratePdf
                     $this->SetAligns(array('L','C','C','R'));   
                     $this->setStyle("black", "white", '', 9,'');
                     $this->SetXY($this->x, $this->y+10);
-                    $this->Row(array("Fahrtkosten:","Km-gesamt: ".$this->format_number($params['entries']['month_km_total']),"x ".$this->format_number($params['km_charge'])." ".$this->euro_sign(), $this->format_number($params['entries']['month_km_total'] * $params['km_charge'] )." ".$this->euro_sign() ));
+					$km_tick_changes =  env("APP_KM_TICK_CHANGES");
+                    if(strtotime(date("Y-m-d")) >= strtotime($km_tick_changes)){
+						if($params['case_data']->km_selecttick == 1){
+							$this->Row(array("Fahrtkosten:","Km-gesamt: ".$this->format_number($params['entries']['month_km_total']),"x ".$this->format_number($params['km_charge'])." ".$this->euro_sign(), $this->format_number($params['entries']['month_km_total'] * $params['km_charge'] )." ".$this->euro_sign() ));
+						}
+					}else{
+						$this->Row(array("Fahrtkosten:","Km-gesamt: ".$this->format_number($params['entries']['month_km_total']),"x ".$this->format_number($params['km_charge'])." ".$this->euro_sign(), $this->format_number($params['entries']['month_km_total'] * $params['km_charge'] )." ".$this->euro_sign() ));
+					}
                     
 
                     $this->SetWidths(array(45,90));
                     $this->SetAligns(array('L','R'));
                     $this->setStyle("black", "white", '', 9,'B');
                     $this->SetXY($this->x+20+5, $this->y+10);
-                    $this->Row(array("Gesamtbetrag:", ($params['entries']['month_km_total'] * $params['km_charge'] ) + ($params['entries']['month_hours_total'] * $params['hourly_rate']['rate'])." ".$this->euro_sign() ));
-
+                    if(strtotime(date("Y-m-d")) >= strtotime($km_tick_changes)){
+						if($params['case_data']->km_selecttick == 1){
+							$this->Row(array("Gesamtbetrag:", ($params['entries']['month_km_total'] * $params['km_charge'] ) + ($params['entries']['month_hours_total'] * $params['hourly_rate']['rate'])." ".$this->euro_sign() ));
+						}else{
+							$this->Row(array("Gesamtbetrag:", ($params['entries']['month_hours_total'] * $params['hourly_rate']['rate'])." ".$this->euro_sign() ));
+						}
+					}else{
+						$this->Row(array("Gesamtbetrag:", ($params['entries']['month_hours_total'] * $params['hourly_rate']['rate'])." ".$this->euro_sign() ));
+					}
                     $this->setStyle("black", "white", '', 9,'BU');
                     $this->printSmallBoxes(utf8_decode("Bankverbindung:"), $this->x  , $this->y+20, 50, "L", 0);
                     $this->setStyle("black", "white", '', 9,'');
@@ -583,28 +597,65 @@ class GenerateInvoicePdf extends GeneratePdf
                 $this->SetXY($this->x, $this->y);
                 $this->Row(array(utf8_decode("Monatliche Höchststundenzahl:"), ((isset($params['case_studen']['studen'])) ? $params['case_studen']['studen']  : '') ) );
                 
-                
-
                 if ((isset($params['entries'])) && is_array($params['entries']) && count($params['entries'])){
-                    $this->SetTableBorder(true);
-                    $this->SetWidths(array( 20, 40, 20, 20, 80));
-                    $this->setStyle("black", "white", '', 9,'B');
-                    $this->SetXY($this->x, $this->y+15);
-                    $this->SetAligns(array('C','C','C','C','L'));
-                    $this->Row(array("Datum","Uhrzeit\n(von - bis)","Anzahl der Stunden","Anzahl der Kilometer",utf8_decode("Kurze Tätigkeitsbeschreibung")));
-                    foreach ($params['entries']['entry_array'] as $key=>$entry_values){
-                        $this->SetXY($this->x, $this->y);
-                        $this->setStyle("black", "white", '', 9,'');
-                        $this->SetAligns(array('C','C','C','C','L'));
-                        $this->Row(array($entry_values['date'], (($entry_values['hrs_from'] > 0) ? InvoiceFunctions::format_time($entry_values['hrs_from']) : "") ." - ". (($entry_values['hrs_to'] > 0) ? InvoiceFunctions::format_time($entry_values['hrs_to']) : "") ,$this->format_number($entry_values['hours']), ( ($entry_values['km'] > 0) ? $this->format_number($entry_values['km']) : '') ,utf8_decode($entry_values['entry_name'])));
-                    }
-
-                    $this->SetTableBorder(true);
-                    $this->SetWidths(array( 60, 20, 20, 80));
-                    $this->setStyle("black", "white", '', 9,'B');
-                    $this->SetXY($this->x, $this->y);
-                    $this->SetAligns(array('L','C','C','C'));
-                    $this->Row(array("Gesamtsumme:",$this->format_number($params['entries']['month_hours_total']),$this->format_number($params['entries']['month_km_total'])) ) ;
+                    if($params['case_km_hide']==1){
+						$this->SetTableBorder(true);
+						$this->SetWidths(array( 20, 40, 20,  80));
+						$this->setStyle("black", "white", '', 9,'B');
+						$this->SetXY($this->x, $this->y+15);
+						$this->SetAligns(array('C','C','C','L'));
+						$this->Row(array("Datum","Uhrzeit\n(von - bis)","Anzahl der Stunden",utf8_decode("Kurze Tätigkeitsbeschreibung")));
+						foreach ($params['entries']['entry_array'] as $key=>$entry_values){
+							$this->SetXY($this->x, $this->y);
+							$this->setStyle("black", "white", '', 9,'');
+							$this->SetAligns(array('C','C','C','L'));
+							$this->Row(array($entry_values['date'], (($entry_values['hrs_from'] > 0) ? InvoiceFunctions::format_time($entry_values['hrs_from']) : "") ." - ". (($entry_values['hrs_to'] > 0) ? InvoiceFunctions::format_time($entry_values['hrs_to']) : "") ,$this->format_number($entry_values['hours']),utf8_decode($entry_values['entry_name'])));
+						}
+						$this->SetTableBorder(true);
+						$this->SetWidths(array( 60, 20, 20, 80));
+						$this->setStyle("black", "white", '', 9,'B');
+						$this->SetXY($this->x, $this->y);
+						$this->SetAligns(array('L','C','C','C'));
+						$this->Row(array("Gesamtsumme:",$this->format_number($params['entries']['month_hours_total'])) ) ;
+					}else if($params['case_data']->km_selecttick == 0){
+						$this->SetTableBorder(true);
+						$this->SetWidths(array( 20, 40, 20,  80));
+						$this->setStyle("black", "white", '', 9,'B');
+						$this->SetXY($this->x, $this->y+15);
+						$this->SetAligns(array('C','C','C','L'));
+						$this->Row(array("Datum","Uhrzeit\n(von - bis)","Anzahl der Stunden",utf8_decode("Kurze Tätigkeitsbeschreibung")));
+						foreach ($params['entries']['entry_array'] as $key=>$entry_values){
+							$this->SetXY($this->x, $this->y);
+							$this->setStyle("black", "white", '', 9,'');
+							$this->SetAligns(array('C','C','C','L'));
+							$this->Row(array($entry_values['date'], (($entry_values['hrs_from'] > 0) ? InvoiceFunctions::format_time($entry_values['hrs_from']) : "") ." - ". (($entry_values['hrs_to'] > 0) ? InvoiceFunctions::format_time($entry_values['hrs_to']) : "") ,$this->format_number($entry_values['hours']),utf8_decode($entry_values['entry_name'])));
+						}
+						$this->SetTableBorder(true);
+						$this->SetWidths(array( 60, 20, 20, 80));
+						$this->setStyle("black", "white", '', 9,'B');
+						$this->SetXY($this->x, $this->y);
+						$this->SetAligns(array('L','C','C','C'));
+						$this->Row(array("Gesamtsumme:",$this->format_number($params['entries']['month_hours_total'])) ) ;
+					}else{
+						$this->SetTableBorder(true);
+						$this->SetWidths(array( 20, 40, 20, 20, 80));
+						$this->setStyle("black", "white", '', 9,'B');
+						$this->SetXY($this->x, $this->y+15);
+						$this->SetAligns(array('C','C','C','C','L'));
+						$this->Row(array("Datum","Uhrzeit\n(von - bis)","Anzahl der Stunden","Anzahl der Kilometer",utf8_decode("Kurze Tätigkeitsbeschreibung")));
+						foreach ($params['entries']['entry_array'] as $key=>$entry_values){
+							$this->SetXY($this->x, $this->y);
+							$this->setStyle("black", "white", '', 9,'');
+							$this->SetAligns(array('C','C','C','C','L'));
+							$this->Row(array($entry_values['date'], (($entry_values['hrs_from'] > 0) ? InvoiceFunctions::format_time($entry_values['hrs_from']) : "") ." - ". (($entry_values['hrs_to'] > 0) ? InvoiceFunctions::format_time($entry_values['hrs_to']) : "") ,$this->format_number($entry_values['hours']), ( ($entry_values['km'] > 0) ? $this->format_number($entry_values['km']) : '') ,utf8_decode($entry_values['entry_name'])));
+						}
+						$this->SetTableBorder(true);
+						$this->SetWidths(array( 60, 20, 20, 80));
+						$this->setStyle("black", "white", '', 9,'B');
+						$this->SetXY($this->x, $this->y);
+						$this->SetAligns(array('L','C','C','C'));
+						$this->Row(array("Gesamtsumme:",$this->format_number($params['entries']['month_hours_total']),$this->format_number($params['entries']['month_km_total'])) ) ;
+					}
                 }
                 
                 $this->setStyle("black", "white", '', 9,'');
@@ -761,6 +812,10 @@ class GenerateInvoicePdf extends GeneratePdf
                 $this->SetWidths(array(18,(87 + 45 ),30));
                 $this->SetAligns(array('L','L','C'));
                 $this->Row(array("Datum",utf8_decode("Tätigkeit"),"Stundenzahl (h)"));
+            }else if($params['case_data']->km_selecttick == 0){
+                $this->SetWidths(array(18,(87 + 45 ),30));
+                $this->SetAligns(array('L','L','C'));
+                $this->Row(array("Datum",utf8_decode("Tätigkeit"),"Stundenzahl (h)"));
             }else{
                 $this->SetWidths(array(18,87,30,45));
                 $this->SetAligns(array('L','L','C','C'));
@@ -770,6 +825,8 @@ class GenerateInvoicePdf extends GeneratePdf
 
             $this->setStyle("black", "white", '', 9,'');
             if ($params['case_km_hide'] == 1){
+                $this->SetAligns(array('C','L','C'));  
+            }else if($params['case_data']->km_selecttick == 0){
                 $this->SetAligns(array('C','L','C'));  
             }else{
                 $this->SetAligns(array('C','L','C','C'));  
@@ -786,6 +843,8 @@ class GenerateInvoicePdf extends GeneratePdf
                 if (isset($entry_values['entry_name'])){
                     if ($params['case_km_hide'] == 1){
                         //$this->Row(array($entry_values['date'],utf8_decode($entry_values['entry_name']),$this->format_number($entry_values['hours'])." @ " .$this->format_number($entry_values['entry_hourly_rate'])." ".$this->euro_sign()));
+                        $this->Row(array($entry_values['date'],utf8_decode($entry_values['entry_name']),$this->format_number($entry_values['hours'])));
+                    }else if($params['case_data']->km_selecttick == 0){
                         $this->Row(array($entry_values['date'],utf8_decode($entry_values['entry_name']),$this->format_number($entry_values['hours'])));
                     }else{
                         //$this->Row(array($entry_values['date'],utf8_decode($entry_values['entry_name']),$this->format_number($entry_values['hours']) ." @ ".$this->format_number($entry_values['entry_hourly_rate'])." ".$this->euro_sign(),$this->format_number($entry_values['km'])." @ ".$this->format_number($entry_values['entry_km_charge'])." ".$this->euro_sign() ));
@@ -934,6 +993,17 @@ class GenerateInvoicePdf extends GeneratePdf
         $this->SetAligns(array('L','C','C'));
        
         if ($params['case_km_hide'] == 1){
+            if ($type == 1){
+                $this->SetWidths(array( (18 + 25 + 87 + 45),30));
+                $col1Width = (18 + 25 + 87 + 45);
+            }else{
+                $this->SetWidths(array( (18 +  87 + 45),30));
+                $col1Width = (18 +  87 + 45);
+            }
+            
+            $col2Width = 30; 
+            $this->Row(array("Summe", ( (isset($params['total_hrs'])) ?  $this->format_number($params['total_hrs']) : "" ) ),array('BL','BLR'));
+        }else if($params['case_data']->km_selecttick == 0){
             if ($type == 1){
                 $this->SetWidths(array( (18 + 25 + 87 + 45),30));
                 $col1Width = (18 + 25 + 87 + 45);
