@@ -51,7 +51,7 @@ public function htpass(Request $request)
 
 		// $oldpass 	= $input['old_password'];
 
-        $qry = DB::table('htpass')->selectRaw('htpass.password')->first();
+        $qry = DB::table('htpass_new')->selectRaw('htpass_new.password')->first();
 		$dboldpass = $qry->password;
 	
 		// $email	= 	$input['Email'];
@@ -79,7 +79,7 @@ public function htpass(Request $request)
 										// 	$field_array['send_reminder'] 	= 0;
 										// 	$htPass = 	HtPassword::create($field_array);
 
-										DB::table('htpass')->where('id',1)->update(['password' => $newpass,'send_reminder' => 1, 'updated_by'=> auth()->id(),'updated_at' =>$today]);
+										DB::table('htpass_new')->where('id',1)->update(['password' => $newpass,'send_reminder' => 1, 'updated_by'=> auth()->id(),'updated_at' =>$today]);
 										$msg	=	'CREATED';
 									
 									return response()->json(['GID' => 1,'message' => $msg,'smessage' => __('general_messages.SuccesMessage')], 201);
