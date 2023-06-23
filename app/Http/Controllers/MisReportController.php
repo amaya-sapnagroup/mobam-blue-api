@@ -226,7 +226,9 @@ class MisReportController extends Controller
 			$Query->where('e.user_id',$request->user_id);
 		}
 		if($request->user()->user_type==2){
-			$Query->where("a.id", Auth::id());
+			if ($request->user()->limited_admin_rights == 0){
+				$Query->where("a.id", Auth::id());
+			}			
 		}
 		$Query->select(DB::raw("DISTINCT entry_judge as entry_judge"),"j.name","s.mod_check as mod_check");
 		$Query->orderBy('name');
@@ -369,14 +371,14 @@ class MisReportController extends Controller
 
 		//if ($this->log_sqls) Log::info("START OF EXPORT");
  
-
-        $excel =  Excel::store(new MISExport( array(
+		$excel =  Excel::store(new MISExport( array(
 				'month' => (int) $month, 
 				'year' => (int) $year,
 				'user_id' => (int) $user_id,
 				'jud_id' => (int) $jud_id,
 				'cached' => (int) $cached,
-				'integration' => (int) $integration
+				'integration' => (int) $integration,
+				'request_user_type' => $request->user()->user_type
 			)), $filename);
 
 			//if ($this->log_sqls) Log::info((DB::getQueryLog()));

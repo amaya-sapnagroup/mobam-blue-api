@@ -142,6 +142,7 @@ class MISFunctions
 		$prev_yr = date("Y", mktime(0, 0, 0, $month-1 , 1, $year));
 		$freelancer_report = (int) ((isset($params['freelancer_report'])) && ($params['freelancer_report'] > 0)) ? $params['freelancer_report'] : 0 ;
 
+
 		$request_user_type = (int) ((isset($params['request_user_type'])) && ($params['request_user_type'] > 0)) ? $params['request_user_type'] : 1 ;
 		$request_cuid = (int) ((isset($params['request_cuid'])) && ($params['request_cuid'] > 0)) ? $params['request_cuid'] : 0 ;
 		
@@ -158,8 +159,8 @@ class MISFunctions
 		if ($request_user_id > 0){
 			$userObj = User::find($request_user_id);
 			if (is_object($userObj)){
-				Log::info("MIs function ".$request_user_id."==".$userObj->limited_admin_rights);
 				$user_limited_admin_rights = $userObj->limited_admin_rights;
+				$request_user_type = $userObj->user_type;
 			}
 		}
 
@@ -808,7 +809,7 @@ class MISFunctions
 			}
 		}
 		
-		return array($user_data,$month_data);
+		return array($user_data,$month_data,$user_limited_admin_rights,);
 	}
 
 	static function total_overdays_of_user($params)
