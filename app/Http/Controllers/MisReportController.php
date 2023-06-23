@@ -378,7 +378,8 @@ class MisReportController extends Controller
 				'jud_id' => (int) $jud_id,
 				'cached' => (int) $cached,
 				'integration' => (int) $integration,
-				'request_user_type' => $request->user()->user_type
+				'request_user_type' => $request->user()->user_type,
+				'request_user_right' => $request->user()->limited_admin_rights
 			)), $filename);
 
 			//if ($this->log_sqls) Log::info((DB::getQueryLog()));

@@ -145,7 +145,8 @@ class MISFunctions
 
 		$request_user_type = (int) ((isset($params['request_user_type'])) && ($params['request_user_type'] > 0)) ? $params['request_user_type'] : 1 ;
 		$request_cuid = (int) ((isset($params['request_cuid'])) && ($params['request_cuid'] > 0)) ? $params['request_cuid'] : 0 ;
-		
+		$request_user_right = (int) ((isset($params['request_user_right'])) && ($params['request_user_right'] == 1)) ? $params['request_user_right'] : 0 ;
+
 		$request_user_id = '';
 		if ($request_cuid != 0){
 			try {
@@ -155,7 +156,7 @@ class MISFunctions
 			}
 		}
 		
-		$user_limited_admin_rights = 0;
+		$user_limited_admin_rights = $request_user_right;
 		if ($request_user_id > 0){
 			$userObj = User::find($request_user_id);
 			if (is_object($userObj)){
@@ -176,6 +177,7 @@ class MISFunctions
 			$Query->where('a.id',$user_id);
 		}
 
+		Log::info("here".$user_limited_admin_rights);
 		// this case it will come to only if "Alle" users selected
 		if (($user_id == 0) && ($request_user_type == 2)){
 			// if admin rights =0, only show his user

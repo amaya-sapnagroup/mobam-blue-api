@@ -41,6 +41,7 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 		$this->integration = (int) (isset($params['integration'])) ? $params['integration'] : 0;
 		$this->request_user_type = (int) (isset($params['request_user_type'])) ? $params['request_user_type'] : 0;		
 		$this->request_cuid = (int) (isset($params['request_cuid'])) ? $params['request_cuid'] : 0;
+		$this->request_user_right = (int) (isset($params['request_user_right'])) ? $params['request_user_right'] : 0;
     }
 
 	function get_excel_rows_data($params)
@@ -50,7 +51,7 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 		$current_date_judge = date("Y-m-d",mktime (0,0,0,$params['month']  ,1,$params['year'])) ;
 		 
 		
-		list($user_data,$month_data,$user_limited_admin_rights) = MISFunctions::user_data(array('month' => $params['month'], 'year' => $params['year'], 'user_id' => $params['user_id'], 'jud_id' => $params['jud_id'] ,'cached' => $this->cached, 'integration' => $this->integration ,'previous_month_total' => $this->prev_month_totals , 'request_user_type' => $this->request_user_type,  'request_cuid' => $this->request_cuid) );		
+		list($user_data,$month_data,$user_limited_admin_rights) = MISFunctions::user_data(array('month' => $params['month'], 'year' => $params['year'], 'user_id' => $params['user_id'], 'jud_id' => $params['jud_id'] ,'cached' => $this->cached, 'integration' => $this->integration ,'previous_month_total' => $this->prev_month_totals , 'request_user_type' => $this->request_user_type,  'request_cuid' => $this->request_cuid , 'request_user_right' => $this->request_user_right) );		
 		
 		$returnArr = [];
 		$start_row = $params['start_row'];
