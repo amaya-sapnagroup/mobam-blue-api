@@ -177,7 +177,6 @@ class MISFunctions
 			$Query->where('a.id',$user_id);
 		}
 
-		Log::info("here".$user_limited_admin_rights);
 		// this case it will come to only if "Alle" users selected
 		if (($user_id == 0) && ($request_user_type == 2)){
 			// if admin rights =0, only show his user
