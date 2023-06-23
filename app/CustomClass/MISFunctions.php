@@ -14,6 +14,7 @@ use App\Models\CachedBaseHours;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Contracts\Encryption\DecryptException;
+use App\Models\User;
 
 // Question:
 // Week hours of users doesn't seem to have changed. We dont need the cron.blaueshaus/index/admin_months_cron.php
@@ -153,6 +154,14 @@ class MISFunctions
 			}
 		}
 		
+		$user_limited_admin_rights = 0;
+		if ($request_user_id > 0){
+			$userObj = User::find($request_user_id);
+			if (is_object($userObj)){
+				Log::info("MIs function ".$request_user_id."==".$userObj->limited_admin_rights);
+				$user_limited_admin_rights = $userObj->limited_admin_rights;
+			}
+		}
 
 		//Log::info("MIs function ".$request_user_id);
 
@@ -164,10 +173,17 @@ class MISFunctions
 		$Query->where('a.mod_check',$integration);	
 		if ($user_id > 0){
 			$Query->where('a.id',$user_id);
-		}		
-		if (($request_user_type == 2) && ($request_user_id > 0)){
-			$Query->where("a.id", $request_user_id);
 		}
+
+		// this case it will come to only if "Alle" users selected
+		if (($user_id == 0) && ($request_user_type == 2)){
+			// if admin rights =0, only show his user
+			if ($user_limited_admin_rights == 0){
+				$Query->where("a.id", $request_user_id);
+			}
+		}
+		
+		
 		$Query->orderBy('a.first_name');		
 		$users = $Query->get();
 		$total_users = count($users);
