@@ -595,7 +595,7 @@ class UsersController extends Controller
 		$profile_data['UserAllCases']	=	$user->view_all_cases;
 		$profile_data['LimitedAdminRights']	=	$user->limited_admin_rights;
 
-		$prev_month = date('Y-m-d', strtotime('-90 days'));
+		$prev_month = date('Y-m-d', strtotime('-90 days', strtotime($user->passwordSetDate)));
 		// mail("d","d",print_r($prev_month,1));
 		$updated_on = date('Y-m-d', strtotime($user->passwordSetDate));
 		// mail("d1","d1",print_r($updated_on,1));
