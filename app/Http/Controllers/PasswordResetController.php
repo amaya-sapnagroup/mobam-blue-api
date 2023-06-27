@@ -123,6 +123,8 @@ class PasswordResetController extends Controller
                 'message' => 'Incorrect details!'
             ], 200);
         $user->password 	= 	Hash::make($request->password);
+		$today = Carbon::now()->toDateTimeString();
+        $user->passwordSetDate 	= $today;
 		if($user->locked=='Y')
 		{
 			$user->locked	=	'N';
