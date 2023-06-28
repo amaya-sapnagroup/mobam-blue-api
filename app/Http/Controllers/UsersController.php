@@ -333,7 +333,7 @@ class UsersController extends Controller
 					$admin_field_array = array();
 					$admin_field_array['first_name'] 					= 	$input['first_name'];
 					$admin_field_array['last_name'] 					= 	$input['last_name'];
-					$admin_field_array['username'] 						= 	$input['first_name'];
+					$admin_field_array['username'] 						= 	$input['email'];
 					$admin_field_array['password'] 						= 	$input['first_name'];
 					$admin_field_array['gender'] 						= 	$input['gender'];
 					$admin_field_array['user_work'] 					= 	'';
