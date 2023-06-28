@@ -306,9 +306,9 @@ class ExportsController extends Controller
 		$xml_main2->appendChild($xml_main3);
 
 		$startDateText = Carbon::now();
-		
+				
 		$xml_main4 = $xml->createElement( "CreDtTm" );
-		$xml_main4->appendChild($xml->createTextNode( $startDateText ));
+		$xml_main4->appendChild($xml->createTextNode( $startDateText->format('Y-m-d\TH:i:s\Z') ));
 		$xml_main2->appendChild($xml_main4);
 
 		$xml_main5 = $xml->createElement( "NbOfTxs" );
