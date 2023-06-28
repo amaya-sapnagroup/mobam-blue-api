@@ -437,7 +437,7 @@ class MISFunctions
 									// get the youth office details
 									$Query = DB::table('jugendamt as j');
 									$Query->where('j.id',$youth_off_id);
-									$Query->select('j.name as youth_office_name','j.satz as jugendamt_satz','j.km_judge as jugendamt_km_judge');
+									$Query->select('j.name as youth_office_name','j.satz as jugendamt_satz','j.km_judge as jugendamt_km_judge','j.km_selecttick as km_selecttick');
 									$office_details = $Query->first();
 
 									// decide whether to include kms in invoice total
@@ -575,6 +575,7 @@ class MISFunctions
 											}
 										}
 										$user_data[$i+1]['case_details'][$j+1]['other_details']['kms_with_charge_total_per_case'] = $case_total_km_freelancer;
+										$user_data[$i+1]['case_details'][$j+1]['other_details']['km_selecttick'] = $office_details->km_selecttick;
 
 										// we noticed KUG hrs are not added to $laufender_monat. but when calculating base hours its added
  
@@ -739,6 +740,7 @@ class MISFunctions
 
 										// we noticed KUG hrs are not added to $laufender_monat. but when calculating base hours its added
 
+										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['km_selecttick'] = $office_details->km_selecttick;
 										
 									}
 

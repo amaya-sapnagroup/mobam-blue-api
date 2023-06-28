@@ -143,7 +143,9 @@ class MISFreelancerExport implements FromArray,ShouldAutoSize, WithEvents
 
 										// this is copied from old logic... there is also no check for show_in_km_entry in old logic										
 										//if (($case_details['other_details']['kms_with_charge_total_per_case'] > 0) && ($case_details['other_details']['show_in_km_entry'] == 1)){
+										if ( $case_details['other_details']['km_selecttick'] == 1){		
 											$row_hours_total1 += $case_details['other_details']['entry_case_array_billable_kms'] * $case_details['other_details']['km_charge_for_office_normal'] ;
+										}
 											//$str .= " + ". $case_details['other_details']['entry_case_array_billable_kms'] ."*". $case_details['other_details']['km_charge_for_office_normal'] ;
 										//}
 										
