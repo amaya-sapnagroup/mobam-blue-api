@@ -960,10 +960,10 @@ class CronsController extends Controller
     }
  
 	/**
-	 * We will only update total hrs from March 2023
+	 * We will only update total hrs from March 2023. From 29/6/23 onwards we made change to update from Jan 2023
 	 */
 	function update_holiday_req_total_days(){
-		$recs_tobe_updated = HolidayReq::where("total_days",0)->whereRaw("  (`from_date` > ? or to_date >  ?) ",['2023-03-01','2023-03-01'])->select("id","user_id","from_date","to_date","first_half","last_half","over_days")->get();
+		$recs_tobe_updated = HolidayReq::where("total_days",0)->whereRaw("  (`from_date` > ? or to_date >  ?) ",['2023-01-01','2023-01-01'])->select("id","user_id","from_date","to_date","first_half","last_half","over_days")->get();
 		
 		if ((is_object($recs_tobe_updated)) && (count($recs_tobe_updated))){
 			foreach($recs_tobe_updated as $item){
