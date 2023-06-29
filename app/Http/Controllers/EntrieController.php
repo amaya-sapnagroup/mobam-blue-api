@@ -485,8 +485,8 @@ class EntrieController extends Controller
         }*/
 		$now = Carbon::now();
 		$startOfMonth = $now->startOfMonth('Y-m-d');
-		$endOfMonth = $now->endOfMonth()->format('Y-m-d');
-
+		//$endOfMonth = $now->endOfMonth()->format('Y-m-d');
+		$endOfMonth = date('Y-m-t',strtotime($input['date'])); // we need to take the netry date to get correct youth office
 		$field_array			=	$this->getDBFields($input);
 		
 		try 
