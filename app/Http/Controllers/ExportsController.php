@@ -306,9 +306,9 @@ class ExportsController extends Controller
 		$xml_main2->appendChild($xml_main3);
 
 		$startDateText = Carbon::now();
-		
+				
 		$xml_main4 = $xml->createElement( "CreDtTm" );
-		$xml_main4->appendChild($xml->createTextNode( $startDateText ));
+		$xml_main4->appendChild($xml->createTextNode( $startDateText->format('Y-m-d\TH:i:s\Z') ));
 		$xml_main2->appendChild($xml_main4);
 
 		$xml_main5 = $xml->createElement( "NbOfTxs" );
@@ -317,6 +317,7 @@ class ExportsController extends Controller
 
 		$xml_main6 = $xml->createElement( "CtrlSum" );
 		$xml_main6->appendChild($xml->createTextNode( InvoiceFunctions::format_number($controlSum) ));
+		//$xml_main6->appendChild($xml->createTextNode( $controlSum ));
 		$xml_main2->appendChild($xml_main6);
 
 		$xml_main6 = $xml->createElement( "InitgPty" );
