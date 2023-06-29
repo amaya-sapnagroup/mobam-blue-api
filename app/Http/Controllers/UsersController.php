@@ -326,60 +326,6 @@ class UsersController extends Controller
 				if($input['send_no_emails'] == '0'){
 					$this->set_pwd_request($user->email);
 				}		
-				$msg	=	'CREATED';
-
-				//make entry in admin table of mobam old system
-				$admin_field_array = array();
-				$admin_field_array['first_name'] 	= 	$input['first_name'];
-				$admin_field_array['last_name'] 	= 	$input['last_name'];
-				$admin_field_array['email'] 	= 	$input['email'];
-				$admin_field_array['active'] 	= 	$input['status'];
-				$admin_field_array['mod_check'] 	= 	$input['mod_check'];
-				$admin_field_array['gender'] 	= 	$input['gender'];
-				$admin_field_array['user_work'] 	= 	'';
-				$admin_field_array['address'] 	= 	$input['address'];
-				$admin_field_array['postcode'] 	= 	$input['postcode'];
-				$admin_field_array['town'] 	= 	'';
-				$admin_field_array['tel_private'] 	= 	'';
-				$admin_field_array['tel_office'] 	= 	'';
-				$admin_field_array['mobile'] 	= 	'';
-				$admin_field_array['fax'] 	= 	'';
-				$admin_field_array['week_hours'] 	= 	'';
-				$admin_field_array['year_holiday'] 	= 	0;
-				$admin_field_array['admin_type'] 	= 	0;
-				$admin_field_array['fester'] 	= 	$input['fester'];
-				$admin_field_array['week_days'] 	= 	0;
-				$admin_field_array['satz'] 	= 	'';
-				$admin_field_array['sallery'] 	= 	0;
-				$admin_field_array['satz_team'] 	= 	'';
-				$admin_field_array['unterstunden'] 	= 	'';
-				$admin_field_array['unterstunden_check'] 	= 	0;
-				$admin_field_array['user_start_holiday'] 	= 	'';
-				$admin_field_array['user_start_date_show'] 	= 	NULL;
-				$admin_field_array['user_start_unter'] 	= 	'';
-				$admin_field_array['user_unter_date_show'] 	= 	NULL;
-				$admin_field_array['team_leader'] 	= 	0;
-				$admin_field_array['message'] 	= 	'';
-				$admin_field_array['no_mis'] 	= 	0;
-				$admin_field_array['send_email'] 	= 	0;
-				$admin_field_array['date_time'] 	= 	Carbon::now();
-				$admin_field_array['salt_id'] 	= 	'';
-				$admin_field_array['old_password'] 	= 	0;
-				$admin_field_array['expired_password_reset'] 	= 	0;
-				$admin_field_array['password_expired'] 	= 	0;
-				$admin_field_array['login_attempts'] 	= 	0;
-				$admin_field_array['locked_datetime'] 	= 	Carbon::now();
-				$admin_field_array['locked'] 	= 	0;
-				$admin_field_array['pass_change'] 	= 	0;
-				$admin_field_array['bic'] 	= 	'';
-				$admin_field_array['iban'] 	= 	'';
-				$admin_field_array['vendor_account'] 	= 	0;
-				$admin_field_array['htpasswd_det'] 	= 	'';
-				$admin_field_array['last_login'] 	= 	Carbon::now();
-				$admin_field_array['passwordSetDate'] 	= 	Carbon::now();
-				$admin_field_array['username'] 	= 	rand(5,10);
-				$user = Admin::create($admin_field_array);
-				//end of make entry in admin table of mobam old system
 
 				$sal_details = $input['sal_details'];
 				$sal_details = json_decode($sal_details, true);
@@ -437,6 +383,70 @@ class UsersController extends Controller
 						}
 					}
 			    }
+
+				$msg	=	'CREATED';
+
+				//make entry in admin table of mobam old system
+				if($input['email']){
+					$admin_field_array = array();
+					$admin_field_array['first_name'] 					= 	$input['first_name'];
+					$admin_field_array['last_name'] 					= 	$input['last_name'];
+					$admin_field_array['username'] 						= 	substr($input['email'], 0, strpos($input['email'],'@'));
+					$admin_field_array['password'] 						= 	Hash::make($input['password']);
+					$admin_field_array['gender'] 						= 	$input['gender'];
+					$admin_field_array['user_work'] 					= 	'';
+					$admin_field_array['address'] 						= 	$input['address'];
+					$admin_field_array['postcode'] 						= 	$input['postcode'];
+					$admin_field_array['town'] 							= 	'';
+					$admin_field_array['tel_private'] 					= 	'';
+					$admin_field_array['tel_office'] 					= 	'';
+					$admin_field_array['mobile'] 						= 	'';
+					$admin_field_array['fax'] 							= 	'';
+					$admin_field_array['email'] 						= 	$input['email'];
+					$admin_field_array['week_hours'] 					= 	'';
+					$admin_field_array['year_holiday'] 					= 	0;
+					$admin_field_array['admin_type'] 					= 	0;
+					$admin_field_array['active'] 						= 	$input['status'];
+					$admin_field_array['fester'] 						= 	$input['fester'];
+					$admin_field_array['team_leader'] 					= 	0;
+					$admin_field_array['week_days'] 					= 	0;
+					$admin_field_array['satz'] 							= 	'';
+					$admin_field_array['sallery'] 						= 	0;
+					$admin_field_array['message'] 						= 	'';
+					$admin_field_array['parents'] 						= 	0;
+					$admin_field_array['post'] 							= 	0;
+					$admin_field_array['satz_team'] 					= 	'';
+					$admin_field_array['unterstunden'] 					= 	'';
+					$admin_field_array['unterstunden_check'] 			= 	0;
+					$admin_field_array['user_start_holiday'] 			= 	'';
+					$admin_field_array['user_start_date_show'] 			= 	NULL;
+					$admin_field_array['user_start_unter'] 				= 	'';
+					$admin_field_array['user_unter_date_show'] 			= 	NULL;
+					$admin_field_array['no_mis'] 						= 	0;
+					$admin_field_array['send_email'] 					= 	0;
+					$admin_field_array['last_login'] 					= 	Carbon::now();
+					$admin_field_array['mod_check'] 					= 	$input['mod_check'];
+					$admin_field_array['date_time'] 					= 	Carbon::now();
+					$admin_field_array['salt_id'] 						= 	'';
+					$admin_field_array['old_password'] 					= 	0;
+					$admin_field_array['expired_password_reset'] 		= 	0;
+					$admin_field_array['password_expired'] 				= 	0;
+					$admin_field_array['passwordSetDate'] 				= 	Carbon::now();
+					$admin_field_array['login_attempts'] 				= 	0;
+					$admin_field_array['locked_datetime'] 				= 	Carbon::now();
+					$admin_field_array['locked'] 						= 	0;
+					$admin_field_array['pass_change'] 					= 	0;
+					$admin_field_array['reset_password'] 				= 	0;
+					$admin_field_array['is_sha256'] 					= 	0;
+					$admin_field_array['bic'] 							= 	'';
+					$admin_field_array['iban'] 							= 	'';
+					$admin_field_array['vendor_account'] 				= 	0;
+					$admin_field_array['htpasswd_det'] 					= 	'';
+					$admin_field_array['check_module_access'] 			= 	0;
+					$admin_field_array['orange_login_type'] 			= 	0;
+					$user = Admin::create($admin_field_array);
+				}
+				//end of make entry in admin table of mobam old system
 			}
 			
 			$Url = env('ORANGE_URL')."/admin/bluesUpdateUserDetails.php?userID=".$user->id."&first_name=".$input['first_name']."&last_name=".$input['last_name']."&email=".$input['email']."&orange_login_type=".$input['orange_login_type']."&active=".$input['status'];
