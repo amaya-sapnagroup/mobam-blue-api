@@ -578,7 +578,12 @@ class ReportsController extends Controller
 						}
 					}
 
-					$total = (($betrag)+($total_km)+($handgeld));
+					if ($km_selecttick == 1){
+						$total = (($betrag)+($total_km)+($handgeld));
+					}else{
+						$total = (($betrag)+($handgeld));
+					}
+					
 
 					$data['grandMonthHoursNon'] += (float) $retArr['month_hours_non_total'];
 					$data['grandMonthKmNon'] += (float) $retArr['month_km_non_total'];
