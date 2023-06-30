@@ -551,7 +551,7 @@ class ReportsController extends Controller
 								$tot_km = $v *   (float) str_replace("'","",$k);
 								$total_km += $tot_km;
 							}
-						}else if ($km_selecttick == 1){
+						}else if ($km_selecttick == 0){
 							if(isset($retArr['month_km_total'])){
 								$total_km = $retArr['month_km_total'];
 							}
