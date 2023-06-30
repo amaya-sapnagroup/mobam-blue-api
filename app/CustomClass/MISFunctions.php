@@ -538,11 +538,19 @@ class MISFunctions
 										if ($fester == 1){
 											//$user_data[$i+1]['case_details'][$j+1]['other_details']['case_total'] = $case_total;
 											//14-3-23, we are also adding the kms total for each case. to match old reports
-											$user_data[$i+1]['case_details'][$j+1]['other_details']['case_total'] = $case_total + $user_data[$i+1]['case_details'][$j+1]['other_details']['case_total_kms'];
+											if($office_details->km_selecttick == 1){
+												$user_data[$i+1]['case_details'][$j+1]['other_details']['case_total'] = $case_total + $user_data[$i+1]['case_details'][$j+1]['other_details']['case_total_kms'];
+											}else{
+												$user_data[$i+1]['case_details'][$j+1]['other_details']['case_total'] = $case_total;
+											}
 											
 										}else{
 											// for others we will calculate the and use the daily rate
-											$user_data[$i+1]['case_details'][$j+1]['other_details']['case_total'] = $case_total + $user_data[$i+1]['case_details'][$j+1]['other_details']['case_total_kms'];
+											if($office_details->km_selecttick == 1){
+												$user_data[$i+1]['case_details'][$j+1]['other_details']['case_total'] = $case_total + $user_data[$i+1]['case_details'][$j+1]['other_details']['case_total_kms'];
+											}else{
+												$user_data[$i+1]['case_details'][$j+1]['other_details']['case_total'] = $case_total;
+											}
 											
 										}
 										$user_data[$i+1]['case_details'][$j+1]['other_details']['case_total_v'] = $case_total_v;
@@ -709,12 +717,18 @@ class MISFunctions
 											//$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['case_total'] = $case_total;
 
 											//14-3-23, we are also adding the kms total for each case. to match old reports
-											$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['case_total'] = $case_total + $user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['case_total_kms'];
-											
+											if($office_details->km_selecttick == 1){
+												$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['case_total'] = $case_total + $user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['case_total_kms'];
+											}else{
+												$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['case_total'] = $case_total + $user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['case_total_kms'];
+											}
 										}else{
 											// for others we will calculate the and use the daily rate
-											$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['case_total'] = $case_total + $user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['case_total_kms'];
-											
+											if($office_details->km_selecttick == 1){
+												$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['case_total'] = $case_total + $user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['case_total_kms'];
+											}else{
+												$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['case_total'] = $case_total + $user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['case_total_kms'];
+											}
 										}
 										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['case_total_v'] = $case_total_v;
 
