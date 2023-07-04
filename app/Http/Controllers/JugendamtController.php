@@ -326,26 +326,38 @@ class JugendamtController extends Controller
 						}
 					}
 			    }
-				// this ia  bug that needs to be fixed. We can't delete tatig and isert new adthis is linked to entry_type in entries table.
-				/*$tatig_details = $input['tatig_details'];
+				// there was a bug that needeed fix. Earlier we used to delete tatig and insert new but these ids are linked to entry_type in entries table.
+				$tatig_details = $input['tatig_details'];
 				$tatig_details = json_decode($tatig_details, true);
 				if (is_array($tatig_details) || is_object($tatig_details))
 				{
-				    $tatigDel = Tatig::where('judgement_id', $workOffice->id);
-                    $tatigDel->delete();
-					foreach($tatig_details as $mKey=>$mVal){
+				    foreach($tatig_details as $mKey=>$mVal){
 						if(!empty($mVal['tatig_name'])){
 							$judgement_name_save = str_replace("\r\n", " ", $workOffice->name);
 							$judgement_name_save = str_replace("\n", " ", $judgement_name_save);
 							$judgement_name_save = str_replace("\r", " ", $judgement_name_save);
-							$tatigData_array = array();
-							$tatigData_array['name']=$mVal['tatig_name'];
-							$tatigData_array['judgement_id']=$workOffice->id;
-							$tatigData_array['judgement_name_save']=$judgement_name_save;
-							$tatig_id = Tatig::create($tatigData_array);
+
+							// if its a new record
+							if ((isset($mVal['new_record'])) && ($mVal['new_record'] == 1)){
+								$tatigData_array = array();
+								$tatigData_array['name']=$mVal['tatig_name'];
+								$tatigData_array['judgement_id']=$workOffice->id;
+								$tatigData_array['judgement_name_save']=$judgement_name_save;
+								$tatig_id = Tatig::create($tatigData_array);
+							}elseif (($mVal['deleted_rec'] == 1) && (isset($mVal['tatig_id'])) && ($mVal['tatig_id'] > 0)){
+								// if the tagtig is deleted then, also delete from db
+								$tatigDel = Tatig::where('id', $mVal['tatig_id']);
+ 								$tatigDel->delete();
+							}else if ((isset($mVal['tatig_id'])) && ($mVal['tatig_id'] > 0) && (isset($mVal['tatig_name'])) )  {
+								// lets update the record
+								$tatigRec = Tatig::find($mVal['tatig_id']);
+								$tatigRec->name = $mVal['tatig_name'];
+								$tatigRec->save();
+							}
+							
 						}
 					}
-			    }*/
+			    }
 				$msg	=	'UPDATED';
 			}
 			else
