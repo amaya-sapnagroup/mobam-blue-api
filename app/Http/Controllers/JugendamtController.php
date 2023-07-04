@@ -326,7 +326,8 @@ class JugendamtController extends Controller
 						}
 					}
 			    }
-				$tatig_details = $input['tatig_details'];
+				// this ia  bug that needs to be fixed. We can't delete tatig and isert new adthis is linked to entry_type in entries table.
+				/*$tatig_details = $input['tatig_details'];
 				$tatig_details = json_decode($tatig_details, true);
 				if (is_array($tatig_details) || is_object($tatig_details))
 				{
@@ -344,7 +345,7 @@ class JugendamtController extends Controller
 							$tatig_id = Tatig::create($tatigData_array);
 						}
 					}
-			    }
+			    }*/
 				$msg	=	'UPDATED';
 			}
 			else
