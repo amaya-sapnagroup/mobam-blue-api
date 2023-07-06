@@ -21,7 +21,7 @@ class EntrieController extends Controller
 	
 	private $dbField_array		=	array('total_hours'=>'total_hours', 'name'=>'name', 'drive'=>'drive', 'km'=>'km','km_non'=>'km_non', 'hours_non'=>'hours_non', 'description'=>'description', 'date'=>'date', 'entry_type'=>'entry_type', 'hrs_from'=>'hrs_from', 'mins_from'=>'mins_from', 'hrs_to'=>'hrs_to', 'mins_to'=>'mins_to','case_id'=>'case_id','month_year'=>'month_year','user_id'=>'user_id','hours'=>'hours','total_hours_1'=>'total_hours_1','bamberg_date'=>'bamberg_date','entry_judge'=>'entry_judge','motivation'=>'motivation','prognose'=>'prognose','particular'=>'particular','stunden_option'=>'stunden_option','sonstiges' => 'sonstiges','mod_check' => 'mod_check','ort_uncheck' => 'ort_uncheck','ort_option' => 'ort_option','method' => 'method','ziel' => 'ziel','ziel_kein' => 'ziel_kein','ziel_urla' => 'ziel_urla','erreicht' => 'erreicht','code_val' => 'code_val');
 	
-	private $GridField_array	=	array('GID'=>'id', 'cTotalhours'=>'total_hours','cDate'=>'date','cDrive'=>'drive','cHoursNon'=>'hours_non','cKm'=>'km','ckmNon'=>'km_non','cEntryType'=>'entry_type_label','cInitial'=>'initial','entry_date'=>'entry_date','stunden_option'=>'stunden_option');
+	private $GridField_array	=	array('GID'=>'id', 'cTotalhours'=>'total_hours','cDate'=>'date','cDrive'=>'drive','cHoursNon'=>'hours_non','cKm'=>'km','ckmNon'=>'km_non','cEntryType'=>'entry_type_label','cInitial'=>'initial','entry_date'=>'entry_date','stunden_option'=>'stunden_option','user_id'=>'user_id');
 	
 	private $GridTitle_array	=	array('cTotalhours'=>'Hrs','cDate'=>'Datum','cDrive'=>'Fahrtzeit','cHoursNon'=>'Nicht abrechb. Hrs','cKm'=>'KM','ckmNon'=>'Nicht abrechb.','cEntryType'=>'Tätigkeit','cInitial'=>'MA','entry_date'=>'entry_date','stunden_option'=>'stunden_option');
 	private $Entrie_Edit_array		=	array('GID'=>'id','total_hours'=>'total_hours', 'name'=>'name', 'drive'=>'drive', 'km'=>'km','km_non'=>'km_non', 'hours_non'=>'hours_non', 'description'=>'description', 'date'=>'date', 'entry_type'=>'entry_type', 'hrs_from'=>'hrs_from', 'mins_from'=>'mins_from', 'hrs_to'=>'hrs_to', 'mins_to'=>'mins_to','case_id'=>'case_id','month_year'=>'month_year','user_id'=>'user_id','hours'=>'hours','total_hours_1'=>'total_hours_1','bamberg_date'=>'bamberg_date','entry_judge'=>'entry_judge','createdAt' => 'created_at', 'updatedAt' => 'updated_at','sonstiges' => 'sonstiges','motivation'=>'motivation','prognose'=>'prognose','particular'=>'particular','stunden_option'=> 'stunden_option','ort_uncheck' => 'ort_uncheck','ort_option' => 'ort_option','method' => 'method','ziel' => 'ziel','ziel_kein' => 'ziel_kein','ziel_urla' => 'ziel_urla','erreicht' => 'erreicht','code_val' => 'code_val');
@@ -109,7 +109,7 @@ class EntrieController extends Controller
 		
 		// Get the results and return them.
 		$Query->selectRaw('entries.*, TRIM(DATE_FORMAT(entries.date, "%d.%m.%Y")) as date,tatig.name as entry_type_label, REPLACE(entries.hours, ",",".") as chours, REPLACE(entries.hours_non, ",",".") as chours_non,REPLACE(entries.total_hours, ",",".") as ctotal_hours,REPLACE(entries.km, ",",".") as ckm,REPLACE(entries.km_non, ",",".") as ckm_non,REPLACE(entries.drive, ",",".") as cdrive,SUBSTRING(a.first_name,1, 3) as stam_fname, SUBSTRING(a.last_name,1, 3) as stam_lname,    
-		SUBSTRING(a1.first_name,1, 3) as entry_fname, SUBSTRING(a1.last_name,1, 3) as entry_lname,entries.date as entry_date');
+		SUBSTRING(a1.first_name,1, 3) as entry_fname, SUBSTRING(a1.last_name,1, 3) as entry_lname,entries.date as entry_date, a1.id as user_id');
 		
 		$data_array									=	$Query->get();
 		$grid_data									=	array();
@@ -157,7 +157,7 @@ class EntrieController extends Controller
 			}else{
 				$entries[$data['month_year']][$data['id']]['initial'] = "SW";		
 			}
-			
+			$entries[$data['month_year']][$data['id']]['user_id'] = $data['user_id'];	
 		}
 
 		foreach($entries as $key1=>$value1)
@@ -485,8 +485,8 @@ class EntrieController extends Controller
         }*/
 		$now = Carbon::now();
 		$startOfMonth = $now->startOfMonth('Y-m-d');
-		$endOfMonth = $now->endOfMonth()->format('Y-m-d');
-
+		//$endOfMonth = $now->endOfMonth()->format('Y-m-d');
+		$endOfMonth = date('Y-m-t',strtotime($input['date'])); // we need to take the netry date to get correct youth office
 		$field_array			=	$this->getDBFields($input);
 		
 		try 

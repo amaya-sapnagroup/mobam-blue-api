@@ -41,6 +41,7 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 		$this->integration = (int) (isset($params['integration'])) ? $params['integration'] : 0;
 		$this->request_user_type = (int) (isset($params['request_user_type'])) ? $params['request_user_type'] : 0;		
 		$this->request_cuid = (int) (isset($params['request_cuid'])) ? $params['request_cuid'] : 0;
+		$this->request_user_right = (int) (isset($params['request_user_right'])) ? $params['request_user_right'] : 0;
     }
 
 	function get_excel_rows_data($params)
@@ -49,12 +50,8 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 		
 		$current_date_judge = date("Y-m-d",mktime (0,0,0,$params['month']  ,1,$params['year'])) ;
 		 
-
 		
-
-		list($user_data,$month_data) = MISFunctions::user_data(array('month' => $params['month'], 'year' => $params['year'], 'user_id' => $params['user_id'], 'jud_id' => $params['jud_id'] ,'cached' => $this->cached, 'integration' => $this->integration ,'previous_month_total' => $this->prev_month_totals , 'request_user_type' => $this->request_user_type,  'request_cuid' => $this->request_cuid) );		
-		//Log::info("get_excel_rows_data: month-year: ".$params['month']."=".$params['year']);
-		//Log::info("user_data: ".print_r($user_data,1));
+		list($user_data,$month_data,$user_limited_admin_rights) = MISFunctions::user_data(array('month' => $params['month'], 'year' => $params['year'], 'user_id' => $params['user_id'], 'jud_id' => $params['jud_id'] ,'cached' => $this->cached, 'integration' => $this->integration ,'previous_month_total' => $this->prev_month_totals , 'request_user_type' => $this->request_user_type,  'request_cuid' => $this->request_cuid , 'request_user_right' => $this->request_user_right) );		
 		
 		$returnArr = [];
 		$start_row = $params['start_row'];
@@ -78,15 +75,15 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 			$this->cell_with_bold[] = array("A".$next_row.":M".$next_row);
 			$next_row++;
 
-			$returnArr[] = ["","","","","","","","","","","","Gesamtausgaben"];
+			$returnArr[] = ["","","","","","","","","","","", (($this->request_user_type == 2 && $user_limited_admin_rights == 0) ? "" : "Gesamtausgaben")];
 			$this->cell_with_black_border[] =array("A".$next_row.":M".$next_row);
 			$this->cell_merge[] = array('A'.$next_row.':K'.$next_row,'L'.$next_row.':M'.$next_row) ;
 			$this->cell_with_bold[] = array("L".$next_row.":M".$start_row);
 			$this->cell_with_center_align[] = array("A".$next_row.":M".$next_row);
 			$next_row++;
 
-			$returnArr[] = ["Betreuer" ,"Fall", "Beratung","Std. am Klient" , "Std. off Klient" , "Fahrzeit" , "Teamzeit", "km in Re. gestellt" , "nicht anrechenbaren Kilometer","Stundensaldo","Umsatz","Personalkosten","DB"];
-			$returnArr[] = ["" ,"", "h","h" , "h" , "h" , "h", "" , "", "h" ,"ohne km","",""];
+			$returnArr[] = ["Betreuer" ,"Fall", "Beratung","Std. am Klient" , "Std. off Klient" , "Fahrzeit" , "Teamzeit", "km in Re. gestellt" , "nicht anrechenbaren Kilometer","Stundensaldo", ($this->request_user_type == 2 && $user_limited_admin_rights == 0) ? "" : "Umsatz", (($this->request_user_type == 2 && $user_limited_admin_rights == 0) ? "" : "Personalkosten"), (($this->request_user_type == 2 && $user_limited_admin_rights == 0) ? "" : "DB") ];
+			$returnArr[] = ["" ,"", "h","h" , "h" , "h" , "h", "" , "", "h" , (($this->request_user_type == 2 && $user_limited_admin_rights == 0) ? "" : "ohne km"),"",""];
 			$this->cell_with_grey_fill[] = array("A".$next_row.":M".$next_row);
 			$this->cell_with_center_align[] = array("A".$next_row.":M".($next_row+1));
 			$this->cell_with_bold[] = array("A".$next_row.":M".$next_row);
@@ -146,7 +143,7 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 										//The team hrs although are not added in first row, but are added in total of Col J.
 
 										//$returnArr[] = [$user_details['user_name'] ,$case_details['name']." (".$case_details['other_details'][$y]['youth_office_name'].")", AdminHelper::format_number($case_details['other_details'][$y]['monthly_total_hrs']), AdminHelper::format_number($case_details['other_details'][$y]['monthly_billable_hrs']) , AdminHelper::format_number($case_details['other_details'][$y]['monthly_non_billable_hrs']) , AdminHelper::format_number($case_details['other_details'][$y]['entry_case_array_drive']), AdminHelper::format_number($case_details['other_details'][$y]['freelancer_team_hrs']), AdminHelper::format_number($case_details['other_details'][$y]['entry_case_array_billable_kms']), AdminHelper::format_number($case_details['other_details'][$y]['entry_case_array_nonbillable_kms']), AdminHelper::format_number($case_details['other_details'][$y]['grand_monthly_total_hrs'] + $case_details['other_details'][$y]['freelancer_team_hrs']) ,  AdminHelper::format_number($case_details['other_details'][$y]['case_total']) , AdminHelper::format_number($case_details['other_details'][$y]['user_sallery']) , ""];
-										$returnArr[] = [$user_details['user_name'] ,$case_details['name']. (($case_details['other_details'][$y]['youth_office_name'] != '') ? " (".$case_details['other_details'][$y]['youth_office_name'].")" : "") , AdminHelper::format_number($case_details['other_details'][$y]['monthly_total_hrs']), AdminHelper::format_number($case_details['other_details'][$y]['monthly_billable_hrs']) , AdminHelper::format_number($case_details['other_details'][$y]['monthly_non_billable_hrs']) , AdminHelper::format_number($case_details['other_details'][$y]['entry_case_array_drive']), AdminHelper::format_number($case_details['other_details'][$y]['freelancer_team_hrs']), AdminHelper::format_number($case_details['other_details'][$y]['entry_case_array_billable_kms']), AdminHelper::format_number($case_details['other_details'][$y]['entry_case_array_nonbillable_kms']), AdminHelper::format_number($case_details['other_details'][$y]['grand_monthly_total_hrs'] ) ,  AdminHelper::format_number($case_details['other_details'][$y]['case_total']) , AdminHelper::format_number($case_details['other_details'][$y]['user_sallery']) , ""];
+										$returnArr[] = [$user_details['user_name'] ,$case_details['name']. (($case_details['other_details'][$y]['youth_office_name'] != '') ? " (".$case_details['other_details'][$y]['youth_office_name'].")" : "") , AdminHelper::format_number($case_details['other_details'][$y]['monthly_total_hrs']), AdminHelper::format_number($case_details['other_details'][$y]['monthly_billable_hrs']) , AdminHelper::format_number($case_details['other_details'][$y]['monthly_non_billable_hrs']) , AdminHelper::format_number($case_details['other_details'][$y]['entry_case_array_drive']), AdminHelper::format_number($case_details['other_details'][$y]['freelancer_team_hrs']), AdminHelper::format_number($case_details['other_details'][$y]['entry_case_array_billable_kms']), AdminHelper::format_number($case_details['other_details'][$y]['entry_case_array_nonbillable_kms']), AdminHelper::format_number($case_details['other_details'][$y]['grand_monthly_total_hrs'] ) ,  (($this->request_user_type == 2 && $user_limited_admin_rights == 0) ? "" : AdminHelper::format_number($case_details['other_details'][$y]['case_total'])) , (($this->request_user_type == 2 && $user_limited_admin_rights == 0)? "" : AdminHelper::format_number($case_details['other_details'][$y]['user_sallery'])) , ""];
 
 										$col_totals['L'] =  $case_details['other_details'][$y]['user_sallery'];
 										$col_totals['G'] = $case_details['other_details'][$y]['freelancer_team_hrs'];
@@ -178,7 +175,7 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 									
 									if ((isset($case_details['other_details'])) && ($case_details['other_details'] != null) && (is_array($case_details['other_details'][$y]))){
 										
-										$returnArr[] = [ (isset($row[$c]) ? $row[$c] : '') ,$case_details['name'].(($case_details['other_details'][$y]['youth_office_name'] != '') ? " (".$case_details['other_details'][$y]['youth_office_name'].")" : "") , AdminHelper::format_number($case_details['other_details'][$y]['monthly_total_hrs']), AdminHelper::format_number($case_details['other_details'][$y]['monthly_billable_hrs']) , AdminHelper::format_number($case_details['other_details'][$y]['monthly_non_billable_hrs']) , AdminHelper::format_number($case_details['other_details'][$y]['entry_case_array_drive']) , "", AdminHelper::format_number($case_details['other_details'][$y]['entry_case_array_billable_kms']) , AdminHelper::format_number($case_details['other_details'][$y]['entry_case_array_nonbillable_kms']), AdminHelper::format_number($case_details['other_details'][$y]['grand_monthly_total_hrs']) , AdminHelper::format_number($case_details['other_details'][$y]['case_total']) ,  "" , ""];
+										$returnArr[] = [ (isset($row[$c]) ? $row[$c] : '') ,$case_details['name'].(($case_details['other_details'][$y]['youth_office_name'] != '') ? " (".$case_details['other_details'][$y]['youth_office_name'].")" : "") , AdminHelper::format_number($case_details['other_details'][$y]['monthly_total_hrs']), AdminHelper::format_number($case_details['other_details'][$y]['monthly_billable_hrs']) , AdminHelper::format_number($case_details['other_details'][$y]['monthly_non_billable_hrs']) , AdminHelper::format_number($case_details['other_details'][$y]['entry_case_array_drive']) , "", AdminHelper::format_number($case_details['other_details'][$y]['entry_case_array_billable_kms']) , AdminHelper::format_number($case_details['other_details'][$y]['entry_case_array_nonbillable_kms']), AdminHelper::format_number($case_details['other_details'][$y]['grand_monthly_total_hrs']) , (($this->request_user_type == 2 && $user_limited_admin_rights == 0)? "" : AdminHelper::format_number($case_details['other_details'][$y]['case_total'])) ,  "" , ""];
 										
 									}else{
 										$returnArr[] = [ (isset($row[$c]) ? $row[$c] : '') , $case_details['name']];
@@ -251,7 +248,7 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 				$final_totals['M'] += $col_totals['M'];
 
 				// sum of all columns
-				$returnArr[] = ["Summe" ,"", AdminHelper::format_number($col_totals['C']), AdminHelper::format_number($col_totals['D']),  AdminHelper::format_number($col_totals['E']),  AdminHelper::format_number($col_totals['F']),  AdminHelper::format_number($col_totals['G']),  AdminHelper::format_number($col_totals['H']) ,  AdminHelper::format_number($col_totals['I']),  AdminHelper::format_number($col_totals['J']) ,  AdminHelper::format_number($col_totals['K']),  AdminHelper::format_number($col_totals['L']) , AdminHelper::format_number($col_totals['M']) ]; 
+				$returnArr[] = ["Summe" ,"", AdminHelper::format_number($col_totals['C']), AdminHelper::format_number($col_totals['D']),  AdminHelper::format_number($col_totals['E']),  AdminHelper::format_number($col_totals['F']),  AdminHelper::format_number($col_totals['G']),  AdminHelper::format_number($col_totals['H']) ,  AdminHelper::format_number($col_totals['I']),  AdminHelper::format_number($col_totals['J']) ,  (($this->request_user_type == 2 && $user_limited_admin_rights == 0) ? "" : AdminHelper::format_number($col_totals['K'])),  (($this->request_user_type == 2 && $user_limited_admin_rights == 0) ? "" : AdminHelper::format_number($col_totals['L']) ), (($this->request_user_type == 2 && $user_limited_admin_rights == 0) ? "" : AdminHelper::format_number($col_totals['M'])) ]; 
 				$this->cell_with_grey_fill[] = array("A".$next_row.":M".$next_row);
 				$this->cell_with_bold[] = array("A".$next_row.":M".$next_row);
 				$next_row++;
@@ -279,7 +276,7 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 		}
 
 
-		return array($returnArr,$next_row,$final_totals);
+		return array($returnArr,$next_row,$final_totals,$user_limited_admin_rights);
 	}
 
     public function array():array
@@ -293,7 +290,7 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 			$returnArr = [];			
 
 			for ($i=1; $i <=12; $i++){
-				list($tmp,$next_row,$tmp_final_totals) = $this->get_excel_rows_data(array('month' => Str::padLeft( (int) $i , 2,"0"), 'year' => $this->year, 'user_id' => $this->user_id , 'jud_id' =>$this->jud_id, 'start_row' => $start_row));
+				list($tmp,$next_row,$tmp_final_totals,$user_limited_admin_rights) = $this->get_excel_rows_data(array('month' => Str::padLeft( (int) $i , 2,"0"), 'year' => $this->year, 'user_id' => $this->user_id , 'jud_id' =>$this->jud_id, 'start_row' => $start_row));
 				$start_row = $next_row;
 				$returnArr = array_merge($returnArr, $tmp);
 
@@ -304,14 +301,14 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 				}
 			}
 
-			$returnArr[] = ["Gesamt" ,"",AdminHelper::format_number($final_totals['C']),AdminHelper::format_number($final_totals['D']),AdminHelper::format_number($final_totals['E']),AdminHelper::format_number($final_totals['F']),AdminHelper::format_number($final_totals['G']),AdminHelper::format_number($final_totals['H']),AdminHelper::format_number($final_totals['I']),AdminHelper::format_number($final_totals['J']),AdminHelper::format_number($final_totals['K']),AdminHelper::format_number($final_totals['L']),AdminHelper::format_number($final_totals['M'])];
+			$returnArr[] = ["Gesamt" ,"",AdminHelper::format_number($final_totals['C']),AdminHelper::format_number($final_totals['D']),AdminHelper::format_number($final_totals['E']),AdminHelper::format_number($final_totals['F']),AdminHelper::format_number($final_totals['G']),AdminHelper::format_number($final_totals['H']),AdminHelper::format_number($final_totals['I']),AdminHelper::format_number($final_totals['J']), (($this->request_user_type == 2 && $user_limited_admin_rights == 0) ? "" : AdminHelper::format_number($final_totals['K'])), (($this->request_user_type == 2 && $user_limited_admin_rights == 0)? "" : AdminHelper::format_number($final_totals['L'])), (($this->request_user_type == 2 && $user_limited_admin_rights == 0) ? "" : AdminHelper::format_number($final_totals['M'] ))];
 			$this->cell_with_bold[] = array('A'.$next_row.':M'.$next_row);
 			$this->cell_with_grey_fill[] = array('A'.$next_row.':M'.$next_row);
 
 		}else{			
 			list($returnArr, $next_row,$final_totals) = $this->get_excel_rows_data(array('month' => $this->month, 'year' => $this->year, 'user_id' => $this->user_id , 'jud_id' =>$this->jud_id, 'start_row' => $start_row));
 
-			$returnArr[] = ["Gesamt" ,"",AdminHelper::format_number($final_totals['C']),AdminHelper::format_number($final_totals['D']),AdminHelper::format_number($final_totals['E']),AdminHelper::format_number($final_totals['F']),AdminHelper::format_number($final_totals['G']),AdminHelper::format_number($final_totals['H']),AdminHelper::format_number($final_totals['I']),AdminHelper::format_number($final_totals['J']),AdminHelper::format_number($final_totals['K']),AdminHelper::format_number($final_totals['L']),AdminHelper::format_number($final_totals['M'])];
+			$returnArr[] = ["Gesamt" ,"",AdminHelper::format_number($final_totals['C']),AdminHelper::format_number($final_totals['D']),AdminHelper::format_number($final_totals['E']),AdminHelper::format_number($final_totals['F']),AdminHelper::format_number($final_totals['G']),AdminHelper::format_number($final_totals['H']),AdminHelper::format_number($final_totals['I']),AdminHelper::format_number($final_totals['J']), (($this->request_user_type == 2 && $user_limited_admin_rights == 0)? "" : AdminHelper::format_number($final_totals['K'])), (($this->request_user_type == 2 && $user_limited_admin_rights == 0) ? "" : AdminHelper::format_number($final_totals['L'])), (($this->request_user_type == 2 && $user_limited_admin_rights == 0) ? "" : AdminHelper::format_number($final_totals['M']) )];
 			$this->cell_with_bold[] = array('A'.$next_row.':M'.$next_row);
 			$this->cell_with_grey_fill[] = array('A'.$next_row.':M'.$next_row);
 

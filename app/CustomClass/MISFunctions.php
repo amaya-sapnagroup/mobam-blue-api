@@ -14,6 +14,7 @@ use App\Models\CachedBaseHours;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Contracts\Encryption\DecryptException;
+use App\Models\User;
 
 // Question:
 // Week hours of users doesn't seem to have changed. We dont need the cron.blaueshaus/index/admin_months_cron.php
@@ -141,9 +142,11 @@ class MISFunctions
 		$prev_yr = date("Y", mktime(0, 0, 0, $month-1 , 1, $year));
 		$freelancer_report = (int) ((isset($params['freelancer_report'])) && ($params['freelancer_report'] > 0)) ? $params['freelancer_report'] : 0 ;
 
+
 		$request_user_type = (int) ((isset($params['request_user_type'])) && ($params['request_user_type'] > 0)) ? $params['request_user_type'] : 1 ;
 		$request_cuid = (int) ((isset($params['request_cuid'])) && ($params['request_cuid'] > 0)) ? $params['request_cuid'] : 0 ;
-		
+		$request_user_right = (int) ((isset($params['request_user_right'])) && ($params['request_user_right'] == 1)) ? $params['request_user_right'] : 0 ;
+
 		$request_user_id = '';
 		if ($request_cuid != 0){
 			try {
@@ -153,6 +156,14 @@ class MISFunctions
 			}
 		}
 		
+		$user_limited_admin_rights = $request_user_right;
+		if ($request_user_id > 0){
+			$userObj = User::find($request_user_id);
+			if (is_object($userObj)){
+				$user_limited_admin_rights = $userObj->limited_admin_rights;
+				$request_user_type = $userObj->user_type;
+			}
+		}
 
 		//Log::info("MIs function ".$request_user_id);
 
@@ -164,10 +175,17 @@ class MISFunctions
 		$Query->where('a.mod_check',$integration);	
 		if ($user_id > 0){
 			$Query->where('a.id',$user_id);
-		}		
-		if (($request_user_type == 2) && ($request_user_id > 0)){
-			$Query->where("a.id", $request_user_id);
 		}
+
+		// this case it will come to only if "Alle" users selected
+		if (($user_id == 0) && ($request_user_type == 2)){
+			// if admin rights =0, only show his user
+			if ($user_limited_admin_rights == 0){
+				$Query->where("a.id", $request_user_id);
+			}
+		}
+		
+		
 		$Query->orderBy('a.first_name');		
 		$users = $Query->get();
 		$total_users = count($users);
@@ -419,7 +437,7 @@ class MISFunctions
 									// get the youth office details
 									$Query = DB::table('jugendamt as j');
 									$Query->where('j.id',$youth_off_id);
-									$Query->select('j.name as youth_office_name','j.satz as jugendamt_satz','j.km_judge as jugendamt_km_judge');
+									$Query->select('j.name as youth_office_name','j.satz as jugendamt_satz','j.km_judge as jugendamt_km_judge','j.km_selecttick as km_selecttick');
 									$office_details = $Query->first();
 
 									// decide whether to include kms in invoice total
@@ -520,11 +538,19 @@ class MISFunctions
 										if ($fester == 1){
 											//$user_data[$i+1]['case_details'][$j+1]['other_details']['case_total'] = $case_total;
 											//14-3-23, we are also adding the kms total for each case. to match old reports
-											$user_data[$i+1]['case_details'][$j+1]['other_details']['case_total'] = $case_total + $user_data[$i+1]['case_details'][$j+1]['other_details']['case_total_kms'];
+											if($office_details->km_selecttick == 1){
+												$user_data[$i+1]['case_details'][$j+1]['other_details']['case_total'] = $case_total + $user_data[$i+1]['case_details'][$j+1]['other_details']['case_total_kms'];
+											}else{
+												$user_data[$i+1]['case_details'][$j+1]['other_details']['case_total'] = $case_total;
+											}
 											
 										}else{
 											// for others we will calculate the and use the daily rate
-											$user_data[$i+1]['case_details'][$j+1]['other_details']['case_total'] = $case_total + $user_data[$i+1]['case_details'][$j+1]['other_details']['case_total_kms'];
+											if($office_details->km_selecttick == 1){
+												$user_data[$i+1]['case_details'][$j+1]['other_details']['case_total'] = $case_total + $user_data[$i+1]['case_details'][$j+1]['other_details']['case_total_kms'];
+											}else{
+												$user_data[$i+1]['case_details'][$j+1]['other_details']['case_total'] = $case_total;
+											}
 											
 										}
 										$user_data[$i+1]['case_details'][$j+1]['other_details']['case_total_v'] = $case_total_v;
@@ -557,6 +583,7 @@ class MISFunctions
 											}
 										}
 										$user_data[$i+1]['case_details'][$j+1]['other_details']['kms_with_charge_total_per_case'] = $case_total_km_freelancer;
+										$user_data[$i+1]['case_details'][$j+1]['other_details']['km_selecttick'] = $office_details->km_selecttick;
 
 										// we noticed KUG hrs are not added to $laufender_monat. but when calculating base hours its added
  
@@ -690,12 +717,18 @@ class MISFunctions
 											//$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['case_total'] = $case_total;
 
 											//14-3-23, we are also adding the kms total for each case. to match old reports
-											$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['case_total'] = $case_total + $user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['case_total_kms'];
-											
+											if($office_details->km_selecttick == 1){
+												$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['case_total'] = $case_total + $user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['case_total_kms'];
+											}else{
+												$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['case_total'] = $case_total;
+											}
 										}else{
 											// for others we will calculate the and use the daily rate
-											$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['case_total'] = $case_total + $user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['case_total_kms'];
-											
+											if($office_details->km_selecttick == 1){
+												$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['case_total'] = $case_total + $user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['case_total_kms'];
+											}else{
+												$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['case_total'] = $case_total;
+											}
 										}
 										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['case_total_v'] = $case_total_v;
 
@@ -721,6 +754,7 @@ class MISFunctions
 
 										// we noticed KUG hrs are not added to $laufender_monat. but when calculating base hours its added
 
+										$user_data[$i+1]['case_details'][$j+1]['other_details'][$y]['km_selecttick'] = $office_details->km_selecttick;
 										
 									}
 
@@ -792,7 +826,7 @@ class MISFunctions
 			}
 		}
 		
-		return array($user_data,$month_data);
+		return array($user_data,$month_data,$user_limited_admin_rights,);
 	}
 
 	static function total_overdays_of_user($params)
