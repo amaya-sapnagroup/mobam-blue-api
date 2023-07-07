@@ -40,12 +40,12 @@ class MonthlyInvoiceExport implements FromArray,ShouldAutoSize,WithHeadings,With
 		{
 			$grid_data[$k1]['Fall']							=	$data['Fall'];
 			$grid_data[$k1]['Jugendamt']					=	$data['Jugendamt'];
-			$grid_data[$k1]['Abrechenbare stunden']			=	number_format((float) str_replace(',', '.', $data['Abrechenbare stunden']), 2, ',', '.');;
-			$grid_data[$k1]['Nicht abrechenbare stunden']	=	number_format((float) str_replace(',', '.', $data['Nicht abrechenbare stunden']), 2, ',', '.');
-			$grid_data[$k1]['Abgerechnete km']				=	number_format((float) str_replace(',', '.', $data['Abgerechnete km']), 2, ',', '.');
-			$grid_data[$k1]['Nicht abrechenbare km']		=	number_format((float) str_replace(',', '.', $data['Nicht abrechenbare km']), 2, ',', '.');
-			$grid_data[$k1]['Fahrzeit']						=	number_format((float) str_replace(',', '.', $data['Fahrzeit']), 2, ',', '.');
-			$grid_data[$k1]['Rechnung Amt']					=	number_format((float) str_replace(',', '.', $data['Rechnung Amt']), 2, ',', '.');
+			$grid_data[$k1]['Abrechenbare stunden']			=	number_format((float) str_replace(',', '.', $data['Abrechenbare stunden']), 2, '.', '.');;
+			$grid_data[$k1]['Nicht abrechenbare stunden']	=	number_format((float) str_replace(',', '.', $data['Nicht abrechenbare stunden']), 2, '.', '.');
+			$grid_data[$k1]['Abgerechnete km']				=	number_format((float) str_replace(',', '.', $data['Abgerechnete km']), 2, '.', '.');
+			$grid_data[$k1]['Nicht abrechenbare km']		=	number_format((float) str_replace(',', '.', $data['Nicht abrechenbare km']), 2, '.', '.');
+			$grid_data[$k1]['Fahrzeit']						=	number_format((float) str_replace(',', '.', $data['Fahrzeit']), 2, '.', '.');
+			$grid_data[$k1]['Rechnung Amt']					=	number_format((float) str_replace(',', '.', $data['Rechnung Amt']), 2, '.', '.');
 		}
 		$grid['data']			=	$grid_data;
 		return $grid;
