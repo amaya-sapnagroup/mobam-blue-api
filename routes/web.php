@@ -39,6 +39,8 @@ $router->get('/v1/invoice/store_glacier_integration_freelancer','InvoiceControll
 $router->get('/v1/mis/download_statistics_report_normal','MisReportController@download_statistics_report_normal');
 $router->get('/v1/mis/store_report_normal_download','MisReportController@store_report_normal_download');
 $router->get('/v1/mis/download_statistics_report_freelancer','MisReportController@download_statistics_report_freelancer');
+$router->get('/v1/download_monthly_invoice_export','ReportsController@download_monthly_invoice_export');
+
 
 // crons
 $router->get('/v1/invoice/store_glacier_mobam_normal','InvoiceController@store_glacier_mobam_normal'); // create and store the glacier zip
@@ -551,5 +553,7 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	$router->options('/v1/orangeLogin','OrangeLoginController@orangeLogin');
 	$router->post('/v1/orangeLogin','OrangeLoginController@orangeLogin');
 
-
+	$router->options('/v1/monthly_invoice_export','ReportsController@monthly_invoice_export');
+	$router->post('/v1/monthly_invoice_export','ReportsController@monthly_invoice_export');
+	
 });
