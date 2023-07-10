@@ -18,6 +18,8 @@ use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 use App\Helpers\AdminHelper;
 use App\Models\Person;
+use App\Models\User;
+use Log;
 
 // use App\Traits\FileUploadTrait;
 use App\Models\FileUpload;
@@ -152,7 +154,7 @@ class StammdatenController extends Controller
 		//$Query->offset(($page-1) * $page_limit)->limit($page_limit);
 		
 		// Get the results and return them.
-		$Query->selectRaw('stammdaten.*,TRIM(CONCAT(IFNULL(DATE_FORMAT(stammdaten.start_date, "%d.%m.%Y"),\'\'),\'<br/>\',IFNULL(DATE_FORMAT(stammdaten.approval_until_date,"%d.%m.%Y"),\'\'))) as start_end_date,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as social_worker_name,GROUP_CONCAT(DISTINCT(jugendamt.name) SEPARATOR "<br/>") as amt,GROUP_CONCAT(TRIM((CONCAT(ansprechpartner.first_name,\' \',ansprechpartner.surname))) SEPARATOR "<br/>") as asd,TRIM(CONCAT(cases_eingestellt_status.eingestellt_status_title )) as eingestellt_status,TRIM(CONCAT(cases_old_status.old_status_title )) as old_status, TRIM(CONCAT(IFNULL(stammdaten.address,\'\'),\'<br/>\',IFNULL(stammdaten.postcode,\'\'),\' \',IFNULL(stammdaten.plz,\'\'))) as address,handgeld.id as handgeld');
+		$Query->selectRaw('stammdaten.*,TRIM(CONCAT(IFNULL(DATE_FORMAT(stammdaten.start_date, "%d.%m.%Y"),\'\'),\'<br/>\',IFNULL(DATE_FORMAT(stammdaten.approval_until_date,"%d.%m.%Y"),\'\'))) as start_end_date,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as social_worker_name,GROUP_CONCAT(DISTINCT(jugendamt.name) SEPARATOR "<br/>") as amt,GROUP_CONCAT(TRIM((CONCAT(ansprechpartner.first_name,\' \',ansprechpartner.surname))) SEPARATOR "<br/>") as asd,TRIM(CONCAT(cases_eingestellt_status.eingestellt_status_title )) as eingestellt_status,TRIM(CONCAT(cases_old_status.old_status_title )) as old_status, TRIM(CONCAT(IFNULL(stammdaten.address,\'\'),\'<br/>\',IFNULL(stammdaten.postcode,\'\'),\' \',IFNULL(stammdaten.plz,\'\'))) as address,handgeld.id as handgeld,stammdaten.co_worker_id,stammdaten.co_worker_id2');
 		$data_array									=	$Query->get();
 		$grid_data									=	array();
 		$grid										=	array();
@@ -172,8 +174,28 @@ class StammdatenController extends Controller
 			{
 				foreach($this->GridField_array as $grd_field=>$db_field)
 				{
-					
-					$grid_data[$row_count][$grd_field]	=	$data[$db_field];
+					if($db_field == 'social_worker_name'){
+						$Query = DB::table('users as s');
+						$Query->selectRaw(DB::raw("concat(s.first_name, ' ',s.last_name) as name"));
+						$Query->where('s.id','=',$data['co_worker_id']);
+						$co_worker_id	= $Query->get();
+						
+						$Query = DB::table('users as s');
+						$Query->selectRaw(DB::raw("concat(s.first_name, ' ',s.last_name) as name"));
+						$Query->where('s.id','=',$data['co_worker_id2']);
+						$co_worker_id2	= $Query->get();
+						
+						foreach ($co_worker_id as $k=>$worker){
+							$co_worker = "\n".$worker->name;
+						}
+						foreach ($co_worker_id2 as $k=>$worker){
+							$co_worker .= "\n".$worker->name;
+						}
+						
+						$grid_data[$row_count][$grd_field]	=	$data[$db_field].$co_worker;
+					}else{
+						$grid_data[$row_count][$grd_field]	=	$data[$db_field];
+					}
 				}		
 				$row_count++;
 			}
