@@ -24,8 +24,12 @@ use App\Exports\CaseStatisticsExport;
 use App\Exports\CaseStatisticsOfficesExport;
 use App\Exports\PaymentStatusExport;
 use App\Exports\ExportList;
+use App\Exports\MonthlyInvoiceExport;
 use Maatwebsite\Excel\Facades\Excel;
 use Log;
+use Illuminate\Support\Facades\Storage;
+
+
 class ReportsController extends Controller
 {
 	private $GridField_array	=	array('GID'=>'id', 'cName'=>'case_name', 'cStartDate'=>'approval_until_date');
@@ -973,5 +977,18 @@ class ReportsController extends Controller
         $excel =  Excel::store(new ExportList, $filename);
 		return response(['message' => 'SUCCESS', 'path' => $filename ], 200);
     }
+	
+	public function monthly_invoice_export() 
+    {
+		$filename = 'exports/monthly-invoice-report.xls';
+		$excel =  Excel::store(new MonthlyInvoiceExport, $filename);
+		return response(['message' => 'SUCCESS', 'path' => $filename ], 200);
+    }
+	
+	public function download_monthly_invoice_export(Request $request){
+		if (!$request->file) return null;
+		return Storage::download($request->file, 'monthly-invoice-report.xls');
+	}
+	
 
 }   
