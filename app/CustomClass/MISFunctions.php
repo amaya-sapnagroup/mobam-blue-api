@@ -932,6 +932,7 @@ class MISFunctions
 			}
 		}else{
 			$params['month'] = (!$params['month']) ? 1 : $params['month'];
+			$params['month'] = Str::padLeft( (int) $params['month'] , 2,"0");
 			list($total_days,$monthly_holidays,$all_month_days) = self::calc_working_days_of_month($params);
 		}
 		
