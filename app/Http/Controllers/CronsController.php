@@ -921,17 +921,13 @@ class CronsController extends Controller
 
     public function htpass_change_reminder()
     {
-        
-		$prev_month = date('Y-m-d', strtotime('-6 month'));
+        $prev_month = date('Y-m-d', strtotime('-6 month'));
 
 		// $sql = HtPassword::whereRaw("id = 1 and send_reminder=1 and updated_at!='0000-00-00 00:00:00'")->select("id", "updated_at")->first();
 		//***note/// send_reminder in above sql dosent seems to be usefull since it send mail once and then its updated to 0 that means if larz miss the mail he wont get reminder again to change password which is wrong logically so we are removing it from condition and not updating .
 
-		$sql = HtPassword::whereRaw("id=1 and updated_at!='0000-00-00 00:00:00'")->select("id", "updated_at")->first();
-
-		$updated_on = date('Y-m-d', strtotime($sql['updated_at']));
-		// echo $updated_on;
-		// exit;
+		$sql = HtPassword::whereRaw("id=1 and updated_at!='0000-00-00 00:00:00'")->select("id", DB::raw('DATE(updated_at) AS htpass_updatedat'))->first();
+		$updated_on = date('Y-m-d', strtotime($sql->htpass_updatedat));
 
 		if(strtotime($prev_month) >= strtotime($updated_on))
 		{
