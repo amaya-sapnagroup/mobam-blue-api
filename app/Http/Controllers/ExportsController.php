@@ -288,6 +288,7 @@ class ExportsController extends Controller
 			$totTransactions += 1;
 		}
 
+		$amt_formatted = InvoiceFunctions::format_number($controlSum);
 
 		$xml = new \DOMDocument('1.0','UTF-8');
 		$xml_main = $xml->createElement("Document");
@@ -316,7 +317,7 @@ class ExportsController extends Controller
 		$xml_main2->appendChild($xml_main5);
 
 		$xml_main6 = $xml->createElement( "CtrlSum" );
-		$xml_main6->appendChild($xml->createTextNode( InvoiceFunctions::format_number($controlSum) ));
+		$xml_main6->appendChild($xml->createTextNode($amt_formatted));
 		//$xml_main6->appendChild($xml->createTextNode( $controlSum ));
 		$xml_main2->appendChild($xml_main6);
 
@@ -351,7 +352,7 @@ class ExportsController extends Controller
 		$xml_main8->appendChild($xml_main13);
 
 		$xml_main14 = $xml->createElement( "CtrlSum" );
-		$xml_main14->appendChild($xml->createTextNode( $controlSum ));
+		$xml_main14->appendChild($xml->createTextNode( $amt_formatted ));
 		$xml_main8->appendChild($xml_main14);
 
 		$xml_main15 = $xml->createElement( "PmtTpInf" );
@@ -424,6 +425,7 @@ class ExportsController extends Controller
 
 			if($controlSum != 0)
 			{
+				$amt_f = InvoiceFunctions::format_number($controlSum);
 				$xml_main31 = $xml->createElement( "CdtTrfTxInf" );
 				$xml_main8->appendChild($xml_main31);
 
@@ -439,7 +441,7 @@ class ExportsController extends Controller
 
 				$xml_main35 = $xml->createElement( "InstdAmt" );
 				$xml_main35->setAttribute( "Ccy", "EUR" );
-				$xml_main35->appendChild($xml->createTextNode( InvoiceFunctions::format_number($controlSum)));
+				$xml_main35->appendChild($xml->createTextNode($amt_f));
 				$xml_main34->appendChild($xml_main35);
 
 				$xml_main36 = $xml->createElement( "CdtrAgt" );
