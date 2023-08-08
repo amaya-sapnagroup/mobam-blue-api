@@ -16,7 +16,7 @@ class HtPassword extends Model
      *
      * @var array
      */
-    protected $table = 'htpass';
+    protected $table = 'htpass_new';
    protected $fillable = [
         'password','send_reminder'
     ];
