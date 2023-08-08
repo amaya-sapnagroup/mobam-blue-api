@@ -359,193 +359,126 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 		$fester = $params['fester'];
 		$userArr = isset($params['userArr']) ? array_map('intval', explode(',', $params['userArr'])) : [];
 		$user_id = ((isset($params['user_id'])) && ($params['user_id'] > 0)) ? $params['user_id'] : 0;
-		
-		$Query = DB::table('stammdaten as s');
-		$Query->select('s.id as case_id','s.case_name',DB::raw("concat(a.first_name, ' ',a.last_name) as cname"),'s.asd','s.postcode', 's.km_entry', 's.co_worker_id', 's.co_worker_id2','s.case_ref_id','s.stundensatz','s.km_charge',DB::raw("SUBSTRING_INDEX(s.case_name, ' ', -1) as case_lname"),'j.id as actual_judge','j.name', 'j.address', 'j.postcode', 'j.town', 'j.id', 'j.customer_account','j.km_judge', 'a1.last_name', 'a1.first_name','a.bic','a.iban','a.last_name as freelname','a.id as free_id','a.first_name as freefname','a.vendor_account','a.satz',DB::raw("sum(REPLACE (e.hours, ',','.')) as sum_hours"),DB::raw("sum(REPLACE (total_hours_1, ',','.')) as sum_hours_none"),DB::raw("sum(if(REPLACE(e.hours, ',','.') > 0,e.hours,REPLACE(e.total_hours_1, ',','.'))) as month_hours"),DB::raw("sum(REPLACE(e.km, ',','.')) as month_km"),'j.apply_setting','j.percent_judge','j.apply_from');
-		$Query->join('entries as e','s.id','=','e.case_id');
-		$Query->leftJoin('users as a','a.id', '=', 'e.user_id');
-		$Query->leftJoin('users as a1','a1.id', '=', 's.social_worker_id');
-		$Query->leftJoin('jugendamt as j','e.entry_judge','=','j.id');
-		$Query->where('s.mod_check','=',$integration);				
-		$Query->where('a.fester','=',$fester);				
-		$Query->where('e.month_year','=',$month_id);
-		if(count($userArr) > 0)	{
-			$Query->whereIn('e.user_id',$userArr);
-		}
-		else if ($user_id > 0){
-			$Query->where('e.user_id','=',$user_id);
-		}
-
-		$Query->groupBy('s.id');
-		$Query->havingRaw('(sum_hours_none>0 or sum_hours>0)');		
-		$Query->orderBy('a.id');
-		$Query->orderBy('cname');
-		$case_data	= $Query->get();
 		$returnArr = null;
-		if ((isset($case_data)) && (is_object($case_data)) && count($case_data) ){
-            $total_Cases = count($case_data);
+
+		$invoice_data = InvoiceFreelancerFunctions::freelancer_invoice_data(array('user_id' => $user_id , 'month' => $month,'year' => $year,'month_id' => $month_id , 'integration' => $integration, 'userArr'=>$request['userArr']));
+		Log::info($invoice_data);
+		if ((isset($invoice_data)) && (isset($invoice_data['case_data']))  && count($invoice_data['case_data']) ){
+			$total_Cases = count($invoice_data['case_data']);
+			$previous_free_id = 0;
 			$arr_cnt = 0;
-			$freelancer_id = 0;
-
-            for ($i=0; $i  < count($case_data); $i++){
-				$case_id = $case_data[$i]->case_id;
-				$case_name = $case_data[$i]->case_name;
-				$betreuer = $case_data[$i]->last_name;
-				$u_firstname = $case_data[$i]->first_name;
-				$case_ref_id = $case_data[$i]->case_ref_id;
-				$u_lastname = $betreuer;
-				$month_hours = $case_data[$i]->month_hours;
-				$month_km = $case_data[$i]->month_km;
-				$stundensatz = $case_data[$i]->stundensatz;
-				$km_charge = $case_data[$i]->km_charge;
-				$freefname = $case_data[$i]->freefname;
-				$freelname = $case_data[$i]->freelname;
-				$vendor_account = $case_data[$i]->vendor_account;
-				$bic = $case_data[$i]->bic;
-				$iban = $case_data[$i]->iban;
-				$satz = $case_data[$i]->satz;
-				$free_id = $case_data[$i]->free_id;
-				$user_id = $free_id;
-
-				$judgeDetails = ExportFunctions::caseJudgement(["month_id" => $month_id, 'integration' => $integration, 'case_id' => $case_id,"month" => $month,"year" => $year]);
-				//$km_selecttick  =  $judgeDetails['km_selecttick'];
-				$mabnahme = "";
+			for ($i=0; $i  < count($invoice_data['case_data']); $i++){
+				$params['case_data'] = $invoice_data['case_data'][$i];
 				$booking_acc_er = "";	
 				$booking_acc_ar = "";
-				$mabhnArr = ExportFunctions::caseMabnahmeSageXML(['case_id'=>$case_id,'month_id'=>$month_id]);
+				$mabhnArr = ExportFunctions::caseMabnahmeSageXML(['case_id'=>$params['case_data']->case_id,'month_id'=>$month_id]);
 				if(isset($mabhnArr['mabnahme'])){
-					$mabnahme = $mabhnArr['mabnahme'];
+					//$mabnahme = $mabhnArr['mabnahme'];
 					$booking_acc_er = $mabhnArr['booking_acc_er'];	
 					$booking_acc_ar = $mabhnArr['booking_acc_ar'];
 				}
-				if((isset($judgeDetails['judgeId'])) && ($judgeDetails['judgeId'] > 0)){
-					$customer_account = $judgeDetails['customer_account'];
-					$actual_judge = $judgeDetails['judgeId'];	
-					$j_name = $judgeDetails['name'];
-					$j_address = $judgeDetails['address'];
-					$j_postcode = $judgeDetails['postcode'];
-					$j_town = $judgeDetails['town'];
-					$j_km_judge = $judgeDetails['km_judge'];
-					$apply_setting = $judgeDetails['apply_setting'];
-					$percent_judge = $judgeDetails['percent_judge'];
-					$apply_from = $judgeDetails['apply_from'];
-				}else{
-					$customer_account = $case_data[$i]->customer_account;
-					$actual_judge = $case_data[$i]->actual_judge;	
-					$j_name = $case_data[$i]->name;
-					$j_address = $case_data[$i]->address;
-					$j_postcode = $case_data[$i]->postcode;
-					$j_town = $case_data[$i]->town;	
-					$j_km_judge = $case_data[$i]->km_judge;
-					$apply_setting = $case_data[$i]->apply_setting;
-					$percent_judge = $case_data[$i]->percent_judge;
-					$apply_from = $case_data[$i]->apply_from;
-				}
 
-				$show_in_km_entry =  InvoiceFreelancerFunctions::show_in_km_entry(array( 'month_id' => $month_id,   "integration" => $integration,"month" => $month, "year" => $year  ));
-
-				$user_rate =  InvoiceFreelancerFunctions::get_hourly_rate(["user_id" => $user_id, "month" => $month, "year" => $year] );
-				if(isset($user_rate['rate'])){
-                    $u_satz = str_replace(",", ".", $user_rate['rate']);
-                }
-
-				$hourly_rate_daily =  InvoiceFreelancerFunctions::get_hourly_rate_daily(["user_id" => $user_id, "month" => $month, "year" => $year  ] );
-
-				$km_charge = InvoiceFreelancerFunctions::get_case_km_charge(array('jugendamt_id'=>$actual_judge,'month_id'=>$month_id,'month'=>$month,'year'=>$year,'case_id'=>$case_id,'integration'=>$integration,'jugendamt_km_judge'=>$j_km_judge,'km_charge' => $km_charge,'case_km_charge' => $km_charge,'freelancer' => 1));
-
-				$km_charge_daily = InvoiceFunctions::get_case_km_charge_daily(array( 'km_charge' => $km_charge, 'case_km_charge' => $km_charge, 'integration' =>$integration,"month" => $month, "year" => $year, 'freelancer' => 1,  'jugendamt_id' =>  $actual_judge, 'jugendamt_km_judge' => $j_km_judge , 'case_id' => $case_id, 'month_id' => $month_id));
-
-				$handgeld = 0;
-				$current_date_judge = date("Y-m-d",mktime (0,0,0,$month  ,1,$year));
-				$retArr = InvoiceFunctions::get_invoice_entries(['integration'=>$integration,'replace_hours'=>1,'month_id'=>$month_id,'case_id'=>$case_id,'join_with_tatig' => 1,'freelancer_entries' => 1,'freelancer_user_id' => $user_id,'apply_setting' => $apply_setting,'percent_judge' => $percent_judge,'apply_from' => $apply_from,'current_date_judge' => $current_date_judge,'hourly_rate_daily' => $hourly_rate_daily,
-				'km_charge_daily' => $km_charge_daily]);
-		
+				$month_hours_total = $params['case_data']->entries['month_hours_total'] + $params['case_data']->entries['month_hours_non_total'];
 				$live_dt =  env("APP_GO_LIVE_MONTH");
-				$betrag = 0;
-				$total_km = 0;
-				if(($live_dt != '') && (strtotime(date("Y-m-d")) >= strtotime($live_dt)) && (is_array($retArr['invoice_table_1_hours'])) && (count($retArr['invoice_table_1_hours']) > 0)){
-					$month_addi_percent = isset($retArr['month_addi_percent']) ? $retArr['month_addi_percent'] : 0;
-					foreach($retArr['invoice_table_1_hours'] as $k=>$v){
-						$v = (($v) + ($month_addi_percent));
-						$tot_betrag = $v *   (float) str_replace("'","",$k);
-						$betrag += $tot_betrag;
-					}
+				$total = 0;
+                $invoice_months_hrs_sum = 0;
+                $invoice_km_dist_sum = 0;
+				if (  ($live_dt != '') && (  strtotime(date("Y-m-d")) >= strtotime($live_dt) ) && (is_array($params['case_data']->entries['invoice_table_1_hours'])) && (count($params['case_data']->entries['invoice_table_1_hours']) > 0) ) {
+					// in new invoices there could be multiple rates in given month
+					$month_addi_percent = isset($params['case_data']->entries['month_addi_percent']) ? $params['case_data']->entries['month_addi_percent'] : 0;
+						foreach ($params['case_data']->entries['invoice_table_1_hours'] as $k=>$v){
+							$v = (($v) + ($month_addi_percent));
+							// if both hour value and rate value are 0 then we skip showing in table
+							if (( (float) $v == 0 ) && ( (float) $k == 0 )){
+								continue;
+							}
+							$invoice_amount_row = 0;
+							$invoice_amount_row = ((($v) *   (float) str_replace("'","",$k)) + ($month_addi_percent));
+							//Log::info($invoice_amount_row);
+							$total += $invoice_amount_row;
+							$invoice_months_hrs_sum += $invoice_amount_row;
+							//Log::info($total);
+							
+						}
+						
 				}else{
-					if(isset($retArr['month_hours_total'])){
-						$betrag = ($retArr['month_hours_total'] + $retArr['month_hours_non_total']);
+					$total = $month_hours_total * $params['case_data']->hourly_rate['rate'];
+					$invoice_months_hrs_sum = $month_hours_total * $params['case_data']->hourly_rate['rate'];
+				}
+		
+				if (($live_dt != '') && (  strtotime(date("Y-m-d")) >= strtotime($live_dt) ) && (is_array($params['case_data']->entries['invoice_table_1_kms'])) && (count($params['case_data']->entries['invoice_table_1_kms']) > 0) && ($params['case_data']->show_in_km_entry == 1) ) {
+					// in new invoices there could be multiple rates in given month
+				   // $tot_km = $params['case_data']->entries['month_km_total'] + $params['case_data']->entries['month_km_non_total'];
+					$tot_km = $params['case_data']->entries['month_km_total'];
+					foreach ($params['case_data']->entries['invoice_table_1_kms'] as $k=>$v){
+		
+						// if both hour value and rate value are 0 then we skip showing in table
+						if (( (float) $v == 0 ) && ( (float) $k == 0 )){
+							continue;
+						}
+						$invoice_amount_row_km = 0;
+						$invoice_amount_row_km = $v *   (float) str_replace("'","",$k);
+						$total += $invoice_amount_row_km;
+						$invoice_km_dist_sum += $invoice_amount_row_km;
 					}
-					if($u_satz > 0){
-						$betrag = (($betrag)*($u_satz));
-					}
+					
+				}else if ($params['case_data']->show_in_km_entry == 1)  {
+				   // $tot_km = $params['case_data']->entries['month_km_total'] + $params['case_data']->entries['month_km_non_total'];
+					$tot_km = $params['case_data']->entries['month_km_total'];
+					$total += $tot_km * $params['case_data']->case_km_charge;
+					$invoice_km_dist_sum += $tot_km * $params['case_data']->case_km_charge;
+				}
+					
+				
+				if ($params['case_data']->handgeld)  {
+					$total += $params['case_data']->handgeld;
 				}
 
-				if(($live_dt != '') && (strtotime(date("Y-m-d")) >= strtotime($live_dt)) && (is_array($retArr['invoice_table_1_kms'])) && (count($retArr['invoice_table_1_kms']) > 0) && ($show_in_km_entry == 1)){
-					foreach($retArr['invoice_table_1_kms'] as $k=>$v){
-						$tot_km = $v *   (float) str_replace("'","",$k);
-						$total_km += $tot_km;
-					}
-				}else if ($show_in_km_entry == 1){
-					if(isset($retArr['month_km_total'])){
-						$total_km = ($retArr['month_km_total'] + $retArr['month_km_non_total']);
-					}
-					if($km_charge > 0){
-						$total_km = (($total_km)*($km_charge));
-					}
-				}
-				$total = (($betrag)+($total_km)+($handgeld));
-
-				$invoice_number = InvoiceNumber::generate_invoice_number($params['month'],$params['year'],((isset($case_data[$i]))? $case_name : "" ),$case_id,1,$actual_judge,$total);
+				$invoice_number = InvoiceNumber::generate_invoice_number($params['month'],$params['year'],((isset($params['case_data']->case_name))? $params['case_data']->case_name : "" ),$params['case_data']->case_id,1,$params['case_data']->judge_id,$total);
 
 				$current_date = date("t.m.Y",strtotime ('01-'.$params['month'].'-'.$params['year']));	
-				$returnArr[$arr_cnt]['invoice_months_hrs_sum'] = number_format($betrag, 2, ',', '');
-				$returnArr[$arr_cnt]['invoice_km_dist_sum'] = number_format($total_km, 2, ',', '');
+				$returnArr[$arr_cnt]['invoice_months_hrs_sum'] = number_format($invoice_months_hrs_sum, 2, ',', '');
+				$returnArr[$arr_cnt]['invoice_km_dist_sum'] = number_format($invoice_km_dist_sum, 2, ',', '');
 				$returnArr[$arr_cnt]['invoice_date'] = $current_date;
 				$returnArr[$arr_cnt]['invoice_no'] = $invoice_number;
-				$returnArr[$arr_cnt]['invoice_last_name'] = $case_name;
+				$returnArr[$arr_cnt]['invoice_last_name'] = $params['case_data']->case_name;
 				$returnArr[$arr_cnt]['booking_acc_ar'] = $booking_acc_ar;
-				$returnArr[$arr_cnt]['u_firstname'] = $freefname;
-				$returnArr[$arr_cnt]['u_lastname'] = $freelname;
+				$returnArr[$arr_cnt]['u_firstname'] = $params['case_data']->freelancer_first_name;
+				$returnArr[$arr_cnt]['u_lastname'] = $params['case_data']->freelancer_last_name;
 				$returnArr[$arr_cnt]['booking_acc_er'] = $booking_acc_er;
-				$returnArr[$arr_cnt]['customer_account'] = $vendor_account;
-				$returnArr[$arr_cnt]['case_ref_id'] = $case_ref_id;
-				$returnArr[$arr_cnt]['case_judge_id'] = $actual_judge;
-				$returnArr[$arr_cnt]['u_free_id'] = $user_id;
-				$returnArr[$arr_cnt]['bic'] = $bic;
-				$returnArr[$arr_cnt]['iban'] = $iban;
+				$returnArr[$arr_cnt]['customer_account'] = $params['case_data']->vendor_account;
+				$returnArr[$arr_cnt]['case_ref_id'] = $params['case_data']->case_ref_id;
+				$returnArr[$arr_cnt]['case_judge_id'] = $params['case_data']->judge_id;
+				$returnArr[$arr_cnt]['u_free_id'] = $params['case_data']->freelancer_id;
+				$returnArr[$arr_cnt]['bic'] = $params['case_data']->bic;
+				$returnArr[$arr_cnt]['iban'] = $params['case_data']->iban;
 				$arr_cnt++;
-				
-				$invoice_number_free = InvoiceNumber::generate_invoice_number($params['month'],$params['year'],((isset($case_data[$i]))? $case_name : "" ),0,1,0,$total);
+				// check if any entry exists in the freelancer table
+				if ( ($i == ($total_Cases-1)) || ((isset($invoice_data['case_data'][$i+1]->freelancer_id)) && ($invoice_data['case_data'][$i]->freelancer_id != $invoice_data['case_data'][$i+1]->freelancer_id)) ) {
+					$entries = InvoiceFreelancerFunctions::get_invoice_entries_freelancers(array('user_id' => $invoice_data['case_data'][$i]->freelancer_id, 'month' => $month,'year' => $year, 'month_id' => $month_id));
+					if((isset($entries)) && is_array($entries) && count($entries) && isset($entries['month_hours_total']) && ($entries['month_hours_total'] > 0)){
+						//here
+						$invoice_number_free = InvoiceNumber::generate_invoice_number($params['month'],$params['year'],((isset($params['case_data']->case_name))? $params['case_data']->case_name : "" ),$params['case_data']->case_id,1,$params['case_data']->judge_id,$entries['grand_total_with_rate']);
 
-
-				$retArr1 = ExportFunctions::get_freelancer_invoice_entries(['integration'=>$integration,'replace_hours'=>1,'month_id'=>$month_id,'user_id'=>$user_id,'apply_setting' => $apply_setting,'percent_judge' => $percent_judge,'apply_from' => $apply_from,'current_date_judge' => $current_date_judge]);
-		        if((isset($retArr1['month_hours_total']) && $retArr1['month_hours_total'] > 0) && ($freelancer_id != $user_id)){
-					if(isset($retArr1['month_hours_total'])){
-						$betrag = $retArr1['month_hours_total'];
-						if($u_satz > 0){
-							$betrag = (($betrag)*($u_satz));
-						}
+						$returnArr[$arr_cnt]['invoice_months_hrs_sum'] = number_format($entries['month_hours_total'], 2, ',', '');
+						$returnArr[$arr_cnt]['invoice_km_dist_sum'] = number_format($entries['month_km_total'], 2, ',', '');
+						$returnArr[$arr_cnt]['invoice_date'] = $current_date;
+						$returnArr[$arr_cnt]['invoice_no'] = $invoice_number_free;
+						$returnArr[$arr_cnt]['invoice_last_name'] = $params['case_data']->case_name;
+						$returnArr[$arr_cnt]['booking_acc_ar'] = $booking_acc_ar;
+						$returnArr[$arr_cnt]['u_firstname'] = $params['case_data']->freelancer_first_name;
+						$returnArr[$arr_cnt]['u_lastname'] = $params['case_data']->freelancer_last_name;
+						$returnArr[$arr_cnt]['booking_acc_er'] = $booking_acc_er;
+						$returnArr[$arr_cnt]['customer_account'] = $params['case_data']->vendor_account;
+						$returnArr[$arr_cnt]['case_ref_id'] = $params['case_data']->case_ref_id;
+						$returnArr[$arr_cnt]['case_judge_id'] = $params['case_data']->judge_id;
+						$returnArr[$arr_cnt]['u_free_id'] = $params['case_data']->freelancer_id;
+						$returnArr[$arr_cnt]['bic'] = $params['case_data']->bic;
+						$returnArr[$arr_cnt]['iban'] = $params['case_data']->iban;
+						$arr_cnt++;
 					}
-					$current_date = date("t.m.Y",strtotime ('01-'.$params['month'].'-'.$params['year']));	
-					$returnArr[$arr_cnt]['invoice_months_hrs_sum'] = number_format($betrag, 2, ',', '');
-					$returnArr[$arr_cnt]['invoice_km_dist_sum'] = number_format($total_km, 2, ',', '');
-					$returnArr[$arr_cnt]['invoice_date'] = $current_date;
-					$returnArr[$arr_cnt]['invoice_no'] = $invoice_number_free;
-					$returnArr[$arr_cnt]['invoice_last_name'] = $case_name;
-					$returnArr[$arr_cnt]['booking_acc_ar'] = $booking_acc_ar;
-					$returnArr[$arr_cnt]['u_firstname'] = $freefname;
-					$returnArr[$arr_cnt]['u_lastname'] = $freelname;
-					$returnArr[$arr_cnt]['booking_acc_er'] = $booking_acc_er;
-					$returnArr[$arr_cnt]['customer_account'] = $vendor_account;
-					$returnArr[$arr_cnt]['case_ref_id'] = $case_ref_id;
-					$returnArr[$arr_cnt]['case_judge_id'] = $actual_judge;
-					$returnArr[$arr_cnt]['freelancer_total'] = number_format($betrag, 2, ',', '');
-					$returnArr[$arr_cnt]['freelancer_entry'] = 1;
-					$returnArr[$arr_cnt]['u_free_id'] = $user_id;
-					$returnArr[$arr_cnt]['bic'] = $bic;
-					$returnArr[$arr_cnt]['iban'] = $iban;
-					$arr_cnt++;
-					$freelancer_id = $user_id;
 				}
+				$previous_free_id = $invoice_data['case_data'][$i]->freelancer_id;
 			}
 		}
 		return $returnArr;
