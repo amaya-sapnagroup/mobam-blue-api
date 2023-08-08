@@ -268,7 +268,7 @@ class ExportsController extends Controller
 
 	public function generateXML(Request $request){
 
-		$filename = "exports/export.xml";
+		$filename = "exports/Freie-Mitarbeiter-Ueberweisungen.xml";
 		$integration = (isset($request['integration'])) ? $request['integration'] : 0;
 		list($curMnt, $curYre) = explode("-", $request['month_year']);
 		$field_array = AgendaExport::getSageUserInvoiceData(['month_id' => $request['month_year'], 'integration' => $integration,'user_id'=>$request['user_id'],'month'=>$curMnt,'year'=>$curYre,'fester'=>1,'userArr'=>$request['userArr']]);
@@ -288,7 +288,8 @@ class ExportsController extends Controller
 			$totTransactions += 1;
 		}
 
-		$amt_formatted = InvoiceFunctions::format_number($controlSum);
+		//$amt_formatted = InvoiceFunctions::format_number($controlSum);
+		$amt_formatted = $controlSum;
 
 		$xml = new \DOMDocument('1.0','UTF-8');
 		$xml_main = $xml->createElement("Document");
@@ -425,7 +426,8 @@ class ExportsController extends Controller
 
 			if($controlSum != 0)
 			{
-				$amt_f = InvoiceFunctions::format_number($controlSum);
+				//$amt_f = InvoiceFunctions::format_number($controlSum);
+				$amt_f = $controlSum;
 				$xml_main31 = $xml->createElement( "CdtTrfTxInf" );
 				$xml_main8->appendChild($xml_main31);
 
@@ -487,14 +489,14 @@ class ExportsController extends Controller
 		$xml->save($filepath.$filename);
 
 		$zip = new ZipArchive;
-        $fileName = $filepath.'bankingexport.zip';
+        $fileName = $filepath.'XML-Export.zip';
 		if ($zip->open($fileName, ZipArchive::CREATE) === TRUE)
         {
             $relativeNameInZipFile = basename($filepath.$filename);
             $zip->addFile($filepath.$filename, $relativeNameInZipFile);
         }
 		$zip->close();
-		return response(['message' => 'SUCCESS', 'path' => 'bankingexport.zip' ], 200);
+		return response(['message' => 'SUCCESS', 'path' => 'XML-Export.zip' ], 200);
 	}
 
 }   
