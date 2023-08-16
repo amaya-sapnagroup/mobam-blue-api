@@ -357,12 +357,12 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 		$month = $params['month'];
 		$year = $params['year'];
 		$fester = $params['fester'];
-		$userArr = isset($params['userArr']) ? array_map('intval', explode(',', $params['userArr'])) : [];
+		//$userArr = isset($params['userArr']) ? array_map('intval', explode(',', $params['userArr'])) : [];
 		$user_id = ((isset($params['user_id'])) && ($params['user_id'] > 0)) ? $params['user_id'] : 0;
 		$returnArr = null;
 
-		$invoice_data = InvoiceFreelancerFunctions::freelancer_invoice_data(array('user_id' => $user_id , 'month' => $month,'year' => $year,'month_id' => $month_id , 'integration' => $integration, 'userArr'=>$request['userArr']));
-		Log::info($invoice_data);
+		$invoice_data = InvoiceFreelancerFunctions::freelancer_invoice_data(array('user_id' => $user_id , 'month' => $month,'year' => $year,'month_id' => $month_id , 'integration' => $integration, 'userArr'=>$params['userArr']));
+		//Log::info($invoice_data);
 		if ((isset($invoice_data)) && (isset($invoice_data['case_data']))  && count($invoice_data['case_data']) ){
 			$total_Cases = count($invoice_data['case_data']);
 			$previous_free_id = 0;

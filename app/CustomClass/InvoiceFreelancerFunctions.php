@@ -289,6 +289,7 @@ class InvoiceFreelancerFunctions
         $user_id = $params['user_id'];
 		$month = $params['month'];
 		$year = $params['year'];
+		$userArr = $params['userArr'];
 
 		$case_data = self::case_data_main($params);
 		if (!$case_data) return null;
