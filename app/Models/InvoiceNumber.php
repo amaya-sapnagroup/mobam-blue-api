@@ -19,7 +19,7 @@ class InvoiceNumber extends Model
      * @var array
      */
     protected $fillable = [
-        'month_year', 'month_year_num','case_name','case_id','invoice','type','invoice_judge','invoice_amount','payment_status','payment_date','paid_amount','invoice_rate'
+        'month_year', 'month_year_num','case_name','case_id','invoice','invoice_unique','type','invoice_judge','invoice_amount','payment_status','payment_date','paid_amount','invoice_rate'
     ];
 
     
@@ -96,6 +96,7 @@ class InvoiceNumber extends Model
             $field_array['case_name'] = $case_name;
             $field_array['case_id'] = $case_id;
             $field_array['invoice'] = $invoice_number;
+            $field_array['invoice_unique'] = $invoice_number;
             $field_array['type'] = $type;
             $field_array['invoice_judge'] = (isset($invoice_judge))? $invoice_judge : 0;
             $field_array['invoice_amount'] = $amount;               
