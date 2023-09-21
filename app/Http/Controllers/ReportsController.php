@@ -27,6 +27,7 @@ use App\Exports\ExportList;
 use App\Exports\MonthlyInvoiceExport;
 use App\Exports\MonthlyHoursReport;
 use App\Exports\MonthlyContractReport;
+use App\Exports\MonthlyCheckHoursReport;
 use Maatwebsite\Excel\Facades\Excel;
 use Log;
 use Illuminate\Support\Facades\Storage;
@@ -1014,6 +1015,18 @@ class ReportsController extends Controller
 	public function download_monthly_contract_report(Request $request){
 		if (!$request->file) return null;
 		return Storage::download($request->file, 'monthly-contract-report.xls');
+	}
+	
+	public function monthly_check_hours_report() 
+    {
+		$filename = 'exports/monthly-check-hours-report.xls';
+		$excel =  Excel::store(new MonthlyCheckHoursReport, $filename);
+		return response(['message' => 'SUCCESS', 'path' => $filename ], 200);
+    }
+	
+	public function download_monthly_check_hours_report(Request $request){
+		if (!$request->file) return null;
+		return Storage::download($request->file, 'monthly-check-hours-report.xls');
 	}
 	
 
