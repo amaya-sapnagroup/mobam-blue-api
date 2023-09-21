@@ -41,6 +41,7 @@ $router->get('/v1/mis/store_report_normal_download','MisReportController@store_r
 $router->get('/v1/mis/download_statistics_report_freelancer','MisReportController@download_statistics_report_freelancer');
 $router->get('/v1/download_monthly_invoice_export','ReportsController@download_monthly_invoice_export');
 $router->get('/v1/download_monthly_hours_report','ReportsController@download_monthly_hours_report');
+$router->get('/v1/download_monthly_contract_report','ReportsController@download_monthly_contract_report');
 
 
 // crons
@@ -559,5 +560,8 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	
 	$router->options('/v1/monthly_hours_report','ReportsController@monthly_hours_report');
 	$router->post('/v1/monthly_hours_report','ReportsController@monthly_hours_report');
+	
+	$router->options('/v1/monthly_contract_report','ReportsController@monthly_contract_report');
+	$router->post('/v1/monthly_contract_report','ReportsController@monthly_contract_report');
 	
 });
