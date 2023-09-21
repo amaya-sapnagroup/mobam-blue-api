@@ -337,6 +337,15 @@ class StammdatenController extends Controller
 		{
 			$Query->where('src_id', '=', "{$request['case_id']}");
 		}
+		
+		$request['mod_check']	=	trim($request['mod_check']);
+		if($request['mod_check'] == "all")
+		{
+			$Query->whereIn('users.mod_check',array('0','1'));
+		}else {
+			$Query->where('users.mod_check', "{$request['mod_check']}");
+
+		}
 		/*if(empty($request['case_id'])){
 			$Query->where('src_id', '=', 0);
 		}*/
