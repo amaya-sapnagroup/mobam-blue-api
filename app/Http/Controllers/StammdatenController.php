@@ -995,6 +995,10 @@ public function assignDocsCases(Request $request){
 		$Query->orderBy('f.id');
 		$upload_data	= $Query->get();
 		if ((isset($upload_data)) && (is_object($upload_data)) && count($upload_data) ){
+			if($upload_data[0]->id)
+			{
+				list($msg,$id) = FileUpload::delete_model($upload_data[0]->id);
+			}
 			$caseValueArr = isset($request['assign_to_case_id']) ? array_map('intval', explode(',', $request['assign_to_case_id'])) : [];
 			for ($i=0; $i  < count($upload_data); $i++){
 				foreach($caseValueArr as $case_src_id){
