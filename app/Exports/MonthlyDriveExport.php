@@ -108,18 +108,28 @@ class MonthlyDriveExport implements FromArray,ShouldAutoSize,WithHeadings,WithEv
 				if((isset($params['btn_export']) && $params['btn_export'] == '1')){
 					foreach($MonthDriveGridFieldExport_array as $grd_field=>$db_field)
 					{		
-						$grid_data[$row_count][$grd_field]	=	$data[$db_field];
+						if(in_array($grd_field, array('km_entry', 'km', 'km_non', 'month_hours'))){
+							$grid_data[$row_count][$grd_field]	=	number_format((float) str_replace(',', '.', $data[$db_field]), 2, '.', '.');
+						}else{
+							$grid_data[$row_count][$grd_field]	=	$data[$db_field];
+						}
+						
 					}
 			    }else{
 					foreach($MonthDriveGridField_array as $grd_field=>$db_field)
 					{		
-						$grid_data[$row_count][$grd_field]	=	$data[$db_field];
+						if(in_array($grd_field, array('km_entry', 'km', 'km_non', 'month_hours'))){
+							$grid_data[$row_count][$grd_field]	=	number_format((float) str_replace(',', '.', $data[$db_field]), 2, '.', '.');
+						}else{
+							$grid_data[$row_count][$grd_field]	=	$data[$db_field];
+						}
 					}
 				}
 				
 				$row_count++;
 			}
 
+			mail('grid_data', 'grid_data', print_r($grid_data, 1));
 			$grid['title']			=	$MonthDriveGridTitle_array;
 			$grid['data']			=	$grid_data;
 			/*if(!isset($params['btn_export'])){
