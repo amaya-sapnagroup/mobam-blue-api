@@ -204,6 +204,8 @@ class InvoiceController extends Controller
 
 	public function users_drop_list(Request $request)
 	{
+		$user					=	$request->user();
+		$userId	=	trim($request['userId']);
 		// if the month value is empty send empty array of users
 		if ((isset($request['month_2_raw_label'])) && ($request['month_2_raw_label'] == '')){
 			$return_data[] = ['label' => "", 'value' => "" ];
@@ -219,7 +221,11 @@ class InvoiceController extends Controller
         });*/
 		$Query->leftJoin('users as a','a.id','=','e.user_id');
 		$Query->where('a.fester','=',1);
-		$Query->where('e.user_id','>',0);
+		if((isset($user->limited_admin_rights)) && ($user->limited_admin_rights === 0)){
+			$Query->where('e.user_id','=',$userId);
+		}else{
+			$Query->where('e.user_id','>',0);
+		}
 		$Query->where('s.mod_check','=',(($integration) ? 1 : 0));
 		if ((isset($request['month_2_raw_label'])) && ($request['month_2_raw_label'] != '')){
 			$Query->where('e.month_year','=',$request['month_2_raw_label']);
