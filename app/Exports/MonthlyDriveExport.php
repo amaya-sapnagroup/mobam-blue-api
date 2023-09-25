@@ -129,7 +129,6 @@ class MonthlyDriveExport implements FromArray,ShouldAutoSize,WithHeadings,WithEv
 				$row_count++;
 			}
 
-			mail('grid_data', 'grid_data', print_r($grid_data, 1));
 			$grid['title']			=	$MonthDriveGridTitle_array;
 			$grid['data']			=	$grid_data;
 			/*if(!isset($params['btn_export'])){
