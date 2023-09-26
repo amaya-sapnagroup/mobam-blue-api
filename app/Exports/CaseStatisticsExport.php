@@ -302,18 +302,27 @@ class CaseStatisticsExport implements FromArray,ShouldAutoSize,WithHeadings,With
 					if((isset($params['btn_export']) && $params['btn_export'] == '1')){
 						foreach($CaseStatisticsGridFieldExport_array as $grd_field=>$db_field)
 						{		
-							$grid_data[$row_count][$grd_field]	=	$data[$db_field];
+							if(in_array($grd_field, array('case_id_count', 'grandMonthHours', 'grandMonthHoursNon', 'grandMonthKm', 'grandMonthKmNon', 'grandTotalDrive', 'grandTotal'))){
+								$grid_data[$row_count][$grd_field]	=	number_format((float) str_replace(',', '.', $data[$db_field]), 2, '.', '.');
+							}else{
+								$grid_data[$row_count][$grd_field]	=	$data[$db_field];
+							}
 						}
 					}else{
 						foreach($CaseStatisticsGridField_array as $grd_field=>$db_field)
 						{		
-							$grid_data[$row_count][$grd_field]	=	$data[$db_field];
+							if(in_array($grd_field, array('case_id_count', 'grandMonthHours', 'grandMonthHoursNon', 'grandMonthKm', 'grandMonthKmNon', 'grandTotalDrive', 'grandTotal'))){
+								$grid_data[$row_count][$grd_field]	=	number_format((float) str_replace(',', '.', $data[$db_field]), 2, '.', '.');
+							}else{
+								$grid_data[$row_count][$grd_field]	=	$data[$db_field];
+							}
 						}
 					}
 					$row_count++;
 				}
 			}
 		}
+
 
 		if((isset($params['btn_export']) && $params['btn_export'] == '1')){
 			$data['id'] = "";
@@ -328,7 +337,11 @@ class CaseStatisticsExport implements FromArray,ShouldAutoSize,WithHeadings,With
 			$data['grandTotalDrive'] = number_format((float) $grandTotalDriveFinal, 2, ',', '.');
 			foreach($CaseStatisticsGridFieldExport_array as $grd_field=>$db_field)
 			{		
-				$grid_data[$row_count][$grd_field]	=	$data[$db_field];
+				if(in_array($grd_field, array('case_id_count', 'grandMonthHours', 'grandMonthHoursNon', 'grandMonthKm', 'grandMonthKmNon', 'grandTotalDrive', 'grandTotal'))){
+						$grid_data[$row_count][$grd_field]	=	number_format((float) str_replace(',', '.', $data[$db_field]), 2, '.', '.');
+					}else{
+						$grid_data[$row_count][$grd_field]	=	$data[$db_field];
+					}
 			}
 			$row_count++;
 		}
@@ -338,7 +351,7 @@ class CaseStatisticsExport implements FromArray,ShouldAutoSize,WithHeadings,With
 		/*if(!isset($params['btn_export'])){
 			$grid['total_records']	=	count($grid_data);
 		}*/
-
+		// mail('case', 'case', print_r($grid_data, 1));
 		if((isset($params['btn_export']) && $params['btn_export'] == '1')){
 			return $grid_data;
 		}else{
