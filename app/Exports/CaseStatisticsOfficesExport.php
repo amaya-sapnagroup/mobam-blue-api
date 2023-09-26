@@ -289,7 +289,11 @@ class CaseStatisticsOfficesExport implements FromArray,ShouldAutoSize,WithHeadin
 					if((isset($params['btn_export']) && $params['btn_export'] == '1')){
 						foreach($CaseStatisticsGridFieldExport_array as $grd_field=>$db_field)
 						{		
-							$grid_data[$row_count][$grd_field]	=	$data[$db_field];
+							if(in_array($grd_field, array('grandMonthHours', 'grandMonthHoursNon', 'grandMonthKm', 'grandMonthKmNon', 'grandTotalDrive', 'grandTotal'))){
+								$grid_data[$row_count][$grd_field]	=	number_format((float) str_replace(',', '.', $data[$db_field]), 2, '.', '.');
+							}else{
+								$grid_data[$row_count][$grd_field]	=	$data[$db_field];
+							}
 						}
 					}else{
 						foreach($CaseStatisticsGridField_array as $grd_field=>$db_field)
@@ -314,7 +318,11 @@ class CaseStatisticsOfficesExport implements FromArray,ShouldAutoSize,WithHeadin
 			$data['grandTotalDrive'] = number_format((float) $grandTotalDriveFinal, 2, ',', '.');
 			foreach($CaseStatisticsGridFieldExport_array as $grd_field=>$db_field)
 			{		
-				$grid_data[$row_count][$grd_field]	=	$data[$db_field];
+				if(in_array($grd_field, array('grandMonthHours', 'grandMonthHoursNon', 'grandMonthKm', 'grandMonthKmNon', 'grandTotalDrive', 'grandTotal'))){
+					$grid_data[$row_count][$grd_field]	=	number_format((float) str_replace(',', '.', $data[$db_field]), 2, '.', '.');
+				}else{
+					$grid_data[$row_count][$grd_field]	=	$data[$db_field];
+				}
 			}
 			$row_count++;
 		}

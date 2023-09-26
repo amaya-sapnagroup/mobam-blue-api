@@ -311,11 +311,7 @@ class CaseStatisticsExport implements FromArray,ShouldAutoSize,WithHeadings,With
 					}else{
 						foreach($CaseStatisticsGridField_array as $grd_field=>$db_field)
 						{		
-							if(in_array($grd_field, array('case_id_count', 'grandMonthHours', 'grandMonthHoursNon', 'grandMonthKm', 'grandMonthKmNon', 'grandTotalDrive', 'grandTotal'))){
-								$grid_data[$row_count][$grd_field]	=	number_format((float) str_replace(',', '.', $data[$db_field]), 2, '.', '.');
-							}else{
-								$grid_data[$row_count][$grd_field]	=	$data[$db_field];
-							}
+							$grid_data[$row_count][$grd_field]	=	$data[$db_field];
 						}
 					}
 					$row_count++;
