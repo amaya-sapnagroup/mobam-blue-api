@@ -359,7 +359,12 @@ class StammdatenController extends Controller
 		$view_all_cases	=	trim($request['view_all_cases']);
 		$userId			=	trim($request['userId']);
 		if($view_all_cases == '0' && ($user->limited_admin_rights === 0)){
-			$Query->where('users.id','=',$userId);
+			$Query->join('users as a', function($join)
+			{
+				$join->on('a.id', '=', 'stammdaten.social_worker_id')->orOn('a.id', '=', 'stammdaten.co_worker_id')->orOn('a.id', '=', 'stammdaten.co_worker_id2');
+				$join->orOn('a.id', '=', 'stammdaten.co_worker_id3');
+			});
+			$Query->where('a.id','=',$userId);
 	    }
 
 
