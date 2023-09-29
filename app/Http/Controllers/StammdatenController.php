@@ -91,8 +91,10 @@ class StammdatenController extends Controller
 		}
 
 		$request['mod_check']	=	trim($request['mod_check']);
-	
+		if($request['mod_check'])
+		{
 			$Query->where('stammdaten.mod_check', '=', "{$request['mod_check']}");
+		}
 		
 		$request['case_id']	=	trim($request['case_id']);
 		if($request['case_id'])
@@ -337,6 +339,15 @@ class StammdatenController extends Controller
 		{
 			$Query->where('src_id', '=', "{$request['case_id']}");
 		}
+		
+		// $request['mod_check']	=	trim($request['mod_check']);
+		// if($request['mod_check'] == "all")
+		// {
+			// $Query->whereIn('users.mod_check',array('0','1'));
+		// }else {
+			// $Query->where('users.mod_check', "{$request['mod_check']}");
+
+		// }
 		/*if(empty($request['case_id'])){
 			$Query->where('src_id', '=', 0);
 		}*/
@@ -345,6 +356,20 @@ class StammdatenController extends Controller
 		// $total_data				=	$Query->get(DB::raw('count(file_uploads.id) as count_records'));
 		//$Query->groupBy('file_uploads.id');
 		// $reorder_by			=	$request['OrderBy'];
+		
+		$user			=	$request->user();
+		$view_all_cases	=	trim($request['view_all_cases']);
+		$userId			=	trim($request['userId']);
+		if($view_all_cases == '0' && ($user->limited_admin_rights === 0)){
+			$Query->join('users as a', function($join)
+			{
+				$join->on('a.id', '=', 'stammdaten.social_worker_id')->orOn('a.id', '=', 'stammdaten.co_worker_id')->orOn('a.id', '=', 'stammdaten.co_worker_id2');
+				$join->orOn('a.id', '=', 'stammdaten.co_worker_id3');
+			});
+			$Query->where('a.id','=',$userId);
+	    }
+
+
 		$request['Order']		=	(isset($request['Order']) && $request['Order']=='DESC')?'DESC':'ASC';
 		
 		
