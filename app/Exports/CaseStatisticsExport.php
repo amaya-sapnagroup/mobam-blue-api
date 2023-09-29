@@ -294,12 +294,12 @@ class CaseStatisticsExport implements FromArray,ShouldAutoSize,WithHeadings,With
 
 						
 					if((isset($params['btn_export']) && $params['btn_export'] == '1')){
-						$data['grandTotal'] = number_format((float) $val['grandTotal'], 2);
-						$data['grandMonthHours'] = number_format((float) $val['grandMonthHours'], 2);
-						$data['grandMonthKm'] = number_format((float) $val['grandMonthKm'], 2);
-						$data['grandMonthHoursNon'] = number_format((float) $val['grandMonthHoursNon'], 2);
-						$data['grandMonthKmNon'] = number_format((float) $val['grandMonthKmNon'], 2);
-						$data['grandTotalDrive'] = number_format((float) $val['grandTotalDrive'], 2);
+						$data['grandTotal'] = number_format((float) $val['grandTotal'], 2, '.', '');
+						$data['grandMonthHours'] = number_format((float) $val['grandMonthHours'], 2, '.', '');
+						$data['grandMonthKm'] = number_format((float) $val['grandMonthKm'], 2, '.', '');
+						$data['grandMonthHoursNon'] = number_format((float) $val['grandMonthHoursNon'], 2, '.', '');
+						$data['grandMonthKmNon'] = number_format((float) $val['grandMonthKmNon'], 2, '.', '');
+						$data['grandTotalDrive'] = number_format((float) $val['grandTotalDrive'], 2, '.', '');
 						foreach($CaseStatisticsGridFieldExport_array as $grd_field=>$db_field)
 						{		
 							$grid_data[$row_count][$grd_field]	=	$data[$db_field];
