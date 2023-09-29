@@ -121,12 +121,20 @@ class MonthlyCheckInvExport implements FromArray,ShouldAutoSize,WithHeadings,Wit
 			if((isset($params['btn_export']) && $params['btn_export'] == '1')){
 				foreach($MonthCheckInvGridFieldExport_array as $grd_field=>$db_field)
 				{		
-					$grid_data[$row_count][$grd_field]	=	$data[$db_field];
+					if(in_array($grd_field, array('km_entry', 'km', 'km_non', 'month_hours', 'hours_non', 'drive'))){
+						$grid_data[$row_count][$grd_field]	=	number_format((float) str_replace(',', '.', $data[$db_field]), 2, '.', '.');
+					}else{
+						$grid_data[$row_count][$grd_field]	=	$data[$db_field];
+					}
 				}	
 			}else{
 				foreach($MonthCheckInvGridField_array as $grd_field=>$db_field)
 				{		
-					$grid_data[$row_count][$grd_field]	=	$data[$db_field];
+					if(in_array($grd_field, array('km_entry', 'km', 'km_non', 'month_hours', 'hours_non', 'drive'))){
+						$grid_data[$row_count][$grd_field]	=	number_format((float) str_replace(',', '.', $data[$db_field]), 2, '.', '.');
+					}else{
+						$grid_data[$row_count][$grd_field]	=	$data[$db_field];
+					}
 				}	
 		    }
 			$row_count++;

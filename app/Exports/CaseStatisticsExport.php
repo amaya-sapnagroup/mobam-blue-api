@@ -292,19 +292,25 @@ class CaseStatisticsExport implements FromArray,ShouldAutoSize,WithHeadings,With
 					$grandMonthKmNonFinal += (float) $val['grandMonthKmNon'];
 					$grandTotalDriveFinal += (float) $val['grandTotalDrive'];
 
-					$data['grandTotal'] = number_format((float) $val['grandTotal'], 2, ',', '.');
-					$data['grandMonthHours'] = number_format((float) $val['grandMonthHours'], 2, ',', '.');
-					$data['grandMonthKm'] = number_format((float) $val['grandMonthKm'], 2, ',', '.');
-					$data['grandMonthHoursNon'] = number_format((float) $val['grandMonthHoursNon'], 2, ',', '.');
-					$data['grandMonthKmNon'] = number_format((float) $val['grandMonthKmNon'], 2, ',', '.');
-					$data['grandTotalDrive'] = number_format((float) $val['grandTotalDrive'], 2, ',', '.');
 						
 					if((isset($params['btn_export']) && $params['btn_export'] == '1')){
+						$data['grandTotal'] = number_format((float) $val['grandTotal'], 2);
+						$data['grandMonthHours'] = number_format((float) $val['grandMonthHours'], 2);
+						$data['grandMonthKm'] = number_format((float) $val['grandMonthKm'], 2);
+						$data['grandMonthHoursNon'] = number_format((float) $val['grandMonthHoursNon'], 2);
+						$data['grandMonthKmNon'] = number_format((float) $val['grandMonthKmNon'], 2);
+						$data['grandTotalDrive'] = number_format((float) $val['grandTotalDrive'], 2);
 						foreach($CaseStatisticsGridFieldExport_array as $grd_field=>$db_field)
 						{		
 							$grid_data[$row_count][$grd_field]	=	$data[$db_field];
 						}
 					}else{
+						$data['grandTotal'] = number_format((float) $val['grandTotal'], 2, ',', '.');
+						$data['grandMonthHours'] = number_format((float) $val['grandMonthHours'], 2, ',', '.');
+						$data['grandMonthKm'] = number_format((float) $val['grandMonthKm'], 2, ',', '.');
+						$data['grandMonthHoursNon'] = number_format((float) $val['grandMonthHoursNon'], 2, ',', '.');
+						$data['grandMonthKmNon'] = number_format((float) $val['grandMonthKmNon'], 2, ',', '.');
+						$data['grandTotalDrive'] = number_format((float) $val['grandTotalDrive'], 2, ',', '.');
 						foreach($CaseStatisticsGridField_array as $grd_field=>$db_field)
 						{		
 							$grid_data[$row_count][$grd_field]	=	$data[$db_field];
@@ -315,17 +321,18 @@ class CaseStatisticsExport implements FromArray,ShouldAutoSize,WithHeadings,With
 			}
 		}
 
+
 		if((isset($params['btn_export']) && $params['btn_export'] == '1')){
 			$data['id'] = "";
 			$data['month_val'] = "";
 			$data['jud_name'] = "";
 			$data['case_id_count'] = "";
-			$data['grandTotal'] = number_format((float) $grandTotalFinal, 2, ',', '.');
-			$data['grandMonthHours'] = number_format((float) $grandMonthHoursFinal, 2, ',', '.');
-			$data['grandMonthKm'] = number_format((float) $grandMonthKmFinal, 2, ',', '.');
-			$data['grandMonthHoursNon'] = number_format((float) $grandMonthHoursNonFinal, 2, ',', '.');
-			$data['grandMonthKmNon'] = number_format((float) $grandMonthKmNonFinal, 2, ',', '.');
-			$data['grandTotalDrive'] = number_format((float) $grandTotalDriveFinal, 2, ',', '.');
+			$data['grandTotal'] = number_format((float) $grandTotalFinal, 2, '.', '');
+			$data['grandMonthHours'] = number_format((float) $grandMonthHoursFinal, 2, '.', '');
+			$data['grandMonthKm'] = number_format((float) $grandMonthKmFinal, 2, '.', '');
+			$data['grandMonthHoursNon'] = number_format((float) $grandMonthHoursNonFinal, 2, '.', '');
+			$data['grandMonthKmNon'] = number_format((float) $grandMonthKmNonFinal, 2, '.', '');
+			$data['grandTotalDrive'] = number_format((float) $grandTotalDriveFinal, 2, '.', '');
 			foreach($CaseStatisticsGridFieldExport_array as $grd_field=>$db_field)
 			{		
 				$grid_data[$row_count][$grd_field]	=	$data[$db_field];
@@ -338,7 +345,7 @@ class CaseStatisticsExport implements FromArray,ShouldAutoSize,WithHeadings,With
 		/*if(!isset($params['btn_export'])){
 			$grid['total_records']	=	count($grid_data);
 		}*/
-
+		// mail('case', 'case', print_r($grid_data, 1));
 		if((isset($params['btn_export']) && $params['btn_export'] == '1')){
 			return $grid_data;
 		}else{
