@@ -221,7 +221,7 @@ class InvoiceController extends Controller
         });*/
 		$Query->leftJoin('users as a','a.id','=','e.user_id');
 		$Query->where('a.fester','=',1);
-		if((isset($user->limited_admin_rights)) && ($user->limited_admin_rights === 0)){
+		if((isset($user)) && ($user->limited_admin_rights === 0) && ($user->user_type === 2)){
 			$Query->where('e.user_id','=',$userId);
 		}else{
 			$Query->where('e.user_id','>',0);
