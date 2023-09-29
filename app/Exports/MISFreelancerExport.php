@@ -83,13 +83,13 @@ class MISFreelancerExport implements FromArray,ShouldAutoSize, WithEvents
 					$this->cell_with_bold[] = array("A".$next_row.":B".$next_row);
 					$next_row++;
 
-					$returnArr[] = ["Betreuer","Fall","Gesamtstd.","km in Re. gestellt","nicht anrechenbaren Kilometer", (($this->request_user_type == 2 && $user_limited_admin_rights == 0)? "" : "Rechnung an JA"), (($this->request_user_type == 2 && $user_limited_admin_rights == 0) ? "" : "Rechnung an MOBAM"), (($this->request_user_type == 2 && $user_limited_admin_rights == 0) ? "" : "DB")];
+					$returnArr[] = ["Betreuer","Fall","Gesamtstd.","km in Re. gestellt","nicht anrechenbaren Kilometer", (($this->request_user_type == 2 && $user_limited_admin_rights == 0)? "" : "Rechnung an JA"), "Rechnung an MOBAM", (($this->request_user_type == 2 && $user_limited_admin_rights == 0) ? "" : "DB")];
 					$this->cell_with_bold[] = array("A".$next_row.":H".$next_row);
 					$this->cell_with_grey_fill[] = array("A".$next_row.":H".$next_row);
 					$this->cell_with_center_align[] = array("A".$next_row.":H".$next_row);
 					$next_row++;
 
-					$returnArr[] = ["","","(H).","","",(($this->request_user_type == 2 && $user_limited_admin_rights == 0)? "" : "€"),(($this->request_user_type == 2 && $user_limited_admin_rights == 0)? "" : "€"),(($this->request_user_type == 2 && $user_limited_admin_rights == 0)? "" : "€")];
+					$returnArr[] = ["","","(H).","","",(($this->request_user_type == 2 && $user_limited_admin_rights == 0)? "" : "€"), "€",(($this->request_user_type == 2 && $user_limited_admin_rights == 0)? "" : "€")];
 					$this->cell_with_bold[] = array("A".$next_row.":H".$next_row);
 					$this->cell_with_grey_fill[] = array("A".$next_row.":H".$next_row);
 					$this->cell_with_center_align[] = array("A".$next_row.":H".$next_row);
@@ -107,7 +107,7 @@ class MISFreelancerExport implements FromArray,ShouldAutoSize, WithEvents
 						$team_hours_total = $team_hours * $freelancer_rate;
 
 						
-						$returnArr[] = [$user_details['user_name'] ,"Team-Std.", AdminHelper::format_number($team_hours), "","","", (($this->request_user_type == 2 && $user_limited_admin_rights == 0)? "" :  AdminHelper::format_number($team_hours_total)) ,""  ];
+						$returnArr[] = [$user_details['user_name'] ,"Team-Std.", AdminHelper::format_number($team_hours), "","","", (AdminHelper::format_number($team_hours_total)) ,""  ];
 
 						$col_totals['C'] += $team_hours;
 						$col_totals['G'] += $team_hours_total;
@@ -175,7 +175,7 @@ class MISFreelancerExport implements FromArray,ShouldAutoSize, WithEvents
 																		
 										
 										
-										$returnArr[] = ["",$case_details['name'], AdminHelper::format_number( $monthly_total_hrs), AdminHelper::format_number((isset($case_details['other_details']['entry_case_array_billable_kms']))? $case_details['other_details']['entry_case_array_billable_kms'] : 0 ), AdminHelper::format_number((isset($case_details['other_details']['entry_case_array_nonbillable_kms']))? $case_details['other_details']['entry_case_array_nonbillable_kms'] : 0 ),    (($this->request_user_type == 2 && $user_limited_admin_rights == 0)? "" : AdminHelper::format_number($row_hours_total1) ) ,  (($this->request_user_type == 2 && $user_limited_admin_rights == 0)? "" :  AdminHelper::format_number($row_hours_total2)),  (($this->request_user_type == 2 && $user_limited_admin_rights == 0)? "" : AdminHelper::format_number($row_hours_total1-$row_hours_total2)) ];
+										$returnArr[] = ["",$case_details['name'], AdminHelper::format_number( $monthly_total_hrs), AdminHelper::format_number((isset($case_details['other_details']['entry_case_array_billable_kms']))? $case_details['other_details']['entry_case_array_billable_kms'] : 0 ), AdminHelper::format_number((isset($case_details['other_details']['entry_case_array_nonbillable_kms']))? $case_details['other_details']['entry_case_array_nonbillable_kms'] : 0 ),    (($this->request_user_type == 2 && $user_limited_admin_rights == 0)? "" : AdminHelper::format_number($row_hours_total1) ) ,  (AdminHelper::format_number($row_hours_total2)),  (($this->request_user_type == 2 && $user_limited_admin_rights == 0)? "" : AdminHelper::format_number($row_hours_total1-$row_hours_total2)) ];
 		
 										$col_totals['C'] += $monthly_total_hrs ;
 										$col_totals['D'] += (isset($case_details['other_details']['entry_case_array_billable_kms']))? $case_details['other_details']['entry_case_array_billable_kms'] : 0 ;
@@ -208,7 +208,7 @@ class MISFreelancerExport implements FromArray,ShouldAutoSize, WithEvents
 						$final_totals['G'] += $col_totals['G'];
 						$final_totals['H'] += $col_totals['H'];
 
-						$returnArr[] = ["Summe","",AdminHelper::format_number($col_totals['C']),AdminHelper::format_number($col_totals['D']),AdminHelper::format_number($col_totals['E']) , (($this->request_user_type == 2 && $user_limited_admin_rights == 0)? "" :  AdminHelper::format_number($col_totals['F'])), (($this->request_user_type == 2 && $user_limited_admin_rights == 0)? "" :  AdminHelper::format_number($col_totals['G'])), (($this->request_user_type == 2 && $user_limited_admin_rights == 0)? "" :  AdminHelper::format_number($col_totals['H']))];
+						$returnArr[] = ["Summe","",AdminHelper::format_number($col_totals['C']),AdminHelper::format_number($col_totals['D']),AdminHelper::format_number($col_totals['E']) , (($this->request_user_type == 2 && $user_limited_admin_rights == 0)? "" :  AdminHelper::format_number($col_totals['F'])), (AdminHelper::format_number($col_totals['G'])), (($this->request_user_type == 2 && $user_limited_admin_rights == 0)? "" :  AdminHelper::format_number($col_totals['H']))];
 						$this->cell_with_grey_fill[] = array("A".$next_row.":H".$next_row);		
 						$this->cell_with_bold[] = array("A".$next_row.":H".$next_row);
 						$next_row++;
@@ -231,7 +231,7 @@ class MISFreelancerExport implements FromArray,ShouldAutoSize, WithEvents
 		$this->cell_merge[] = array('B'.$next_row.':H'.$next_row);	
 		$next_row++;
 		
-		$returnArr[] = ["Gesamt","",AdminHelper::format_number($final_totals['C']),AdminHelper::format_number($final_totals['D']),AdminHelper::format_number($final_totals['E']) , (($this->request_user_type == 2 && $user_limited_admin_rights == 0)? "" :   AdminHelper::format_number($final_totals['F'])), (($this->request_user_type == 2 && $user_limited_admin_rights == 0)? "" :   AdminHelper::format_number($final_totals['G'])), (($this->request_user_type == 2 && $user_limited_admin_rights == 0)? "" :  AdminHelper::format_number($final_totals['H']) ) ];
+		$returnArr[] = ["Gesamt","",AdminHelper::format_number($final_totals['C']),AdminHelper::format_number($final_totals['D']),AdminHelper::format_number($final_totals['E']) , (($this->request_user_type == 2 && $user_limited_admin_rights == 0)? "" :   AdminHelper::format_number($final_totals['F'])), (AdminHelper::format_number($final_totals['G'])), (($this->request_user_type == 2 && $user_limited_admin_rights == 0)? "" :  AdminHelper::format_number($final_totals['H']) ) ];
 		$this->cell_with_grey_fill[] = array("A".$next_row.":H".$next_row);		
 		$this->cell_with_bold[] = array("A".$next_row.":H".$next_row);
 		$next_row++;
