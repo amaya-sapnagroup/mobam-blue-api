@@ -116,11 +116,12 @@ class InvoiceController extends Controller
 		
 		$Query = DB::table('stammdaten  as s');
 		$Query->join('entries as e','s.id','=','e.case_id');
-		$Query->leftJoin('users as a', function($join)
-        {
-            $join->on('a.id', '=', 's.social_worker_id')->orOn('a.id', '=', 's.co_worker_id')->orOn('a.id', '=', 's.co_worker_id2');
-			$join->orOn('a.id', '=', 'e.user_id');
-        });
+		$Query->leftJoin('users as a','a.id','=','e.user_id');
+		// $Query->leftJoin('users as a', function($join)
+        // {
+        //     $join->on('a.id', '=', 's.social_worker_id')->orOn('a.id', '=', 's.co_worker_id')->orOn('a.id', '=', 's.co_worker_id2');
+		// 	$join->orOn('a.id', '=', 'e.user_id');
+        // });
 		$Query->where('a.fester','=',1);
 		$Query->where('e.user_id','>',0);
 		$Query->where('s.mod_check','=',(($integration) ? 1 : 0));
