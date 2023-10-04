@@ -141,7 +141,7 @@ class EntrieController extends Controller
 
 			}
 			if($data['entry_type'] === -1){
-				$entries[$data['month_year']][$data['id']]['entry_type_label'] = "Sonstiges";
+				$entries[$data['month_year']][$data['id']]['entry_type_label'] = $data['sonstiges'];
 
 			}
 			if($data['entry_type'] > 0){
