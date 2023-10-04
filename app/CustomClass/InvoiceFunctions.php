@@ -838,7 +838,6 @@ class InvoiceFunctions
 		$Query->leftJoin('users as a','s.social_worker_id','=','a.id');
 		$Query->leftJoin('users as b','e.user_id','=','b.id');
 
-		$Query->where('s.mod_check','=',(($integration) ? 1 : 0));
 		$Query->where('e.mod_check','=',(($integration) ? 1 : 0));
 		$Query->where('j.mod_check','=',(($integration) ? 1 : 0));
 		$Query->where('b.mod_check','=',(($integration) ? 1 : 0));

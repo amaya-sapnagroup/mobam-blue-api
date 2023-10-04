@@ -45,9 +45,18 @@ class InvoiceController extends Controller
 	// Fall/cases list
 	public function fall_drop_list($integration=false)
 	{
+		$user					=	$request->user();
+		$userId	=	trim($request['userId']);
+
 		$Query = DB::table('stammdaten as s');
 		$Query->select('s.id as value', 's.case_name as label',DB::raw("SUM(REPLACE (e.hours, ',','.')) as sum_hours"), DB::raw("SUM(REPLACE (total_hours_1, ',','.')) as sum_hours_none"));
 		$Query->leftJoin('entries as e','s.id','=','e.case_id');
+		
+		if((isset($user)) && ($user->limited_admin_rights === 0) && ($user->user_type === 2)){
+			$Query->where('e.user_id','=',$userId);
+		}else{
+			$Query->where('e.user_id','>',0);
+		}
 		$Query->where('s.mod_check','=',(($integration) ? 1 : 0));		
 		$Query->groupBy('s.id');		
 		$Query->orderBy('s.case_name');
