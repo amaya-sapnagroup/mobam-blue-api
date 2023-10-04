@@ -43,15 +43,16 @@ class InvoiceController extends Controller
 	}
 
 	// Fall/cases list
-	public function fall_drop_list($integration=false)
+	public function fall_drop_list(Request $request)
 	{
 		$user					=	$request->user();
 		$userId	=	trim($request['userId']);
+		$integration = (isset($request['integration'])) ? $request['integration'] : false;
 
 		$Query = DB::table('stammdaten as s');
 		$Query->select('s.id as value', 's.case_name as label',DB::raw("SUM(REPLACE (e.hours, ',','.')) as sum_hours"), DB::raw("SUM(REPLACE (total_hours_1, ',','.')) as sum_hours_none"));
 		$Query->leftJoin('entries as e','s.id','=','e.case_id');
-		
+
 		if((isset($user)) && ($user->limited_admin_rights === 0) && ($user->user_type === 2)){
 			$Query->where('e.user_id','=',$userId);
 		}else{
@@ -273,7 +274,7 @@ class InvoiceController extends Controller
 			// this is the default
 			$return_data['sortByOptionsDefaultIndex'] = 0;
 			$return_data['sortByOptions'] = self::$sortByOptions;
-			$return_data['caseDrpOptions'] = $this->fall_drop_list($request['integration']);
+			$return_data['caseDrpOptions'] = $this->fall_drop_list($request);
 			$return_data['monthDrp2Options'] = $this->month_drop_list_2($request);
 			$return_data['userDrpOptions'] = $this->users_drop_list($request);
 		}else{
