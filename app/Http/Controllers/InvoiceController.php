@@ -46,20 +46,17 @@ class InvoiceController extends Controller
 	public function fall_drop_list(Request $request)
 	{
 		$user					=	$request->user();
-		$userId	=	trim($request['userId']);
+		$userId	=	trim($request['user_id']);
 		$integration = (isset($request['integration'])) ? $request['integration'] : false;
 
 		$Query = DB::table('stammdaten as s');
 		$Query->select('s.id as value', 's.case_name as label',DB::raw("SUM(REPLACE (e.hours, ',','.')) as sum_hours"), DB::raw("SUM(REPLACE (total_hours_1, ',','.')) as sum_hours_none"));
 		$Query->leftJoin('entries as e','s.id','=','e.case_id');
-		$Query->leftJoin('users as a', function($join)
-		{
-			$join->on('a.id', '=', 's.social_worker_id')->orOn('a.id', '=', 's.co_worker_id')->orOn('a.id', '=', 's.co_worker_id2');
-		});
 		if((isset($user)) && ($user->limited_admin_rights === 0) && ($user->user_type === 2)){
-			$Query->where('a.id', '=', 's.social_worker_id')->orWhere('a.id', '=', 's.co_worker_id')->orWhere('a.id', '=', 's.co_worker_id2');
+			$Query->where('e.user_id','=',$userId);
+		}else{
+			$Query->where('e.user_id','>',0);
 		}
-		
 		$Query->where('s.mod_check','=',(($integration) ? 1 : 0));		
 		$Query->groupBy('s.id');		
 		$Query->orderBy('s.case_name');
@@ -69,8 +66,6 @@ class InvoiceController extends Controller
 		//Log::info($Query->toSql());
 
 		return $Query->get();
-
-
 		
 	}
 
