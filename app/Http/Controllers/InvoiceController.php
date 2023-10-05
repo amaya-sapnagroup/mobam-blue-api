@@ -52,12 +52,12 @@ class InvoiceController extends Controller
 		$Query = DB::table('stammdaten as s');
 		$Query->select('s.id as value', 's.case_name as label',DB::raw("SUM(REPLACE (e.hours, ',','.')) as sum_hours"), DB::raw("SUM(REPLACE (total_hours_1, ',','.')) as sum_hours_none"));
 		$Query->leftJoin('entries as e','s.id','=','e.case_id');
-
+		$Query->leftJoin('users as a', function($join)
+		{
+			$join->on('a.id', '=', 's.social_worker_id')->orOn('a.id', '=', 's.co_worker_id')->orOn('a.id', '=', 's.co_worker_id2');
+		});
 		if((isset($user)) && ($user->limited_admin_rights === 0) && ($user->user_type === 2)){
-			$Query->leftJoin('users as a', function($join)
-			{
-				$join->on('a.id', '=', 's.social_worker_id')->orOn('a.id', '=', 's.co_worker_id')->orOn('a.id', '=', 's.co_worker_id2');
-			});
+			$Query->where('a.id', '=', 's.social_worker_id')->orWhere('a.id', '=', 's.co_worker_id')->orWhere('a.id', '=', 's.co_worker_id2');
 		}
 		
 		$Query->where('s.mod_check','=',(($integration) ? 1 : 0));		
