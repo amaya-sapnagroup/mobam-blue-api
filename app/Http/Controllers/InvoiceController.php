@@ -54,10 +54,12 @@ class InvoiceController extends Controller
 		$Query->leftJoin('entries as e','s.id','=','e.case_id');
 
 		if((isset($user)) && ($user->limited_admin_rights === 0) && ($user->user_type === 2)){
-			$Query->where('e.user_id','=',$userId);
-		}else{
-			$Query->where('e.user_id','>',0);
+			$Query->leftJoin('users as a', function($join)
+			{
+				$join->on('a.id', '=', 's.social_worker_id')->orOn('a.id', '=', 's.co_worker_id')->orOn('a.id', '=', 's.co_worker_id2');
+			});
 		}
+		
 		$Query->where('s.mod_check','=',(($integration) ? 1 : 0));		
 		$Query->groupBy('s.id');		
 		$Query->orderBy('s.case_name');
