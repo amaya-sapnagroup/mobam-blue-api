@@ -119,6 +119,8 @@ class InvoiceController extends Controller
 	// Month list for second option Freie Mitarbeiter Rechnungen
 	public function month_drop_list_2(Request $request)
 	{
+		$user					=	$request->user();
+		$userId	=	trim($request['user_id']);
 		$integration = (isset($request['integration'])) ? $request['integration'] : false;
 		
 		$Query = DB::table('stammdaten  as s');
@@ -130,7 +132,12 @@ class InvoiceController extends Controller
 		// 	$join->orOn('a.id', '=', 'e.user_id');
         // });
 		$Query->where('a.fester','=',1);
-		$Query->where('e.user_id','>',0);
+		// $Query->where('e.user_id','>',0);
+		if((isset($user)) && ($user->limited_admin_rights === 0) && ($user->user_type === 2)){
+			$Query->where('e.user_id','=',$userId);
+		}else{
+			$Query->where('e.user_id','>',0);
+		}
 		$Query->where('s.mod_check','=',(($integration) ? 1 : 0));
 		$Query->where('e.date','!=','0000-00-00');
 		/*if ((isset($request['month_2_raw_label'])) && ($request['month_2_raw_label'] != '')){
@@ -222,11 +229,6 @@ class InvoiceController extends Controller
 		$integration = (isset($request['integration'])) ? $request['integration'] : false;
 		$Query = DB::table('stammdaten  as s');
 		$Query->join('entries as e','s.id','=','e.case_id');
-		/*$Query->leftJoin('users as a', function($join)
-        {
-            $join->on('a.id', '=', 's.social_worker_id')->orOn('a.id', '=', 's.co_worker_id')->orOn('a.id', '=', 's.co_worker_id2');
-			$join->orOn('a.id', '=', 'e.user_id');
-        });*/
 		$Query->leftJoin('users as a','a.id','=','e.user_id');
 		$Query->where('a.fester','=',1);
 		if((isset($user)) && ($user->limited_admin_rights === 0) && ($user->user_type === 2)){
@@ -250,6 +252,8 @@ class InvoiceController extends Controller
 			foreach ($users as $k=>$user_data){
 				$return_data[] = ['label' => $user_data->name, 'value' => $user_data->id ];
 			}
+		}else{
+			$return_data[] = ['label' => "", 'value' => "" ];
 		}
 		return $return_data;
 	}
