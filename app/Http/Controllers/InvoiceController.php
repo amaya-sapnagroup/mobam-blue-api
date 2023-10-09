@@ -213,7 +213,7 @@ class InvoiceController extends Controller
 	public function users_drop_list(Request $request)
 	{
 		$user					=	$request->user();
-		$userId	=	trim($request['userId']);
+		$userId	=	trim($request['user_id']);
 		// if the month value is empty send empty array of users
 		if ((isset($request['month_2_raw_label'])) && ($request['month_2_raw_label'] == '')){
 			$return_data[] = ['label' => "", 'value' => "" ];
@@ -250,8 +250,6 @@ class InvoiceController extends Controller
 			foreach ($users as $k=>$user_data){
 				$return_data[] = ['label' => $user_data->name, 'value' => $user_data->id ];
 			}
-		}else{
-			$return_data[] = ['label' => "", 'value' => "" ];
 		}
 		return $return_data;
 	}
