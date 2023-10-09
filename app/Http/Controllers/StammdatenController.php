@@ -91,7 +91,7 @@ class StammdatenController extends Controller
 		}
 
 		$request['mod_check']	=	trim($request['mod_check']);
-		if($request['mod_check'])
+		if($request['mod_check']>=0)
 		{
 			$Query->where('stammdaten.mod_check', '=', "{$request['mod_check']}");
 		}
