@@ -94,7 +94,11 @@ class MonthlyAllowanceExport implements FromArray,ShouldAutoSize,WithHeadings,Wi
 				if((isset($params['btn_export']) && $params['btn_export'] == '1')){
 					foreach($MonthAllowanceGridFieldExport_array as $grd_field=>$db_field)
 					{		
-						$grid_data[$row_count][$grd_field]	=	$data[$db_field];
+						if($grd_field=='tot_hours_plus_drive'){
+							$grid_data[$row_count][$grd_field]	=	number_format((float) $data[$db_field], 2, '.', '');
+						}else{
+							$grid_data[$row_count][$grd_field]	=	$data[$db_field];
+						}
 					}	
 				}else{
 					foreach($MonthAllowanceGridField_array as $grd_field=>$db_field)
