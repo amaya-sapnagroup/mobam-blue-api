@@ -176,6 +176,7 @@ class StammdatenController extends Controller
 			{
 				foreach($this->GridField_array as $grd_field=>$db_field)
 				{
+					$co_worker = "";
 					if($db_field == 'social_worker_name'){
 						$Query = DB::table('users as s');
 						$Query->selectRaw(DB::raw("concat(s.first_name, ' ',s.last_name) as name"));
