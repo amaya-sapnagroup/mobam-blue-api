@@ -604,6 +604,7 @@ class UsersController extends Controller
 		$profile_data['Utype']	=	$user->user_type;
 		$profile_data['UserAllCases']	=	$user->view_all_cases;
 		$profile_data['LimitedAdminRights']	=	$user->limited_admin_rights;
+		$profile_data['fester']	=	$user->	fester;
 
 		$prev_month = date('Y-m-d', strtotime('-90 days', strtotime($user->passwordSetDate)));
 		// mail("d","d",print_r($prev_month,1));
