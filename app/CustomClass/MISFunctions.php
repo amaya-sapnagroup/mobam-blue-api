@@ -401,7 +401,7 @@ class MISFunctions
 						// e.g. Wochenstd (25) / Weekdays (5) * working days of user (16) = 5 * 16 = 80
 						$monatsstd =  ((float) $week_hours / $weekdays) * (float) $working_days_of_user;
 					}
-					$monatsstd = -$monatsstd; // this is done to calculate correctly the undertime
+					$monatsstd = $monatsstd; // this is done to calculate correctly the undertime
 					
 					$user_data[$i+1]['user_id'] = $users[$i]->id;
 					$user_data[$i+1]['user_name'] = ((isset($users[$i]->user_name)) ? $users[$i]->user_name : '');
