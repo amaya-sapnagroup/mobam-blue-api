@@ -63,11 +63,18 @@ class GeneratePdfFreelancer extends GeneratePdf
         $month_hours_total = $params['case_data']->entries['month_hours_total'] + $params['case_data']->entries['month_hours_non_total'];
         $live_dt =  env("APP_GO_LIVE_MONTH");
         $total = 0;
+        Log::info( print_r($params['case_data'],1));
         if (  ($live_dt != '') && (  strtotime(date("Y-m-d")) >= strtotime($live_dt) ) && (is_array($params['case_data']->entries['invoice_table_1_hours'])) && (count($params['case_data']->entries['invoice_table_1_hours']) > 0) ) {
             // in new invoices there could be multiple rates in given month
             $month_addi_percent = isset($params['case_data']->entries['month_addi_percent']) ? $params['case_data']->entries['month_addi_percent'] : 0;
                 foreach ($params['case_data']->entries['invoice_table_1_hours'] as $k=>$v){
                     $v = (($v) + ($month_addi_percent));
+
+                     // lets add hrs + nonhrs                     
+                     if ((isset($params['case_data']->entries['invoice_table_1_hours_non'][$k])) && ($params['case_data']->entries['invoice_table_1_hours_non'][$k] > 0)) {
+                         $v += $params['case_data']->entries['invoice_table_1_hours_non'][$k];
+                     }
+
                     // if both hour value and rate value are 0 then we skip showing in table
                     if (( (float) $v == 0 ) && ( (float) $k == 0 )){
                         continue;
