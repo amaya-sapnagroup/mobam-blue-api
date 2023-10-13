@@ -362,7 +362,7 @@ class InvoiceFreelancerFunctions
 		$return_array = [];
 		$month_hours_total = 0;
 		$month_km_total = 0;
-		
+		$month_satz_total = 0;
 		
 		$monthDate = date("Y-m-d",mktime (0,0,0,$params['month']  ,1,$params['year'])) ;
 		$compareWithDate = date("Y-m-d",mktime (0,0,0, 01  ,01, 2015));
@@ -401,9 +401,11 @@ class InvoiceFreelancerFunctions
 				
 
 				$month_hours_total += $entry_array[$entry_values->id]['hours'];
+				$month_satz_total += $entry_array[$entry_values->id]['satz_total'];
 			}
 			$return_array['entry_array'] 		= $entry_array;
 			$return_array['month_hours_total'] 	= $month_hours_total;
+			$return_array['month_satz_total'] 	= $month_satz_total;
 			$return_array['month_km_total'] 	= $month_km_total;			
 			$return_array['grand_total_with_rate'] 	= $month_hours_total * $return_array['freelancer_rate'];
 
