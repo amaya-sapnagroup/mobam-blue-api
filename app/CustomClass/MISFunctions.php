@@ -570,6 +570,7 @@ class MISFunctions
 											}
 											
 										}
+										$user_data[$i+1]['case_details'][$j+1]['other_details']['case_total_mis_report'] = $case_total;
 										$user_data[$i+1]['case_details'][$j+1]['other_details']['case_total_v'] = $case_total_v;
 
 										//Log::info($month);
