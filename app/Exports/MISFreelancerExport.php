@@ -66,8 +66,8 @@ class MISFreelancerExport implements FromArray,ShouldAutoSize, WithEvents
 			if (($month != '') && ($year != '')){
 				
 				// for freelancer report we realised there was no replace of hrs done 045 to 0,75 etc. in MIS. so we passed freelancer_report=1 to determine whether to replace or no
-				list($user_data,$month_data,$user_limited_admin_rights) = MISFunctions::user_data(array('month' => $month, 'year' => $year, 'user_id' => $this->user_id, 'jud_id' => $this->jud_id , 'fester' => 1, 'integration' => $this->integration , 'freelancer_report' => 1 , 'request_user_type' => $this->request_user_type , 'request_user_right' => $this->request_user_right));	
-				//Log::info(print_r($user_data,1));
+				list($user_data,$month_data,$user_limited_admin_rights) = MISFunctions::user_data(array('month' => $month, 'year' => $year, 'user_id' => $this->user_id, 'jud_id' => $this->jud_id , 'fester' => 1, 'integration' => $this->integration , 'freelancer_report' => 1 , 'request_user_type' => $this->request_user_type , 'request_user_right' => $this->request_user_right , 'mis_freelance_report_xls' => 1));	
+				
 				if ((is_array($user_data)) && count($user_data)){
 					$returnArr[] = ["MIS für Freie Mitarbeiter ". (($month != 0) ?  __('months.format_1.'.Str::padLeft( $month, 2,"0"))." " : ""). $year];
 					$this->cell_with_bold[] = array("A".$next_row);
@@ -153,25 +153,38 @@ class MISFreelancerExport implements FromArray,ShouldAutoSize, WithEvents
 										
 										
 										
-										$row_hours_total2 =  ($monthly_total_hrs * $freelancer_rate) ;
+										
 
 										// From  01.08.2023 onwards let
 										$report_dt = date("Y-m-d",mktime (0,0,0, $month ,1, $year));
 										$cut_off_dt = date("Y-m-d",mktime (0,0,0, 8 ,1, 2023));
 
 										if (strtotime($report_dt) >= strtotime($cut_off_dt)){
+
+											/*$row_hours_total2 =  ($monthly_total_hrs * $freelancer_rate) ;
+
 											$row_hours_total2 +=  ($case_details['other_details']['entry_case_array_nonbillable_kms'] * $case_details['other_details']['km_charge_for_office_normal']) ;
+
+											$row_hours_total2 +=  ($case_details['other_details']['entry_case_array_billable_kms'] * $case_details['other_details']['km_charge_for_office_freelancer']);*/
+
+											// Update: 13/10/23 - col G of freelancer has to match invoice total
+											$row_hours_total2 = $case_details['other_details']['case_total']; // includes billable hrs + non billable hrs + km total
+
 										}else{
-											// this is copied from old logic... for some records we were getting rate as 0.30, so that also needs to be as 0.35										
+											// this is copied from old logic... for some records we were getting rate as 0.30, so that also needs to be as 0.35
+											$row_hours_total2 =  ($monthly_total_hrs * $freelancer_rate) ;
+
 											if ($case_details['other_details']['km_charge_for_office_normal'] == 1){
 												$row_hours_total2 +=  ($case_details['other_details']['entry_case_array_nonbillable_kms'] * 0.25) ;
 											}else{
 												$row_hours_total2 +=  ($case_details['other_details']['entry_case_array_nonbillable_kms'] * 0.35) ;
-											}					
+											}	
+											
+											$row_hours_total2 +=  ($case_details['other_details']['entry_case_array_billable_kms'] * $case_details['other_details']['km_charge_for_office_freelancer']);
 										}
 
 															
-										$row_hours_total2 +=  ($case_details['other_details']['entry_case_array_billable_kms'] * $case_details['other_details']['km_charge_for_office_freelancer']);
+										
 																		
 										
 										
