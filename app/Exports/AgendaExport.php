@@ -456,11 +456,11 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 				// check if any entry exists in the freelancer table
 				if ( ($i == ($total_Cases-1)) || ((isset($invoice_data['case_data'][$i+1]->freelancer_id)) && ($invoice_data['case_data'][$i]->freelancer_id != $invoice_data['case_data'][$i+1]->freelancer_id)) ) {
 					$entries = InvoiceFreelancerFunctions::get_invoice_entries_freelancers(array('user_id' => $invoice_data['case_data'][$i]->freelancer_id, 'month' => $month,'year' => $year, 'month_id' => $month_id));
-					if((isset($entries)) && is_array($entries) && count($entries) && isset($entries['month_hours_total']) && ($entries['month_hours_total'] > 0)){
+					if((isset($entries)) && is_array($entries) && count($entries) && isset($entries['month_satz_total']) && ($entries['month_satz_total'] > 0)){
 						//here
 						$invoice_number_free = InvoiceNumber::generate_invoice_number($params['month'],$params['year'],((isset($params['case_data']->case_name))? $params['case_data']->case_name : "" ),$params['case_data']->case_id,1,$params['case_data']->judge_id,$entries['grand_total_with_rate']);
 
-						$returnArr[$arr_cnt]['invoice_months_hrs_sum'] = number_format($entries['month_hours_total'], 2, ',', '');
+						$returnArr[$arr_cnt]['invoice_months_hrs_sum'] = number_format($entries['month_satz_total'], 2, ',', '');
 						$returnArr[$arr_cnt]['invoice_km_dist_sum'] = number_format($entries['month_km_total'], 2, ',', '');
 						$returnArr[$arr_cnt]['invoice_date'] = $current_date;
 						$returnArr[$arr_cnt]['invoice_no'] = $invoice_number_free;
