@@ -388,6 +388,10 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 					$month_addi_percent = isset($params['case_data']->entries['month_addi_percent']) ? $params['case_data']->entries['month_addi_percent'] : 0;
 						foreach ($params['case_data']->entries['invoice_table_1_hours'] as $k=>$v){
 							$v = (($v) + ($month_addi_percent));
+							
+							if ((isset($params['case_data']->entries['invoice_table_1_hours_non'][$k])) && ($params['case_data']->entries['invoice_table_1_hours_non'][$k] > 0)) {
+								 $v += $params['case_data']->entries['invoice_table_1_hours_non'][$k];
+							}
 							// if both hour value and rate value are 0 then we skip showing in table
 							if (( (float) $v == 0 ) && ( (float) $k == 0 )){
 								continue;
