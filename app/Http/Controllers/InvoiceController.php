@@ -43,11 +43,20 @@ class InvoiceController extends Controller
 	}
 
 	// Fall/cases list
-	public function fall_drop_list($integration=false)
+	public function fall_drop_list(Request $request)
 	{
+		$user					=	$request->user();
+		$userId	=	trim($request['user_id']);
+		$integration = (isset($request['integration'])) ? $request['integration'] : false;
+
 		$Query = DB::table('stammdaten as s');
 		$Query->select('s.id as value', 's.case_name as label',DB::raw("SUM(REPLACE (e.hours, ',','.')) as sum_hours"), DB::raw("SUM(REPLACE (total_hours_1, ',','.')) as sum_hours_none"));
 		$Query->leftJoin('entries as e','s.id','=','e.case_id');
+		if((isset($user)) && ($user->limited_admin_rights === 0) && ($user->user_type === 2)){
+			$Query->where('e.user_id','=',$userId);
+		}else{
+			$Query->where('e.user_id','>',0);
+		}
 		$Query->where('s.mod_check','=',(($integration) ? 1 : 0));		
 		$Query->groupBy('s.id');		
 		$Query->orderBy('s.case_name');
@@ -57,8 +66,6 @@ class InvoiceController extends Controller
 		//Log::info($Query->toSql());
 
 		return $Query->get();
-
-
 		
 	}
 
@@ -112,17 +119,25 @@ class InvoiceController extends Controller
 	// Month list for second option Freie Mitarbeiter Rechnungen
 	public function month_drop_list_2(Request $request)
 	{
+		$user					=	$request->user();
+		$userId	=	trim($request['user_id']);
 		$integration = (isset($request['integration'])) ? $request['integration'] : false;
 		
 		$Query = DB::table('stammdaten  as s');
 		$Query->join('entries as e','s.id','=','e.case_id');
-		$Query->leftJoin('users as a', function($join)
-        {
-            $join->on('a.id', '=', 's.social_worker_id')->orOn('a.id', '=', 's.co_worker_id')->orOn('a.id', '=', 's.co_worker_id2');
-			$join->orOn('a.id', '=', 'e.user_id');
-        });
+		$Query->leftJoin('users as a','a.id','=','e.user_id');
+		// $Query->leftJoin('users as a', function($join)
+        // {
+        //     $join->on('a.id', '=', 's.social_worker_id')->orOn('a.id', '=', 's.co_worker_id')->orOn('a.id', '=', 's.co_worker_id2');
+		// 	$join->orOn('a.id', '=', 'e.user_id');
+        // });
 		$Query->where('a.fester','=',1);
-		$Query->where('e.user_id','>',0);
+		// $Query->where('e.user_id','>',0);
+		if((isset($user)) && ($user->limited_admin_rights === 0) && ($user->user_type === 2)){
+			$Query->where('e.user_id','=',$userId);
+		}else{
+			$Query->where('e.user_id','>',0);
+		}
 		$Query->where('s.mod_check','=',(($integration) ? 1 : 0));
 		$Query->where('e.date','!=','0000-00-00');
 		/*if ((isset($request['month_2_raw_label'])) && ($request['month_2_raw_label'] != '')){
@@ -204,6 +219,8 @@ class InvoiceController extends Controller
 
 	public function users_drop_list(Request $request)
 	{
+		$user					=	$request->user();
+		$userId	=	trim($request['user_id']);
 		// if the month value is empty send empty array of users
 		if ((isset($request['month_2_raw_label'])) && ($request['month_2_raw_label'] == '')){
 			$return_data[] = ['label' => "", 'value' => "" ];
@@ -212,14 +229,13 @@ class InvoiceController extends Controller
 		$integration = (isset($request['integration'])) ? $request['integration'] : false;
 		$Query = DB::table('stammdaten  as s');
 		$Query->join('entries as e','s.id','=','e.case_id');
-		/*$Query->leftJoin('users as a', function($join)
-        {
-            $join->on('a.id', '=', 's.social_worker_id')->orOn('a.id', '=', 's.co_worker_id')->orOn('a.id', '=', 's.co_worker_id2');
-			$join->orOn('a.id', '=', 'e.user_id');
-        });*/
 		$Query->leftJoin('users as a','a.id','=','e.user_id');
 		$Query->where('a.fester','=',1);
-		$Query->where('e.user_id','>',0);
+		if((isset($user)) && ($user->limited_admin_rights === 0) && ($user->user_type === 2)){
+			$Query->where('e.user_id','=',$userId);
+		}else{
+			$Query->where('e.user_id','>',0);
+		}
 		$Query->where('s.mod_check','=',(($integration) ? 1 : 0));
 		if ((isset($request['month_2_raw_label'])) && ($request['month_2_raw_label'] != '')){
 			$Query->where('e.month_year','=',$request['month_2_raw_label']);
@@ -257,7 +273,7 @@ class InvoiceController extends Controller
 			// this is the default
 			$return_data['sortByOptionsDefaultIndex'] = 0;
 			$return_data['sortByOptions'] = self::$sortByOptions;
-			$return_data['caseDrpOptions'] = $this->fall_drop_list($request['integration']);
+			$return_data['caseDrpOptions'] = $this->fall_drop_list($request);
 			$return_data['monthDrp2Options'] = $this->month_drop_list_2($request);
 			$return_data['userDrpOptions'] = $this->users_drop_list($request);
 		}else{

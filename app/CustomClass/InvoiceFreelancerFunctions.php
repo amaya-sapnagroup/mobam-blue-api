@@ -265,6 +265,12 @@ class InvoiceFreelancerFunctions
 		$Query->leftJoin('entries as e','s.id','=','e.case_id');
 		$Query->leftJoin('jugendamt as j','e.entry_judge','=','j.id');
 		$Query->leftJoin('users as a','e.user_id','=','a.id');
+
+		$Query->where('s.mod_check','=',(($integration) ? 1 : 0));
+		$Query->where('e.mod_check','=',(($integration) ? 1 : 0));
+		$Query->where('j.mod_check','=',(($integration) ? 1 : 0));
+		$Query->where('a.mod_check','=',(($integration) ? 1 : 0));
+
 		if ($month_id != ''){
 			$Query->where('e.month_year',$month_id);		
 		}

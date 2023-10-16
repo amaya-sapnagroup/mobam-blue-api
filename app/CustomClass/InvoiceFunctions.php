@@ -851,6 +851,11 @@ class InvoiceFunctions
 		$Query->leftJoin('jugendamt as j','e.entry_judge','=','j.id');
 		$Query->leftJoin('users as a','s.social_worker_id','=','a.id');
 		$Query->leftJoin('users as b','e.user_id','=','b.id');
+
+		$Query->where('e.mod_check','=',(($integration) ? 1 : 0));
+		$Query->where('j.mod_check','=',(($integration) ? 1 : 0));
+		$Query->where('b.mod_check','=',(($integration) ? 1 : 0));
+
         if ($join_invoice_number == 1) {
             $Query->leftJoin('invoice_number as ins','s.id','=','ins.case_id');
             $Query->where('ins.month_year_num', '=',  $month_id);

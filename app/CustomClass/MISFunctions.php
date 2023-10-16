@@ -401,7 +401,6 @@ class MISFunctions
 						// e.g. Wochenstd (25) / Weekdays (5) * working days of user (16) = 5 * 16 = 80
 						$monatsstd =  ((float) $week_hours / $weekdays) * (float) $working_days_of_user;
 					}
-					$monatsstd = -$monatsstd; // this is done to calculate correctly the undertime
 					
 					$user_data[$i+1]['user_id'] = $users[$i]->id;
 					$user_data[$i+1]['user_name'] = ((isset($users[$i]->user_name)) ? $users[$i]->user_name : '');
@@ -410,6 +409,8 @@ class MISFunctions
 					$user_data[$i+1]['monatsstd'] = $monatsstd;			// calculated		
 					$user_data[$i+1]['kug_hrs'] = self::freelancers_kug_hours(array('month_id' => $month_id, 'user_id' => $users[$i]->id));
 					$user_data[$i+1]['user_freelancer_entries'] = $user_freelancer_entries;
+					
+					$monatsstd = -$monatsstd; // this is done to calculate correctly the undertime
 					
 					$laufender_monat = 0;
 					$laufender_monat_str = "";
