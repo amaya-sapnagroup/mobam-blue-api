@@ -480,6 +480,7 @@ class InvoiceFunctions
 		$entry_case_array = [];
 		$invoice_table_1_hours_tmp = [];
 		$invoice_table_1_kms_tmp = [];
+		$invoice_table_1_non_hours_tmp = [];
 
 		$return_array = [];
 		$month_hours_total = 0;
@@ -673,6 +674,8 @@ class InvoiceFunctions
 					$invoice_table_1_kms_tmp["'".$entry_array[$entry_values->id]['entry_km_charge'] ."'"][] = (float) str_replace(",",".",$entry_array[$entry_values->id]['km']);
 				}
 
+				$invoice_table_1_non_hours_tmp["'".$entry_array[$entry_values->id]['entry_hourly_rate'] ."'"][] = (float) str_replace(",",".",$entry_array[$entry_values->id]['hours_non']);
+				 
 				
  
 
@@ -716,6 +719,17 @@ class InvoiceFunctions
 		}
 		$return_array['invoice_table_1_hours'] 		= $invoice_table_1_hours;
 		
+
+		// for non-hrs
+		$invoice_table_1_hours_non = [];
+		if ((is_array($invoice_table_1_non_hours_tmp)) && (count($invoice_table_1_non_hours_tmp) > 0)){
+			foreach ($invoice_table_1_non_hours_tmp as $k=>$val_arr){				
+				$invoice_table_1_hours_non[$k] = (is_array($val_arr)) ? array_sum($val_arr) : 0;				
+			}
+		}
+		$return_array['invoice_table_1_hours_non'] 		= $invoice_table_1_hours_non;
+		
+
 		// for kms 
 		$invoice_table_1_kms = [];
 		if ((is_array($invoice_table_1_kms_tmp)) && (count($invoice_table_1_kms_tmp) > 0)){
