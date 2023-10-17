@@ -478,8 +478,8 @@ class UsersController extends Controller
         // }
 		catch (\Exception $e) 
 		{
-			
-			
+				// send email to developer
+				mail("clarissa@sapnagroup.com,jaysingh@sapnagroup.com","User creation issue in mobam",'Error:'.print_r($e,1));
 				return response()->json(['message' => __('general_messages.ErrMessage'),'emessage' => 'Error:'.print_r($e,1),'errors' => 'Something went wrong! Please try again later.'], 409);
         }
 	}
