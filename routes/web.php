@@ -78,6 +78,7 @@ $router->get('/v1/cron/check_htpass_if_empty','CronsController@check_htpass_if_e
 $router->get('/v1/cron/htpass_change_reminder','CronsController@htpass_change_reminder'); // htpass cron - htpass_change_reminder
 $router->get('/v1/cron/update_holiday_req_total_days','CronsController@update_holiday_req_total_days'); 
 
+
 $router->group(['middleware' => 'cors'], function () use ($router) {
 	
 
@@ -113,6 +114,8 @@ $router->group(['middleware' => ['cors', 'json.response', 'access']], function (
 	//$router->options('/v1/variable/data/save','VariablesController@save');
 	//$router->post('/v1/variable/data/save','VariablesController@save');
 	//$router->post('/v1/stammdaten/data/save','StammdatenController@save');
+	$router->get('/v1/file_download/{folder}/{filename}','FileDownloadController@file_download'); // create and store the glacier zip
+
 });
 
 
@@ -559,6 +562,9 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 	$router->options('/v1/monthly_invoice_export','ReportsController@monthly_invoice_export');
 	$router->post('/v1/monthly_invoice_export','ReportsController@monthly_invoice_export');
 	
+	$router->options('/v1/download','DownloadController@download');
+	$router->post('/v1/download','DownloadController@download');
+
 	$router->options('/v1/monthly_hours_report','ReportsController@monthly_hours_report');
 	$router->post('/v1/monthly_hours_report','ReportsController@monthly_hours_report');
 	

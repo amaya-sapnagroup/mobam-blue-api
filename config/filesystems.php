@@ -48,7 +48,12 @@ return [
             'root' => storage_path('app'),
         ],
 
-        'invoice_zip_path' => [
+        'download' => [
+            'driver' => 'local',
+            'root' => base_path()."/../DAV/general/Downloads/Arbeitsmateralien",
+        ],
+		
+		'invoice_zip_path' => [
             'driver' => 'local',
             'root' => base_path()."/../blaueshaus_final_pdf",
         ],
