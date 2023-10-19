@@ -401,7 +401,6 @@ class MISFunctions
 						// e.g. Wochenstd (25) / Weekdays (5) * working days of user (16) = 5 * 16 = 80
 						$monatsstd =  ((float) $week_hours / $weekdays) * (float) $working_days_of_user;
 					}
-					$monatsstd = -$monatsstd; // this is done to calculate correctly the undertime
 					
 					$user_data[$i+1]['user_id'] = $users[$i]->id;
 					$user_data[$i+1]['user_name'] = ((isset($users[$i]->user_name)) ? $users[$i]->user_name : '');
@@ -410,6 +409,8 @@ class MISFunctions
 					$user_data[$i+1]['monatsstd'] = $monatsstd;			// calculated		
 					$user_data[$i+1]['kug_hrs'] = self::freelancers_kug_hours(array('month_id' => $month_id, 'user_id' => $users[$i]->id));
 					$user_data[$i+1]['user_freelancer_entries'] = $user_freelancer_entries;
+					
+					$monatsstd = -$monatsstd; // this is done to calculate correctly the undertime
 					
 					$laufender_monat = 0;
 					$laufender_monat_str = "";
@@ -484,10 +485,27 @@ class MISFunctions
 											foreach ($invoice_entries['invoice_table_1_hours'] as $k=>$v){
 												$v = (($v) + ($month_addi_percent));
 												$case_total += $v *   (float) str_replace("'","",$k);
-												$case_total_v .= $v ."*".   (float) str_replace("'","",$k);
+												$case_total_v .= $v ."*".   (float) str_replace("'","",$k) ." + ";
 											}
 
 										}
+
+										if ((isset($params['mis_freelance_report_xls'])) && ($params['mis_freelance_report_xls'] == 1) && (is_array($invoice_entries['invoice_table_1_hours_non']))){
+											foreach ($invoice_entries['invoice_table_1_hours_non'] as $k=>$v){
+												$case_total += $v *   (float) str_replace("'","",$k);
+												$case_total_v .= "NH: ". $v ."*".   (float) str_replace("'","",$k) ." + ";
+											}
+										}
+
+										if ((isset($params['mis_freelance_report_xls'])) && ($params['mis_freelance_report_xls'] == 1) && ($show_in_km_entry == 1) ){
+											if (is_array($invoice_entries['invoice_table_1_kms'])){
+												foreach ($invoice_entries['invoice_table_1_kms'] as $k=>$v){
+													$case_total += $v *   (float) str_replace("'","",$k);
+													$case_total_v .= "KM: ". $v ."*".   (float) str_replace("'","",$k) ." + ";
+												}
+											}
+										}
+
 										// add all billable kms
 										/*if ($show_in_km_entry == 1){
 											if (is_array($invoice_entries['invoice_table_1_kms'])){
@@ -553,6 +571,7 @@ class MISFunctions
 											}
 											
 										}
+										$user_data[$i+1]['case_details'][$j+1]['other_details']['case_total_mis_report'] = $case_total;
 										$user_data[$i+1]['case_details'][$j+1]['other_details']['case_total_v'] = $case_total_v;
 
 										//Log::info($month);
@@ -666,7 +685,7 @@ class MISFunctions
 											foreach ($invoice_entries['invoice_table_1_hours'] as $k=>$v){
 												$v = (($v) + ($month_addi_percent));
 												$case_total += $v *   (float) str_replace("'","",$k);
-												$case_total_v .= $v ."**".   (float) str_replace("'","",$k);
+												$case_total_v .= $v ."**".   (float) str_replace("'","",$k)." + ";
 											}
 
 										}

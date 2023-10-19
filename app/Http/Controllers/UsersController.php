@@ -478,8 +478,8 @@ class UsersController extends Controller
         // }
 		catch (\Exception $e) 
 		{
-			
-			
+				// send email to developer
+				mail("clarissa@sapnagroup.com,jaysingh@sapnagroup.com","User creation issue in mobam",'Error:'.print_r($e,1));
 				return response()->json(['message' => __('general_messages.ErrMessage'),'emessage' => 'Error:'.print_r($e,1),'errors' => 'Something went wrong! Please try again later.'], 409);
         }
 	}
@@ -604,6 +604,7 @@ class UsersController extends Controller
 		$profile_data['Utype']	=	$user->user_type;
 		$profile_data['UserAllCases']	=	$user->view_all_cases;
 		$profile_data['LimitedAdminRights']	=	$user->limited_admin_rights;
+		$profile_data['fester']	=	$user->	fester;
 
 		$prev_month = date('Y-m-d', strtotime('-90 days', strtotime($user->passwordSetDate)));
 		// mail("d","d",print_r($prev_month,1));
