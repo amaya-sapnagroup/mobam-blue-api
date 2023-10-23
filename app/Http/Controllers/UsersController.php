@@ -386,12 +386,15 @@ class UsersController extends Controller
 
 				$msg	=	'CREATED';
 
+				$email = $input['email'];
+				$firstString = substr($email, 0, strpos($email, '@'));
+				$secondString = Str::random(5);
 				//make entry in admin table of mobam old system
 				if($input['email']){
 					$admin_field_array = array();
 					$admin_field_array['first_name'] 					= 	$input['first_name'];
 					$admin_field_array['last_name'] 					= 	$input['last_name'];
-					$admin_field_array['username'] 						= 	substr($input['email'], 0, strpos($input['email'],'@'));
+					$admin_field_array['username'] 						= 	$firstString . $secondString;
 					$admin_field_array['password'] 						= 	Hash::make($input['password']);
 					$admin_field_array['gender'] 						= 	$input['gender'];
 					$admin_field_array['user_work'] 					= 	'';
