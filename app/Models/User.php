@@ -218,9 +218,15 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
 			$dropdown_data	=	array();
 			foreach($data_array as $k1=>$data)
 			{
-				$data['read_perm'] = (isset($data['read_perm']) && $data['read_perm'] != null) ? $data['read_perm'] : 0;
-				$data['create_perm'] = (isset($data['create_perm']) && $data['create_perm'] != null) ? $data['create_perm'] : 0;
-				$data['delete_perm'] = (isset($data['delete_perm']) && $data['delete_perm'] != null) ? $data['delete_perm'] : 0;
+				if($data['webpath'] == '/downloads'){
+					$data['read_perm'] = 1;
+					$data['create_perm'] = 1;
+					$data['delete_perm'] = 1;
+				}else{
+					$data['read_perm'] = (isset($data['read_perm']) && $data['read_perm'] != null) ? $data['read_perm'] : 0;
+					$data['create_perm'] = (isset($data['create_perm']) && $data['create_perm'] != null) ? $data['create_perm'] : 0;
+					$data['delete_perm'] = (isset($data['delete_perm']) && $data['delete_perm'] != null) ? $data['delete_perm'] : 0;
+				}
 
 				$dropdown_data[]	=	array('mainID'=>$data['id'],'name'=>$data['name'],'webpath'=>$data['webpath'],'icon'=>$data['module_icon'],'parent_module_id'=>$data['parent_module_id'],'read_perm'=>$data['read_perm'],'create_perm'=>$data['create_perm'],'delete_perm'=>$data['delete_perm'],'sub_cnt'=>$data['cnt'],'apipath'=>$data['apipath'],'module_path'=>$data['module_path']);
 			}
@@ -245,7 +251,16 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
 			$dropdown_data	=	array();
 			foreach($data_array as $k1=>$data)
 			{
-				$dropdown_data[]	=	array('mainID'=>$data['id'],'name'=>$data['name'],'webpath'=>$data['webpath'],'icon'=>$data['module_icon'],'parent_module_id'=>$data['parent_module_id'],'read_perm'=>0,'create_perm'=>0,'delete_perm'=>0,'sub_cnt'=>$data['cnt'],'apipath'=>$data['apipath'],'module_path'=>$data['module_path']);
+				if($data['webpath'] == '/downloads'){
+					$data['read_perm'] = 1;
+					$data['create_perm'] = 1;
+					$data['delete_perm'] = 1;
+				}else{
+					$data['read_perm'] = 0;
+					$data['create_perm'] = 0;
+					$data['delete_perm'] = 0;
+				}
+				$dropdown_data[]	=	array('mainID'=>$data['id'],'name'=>$data['name'],'webpath'=>$data['webpath'],'icon'=>$data['module_icon'],'parent_module_id'=>$data['parent_module_id'],'read_perm'=>$data['read_perm'],'create_perm'=>$data['create_perm'],'delete_perm'=>$data['delete_perm'],'sub_cnt'=>$data['cnt'],'apipath'=>$data['apipath'],'module_path'=>$data['module_path']);
 			}
 		}
 		return $dropdown_data;

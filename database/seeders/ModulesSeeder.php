@@ -686,6 +686,16 @@ class ModulesSeeder extends Seeder
 						'apipath' => 'monthclosed/data/list',
 						'status'=> 1
 					],
+					[ 
+						'name' => 'Downloads',
+						'webpath' => '/downloads',
+						'modulepath' => '/downloads',
+						'icon' => 'download',
+						'order' => 61,
+						'parent_module_id' => 0,
+						'apipath' => '',
+						'status'=> 1
+					],
 				];
 
 	  foreach($modules as $module)
