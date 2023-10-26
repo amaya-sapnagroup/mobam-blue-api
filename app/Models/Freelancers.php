@@ -12,14 +12,14 @@ use Illuminate\Database\Eloquent\Model;
 //use Illuminate\Support\Facades\Hash;
 //use Illuminate\Notifications\Notifiable;
 //use Carbon\Carbon;
-use Illuminate\Database\Eloquent\SoftDeletes;
+//use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Helpers\AdminHelper;
 
 class Freelancers extends Model
 {
     
 	protected $table = 'freelancers';
-    use SoftDeletes;
+    //use SoftDeletes;
     
      /**
      * The attributes that are mass assignable.
@@ -67,13 +67,15 @@ class Freelancers extends Model
     }
 
     public static function delete_model($id){
-        $data 					= 	self::find($id);
+        //$data 					= 	self::find($id);
+        $data = Freelancers::where('id', $id)->delete();
         if ($data){
-            $data->status		=	2;
-            $data->deleted_by	=	auth()->id();
-            $data->save();
-           // $data->delete();
-            return array('DELETED',$data->id);
+            //$data->delete();
+            //$data->status		=	2;
+            //$data->deleted_by	=	auth()->id();
+            //$data->save();
+            //$data->delete();
+            return array('DELETED',$id);
         }else{
             return array('Could not find.');
             
