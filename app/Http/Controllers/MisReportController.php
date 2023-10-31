@@ -850,6 +850,16 @@ class MisReportController extends Controller
 		
 		$params['taxable_taxable_travel_expenses_reimbursed_blue'] = ($params['grand_total_mobam_to_invoice'] - $params['taxable_taxable_travel_expenses_reimbursed_red'] - $params['taxable_taxable_travel_expenses_reimbursed_pink']) + (float) (str_replace(',', '.', str_replace('.', '', $correction_number)));
 		
+		if ($freelancer_user_id > 0){
+			$Query = DB::table('users as a');
+			$Query->where('a.id',$freelancer_user_id);
+			$Query->select('a.id','a.last_name','a.gender');
+			$user_freelancer = $Query->first();
+			
+			$params['user_gender_salute'] = ($user_freelancer->gender == 2) ? "geehrte Frau" : "geehrter Herr"; 
+			$params['user_surname'] = $user_freelancer->last_name; 
+		}
+		
 		$this->fpdf->printData($params);
 
 		$generated_file = $this->fpdf->Output('S');		 
