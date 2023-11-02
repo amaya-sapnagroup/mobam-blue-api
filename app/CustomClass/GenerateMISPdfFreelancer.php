@@ -47,8 +47,8 @@ class GenerateMISPdfFreelancer extends GeneratePdf
         $this->printSmallBoxes(utf8_decode("Jährliche Meldung der Einkommen für ihr zuständiges Finanzamt"), $this->x, $this->y, 180, "L", 0);
         
         $this->printSmallBoxes(utf8_decode("Sehr ".((isset($params['user_gender_salute'])) ? $params['user_gender_salute'] : '')." ".((isset($params['user_surname'])) ? $params['user_surname'] : '').","), $this->x, $this->y+5, 180, "L", 0);
-        $this->printSmallBoxes(utf8_decode("hiermit möchten wir Sie nochmals darauf hinweisen, dass die Einkommen einer Honorarkraft an das jeweils zuständige Finanzamt für das 2019 Jahr selbstständig von ihnen gemeldet werden müssen."), $this->x, $this->y+5, 180, "L", 0);
-        $this->printSmallBoxes(utf8_decode("Nachfolgend erhalten Sie die aufgelaufenen Gesamtbeträge Ihres Einkommens bei uns, wir möchten Sie bitten, diese Ihrer Einkommenssteuererklärung 2019 beizufügen."), $this->x, $this->y+5, 180, "L", 0);
+        $this->printSmallBoxes(utf8_decode("hiermit möchten wir Sie nochmals darauf hinweisen, dass die Einkommen einer Honorarkraft an das jeweils zuständige Finanzamt für das ".$params['freelancer_year']." Jahr selbstständig von ihnen gemeldet werden müssen."), $this->x, $this->y+5, 180, "L", 0);
+        $this->printSmallBoxes(utf8_decode("Nachfolgend erhalten Sie die aufgelaufenen Gesamtbeträge Ihres Einkommens bei uns, wir möchten Sie bitten, diese Ihrer Einkommenssteuererklärung ".$params['freelancer_year']." beizufügen."), $this->x, $this->y+5, 180, "L", 0);
         
 
         $this->SetTableBorder(false);

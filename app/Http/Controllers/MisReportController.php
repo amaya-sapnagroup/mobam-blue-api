@@ -836,6 +836,7 @@ class MisReportController extends Controller
 		));
 		list($excel_data,$final_totals) = $excelObj->array();
 
+		Log::info(print_r($request,1));
 		// generate the report
 		$this->fpdf = new GenerateMISPdfFreelancer("P","mm","A4");
 		$this->fpdf->setShowHeaderRow(true);
@@ -856,10 +857,10 @@ class MisReportController extends Controller
 			$Query->select('a.id','a.last_name','a.gender');
 			$user_freelancer = $Query->first();
 			
-			$params['user_gender_salute'] = ($user_freelancer->gender == 2) ? "geehrte Frau" : "geehrter Herr"; 
+			$params['user_gender_salute'] = ($user_freelancer->gender == 1) ? "geehrte Frau" : "geehrter Herr"; 
 			$params['user_surname'] = $user_freelancer->last_name; 
 		}
-		
+		$params['freelancer_year'] = $request->freelancer_year;
 		$this->fpdf->printData($params);
 
 		$generated_file = $this->fpdf->Output('S');		 
