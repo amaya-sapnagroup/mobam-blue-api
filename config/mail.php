@@ -47,7 +47,7 @@ return [
 |
 */
 'from' => [
-	'address' => env('MAIL_FROM_ADDRESS', 'noreply@mobamemail.com'),
+	'address' => env('MAIL_FROM_ADDRESS', 'noreply@mobam.de'),
 	'name' => env('MAIL_FROM_NAME', 'Mobam'),
 ],
 /*
