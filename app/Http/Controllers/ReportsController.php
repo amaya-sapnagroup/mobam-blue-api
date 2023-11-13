@@ -445,8 +445,9 @@ class ReportsController extends Controller
 		}
 
 		$Query->groupBy('stammdaten.id');
+		$Query->havingRaw('entry_count > 0 and (sum_hours_none > 0 or sum_hours > 0)');
 		$page	= (is_numeric($request['Page']))? $request['Page'] : 1;
-		$Query->selectRaw("stammdaten.id, stammdaten.case_name,
+		$Query->selectRaw("stammdaten.id, stammdaten.case_name,COUNT(e.id) as entry_count,
 		sum(REPLACE (e.hours, ',','.')) as sum_hours, sum(REPLACE (total_hours_1, ',','.')) as sum_hours_none,
 		stammdaten.jugendamt_id, stammdaten.km_charge, j.id as actual_judge,  
 		j.satz, j.id as j_id,j.km_judge,j.name,DATE_FORMAT(e.date, '%Y-%c') as month,stammdaten.stundensatz,stammdaten.km_charge,j.name as jud_name,j.apply_setting,j.percent_judge,j.apply_from,stammdaten.apply_alternate_rates,stammdaten.show_in_km_entry,j.km_selecttick");
