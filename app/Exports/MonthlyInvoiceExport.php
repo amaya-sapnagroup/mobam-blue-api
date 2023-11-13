@@ -40,12 +40,12 @@ class MonthlyInvoiceExport implements FromArray,ShouldAutoSize,WithHeadings,With
 		{
 			$grid_data[$k1]['Fall']							=	$data['Fall'];
 			$grid_data[$k1]['Jugendamt']					=	$data['Jugendamt'];
-			$grid_data[$k1]['Abrechenbare stunden']			=	number_format((float) $data['Abrechenbare stunden'], 2, ',', '.');;
-			$grid_data[$k1]['Nicht abrechenbare stunden']	=	number_format((float) $data['Nicht abrechenbare stunden'], 2, ',', '.');
-			$grid_data[$k1]['Abgerechnete km']				=	number_format((float) $data['Abgerechnete km'], 2, ',', '.');
-			$grid_data[$k1]['Nicht abrechenbare km']		=	number_format((float) $data['Nicht abrechenbare km'], 2, ',', '.');
-			$grid_data[$k1]['Fahrzeit']						=	number_format((float) $data['Fahrzeit'], 2, ',', '.');
-			$grid_data[$k1]['Rechnung Amt']					=	number_format((float) $data['Rechnung Amt'], 2, ',', '.');
+			$grid_data[$k1]['Abrechenbare stunden']			=	$data['Abrechenbare stunden'];
+			$grid_data[$k1]['Nicht abrechenbare stunden']	=	$data['Nicht abrechenbare stunden'];
+			$grid_data[$k1]['Abgerechnete km']				=	$data['Abgerechnete km'];
+			$grid_data[$k1]['Nicht abrechenbare km']		=	$data['Nicht abrechenbare km'];
+			$grid_data[$k1]['Fahrzeit']						=	$data['Fahrzeit'];
+			$grid_data[$k1]['Rechnung Amt']					=	$data['Rechnung Amt'];
 		}
 		$grid['data']			=	$grid_data;
 		return $grid;
