@@ -333,7 +333,7 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 				// DEFAULT FOR ALL CELLS
 				$event->sheet->setShowGridlines(true);
 				$event->sheet->getStyle("A1:M100")->getAlignment()->setWrapText(true)->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
-				$event->sheet->freezePane('A7');
+				//$event->sheet->freezePane('A7');
 				$event->sheet->getColumnDimension('A')->setAutoSize(false)->setWidth(40);
 				$event->sheet->getColumnDimension('B')->setAutoSize(false)->setWidth(40);
 				$event->sheet->getColumnDimension('M')->setAutoSize(false)->setWidth(10);
