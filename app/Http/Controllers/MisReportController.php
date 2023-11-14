@@ -326,7 +326,7 @@ class MisReportController extends Controller
 			Storage::deleteDirectory('mis-exports');			
 		}*/
 
-		$filename = 'mis-exports/misexport-'.Auth::id().'.xls';
+		$filename = 'mis-exports/misexport-'.Auth::id().'.xlsx';
 
 		if ((isset($request->month_id)) && ($request->month_id != 'Alle')){
 			$month_id = $request->month_id;
@@ -394,7 +394,7 @@ class MisReportController extends Controller
 	 */
 	public function download_statistics_report_normal(Request $request){
 		if (!$request->file) return null;
-		return Storage::download($request->file, 'MIS_Feste_Mitarbeiter.xls');
+		return Storage::download($request->file, 'MIS_Feste_Mitarbeiter.xlsx');
 	}
 
 	/**
@@ -405,7 +405,7 @@ class MisReportController extends Controller
 		if ((isset($request->pdf_generate)) && ($request->pdf_generate == 1)){
 			return Storage::download($request->file, 'MIS_Freie_Mitarbeiter.pdf');
 		}else{
-			return Storage::download($request->file, 'MIS_Freie_Mitarbeiter.xls');
+			return Storage::download($request->file, 'MIS_Freie_Mitarbeiter.xlsx');
 		}
 		
 	}
@@ -416,7 +416,7 @@ class MisReportController extends Controller
 	public function store_report_normal_download(Request $request)
 	{
 				
-		$filename = 'mis-exports/misexport-'.$request->year.'.xls';
+		$filename = 'mis-exports/misexport-'.$request->year.'.xlsx';
 
 		if (Storage::disk('local')->has($filename)){
 			unlink(Storage::disk('local')->path("").$filename);
@@ -450,7 +450,7 @@ class MisReportController extends Controller
 		if ($this->log_sqls) Log::info("END OF EXPORT");
 
 		if (Storage::disk('local')->has($filename)){
-			return Storage::download($filename, 'MIS_Feste_Mitarbeiter-'.$request->year.'.xls');
+			return Storage::download($filename, 'MIS_Feste_Mitarbeiter-'.$request->year.'.xlsx');
 		}
 			
 	}
@@ -767,7 +767,7 @@ class MisReportController extends Controller
 	public function report_freelancer(Request $request)
 	{
 				
-		$filename = 'mis-exports/freelancer-misexport-new.xls';
+		$filename = 'mis-exports/freelancer-misexport-new.xlsx';
 
 		if (Storage::disk('local')->has($filename)){
 			unlink(Storage::disk('local')->path("").$filename);

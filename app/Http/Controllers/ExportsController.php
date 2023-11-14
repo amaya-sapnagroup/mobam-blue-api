@@ -19,7 +19,7 @@ class ExportsController extends Controller
 {
 	public function generate_export() 
     {
-		$filename = 'exports/agendaexport.xls';
+		$filename = 'exports/agendaexport.xlsx';
         $excel =  Excel::store(new AgendaExport, $filename);
 		return response(['message' => 'SUCCESS', 'path' => $filename ], 200);
     }
