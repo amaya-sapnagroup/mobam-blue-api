@@ -28,6 +28,7 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 	private $cell_with_grey_fill = [];
 	private $cell_with_center_align = [];
 	private $prev_month_totals = [];
+	private $cell_with_left_align = [];
 
 	public function __construct(array $params)
     {
@@ -72,6 +73,7 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 			$returnArr[] = ["Gesamt Arbeitstage" , number_format((float) str_replace(',', '.', $month_data['working_days']), 2, '.', '')  ];
 			$this->cell_with_black_border[] = array("A".$next_row.":M".$next_row);
 			$this->cell_merge[] = array('B'.$next_row.':M'.$next_row);
+			$this->cell_with_left_align[] = array('B'.$next_row.':M'.$next_row);
 			$this->cell_with_bold[] = array("A".$next_row.":M".$next_row);
 			$next_row++;
 
@@ -415,7 +417,15 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 							$event->sheet->getStyle($cell_range)->getAlignment()->setWrapText(true)->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
 						}
 					}					
-				}				
+				}
+				
+				foreach ($this->cell_with_left_align as $cell_range_arr){
+					if (is_array($cell_range_arr)){
+						foreach ($cell_range_arr as $cell_range){
+							$event->sheet->getStyle($cell_range)->getAlignment()->setWrapText(true)->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
+						}
+					}					
+				}
 				
 				foreach ($this->cell_merge as $cell_range_arr){
 					if (is_array($cell_range_arr)){
