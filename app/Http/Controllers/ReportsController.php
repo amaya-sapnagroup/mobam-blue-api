@@ -388,7 +388,7 @@ class ReportsController extends Controller
 	public function generate_monthly_drive_export() 
     {
 		//$request = request()->all();
-		$filename = 'exports/Stunden_per_Mitarbeiter.xls';
+		$filename = 'exports/Stunden_per_Mitarbeiter.xlsx';
         $excel =  Excel::store(new MonthlyDriveExport, $filename);
 		return response(['message' => 'SUCCESS', 'path' => $filename ], 200);
     }
@@ -396,7 +396,7 @@ class ReportsController extends Controller
 	public function generate_monthly_allowance_export() 
     {
 		//$request = request()->all();
-		$filename = 'exports/Verpflegungsmehraufwand.xls';
+		$filename = 'exports/Verpflegungsmehraufwand.xlsx';
         $excel =  Excel::store(new MonthlyAllowanceExport, $filename);
 		return response(['message' => 'SUCCESS', 'path' => $filename ], 200);
     }
@@ -874,7 +874,7 @@ class ReportsController extends Controller
 	public function generate_monthly_check_inv_export() 
     {
 		//$request = request()->all();
-		$filename = 'exports/Monatsprüfung_Rechnungen.xls';
+		$filename = 'exports/Monatsprüfung_Rechnungen.xlsx';
         $excel =  Excel::store(new MonthlyCheckInvExport, $filename);
 		return response(['message' => 'SUCCESS', 'path' => $filename ], 200);
     }
@@ -882,7 +882,7 @@ class ReportsController extends Controller
 	public function generate_invoice_unpaid_export() 
     {
 		//$request = request()->all();
-		$filename = 'exports/Offene_Posten.xls';
+		$filename = 'exports/Offene_Posten.xlsx';
         $excel =  Excel::store(new InvoiceUnpaidExport, $filename);
 		return response(['message' => 'SUCCESS', 'path' => $filename ], 200);
     }
@@ -890,7 +890,7 @@ class ReportsController extends Controller
 	public function generate_case_details_export() 
     {
 		//$request = request()->all();
-		$filename = 'exports/Fallbegleitung_Betreuer.xls';
+		$filename = 'exports/Fallbegleitung_Betreuer.xlsx';
         $excel =  Excel::store(new CaseDetailsExport, $filename);
 		return response(['message' => 'SUCCESS', 'path' => $filename ], 200);
     }
@@ -898,7 +898,7 @@ class ReportsController extends Controller
 	public function generate_case_agent_details_export() 
     {
 		//$request = request()->all();
-		$filename = 'exports/Wirtschaftlicher_Bearbeiter.xls';
+		$filename = 'exports/Wirtschaftlicher_Bearbeiter.xlsx';
         $excel =  Excel::store(new CaseAgentDetailsExport, $filename);
 		return response(['message' => 'SUCCESS', 'path' => $filename ], 200);
     }
@@ -913,9 +913,9 @@ class ReportsController extends Controller
     {
 		$request = request()->all();
 		if(isset($request['year']) && $request['year'] > 0){
-			$filename = 'exports/Fallstatistik_Liste.xls';
+			$filename = 'exports/Fallstatistik_Liste.xlsx';
 		}else{
-			$filename = 'exports/Fallstatistik_pro_Monat.xls';	
+			$filename = 'exports/Fallstatistik_pro_Monat.xlsx';	
 		}
         $excel =  Excel::store(new CaseStatisticsExport, $filename);
 		return response(['message' => 'SUCCESS', 'path' => $filename ], 200);
@@ -930,7 +930,7 @@ class ReportsController extends Controller
 	public function generate_case_statistics_offices_export() 
     {
 		//$request = request()->all();
-		$filename = 'exports/Fallstatistik_alle_Ämter.xls';
+		$filename = 'exports/Fallstatistik_alle_Ämter.xlsx';
         $excel =  Excel::store(new CaseStatisticsOfficesExport, $filename);
 		return response(['message' => 'SUCCESS', 'path' => $filename ], 200);
     }
@@ -964,7 +964,7 @@ class ReportsController extends Controller
 
 	public function generate_payment_export() 
     {
-		$filename = 'exports/Offene_Posten.xls';
+		$filename = 'exports/Offene_Posten.xlsx';
         $excel =  Excel::store(new PaymentStatusExport, $filename);
 		return response(['message' => 'SUCCESS', 'path' => $filename ], 200);
     }
@@ -977,57 +977,57 @@ class ReportsController extends Controller
 
 	public function generate_export_list() 
     {
-		$filename = 'exports/Listen.xls';
+		$filename = 'exports/Listen.xlsx';
         $excel =  Excel::store(new ExportList, $filename);
 		return response(['message' => 'SUCCESS', 'path' => $filename ], 200);
     }
 	
 	public function monthly_invoice_export() 
     {
-		$filename = 'exports/monthly-invoice-report.xls';
+		$filename = 'exports/monthly-invoice-report.xlsx';
 		$excel =  Excel::store(new MonthlyInvoiceExport, $filename);
 		return response(['message' => 'SUCCESS', 'path' => $filename ], 200);
     }
 	
 	public function download_monthly_invoice_export(Request $request){
 		if (!$request->file) return null;
-		return Storage::download($request->file, 'monthly-invoice-report.xls');
+		return Storage::download($request->file, 'monthly-invoice-report.xlsx');
 	}
 	
 	public function monthly_hours_report() 
     {
-		$filename = 'exports/monthly-hours-report.xls';
+		$filename = 'exports/monthly-hours-report.xlsx';
 		$excel =  Excel::store(new MonthlyHoursReport, $filename);
 		return response(['message' => 'SUCCESS', 'path' => $filename ], 200);
     }
 	
 	public function download_monthly_hours_report(Request $request){
 		if (!$request->file) return null;
-		return Storage::download($request->file, 'monthly-hours-report.xls');
+		return Storage::download($request->file, 'monthly-hours-report.xlsx');
 	}
 	
 	public function monthly_contract_report() 
     {
-		$filename = 'exports/monthly-contract-report.xls';
+		$filename = 'exports/monthly-contract-report.xlsx';
 		$excel =  Excel::store(new MonthlyContractReport, $filename);
 		return response(['message' => 'SUCCESS', 'path' => $filename ], 200);
     }
 	
 	public function download_monthly_contract_report(Request $request){
 		if (!$request->file) return null;
-		return Storage::download($request->file, 'monthly-contract-report.xls');
+		return Storage::download($request->file, 'monthly-contract-report.xlsx');
 	}
 	
 	public function monthly_check_hours_report() 
     {
-		$filename = 'exports/monthly-check-hours-report.xls';
+		$filename = 'exports/monthly-check-hours-report.xlsx';
 		$excel =  Excel::store(new MonthlyCheckHoursReport, $filename);
 		return response(['message' => 'SUCCESS', 'path' => $filename ], 200);
     }
 	
 	public function download_monthly_check_hours_report(Request $request){
 		if (!$request->file) return null;
-		return Storage::download($request->file, 'monthly-check-hours-report.xls');
+		return Storage::download($request->file, 'monthly-check-hours-report.xlsx');
 	}
 	
 
