@@ -72,12 +72,15 @@ class InvoiceController extends Controller
 	// Month list
 	public function month_drop_list(Request $request)
 	{
+		$user					=	$request->user();
+		$userId	=	trim($request['user_id']);
 		// get months for 1st invoice
 		$case_id = (isset($request['case_id'])) && ($request['case_id'] !="Alle") && ($request['case_id'] !="" ) ? $request['case_id'] : 0;
 		$case_id = ((isset($request['case_id'])) && ($request['case_id'] == 'Alle') ) ? 0 : $case_id;
 		$integration = (isset($request['integration'])) ? $request['integration'] : false;
 
 		$Query = DB::table('entries as e');
+		$Query->leftJoin('users as a','a.id','=','e.user_id');
 		$Query->selectRaw("DATE_FORMAT(e.date, '%c') as month, DATE_FORMAT(e.date, '%Y') as year, SUM(REPLACE (e.hours, ',','.')) as sum_hours, SUM(REPLACE (total_hours_1, ',','.')) as sum_hours_none");
 		$Query->where('e.case_id','>',0);
 		
@@ -85,7 +88,13 @@ class InvoiceController extends Controller
 		$Query->join('stammdaten as s','s.id','=','e.case_id');
 		$Query->where('s.mod_check','=',(($integration) ? 1 : 0));
 
-		$Query->where('e.entry_judge','>',0); // this was added else we do not get judg entries
+		// this was added else we do not get judg entries
+		$Query->where('e.entry_judge','>',0); 
+		if((isset($user)) && ($user->limited_admin_rights === 0) && ($user->user_type === 2)){
+			$Query->where('e.user_id','=',$userId);
+		}else{
+			$Query->where('e.user_id','>',0);
+		}
 		if ($case_id > 0){
 			$Query->where('e.case_id','=',$case_id);
 		}		
