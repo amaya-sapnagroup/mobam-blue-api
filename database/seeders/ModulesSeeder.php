@@ -250,7 +250,7 @@ class ModulesSeeder extends Seeder
 						'name' => 'Dokumente',
 						'webpath' => '/cases/Document_Upload',
 						'modulepath' => '/Document_Upload',
-						'icon' => 'upload',
+						'icon' => 'folder-open',
 						'order' => 58,
 						'parent_module_id' => 0,
 						'apipath' => 'file_uploads/data/uploadList',
