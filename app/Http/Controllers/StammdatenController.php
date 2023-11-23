@@ -262,9 +262,6 @@ class StammdatenController extends Controller
 			// $grid['total_records']	=	$total_data[0]['count_records'];
 			
 			return $grid;
-	
-
-
 	}
 
 	public function supervisorDropDown(Request $request)
@@ -340,6 +337,16 @@ class StammdatenController extends Controller
 		{
 			$Query->where('src_id', '=', "{$request['case_id']}");
 		}
+
+		$request['src_table']	=	trim($request['src_table']);
+		if($request['src_table'] == "download")
+		{
+			$Query->where('src_table', '=', "download");
+		}else{
+			$Query->where(function ($Query){
+				$Query->where('src_table','=',"stammdaten")->orWhere('src_table','=',"");
+			});
+		}
 		
 		// $request['mod_check']	=	trim($request['mod_check']);
 		// if($request['mod_check'] == "all")
@@ -352,7 +359,6 @@ class StammdatenController extends Controller
 		/*if(empty($request['case_id'])){
 			$Query->where('src_id', '=', 0);
 		}*/
-		
 		
 		// $total_data				=	$Query->get(DB::raw('count(file_uploads.id) as count_records'));
 		//$Query->groupBy('file_uploads.id');
@@ -429,7 +435,6 @@ class StammdatenController extends Controller
             return response(['message' => 'Validation errors', 'errors' =>  $validator->errors(), 'status' => false], 422);
         }
 
-
 		//$cases 					= 	Stammdaten::find($input['GID']);
 		$data 	= Stammdaten::query()->leftJoin('mab_monthly_deta', 
 		'stammdaten.id', '=', 'mab_monthly_deta.user_id')->leftJoin('variables','variables.id', '=', 'mab_monthly_deta.mab')->leftJoin('case_monthly_deta','stammdaten.id', '=', 'case_monthly_deta.user_id')->leftJoin('judge_monthly_deta','stammdaten.id', '=', 'judge_monthly_deta.user_id')->leftJoin('jugendamt','jugendamt.id', '=', 'judge_monthly_deta.judge')->leftJoin('ansprechpartner','ansprechpartner.id', '=', 'judge_monthly_deta.judgeAsd')->leftJoin('agent_monthly_deta','stammdaten.id', '=', 'agent_monthly_deta.user_id')->leftJoin('ansprechpartner as cp','cp.id', '=', 'agent_monthly_deta.agentAsd')->leftJoin('users as u1','u1.id', '=', 'stammdaten.social_worker_id')->leftJoin('users as u2','u2.id', '=', 'stammdaten.admin_id')->leftJoin('users as u3','u3.id', '=', 'stammdaten.co_worker_id')->leftJoin('users as u4','u4.id', '=', 'stammdaten.co_worker_id2')
@@ -473,10 +478,7 @@ class StammdatenController extends Controller
 			}
 				$view_data['createdBy'] = AdminHelper::owner_info($data1->created_by_user);
 				$view_data['updatedBy'] = AdminHelper::owner_info($data1->updated_by_user);
-				return $view_data;
-           
-			
-			
+				return $view_data;	
 		}
 		else
 		{
@@ -553,7 +555,12 @@ class StammdatenController extends Controller
 		return Storage::download($destination_path.$request->file);
 
 	}
+	//////////download for download module
+	public function download_files (Request $request){
+		$destination_path = 'download-files/';
+		return Storage::download($destination_path.$request->file);
 
+	}
 
 	public function verifyAndStoreDocumentDynamics($fileData, $case_id , $directory = '',$slot = 1, $module_name='',$alt_name='', $assign_case = ''){
 
@@ -571,13 +578,18 @@ class StammdatenController extends Controller
 		}
 
 		$path = Storage::putFileAs($directory, $fileData,$full_file_name);
+		if($directory == 'download-files'){
+			$src_table = 'download';
+		}else{
+			$src_table = '';
+		}
         $caseValueArr[] = $case_id;
 		if((isset($assign_case) && !empty($assign_case))){
 			$caseValueArr = isset($assign_case) ? array_map('intval', explode(',', $assign_case)) : [];
 		}
 		// $url = Storage::url($full_file_name);
 		// mail('path', 'path', print_r($url, 1));
-// mail('case_id1', 'case_id1', print_r($case_id, 1));
+		// mail('case_id1', 'case_id1', print_r($case_id, 1));
 	
 		// lets store in table
 		try
@@ -585,7 +597,7 @@ class StammdatenController extends Controller
 			foreach($caseValueArr as $case_src_id){
 				$dbStore  = 	FileUpload::create([
 					'src_id' => $case_src_id,
-					'src_table' => (($case_src_id > 0) ? 'stammdaten' : ''),
+					'src_table' => (($case_src_id > 0) ? 'stammdaten' : $src_table),
 					'upload_type' => ($fileData->getType()) ? $fileData->getType() : 'file/image',
 					'dir_path' => $path,
 					'filename' => $full_file_name,
@@ -625,19 +637,14 @@ class StammdatenController extends Controller
 		return (object) $res;
 	
 	}  
-
-
-
 return null;
 }
-
-
 
 public function upload_reviewer(Request $request)
 {
 //$this->deleteDirectory('uploads');
 //$this->deleteDirectory('logs');
-
+// mail('case_id', 'case_id', print_r($request['directory'], 1));
 $error_list = 'Reviewer';
 $i=0;
 $counter = 1;
@@ -651,9 +658,14 @@ $case_id = $request['case_id'];
 if(empty($request['case_id'])){
 	$case_id = 0;
 }
+if($request['directory'] == 'download-files'){
+	$directory = $request['directory'];
+}else{
+	$directory = 'file-uploads';
+}
 // mail('case_id', 'case_id', print_r($case_id, 1));
 
-$uploadStatus = $this->verifyAndStoreDocumentDynamics($fileName,$case_id , 'file-uploads', $counter,'stammdaten', $alt_name,$assign_case);
+$uploadStatus = $this->verifyAndStoreDocumentDynamics($fileName,$case_id, $directory, $counter,'stammdaten', $alt_name,$assign_case);
 
 $counter++;
 $i++;
