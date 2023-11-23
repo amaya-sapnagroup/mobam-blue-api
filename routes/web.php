@@ -30,6 +30,7 @@ $router->get('/flush', function() {
 });
 
 $router->get('/v1/stammdaten/data/download','StammdatenController@download');
+$router->get('/v1/stammdaten/data/download_files','StammdatenController@download_files');
 $router->get('/v1/invoice/download','InvoiceController@download_invoice');
 $router->get('/v1/download_file','ExportsController@download_file');
 $router->get('/v1/download_zip_file','MonthClosedController@download_zip_file');

@@ -131,6 +131,7 @@ public function personDropDownList(Request $request)
 {
 	$case_id				=	(is_numeric($request['case_id']))? $request['case_id'] : 0;
 	$Query = Person::where('persons.case_id',$case_id);
+	$Query->where('persons.status', 1);
 	$Query->orderBy('first_name', 'asc');
 	$Query->selectRaw('persons.*');
 	// Get the results and return them.
