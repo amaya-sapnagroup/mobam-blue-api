@@ -80,7 +80,7 @@ class InvoiceController extends Controller
 		$integration = (isset($request['integration'])) ? $request['integration'] : false;
 
 		$Query = DB::table('entries as e');
-		$Query->leftJoin('users as a','a.id','=','e.user_id');
+		// $Query->leftJoin('users as a','a.id','=','e.user_id');
 		$Query->selectRaw("DATE_FORMAT(e.date, '%c') as month, DATE_FORMAT(e.date, '%Y') as year, SUM(REPLACE (e.hours, ',','.')) as sum_hours, SUM(REPLACE (total_hours_1, ',','.')) as sum_hours_none");
 		$Query->where('e.case_id','>',0);
 		
