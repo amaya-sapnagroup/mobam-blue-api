@@ -350,7 +350,27 @@ class SickDayReqController extends Controller
 		{
 			$Query->where('users.mod_check', '=', $request['mod_check']);
 		}
-
+		$request['userId']	=	trim($request['userId']);
+		if($request['userId'] != '')
+		{
+			$Query->where('sickday_req.user_id', '=', $request['userId']);
+		}
+		$year	=	trim($request['year']);
+		if($year > 0)
+		{
+			$Query->where(function ($query) use($year){
+				$query->where(DB::raw('YEAR(from_date)'),'=',$year)->orWhere(DB::raw('YEAR(to_date)'),'=',$year);
+			});
+			//$Query->where( DB::raw('YEAR(from_date)'),'=',$request['year']);
+		}
+		
+		$month = isset($request['month']) ? array_map('intval', explode(',', $request['month'])) : [];
+		if($month > 0)
+		{
+			$Query->where(function ($query) use($month){
+				$query->whereIn(DB::raw('MONTH(from_date)'),$month)->orWhereIn(DB::raw('MONTH(to_date)'),$month);
+			});
+		}
 		$Query->orderBy('user_id', 'asc');
 		$Query->selectRaw('sickday_req.*,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as uname');
 		// Get the results and return them.
