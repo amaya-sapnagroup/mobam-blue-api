@@ -384,13 +384,13 @@ class FesteMitarbeiterUrlaubController extends Controller
 			});
 			//$Query->where( DB::raw('YEAR(from_date)'),'=',$request['year']);
 		}
-		$month = isset($request['month']) ? array_map('intval', explode(',', $request['month'])) : [];
-		if(count($month) > 0)
-		{
-			$Query->where(function ($query) use($month){
-				$query->whereIn(DB::raw('MONTH(from_date)'),$month)->orWhereIn(DB::raw('MONTH(to_date)'),$month);
-			});
-		}
+		// $month = isset($request['month']) ? array_map('intval', explode(',', $request['month'])) : [];
+		// if(count($month) > 0)
+		// {
+		// 	$Query->where(function ($query) use($month){
+		// 		$query->whereIn(DB::raw('MONTH(from_date)'),$month)->orWhereIn(DB::raw('MONTH(to_date)'),$month);
+		// 	});
+		// }
 
 		$Query->orderBy('user_id', 'asc');
 		$Query->selectRaw('holiday_req.*,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as uname,users.fester');
