@@ -834,6 +834,8 @@ class InvoiceFunctions
 
     static function case_data_main($params){
 
+		$user = (isset($params['user_details'])) ? $params['user_details'] : '';
+		$userId = (isset($params['user_id'])) ? $params['user_id'] : 0;
         $month_id = $params['month_id'];
         $integration = $params['integration'];
         $case_id = $params['case_id'];
@@ -855,6 +857,10 @@ class InvoiceFunctions
 		$Query->where('e.mod_check','=',(($integration) ? 1 : 0));
 		$Query->where('j.mod_check','=',(($integration) ? 1 : 0));
 		$Query->where('b.mod_check','=',(($integration) ? 1 : 0));
+
+		if((isset($user)) && ($user->limited_admin_rights === 0) && ($user->user_type === 2) && ($userId > 0)){
+			$Query->where('e.user_id','=',$userId);
+		}
 
         if ($join_invoice_number == 1) {
             $Query->leftJoin('invoice_number as ins','s.id','=','ins.case_id');
