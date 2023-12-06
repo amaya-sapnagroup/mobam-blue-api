@@ -182,6 +182,9 @@ class InvoiceController extends Controller
 
 	public function jugen_drop_list(Request $request)
 	{
+		$user					=	$request->user();
+		$userId	=	trim($request['user_id']);
+
 		$case_id = (isset($request['case_id'])) && ($request['case_id'] !="Alle") && ($request['case_id'] !="" ) ? $request['case_id'] : 0;
 		$case_id = ((isset($request['case_id'])) && ($request['case_id'] == 'Alle') ) ? 0 : $case_id;
 		$integration = (isset($request['integration'])) ? $request['integration'] : false;
@@ -198,11 +201,18 @@ class InvoiceController extends Controller
 		$Query->leftJoin('entries as e','s.id','=','e.case_id');
 		$Query->join('jugendamt as j','e.entry_judge','=','j.id');
 		$Query->where('s.mod_check',(($integration) ? 1 : 0));
+		$Query->where('e.case_id','>',0);
+		$Query->where('e.entry_judge','>',0); 
+		$Query->where('e.date','!=','0000-00-00');
 		if (isset($request['first_month'])){
 			$Query->where('e.month_year','=',$request['first_month']);
 		}
 		if ($case_id > 0){
 			$Query->where('s.id','=',$case_id);
+		}
+		
+		if((isset($user)) && ($user->limited_admin_rights === 0) && ($user->user_type === 2)){
+			$Query->where('e.user_id','=',$userId);
 		}
 		$Query->groupBy('j.id');
 		$Query->havingRaw('entry_count>0 and (sum_hours_none>0 or sum_hours>0)');
