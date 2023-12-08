@@ -53,6 +53,7 @@ class InvoiceController extends Controller
 		$Query->select('s.id as value', 's.case_name as label',DB::raw("SUM(REPLACE (e.hours, ',','.')) as sum_hours"), DB::raw("SUM(REPLACE (total_hours_1, ',','.')) as sum_hours_none"));
 		$Query->leftJoin('entries as e','s.id','=','e.case_id');
 		if((isset($user)) && ($user->limited_admin_rights === 0) && ($user->user_type === 2)){
+			// mail(":",":",'in');
 			$Query->where('e.user_id','=',$userId);
 		}else{
 			$Query->where('e.user_id','>',0);
@@ -181,6 +182,9 @@ class InvoiceController extends Controller
 
 	public function jugen_drop_list(Request $request)
 	{
+		$user					=	$request->user();
+		$userId	=	trim($request['user_id']);
+
 		$case_id = (isset($request['case_id'])) && ($request['case_id'] !="Alle") && ($request['case_id'] !="" ) ? $request['case_id'] : 0;
 		$case_id = ((isset($request['case_id'])) && ($request['case_id'] == 'Alle') ) ? 0 : $case_id;
 		$integration = (isset($request['integration'])) ? $request['integration'] : false;
@@ -197,11 +201,18 @@ class InvoiceController extends Controller
 		$Query->leftJoin('entries as e','s.id','=','e.case_id');
 		$Query->join('jugendamt as j','e.entry_judge','=','j.id');
 		$Query->where('s.mod_check',(($integration) ? 1 : 0));
+		$Query->where('e.case_id','>',0);
+		$Query->where('e.entry_judge','>',0); 
+		$Query->where('e.date','!=','0000-00-00');
 		if (isset($request['first_month'])){
 			$Query->where('e.month_year','=',$request['first_month']);
 		}
 		if ($case_id > 0){
 			$Query->where('s.id','=',$case_id);
+		}
+		
+		if((isset($user)) && ($user->limited_admin_rights === 0) && ($user->user_type === 2)){
+			$Query->where('e.user_id','=',$userId);
 		}
 		$Query->groupBy('j.id');
 		$Query->havingRaw('entry_count>0 and (sum_hours_none>0 or sum_hours>0)');
@@ -314,6 +325,8 @@ class InvoiceController extends Controller
 	 */
 	public function pdf_generate(Request $request)
 	{
+		$user	=	$request->user();
+		$userId	=	trim($request['user_id']);
 		$year = $month = 0;
 		$integration = (isset($request->integration)) ? $request->integration : false;
 		if (isset($request->month_id)){
@@ -338,12 +351,12 @@ class InvoiceController extends Controller
 		
 		// We first run swls to fetch data and generate the invoice number. This function also returns 
 		// required data of entries so we do not run sqls again. In next step we will left join with this create invoice number
-		$invoice_data = InvoiceFunctions::generate_and_save_invoice_number_db_entry(["month_id" => $month_id, 'integration' => $integration, 'case_id' => $case_id, 'the_judge_id' => $the_judge_id , "month" => $month , "year" => $year ]);
+		$invoice_data = InvoiceFunctions::generate_and_save_invoice_number_db_entry(["month_id" => $month_id, 'integration' => $integration, 'case_id' => $case_id, 'the_judge_id' => $the_judge_id , "month" => $month , "year" => $year]);
         //Log::info($invoice_data);
 	 	//$show_only_second_page = 0; // to be checked again for 19.. one more button needs to id PENDING
 
 		// Again query cases left join with this create invoice number this time since we we sort data
-		$case_data = InvoiceFunctions::case_data_main(["month_id" => $month_id, 'integration' => $integration, 'case_id' => $case_id, 'the_judge_id' => $the_judge_id, "sort_by" => $sort_by , "join_invoice_number" => 1]);
+		$case_data = InvoiceFunctions::case_data_main(["month_id" => $month_id, 'integration' => $integration, 'case_id' => $case_id, 'the_judge_id' => $the_judge_id, "sort_by" => $sort_by , "join_invoice_number" => 1, "user_id" => $userId, "user_details" => $user]);
 
 		
 		
