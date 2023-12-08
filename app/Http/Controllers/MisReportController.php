@@ -61,9 +61,9 @@ class MisReportController extends Controller
 				$Query->where("a.id", Auth::id());
 			}
 		}
-		if ($year > 0){
-			$Query->whereRaw("DATE_FORMAT(date,'%Y') = ?",[$year]);
-		}
+		// if ($year > 0){
+		// 	$Query->whereRaw("DATE_FORMAT(date,'%Y') = ?",[$year]);
+		// }
 		//$Query->orderBy('e.date','DESC');
 		$Query->select(DB::raw("DISTINCT month_year as month_year"), "e.date as entry_date");
 
