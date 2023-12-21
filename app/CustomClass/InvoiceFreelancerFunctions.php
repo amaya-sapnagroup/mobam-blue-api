@@ -281,7 +281,7 @@ class InvoiceFreelancerFunctions
 			$Query->where('e.user_id',$user_id);
 		}	
 		$Query->select('s.id as case_id', 's.case_name','s.case_ref_id','s.postcode','s.variable_id','s.mab_text','s.start_date','s.invoice_show_start_date','s.km_charge as case_km_charge','a.bic','a.iban','a.vendor_account','a.first_name as freelancer_first_name','a.last_name as freelancer_last_name',DB::raw(" concat(a.first_name,' ', a.last_name)  as freelancer_name"),'a.address as freelancer_address','a.postcode as freelancer_postcode','a.town as freelancer_town','e.user_id as freelancer_id','j.id as judge_id', 'j.km_judge as jugendamt_km_judge' );	
-		$Query->groupBy('s.id');
+		$Query->groupBy('s.id','a.id');
 		$Query->orderBy('a.id','asc');
 		$Query->orderBy('s.case_ref_id','asc');
 		return $Query->get();
