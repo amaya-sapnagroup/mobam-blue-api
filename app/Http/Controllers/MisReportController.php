@@ -40,6 +40,7 @@ class MisReportController extends Controller
 	{
 
 		$year = ((isset($params['year'])) && ($params['year'] > 0)) ? $params['year'] : 0;
+		$skip_year = ((isset($params['skip_year'])) && ($params['skip_year'] > 0)) ? $params['skip_year'] : 0;
 		$fester = ((isset($params['fester'])) && ($params['fester'] > 0)) ? $params['fester'] : 2; 
 		$integration = ((isset($params['integration'])) && ($params['integration'] == 1)) ? $params['integration'] : 0; 
 		$user_type = ((isset($params['user_type'])) && ($params['user_type'] == 1)) ? $params['user_type'] : 2; 
@@ -61,8 +62,10 @@ class MisReportController extends Controller
 				$Query->where("a.id", Auth::id());
 			}
 		}
-		if ($year > 0){
-			$Query->whereRaw("DATE_FORMAT(date,'%Y') = ?",[$year]);
+		if($skip_year == 0){
+			if ($year > 0){
+				$Query->whereRaw("DATE_FORMAT(date,'%Y') = ?",[$year]);
+			}
 		}
 		//$Query->orderBy('e.date','DESC');
 		$Query->select(DB::raw("DISTINCT month_year as month_year"), "e.date as entry_date");
@@ -72,8 +75,10 @@ class MisReportController extends Controller
 		$Query2->join('freelancers as f','a.id',"=","f.user_id");
 		$Query2->where('a.fester',$fester);
 		$Query2->where('a.mod_check',$integration);
-		if ($year > 0){
-			$Query2->whereRaw("DATE_FORMAT(f.date,'%Y') = ?",[$year]);
+		if($skip_year == 0){
+			if ($year > 0){
+				$Query2->whereRaw("DATE_FORMAT(f.date,'%Y') = ?",[$year]);
+			}
 		}
 		// if user is type=2 and no a dmin rights only show his entris
 		if($user_type==2){
@@ -120,7 +125,12 @@ class MisReportController extends Controller
 		if  ((isset($params['dropdown_updates'])) && (in_array($params['dropdown_updates'],[1,4]))) 
 			return $return_data_month;
 		else
-			return array($return_data_year,$return_data_month);
+			if($skip_year == 1){
+				return $return_data_year;
+			}else{
+				return $return_data_month;
+			}
+			//return array($return_data_year,$return_data_month);
 	}
 
 	/**
@@ -273,8 +283,12 @@ class MisReportController extends Controller
 
 		if ($initial_load){
 			// this is default
-			list($return_data['yearDrpOptions'],$return_data['monthDrpOptions']) = $this->year_drop_list(array('integration' =>$request->integration , 'year' => $year, 'fester' => 2, 'user_type' => $request->user()->user_type , 'user_admin_rights' => $request->user()->limited_admin_rights));
-			list($return_data['freelancerYearDrpOptions'],$return_data['freelancerMonthDrpOptions']) = $this->year_drop_list(array('integration' =>$request->integration , 'year' => $year, 'fester' => 1 , 'user_type' => $request->user()->user_type , 'user_admin_rights' => $request->user()->limited_admin_rights));
+			$return_data['yearDrpOptions'] = $this->year_drop_list(array('integration' =>$request->integration , 'year' => $year, 'fester' => 2, 'user_type' => $request->user()->user_type , 'user_admin_rights' => $request->user()->limited_admin_rights,'skip_year'=>1));
+			$return_data['monthDrpOptions'] = $this->year_drop_list(array('integration' =>$request->integration , 'year' => $year, 'fester' => 2, 'user_type' => $request->user()->user_type , 'user_admin_rights' => $request->user()->limited_admin_rights));
+
+			$return_data['freelancerYearDrpOptions'] = $this->year_drop_list(array('integration' =>$request->integration , 'year' => $year, 'fester' => 1 , 'user_type' => $request->user()->user_type , 'user_admin_rights' => $request->user()->limited_admin_rights,'skip_year'=>1));
+			$return_data['freelancerMonthDrpOptions'] = $this->year_drop_list(array('integration' =>$request->integration , 'year' => $year, 'fester' => 1 , 'user_type' => $request->user()->user_type , 'user_admin_rights' => $request->user()->limited_admin_rights));
+
 			$return_data['userDrpOptions'] = self::users($request,2);
 			$return_data['freelancerUserDrpOptions'] = self::users($request,1);
 			$return_data['officeDrpOptions'] = self::youth_office($request,2);
