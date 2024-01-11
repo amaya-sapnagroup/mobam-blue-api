@@ -315,19 +315,33 @@ class EntrieController extends Controller
 	}
 	public function monthYearDropDown(Request $request)
 	{
+		$current_month = date('m');
+		$current_year = date('Y');
+		$start_date = '2022-01-01';
+		$end_date = date('Y-m-d',strtotime('+1 month'));
+		$months = array();
+		for ($i = strtotime($start_date); $i <= strtotime($end_date); $i = strtotime('+1 month', $i)) {
+			$month = date('m', $i);
+			$year = date('Y', $i);
+			$months[] = $month.'-'.$year;
+		}
 		$case_id				=	(is_numeric($request['case_id']))? $request['case_id'] : 0;
-		$Query = Entrie::query()->where('case_id',$case_id)->where('entries.stunden_option', 2)->orderBy('entries.month_year', 'DESC');
+
+		$Query = Entrie::query();
+		$Query->where('case_id',$case_id);
+		$Query->where('entries.stunden_option', 2)->orderBy('entries.month_year', 'DESC');
+		
 		$Query->selectRaw('entries.*');
 		// Get the results and return them.
 		$data_array1		=	$Query->get();
-		
 		$dropdown_data1	=	array();
 		foreach($data_array1 as $k1=>$data)
 		{
-			$dropdown_data1[$data['id']]	=	$data['month_year'];	
+			$dropdown_data1[]	=	$data['month_year'];
 		}
+		$result = array_diff($months, $dropdown_data1);
 		
-		return $dropdown_data1;
+		return $result;
 		
 	}
 
