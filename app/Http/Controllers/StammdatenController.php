@@ -80,6 +80,13 @@ class StammdatenController extends Controller
 
 		$Query->leftJoin('jugendamt','jugendamt.id', '=', 'judge_monthly_deta.judge');
 		$Query->leftJoin('ansprechpartner','ansprechpartner.id', '=', 'judge_monthly_deta.judgeAsd')->leftJoin('cases_eingestellt_status','cases_eingestellt_status.id', '=', 'stammdaten.eingestellt_status')->leftJoin('cases_old_status','cases_old_status.id', '=', 'stammdaten.old_status')->where('stammdaten.active',1)->orderBy('stammdaten.old_status','asc');//->orderBy('cases_old_status.old_status_title','asc' ); //->where('cases_old_status.id',1 );//->where('deleted_at', NULL);
+		
+		$request['search_filter']	=	trim($request['search_filter']);
+		if($request['search_filter'])
+		{
+			// 	$Query->where('case_name', 'like', '%' . $request['cName'] . '%');
+			$Query->where('case_name', 'LIKE', "%{$request['search_filter']}%")->orWhere('stammdaten.address', 'LIKE', "%{$request['search_filter']}%")->orWhere('jugendamt.name', 'LIKE', "%{$request['search_filter']}%")->orWhere('users.first_name', 'LIKE', "%{$request['search_filter']}%")->orWhere('users.last_name', 'LIKE', "%{$request['search_filter']}%")->orWhere('ansprechpartner.first_name', 'LIKE', "%{$request['search_filter']}%")->orWhere('ansprechpartner.surname', 'LIKE', "%{$request['search_filter']}%")->orWhere('stammdaten.start_date', 'LIKE', "%{$request['search_filter']}%")->orWhere('stammdaten.approval_until_date', 'LIKE', "%{$request['search_filter']}%");
+		}
 
 		$year	=	trim($request['old_status']);
 		if($year > 0)
