@@ -40,11 +40,11 @@ class CaseDetailsExport implements FromArray,ShouldAutoSize,WithHeadings,WithEve
 		$Query = Stammdaten::query();
 		$Query->join('entries as e','stammdaten.id','=','e.case_id');
 		$Query->leftJoin('users as ad',function($join) use ($mod_check){
-			$join->on('stammdaten.admin_id', '=', 'ad.id')->where('ad.status',1)
+			$join->on('stammdaten.admin_id', '=', 'ad.id')
 			->where('ad.mod_check',$mod_check)->whereRaw('(ad.case_accompany="1" or ad.id in (37, 31, 20, 18, 21))');
 		});
 		$Query->leftJoin('users as ad1',function($join) use ($mod_check){
-			$join->on('stammdaten.social_worker_id', '=', 'ad1.id')->where('ad1.status',1)
+			$join->on('stammdaten.social_worker_id', '=', 'ad1.id')
 			->where('ad1.mod_check',$mod_check)->whereRaw("(ad1.user_type ='1' or ad1.user_type ='3' or ad1.user_type ='2')");
 		});
 		if ($jugId > 0){
