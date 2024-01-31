@@ -235,12 +235,24 @@ class UsersController extends Controller
 				//make entry in admin table of mobam old system
 				$admin 				= 	Admin::find($input['GID']);
 				if ($admin){
-					$admin->first_name	= 	$input['first_name'];
-					$admin->last_name	= 	$input['last_name'];					
-					$admin->email 	= 	$input['email'];
-					$admin->active	= 	$input['status'];
-					$admin->mod_check	= 	$input['mod_check'];
-					$admin->gender	= 	$input['gender'];
+					if(isset($input['first_name'])){
+						$admin->first_name	= 	$input['first_name'];
+					}
+					if(isset($input['last_name'])){
+						$admin->last_name	= 	$input['last_name'];					
+					}
+					if(isset($input['email'])){
+						$admin->email 	= 	$input['email'];
+					}
+					if(isset($input['status'])){
+						$admin->active	= 	$input['status'];
+					}
+					if(isset($input['mod_check'])){
+						$admin->mod_check	= 	$input['mod_check'];
+					}
+					if(isset($input['gender'])){
+						$admin->gender	= 	$input['gender'];
+					}
 					$admin->save();
 				}
 				
@@ -482,7 +494,7 @@ class UsersController extends Controller
 		catch (\Exception $e) 
 		{
 				// send email to developer
-				mail("clarissa@sapnagroup.com,jaysingh@sapnagroup.com","User creation issue in mobam",'Error:'.print_r($e,1));
+				mail("clarissa@sapnagroup.com,jaysingh@sapnagroup.com,amaya@sapnagroup.com","User creation issue in mobam",'Error:'.print_r($e,1));
 				return response()->json(['message' => __('general_messages.ErrMessage'),'emessage' => 'Error:'.print_r($e,1),'errors' => 'Something went wrong! Please try again later.'], 409);
         }
 	}
