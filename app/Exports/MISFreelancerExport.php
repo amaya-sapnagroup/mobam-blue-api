@@ -107,7 +107,7 @@ class MISFreelancerExport implements FromArray,ShouldAutoSize, WithEvents
 						$team_hours_total = $team_hours * $freelancer_rate;
 
 						
-						$returnArr[] = [$user_details['user_name'] ,"Team-Std.", number_format((float) $team_hours, 2, ',', '.'), "","","", (number_format((float) $team_hours_total, 2, ',', '.')) ,""  ];
+						$returnArr[] = [$user_details['user_name'] ,"Team-Std.", number_format((float) str_replace(',', '.', $team_hours), 2, '.', ''), "","","", (number_format((float) str_replace(',', '.', $team_hours_total), 2, '.', '')) ,""  ];
 
 						$col_totals['C'] += $team_hours;
 						$col_totals['G'] += $team_hours_total;
@@ -188,7 +188,7 @@ class MISFreelancerExport implements FromArray,ShouldAutoSize, WithEvents
 																		
 										
 										$db_field_value = ($row_hours_total1-$row_hours_total2);
-										$returnArr[] = ["",$case_details['name'], number_format((float)  $monthly_total_hrs, 2, ',', '.'), (isset($case_details['other_details']['entry_case_array_billable_kms'])? number_format((float) $case_details['other_details']['entry_case_array_billable_kms'], 2, ',', '.') : 0 ), (isset($case_details['other_details']['entry_case_array_nonbillable_kms']))? number_format((float) $case_details['other_details']['entry_case_array_nonbillable_kms'], 2, ',', '.') : 0 ,    (($this->request_user_type == 2 && $user_limited_admin_rights == 0)? "" : number_format((float) $row_hours_total1, 2, ',', '.') ) ,  (number_format((float) $row_hours_total2, 2, ',', '.')),  (($this->request_user_type == 2 && $user_limited_admin_rights == 0)? "" : number_format((float) $db_field_value, 2, ',', '.')) ];
+										$returnArr[] = ["",$case_details['name'], number_format((float)  str_replace(',', '.', $monthly_total_hrs), 2, '.', ''), (isset($case_details['other_details']['entry_case_array_billable_kms'])? number_format((float) str_replace(',', '.', $case_details['other_details']['entry_case_array_billable_kms']), 2, '.', '') : 0 ), (isset($case_details['other_details']['entry_case_array_nonbillable_kms']))? number_format((float) str_replace(',', '.', $case_details['other_details']['entry_case_array_nonbillable_kms']), 2, '.', '') : 0 ,    (($this->request_user_type == 2 && $user_limited_admin_rights == 0)? "" : number_format((float) str_replace(',', '.', $row_hours_total1), 2, '.', '') ) ,  (number_format((float) str_replace(',', '.', $row_hours_total2), 2, '.', '')),  (($this->request_user_type == 2 && $user_limited_admin_rights == 0)? "" : number_format((float) str_replace(',', '.', $db_field_value), 2, '.', '')) ];
 		
 										$col_totals['C'] += $monthly_total_hrs ;
 										$col_totals['D'] += (isset($case_details['other_details']['entry_case_array_billable_kms']))? $case_details['other_details']['entry_case_array_billable_kms'] : 0 ;
@@ -221,7 +221,7 @@ class MISFreelancerExport implements FromArray,ShouldAutoSize, WithEvents
 						$final_totals['G'] += $col_totals['G'];
 						$final_totals['H'] += $col_totals['H'];
 
-						$returnArr[] = ["Summe","",number_format((float) $col_totals['C'], 2, ',', '.'),number_format((float) $col_totals['D'], 2, ',', '.'),number_format((float) $col_totals['E'], 2, ',', '.') , (($this->request_user_type == 2 && $user_limited_admin_rights == 0)? "" :  number_format((float) $col_totals['F'], 2, ',', '.')), (number_format((float) $col_totals['G'], 2, ',', '.')), (($this->request_user_type == 2 && $user_limited_admin_rights == 0)? "" :  number_format((float) $col_totals['H'], 2, ',', '.'))];
+						$returnArr[] = ["Summe","",number_format((float) str_replace(',', '.', $col_totals['C']), 2, '.', ''),number_format((float) str_replace(',', '.', $col_totals['D']), 2, '.', ''),number_format((float) str_replace(',', '.', $col_totals['E']), 2, '.', '') , (($this->request_user_type == 2 && $user_limited_admin_rights == 0)? "" :  number_format((float) str_replace(',', '.', $col_totals['F']), 2, '.', '')), (number_format((float) str_replace(',', '.', $col_totals['G']), 2, '.', '')), (($this->request_user_type == 2 && $user_limited_admin_rights == 0)? "" :  number_format((float) str_replace(',', '.', $col_totals['H']), 2, '.', ''))];
 						$this->cell_with_grey_fill[] = array("A".$next_row.":H".$next_row);		
 						$this->cell_with_bold[] = array("A".$next_row.":H".$next_row);
 						$next_row++;
@@ -244,7 +244,7 @@ class MISFreelancerExport implements FromArray,ShouldAutoSize, WithEvents
 		$this->cell_merge[] = array('B'.$next_row.':H'.$next_row);	
 		$next_row++;
 		
-		$returnArr[] = ["Gesamt","",number_format((float) $final_totals['C'], 2, ',', '.'),number_format((float) $final_totals['D'], 2, ',', '.'),number_format((float) $final_totals['E'], 2, ',', '.') , (($this->request_user_type == 2 && $user_limited_admin_rights == 0)? "" :   number_format((float) $final_totals['F'], 2, ',', '.')), (number_format((float) $final_totals['G'], 2, ',', '.')), (($this->request_user_type == 2 && $user_limited_admin_rights == 0)? "" :  number_format((float) $final_totals['H'], 2, ',', '.') ) ];
+		$returnArr[] = ["Gesamt","",number_format((float) str_replace(',', '.', $final_totals['C']), 2, '.', ''),number_format((float) str_replace(',', '.', $final_totals['D']), 2, '.', ''),number_format((float) str_replace(',', '.', $final_totals['E']), 2, '.', '') , (($this->request_user_type == 2 && $user_limited_admin_rights == 0)? "" :   number_format((float) str_replace(',', '.', $final_totals['F']), 2, '.', '')), (number_format((float) str_replace(',', '.', $final_totals['G']), 2, '.', '')), (($this->request_user_type == 2 && $user_limited_admin_rights == 0)? "" :  number_format((float) str_replace(',', '.', $final_totals['H']), 2, '.', '') ) ];
 		$this->cell_with_grey_fill[] = array("A".$next_row.":H".$next_row);		
 		$this->cell_with_bold[] = array("A".$next_row.":H".$next_row);
 		$next_row++;
