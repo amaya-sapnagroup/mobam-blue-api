@@ -84,8 +84,12 @@ class StammdatenController extends Controller
 		$request['search_filter']	=	trim($request['search_filter']);
 		if($request['search_filter'])
 		{
+			$search_filter = $request['search_filter'];
 			// 	$Query->where('case_name', 'like', '%' . $request['cName'] . '%');
-			$Query->where('case_name', 'LIKE', "%{$request['search_filter']}%")->orWhere('stammdaten.address', 'LIKE', "%{$request['search_filter']}%")->orWhere('jugendamt.name', 'LIKE', "%{$request['search_filter']}%")->orWhere('users.first_name', 'LIKE', "%{$request['search_filter']}%")->orWhere('users.last_name', 'LIKE', "%{$request['search_filter']}%")->orWhere('ansprechpartner.first_name', 'LIKE', "%{$request['search_filter']}%")->orWhere('ansprechpartner.surname', 'LIKE', "%{$request['search_filter']}%")->orWhere('stammdaten.start_date', 'LIKE', "%{$request['search_filter']}%")->orWhere('stammdaten.approval_until_date', 'LIKE', "%{$request['search_filter']}%");
+			/*$Query->where('case_name', 'LIKE', "%{$request['search_filter']}%")->orWhere('stammdaten.address', 'LIKE', "%{$request['search_filter']}%")->orWhere('jugendamt.name', 'LIKE', "%{$request['search_filter']}%")->orWhere('users.first_name', 'LIKE', "%{$request['search_filter']}%")->orWhere('users.last_name', 'LIKE', "%{$request['search_filter']}%")->orWhere('ansprechpartner.first_name', 'LIKE', "%{$request['search_filter']}%")->orWhere('ansprechpartner.surname', 'LIKE', "%{$request['search_filter']}%")->orWhere('stammdaten.start_date', 'LIKE', "%{$request['search_filter']}%")->orWhere('stammdaten.approval_until_date', 'LIKE', "%{$request['search_filter']}%");*/
+			$Query->where(function ($query) use($search_filter){
+				$query->where('case_name', 'LIKE', "%{$search_filter}%")->orWhere('stammdaten.address', 'LIKE', "%{$search_filter}%")->orWhere('jugendamt.name', 'LIKE', "%{$search_filter}%")->orWhere('users.first_name', 'LIKE', "%{$search_filter}%")->orWhere('users.last_name', 'LIKE', "%{$search_filter}%")->orWhere('ansprechpartner.first_name', 'LIKE', "%{$search_filter}%")->orWhere('ansprechpartner.surname', 'LIKE', "%{$search_filter}%")->orWhere('stammdaten.start_date', 'LIKE', "%{$search_filter}%")->orWhere('stammdaten.approval_until_date', 'LIKE', "%{$search_filter}%");
+			});
 		}
 
 		$year	=	trim($request['old_status']);
