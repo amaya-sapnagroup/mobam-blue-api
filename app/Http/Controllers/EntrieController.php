@@ -119,45 +119,45 @@ class EntrieController extends Controller
 		$entries = array();
 		foreach($data_array as $k1=>$data)
 		{
-			$entries[$data['month_year']][$data['user_id']][$data['id']]['id'] = $data['id'];
-			$entries[$data['month_year']][$data['user_id']][$data['id']]['date'] = $data['date'];
-			$entries[$data['month_year']][$data['user_id']][$data['id']]['total_hours'] = $data['total_hours'];
-			$entries[$data['month_year']][$data['user_id']][$data['id']]['drive'] = $data['drive'];
-			$entries[$data['month_year']][$data['user_id']][$data['id']]['hours_non'] = $data['hours_non'];
-			$entries[$data['month_year']][$data['user_id']][$data['id']]['km'] = $data['km'];
-			$entries[$data['month_year']][$data['user_id']][$data['id']]['km_non'] = $data['km_non'];
-			$entries[$data['month_year']][$data['user_id']][$data['id']]['month_year'] = $data['month_year'];
-			$entries[$data['month_year']][$data['user_id']][$data['id']]['chours'] = $data['chours'];
-			$entries[$data['month_year']][$data['user_id']][$data['id']]['chours_non'] = $data['chours_non'];
-			$entries[$data['month_year']][$data['user_id']][$data['id']]['ctotal_hours'] = $data['ctotal_hours'];
-			$entries[$data['month_year']][$data['user_id']][$data['id']]['ckm'] = $data['ckm'];
-			$entries[$data['month_year']][$data['user_id']][$data['id']]['ckm_non'] = $data['ckm_non'];
-			$entries[$data['month_year']][$data['user_id']][$data['id']]['cdrive'] = $data['cdrive'];
-			$entries[$data['month_year']][$data['user_id']][$data['id']]['entry_date'] = $data['entry_date'];
-			$entries[$data['month_year']][$data['user_id']][$data['id']]['stunden_option'] = $data['stunden_option'];
-			$entries[$data['month_year']][$data['user_id']][$data['id']]['entry_type_label'] = "";
+			$entries[$data['month_year']][$data['date']][$data['id']]['id'] = $data['id'];
+			$entries[$data['month_year']][$data['date']][$data['id']]['date'] = $data['date'];
+			$entries[$data['month_year']][$data['date']][$data['id']]['total_hours'] = $data['total_hours'];
+			$entries[$data['month_year']][$data['date']][$data['id']]['drive'] = $data['drive'];
+			$entries[$data['month_year']][$data['date']][$data['id']]['hours_non'] = $data['hours_non'];
+			$entries[$data['month_year']][$data['date']][$data['id']]['km'] = $data['km'];
+			$entries[$data['month_year']][$data['date']][$data['id']]['km_non'] = $data['km_non'];
+			$entries[$data['month_year']][$data['date']][$data['id']]['month_year'] = $data['month_year'];
+			$entries[$data['month_year']][$data['date']][$data['id']]['chours'] = $data['chours'];
+			$entries[$data['month_year']][$data['date']][$data['id']]['chours_non'] = $data['chours_non'];
+			$entries[$data['month_year']][$data['date']][$data['id']]['ctotal_hours'] = $data['ctotal_hours'];
+			$entries[$data['month_year']][$data['date']][$data['id']]['ckm'] = $data['ckm'];
+			$entries[$data['month_year']][$data['date']][$data['id']]['ckm_non'] = $data['ckm_non'];
+			$entries[$data['month_year']][$data['date']][$data['id']]['cdrive'] = $data['cdrive'];
+			$entries[$data['month_year']][$data['date']][$data['id']]['entry_date'] = $data['entry_date'];
+			$entries[$data['month_year']][$data['date']][$data['id']]['stunden_option'] = $data['stunden_option'];
+			$entries[$data['month_year']][$data['date']][$data['id']]['entry_type_label'] = "";
 			if($data['entry_type'] === 0){
-				$entries[$data['month_year']][$data['user_id']][$data['id']]['entry_type_label'] = "Nicht abrechenbar";
+				$entries[$data['month_year']][$data['date']][$data['id']]['entry_type_label'] = "Nicht abrechenbar";
 
 			}
 			if($data['entry_type'] === -1){
-				$entries[$data['month_year']][$data['user_id']][$data['id']]['entry_type_label'] = $data['sonstiges'];
+				$entries[$data['month_year']][$data['date']][$data['id']]['entry_type_label'] = $data['sonstiges'];
 
 			}
 			if($data['entry_type'] > 0){
-				$entries[$data['month_year']][$data['user_id']][$data['id']]['entry_type_label'] = $data['entry_type_label'];
+				$entries[$data['month_year']][$data['date']][$data['id']]['entry_type_label'] = $data['entry_type_label'];
 
 			}
 			if($data['user_id'] != 38){
 				if($data['user_id']){
-					$entries[$data['month_year']][$data['user_id']][$data['id']]['initial'] = $data['entry_fname'].$data['entry_lname'];	
+					$entries[$data['month_year']][$data['date']][$data['id']]['initial'] = $data['entry_fname'].$data['entry_lname'];	
 				}else{
-					$entries[$data['month_year']][$data['user_id']][$data['id']]['initial'] = $data['stam_fname'].$data['stam_lname'];
+					$entries[$data['month_year']][$data['date']][$data['id']]['initial'] = $data['stam_fname'].$data['stam_lname'];
 				}
 			}else{
-				$entries[$data['month_year']][$data['user_id']][$data['id']]['initial'] = "SW";		
+				$entries[$data['month_year']][$data['date']][$data['id']]['initial'] = "SW";		
 			}
-			$entries[$data['month_year']][$data['user_id']][$data['id']]['user_id'] = $data['user_id'];
+			$entries[$data['month_year']][$data['date']][$data['id']]['user_id'] = $data['user_id'];
 		}
 		//Log::info($entries);
 		
