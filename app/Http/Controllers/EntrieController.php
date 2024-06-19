@@ -169,7 +169,7 @@ class EntrieController extends Controller
 			$ckm = 0;
 			$ckm_non = 0;
 			$cdrive = 0;
-			$user_entries = array();
+			$user_entries_ids = array();
 			foreach($user_value as $userkey => $value1){
 				$user_chours = 0;
 				$user_chours_non = 0;
@@ -206,26 +206,34 @@ class EntrieController extends Controller
 							$ckm_non += (isset($value['ckm_non']) && $value['ckm_non'] != '') ? (float)$value['ckm_non'] : 0;
 							$cdrive += (isset($value['cdrive']) && $value['cdrive'] != '') ? (float)$value['cdrive'] : 0;
 
-							$user_chours += (isset($value['chours']) && $value['chours'] != '') ? (float)$value['chours'] : 0 ;
-							$user_chours_non += (isset($value['chours_non']) && $value['chours_non'] != '') ? (float)$value['chours_non'] : 0 ;
-							$user_ctotal_hours += (isset($value['ctotal_hours']) && $value['ctotal_hours'] != '') ? (float)$value['ctotal_hours'] : 0 ;
-							$user_ckm += (isset($value['ckm']) && $value['ckm'] != '') ? (float)$value['ckm'] : 0;
-							$user_ckm_non += (isset($value['ckm_non']) && $value['ckm_non'] != '') ? (float)$value['ckm_non'] : 0;
-							$user_cdrive += (isset($value['cdrive']) && $value['cdrive'] != '') ? (float)$value['cdrive'] : 0;
+							$user_chours = (isset($value['chours']) && $value['chours'] != '') ? (float)$value['chours'] : 0 ;
+							$user_entries_ids[$key1][$value['user_id']]['user_chours'] += $user_chours;
+
+							$user_chours_non = (isset($value['chours_non']) && $value['chours_non'] != '') ? (float)$value['chours_non'] : 0 ;
+							$user_entries_ids[$key1][$value['user_id']]['user_chours_non'] += $user_chours_non;
+
+							$user_ctotal_hours = (isset($value['ctotal_hours']) && $value['ctotal_hours'] != '') ? (float)$value['ctotal_hours'] : 0 ;
+							$user_entries_ids[$key1][$value['user_id']]['user_ctotal_hours'] += $user_ctotal_hours;
+
+							$user_ckm = (isset($value['ckm']) && $value['ckm'] != '') ? (float)$value['ckm'] : 0;
+							$user_entries_ids[$key1][$value['user_id']]['user_ckm'] += $user_ckm;
+
+							$user_ckm_non = (isset($value['ckm_non']) && $value['ckm_non'] != '') ? (float)$value['ckm_non'] : 0;
+							$user_entries_ids[$key1][$value['user_id']]['user_ckm_non'] += $user_ckm_non;
+
+							$user_cdrive = (isset($value['cdrive']) && $value['cdrive'] != '') ? (float)$value['cdrive'] : 0;
+							$user_entries_ids[$key1][$value['user_id']]['user_cdrive'] += $user_cdrive;
+
 							$user_initial = $value['initial'];
+							$user_entries_ids[$key1][$value['user_id']]['user_initial'] = $user_initial;
+
 							$row_count++;
 					}
 				}
-				$user_entries[$key1][$userkey]['user_chours'] = $user_chours;
-				$user_entries[$key1][$userkey]['user_chours_non'] = $user_chours_non;
-				$user_entries[$key1][$userkey]['user_ctotal_hours'] = $user_ctotal_hours;
-				$user_entries[$key1][$userkey]['user_ckm'] = $user_ckm;
-				$user_entries[$key1][$userkey]['user_ckm_non'] = $user_ckm_non;
-				$user_entries[$key1][$userkey]['user_cdrive'] = $user_cdrive;
-				$user_entries[$key1][$userkey]['user_initial'] = $user_initial;
+				
 			}
-			
-			foreach($user_entries as $user_ent_val1){
+			//Log::info($user_entries_ids);
+			foreach($user_entries_ids as $user_ent_val1){
 				foreach($user_ent_val1 as $user_ent_k=>$user_ent_val){
 					foreach($this->GridField_array as $grd_field1=>$db_field1){
 						if($grd_field1 == 'cDate'){
