@@ -44,10 +44,12 @@ class AuthServiceProvider extends ServiceProvider
 			$router->forPersonalAccessTokens();
 			$router->forTransientTokens();
 		});*/
+		
+		 \App\Providers\Passport\LumenPassport::enablePasswordGrant();
 
-		\App\Providers\Passport\LumenPassport::tokensExpireIn(Carbon::now()->addMinutes(env('REACT_ADMIN_APP_TOKENTIME')));
+		\App\Providers\Passport\LumenPassport::tokensExpireIn(Carbon::now()->addMinutes( (int) env('REACT_ADMIN_APP_TOKENTIME')));
 
-		\App\Providers\Passport\LumenPassport::refreshTokensExpireIn(Carbon::now()->addMinutes(env('REACT_ADMIN_APP_REFRESH_TOKENTIME')));
+		\App\Providers\Passport\LumenPassport::refreshTokensExpireIn(Carbon::now()->addMinutes( (int) env('REACT_ADMIN_APP_REFRESH_TOKENTIME')));
 
         $this->app['auth']->viaRequest('api', function ($request) {
             if ($request->input('api_token')) {
