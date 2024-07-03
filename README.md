@@ -1,28 +1,30 @@
 # Mobam 2.0
 
-Franework used: React JS + Lumen
+Framework used: React JS + Lumen
 ## Project Environments
+Requirements:
+- PHP 8.2
+- MariaDB 10.11
 
 ### Local Environments
 
 Project path: /home/mobam/admin-api/public/
 
-Setup for developers (KOMODO):
+Setup for developers (snappy):
 
-| Developer     | API WEBSITE URL                   | Path              |  UI URL                   |        Path                 | 
-| ------------- | ---------------------------------| ----------------- | ---------------------------------| --------------------------- |
-| Delissa        | https://mobam-team1-api.kom.devdomain.biz/ | /home/mobam-team1/admin-api | https://team1-mobam-ui.sapna.komodo | /home/mobam-team1/admin-ui | 
-| Clarissa        | https://mobam-team2-api.kom.devdomain.biz/ | /home/mobam-team2/admin-api | https://team2-mobam-ui.sapna.komodo | /home/mobam-team2/admin-ui | 
-| Jaysingh        | https://mobam-team3-api.kom.devdomain.biz | /home/mobam-team3/admin-api | https://team3-mobam-ui.sapna.komodo | /home/mobam-team3/admin-ui | 
-| Main        | https://mobam-api.kom.devdomain.biz | /home/mobam/admin-api | https://mobam-ui.sapna.komodo | /home/mobam/admin-ui | 
+| Local Project | API URL | API Project Folder | Website/Admin URL | Website/Admin Project Folder | 
+| ------------- | ------- | ------------------ | ----------------- | ---------------------------- |
+| mobam         | https://mobam-api.snap.devdomain.biz/       | admin-api | https://mobam.snap.devdomain.biz/ | admin-ui | 
+| mobam-team1   | https://mobam-team1-api.snap.devdomain.biz/ | admin-api | https://mobam-team1.snap.devdomain.biz/ | admin-ui | 
+| mobam-team2   | https://mobam-team2-api.snap.devdomain.biz/ | admin-api | https://mobam-team2.snap.devdomain.biz/ | admin-ui | 
+| mobam-team3   | https://mobam-team3-api.snap.devdomain.biz/ | admin-api | https://mobam-team3.snap.devdomain.biz/ | admin-ui | 
 
-
-### Development Environments
+### Development Environments - TO BE UPDTATED
 * dev-mobam.devdomain.biz
 * dev-mobam-main.devdomain.biz
 * dev-mobam-api.devdomain.biz
  
-### Staging Environments
+### Staging Environments - TO BE UPDTATED
 Domain Name: staging-mobam.devdomain.biz
 DocumentRoot "/home/www/staging-mobam.devdomain.biz/admin-ui/build"
 
@@ -31,12 +33,12 @@ DocumentRoot "/home/www/staging-mobam.devdomain.biz/admin-api/public"
 
 URL: staging-mobam.devdomain.biz
 
-### Rsync
+### Rsync - TO BE UPDTATED
 
 https://staging-mobam.devdomain.biz/rsync-stol
 
 
-### Live 
+### Live - TO BE UPDTATED
 Domain Name admin: admin.bugerburg.de
 API: api.bugerburg.de
 For initial data porting scripts: htdocs.bugerburg.de
@@ -56,29 +58,13 @@ Make a copy of .env from /home/mobam project. Only the urls will change to use t
 
 5. Ensure that admin-api/storage and all folders under it storage/app, storage/framework and storage/logs have 777 permission
 
-#### Migrating from Composer v1 to composer v2
-
-
-Delete the 'vendor' folder if present. Retain the composer.lock file as it is.
-
-On dev we run the below command
-
-`php8.0 /usr/local/bin/composer2 install`
-
-On Komodo we run the below command
-
-`composer install`
-
-checking composer version komodo 
-
-`composer -V`
 
 ### Create a new migration
 
 To make a new migration
 ```
 cd admin-api
-php8.0 artisan make:migration create_flights_table
+php artisan make:migration create_flights_table
 ```
 
 ### Running seeder
