@@ -1,261 +1,0 @@
-[1mdiff --git a/app/Exports/AgendaExport.php b/app/Exports/AgendaExport.php[m
-[1mindex 2b033fd..fc56e0a 100644[m
-[1m--- a/app/Exports/AgendaExport.php[m
-[1m+++ b/app/Exports/AgendaExport.php[m
-[36m@@ -550,5 +550,217 @@[m [mclass AgendaExport implements FromArray,ShouldAutoSize,WithHeadings[m
- 		}[m
- 		return $returnArr;[m
- 	}[m
-[32m+[m[41m[m
-[32m+[m	[32mstatic function getSageUserInvoiceDataFreelancer($params)[m[41m[m
-[32m+[m	[32m{[m[41m[m
-[32m+[m		[32m$integration = $params['integration'];[m[41m[m
-[32m+[m[32m        $month_id = $params['month_id'];[m[41m[m
-[32m+[m		[32m$user_id = $params['user_id'];[m[41m[m
-[32m+[m		[32m$month = $params['month'];[m[41m[m
-[32m+[m		[32m$year = $params['year'];[m[41m[m
-[32m+[m		[32m$fester = $params['fester'];[m[41m[m
-[32m+[m		[32m$userArr = isset($params['userArr']) ? array_map('intval', explode(',', $params['userArr'])) : [];[m[41m[m
-[32m+[m		[32m$user_id = ((isset($params['user_id'])) && ($params['user_id'] > 0)) ? $params['user_id'] : 0;[m[41m[m
-[32m+[m[41m		[m
-[32m+[m		[32m$Query = DB::table('stammdaten as s');[m[41m[m
-[32m+[m		[32m$Query->select('s.id as case_id','s.case_name',DB::raw("concat(a.first_name, ' ',a.last_name) as cname"),'s.asd','s.postcode', 's.km_entry', 's.co_worker_id', 's.co_worker_id2','s.case_ref_id','s.stundensatz','s.km_charge',DB::raw("SUBSTRING_INDEX(s.case_name, ' ', -1) as case_lname"),'j.id as actual_judge','j.name', 'j.address', 'j.postcode', 'j.town', 'j.id', 'j.customer_account','j.km_judge', 'a1.last_name', 'a1.first_name','a.bic','a.iban','a.last_name as freelname','a.id as free_id','a.first_name as freefname','a.vendor_account','a.satz',DB::raw("sum(REPLACE (e.hours, ',','.')) as sum_hours"),DB::raw("sum(REPLACE (total_hours_1, ',','.')) as sum_hours_none"),DB::raw("sum(if(REPLACE(e.hours, ',','.') > 0,e.hours,REPLACE(e.total_hours_1, ',','.'))) as month_hours"),DB::raw("sum(REPLACE(e.km, ',','.')) as month_km"),'j.apply_setting','j.percent_judge','j.apply_from');[m[41m[m
-[32m+[m		[32m$Query->join('entries as e','s.id','=','e.case_id');[m[41m[m
-[32m+[m		[32m$Query->leftJoin('users as a','a.id', '=', 'e.user_id');[m[41m[m
-[32m+[m		[32m$Query->leftJoin('users as a1','a1.id', '=', 's.social_worker_id');[m[41m[m
-[32m+[m		[32m$Query->leftJoin('jugendamt as j','e.entry_judge','=','j.id');[m[41m[m
-[32m+[m		[32m$Query->where('s.mod_check','=',$integration);[m[41m				[m
-[32m+[m		[32m$Query->where('a.fester','=',$fester);[m[41m				[m
-[32m+[m		[32m$Query->where('e.month_year','=',$month_id);[m[41m[m
-[32m+[m		[32mif(count($userArr) > 0)	{[m[41m[m
-[32m+[m			[32m$Query->whereIn('e.user_id',$userArr);[m[41m[m
-[32m+[m		[32m}[m[41m[m
-[32m+[m		[32melse if ($user_id > 0){[m[41m[m
-[32m+[m			[32m$Query->where('e.user_id','=',$user_id);[m[41m[m
-[32m+[m		[32m}[m[41m[m
-[32m+[m[41m[m
-[32m+[m		[32m$Query->groupBy('s.id');[m[41m[m
-[32m+[m		[32m$Query->havingRaw('(sum_hours_none>0 or sum_hours>0)');[m[41m		[m
-[32m+[m		[32m$Query->orderBy('a.id');[m[41m[m
-[32m+[m		[32m$Query->orderBy('cname');[m[41m[m
-[32m+[m		[32m$case_data	= $Query->get();[m[41m[m
-[32m+[m		[32m$returnArr = null;[m[41m[m
-[32m+[m[41m[m
-[32m+[m		[32m$total_hours = 0;[m[41m[m
-[32m+[m		[32mif ((isset($case_data)) && (is_object($case_data)) && count($case_data) ){[m[41m[m
-[32m+[m[32m            $total_Cases = count($case_data);[m[41m[m
-[32m+[m			[32m$arr_cnt = 0;[m[41m[m
-[32m+[m			[32m$freelancer_id = 0;[m[41m[m
-[32m+[m[41m[m
-[32m+[m[32m            for ($i=0; $i  < count($case_data); $i++){[m[41m[m
-[32m+[m[41m[m
-[32m+[m[41m				[m
-[32m+[m[41m[m
-[32m+[m				[32m$case_id = $case_data[$i]->case_id;[m[41m[m
-[32m+[m				[32m$case_name = $case_data[$i]->case_name;[m[41m[m
-[32m+[m				[32m$betreuer = $case_data[$i]->last_name;[m[41m[m
-[32m+[m				[32m$u_firstname = $case_data[$i]->first_name;[m[41m[m
-[32m+[m				[32m$case_ref_id = $case_data[$i]->case_ref_id;[m[41m[m
-[32m+[m				[32m$u_lastname = $betreuer;[m[41m[m
-[32m+[m				[32m$month_hours = $case_data[$i]->month_hours;[m[41m[m
-[32m+[m				[32m$month_km = $case_data[$i]->month_km;[m[41m[m
-[32m+[m				[32m$stundensatz = $case_data[$i]->stundensatz;[m[41m[m
-[32m+[m				[32m$km_charge = $case_data[$i]->km_charge;[m[41m[m
-[32m+[m				[32m$freefname = $case_data[$i]->freefname;[m[41m[m
-[32m+[m				[32m$freelname = $case_data[$i]->freelname;[m[41m[m
-[32m+[m				[32m$vendor_account = $case_data[$i]->vendor_account;[m[41m[m
-[32m+[m				[32m$bic = $case_data[$i]->bic;[m[41m[m
-[32m+[m				[32m$iban = $case_data[$i]->iban;[m[41m[m
-[32m+[m				[32m$satz = $case_data[$i]->satz;[m[41m[m
-[32m+[m				[32m$free_id = $case_data[$i]->free_id;[m[41m[m
-[32m+[m				[32m$user_id = $free_id;[m[41m[m
-[32m+[m[41m[m
-[32m+[m				[32m$judgeDetails = ExportFunctions::caseJudgement(["month_id" => $month_id, 'integration' => $integration, 'case_id' => $case_id,"month" => $month,"year" => $year]);[m[41m[m
-[32m+[m				[32m//$km_selecttick  =  $judgeDetails['km_selecttick'];[m[41m[m
-[32m+[m				[32m$mabnahme = "";[m[41m[m
-[32m+[m				[32m$booking_acc_er = "";[m[41m	[m
-[32m+[m				[32m$booking_acc_ar = "";[m[41m[m
-[32m+[m				[32m$mabhnArr = ExportFunctions::caseMabnahmeSageXML(['case_id'=>$case_id,'month_id'=>$month_id]);[m[41m[m
-[32m+[m				[32mif(isset($mabhnArr['mabnahme'])){[m[41m[m
-[32m+[m					[32m$mabnahme = $mabhnArr['mabnahme'];[m[41m[m
-[32m+[m					[32m$booking_acc_er = $mabhnArr['booking_acc_er'];[m[41m	[m
-[32m+[m					[32m$booking_acc_ar = $mabhnArr['booking_acc_ar'];[m[41m[m
-[32m+[m				[32m}[m[41m[m
-[32m+[m				[32mif((isset($judgeDetails['judgeId'])) && ($judgeDetails['judgeId'] > 0)){[m[41m[m
-[32m+[m					[32m$customer_account = $judgeDetails['customer_account'];[m[41m[m
-[32m+[m					[32m$actual_judge = $judgeDetails['judgeId'];[m[41m	[m
-[32m+[m					[32m$j_name = $judgeDetails['name'];[m[41m[m
-[32m+[m					[32m$j_address = $judgeDetails['address'];[m[41m[m
-[32m+[m					[32m$j_postcode = $judgeDetails['postcode'];[m[41m[m
-[32m+[m					[32m$j_town = $judgeDetails['town'];[m[41m[m
-[32m+[m					[32m$j_km_judge = $judgeDetails['km_judge'];[m[41m[m
-[32m+[m					[32m$apply_setting = $judgeDetails['apply_setting'];[m[41m[m
-[32m+[m					[32m$percent_judge = $judgeDetails['percent_judge'];[m[41m[m
-[32m+[m					[32m$apply_from = $judgeDetails['apply_from'];[m[41m[m
-[32m+[m				[32m}else{[m[41m[m
-[32m+[m					[32m$customer_account = $case_data[$i]->customer_account;[m[41m[m
-[32m+[m					[32m$actual_judge = $case_data[$i]->actual_judge;[m[41m	[m
-[32m+[m					[32m$j_name = $case_data[$i]->name;[m[41m[m
-[32m+[m					[32m$j_address = $case_data[$i]->address;[m[41m[m
-[32m+[m					[32m$j_postcode = $case_data[$i]->postcode;[m[41m[m
-[32m+[m					[32m$j_town = $case_data[$i]->town;[m[41m	[m
-[32m+[m					[32m$j_km_judge = $case_data[$i]->km_judge;[m[41m[m
-[32m+[m					[32m$apply_setting = $case_data[$i]->apply_setting;[m[41m[m
-[32m+[m					[32m$percent_judge = $case_data[$i]->percent_judge;[m[41m[m
-[32m+[m					[32m$apply_from = $case_data[$i]->apply_from;[m[41m[m
-[32m+[m				[32m}[m[41m[m
-[32m+[m[41m[m
-[32m+[m				[32m$show_in_km_entry =  InvoiceFreelancerFunctions::show_in_km_entry(array( 'month_id' => $month_id,   "integration" => $integration,"month" => $month, "year" => $year  ));[m[41m[m
-[32m+[m[41m[m
-[32m+[m				[32m$user_rate =  InvoiceFreelancerFunctions::get_hourly_rate(["user_id" => $user_id, "month" => $month, "year" => $year] );[m[41m[m
-[32m+[m				[32mif(isset($user_rate['rate'])){[m[41m[m
-[32m+[m[32m                    $u_satz = str_replace(",", ".", $user_rate['rate']);[m[41m[m
-[32m+[m[32m                }[m[41m[m
-[32m+[m[41m[m
-[32m+[m				[32m$hourly_rate_daily =  InvoiceFreelancerFunctions::get_hourly_rate_daily(["user_id" => $user_id, "month" => $month, "year" => $year  ] );[m[41m[m
-[32m+[m[41m[m
-[32m+[m				[32m$km_charge = InvoiceFreelancerFunctions::get_case_km_charge(array('jugendamt_id'=>$actual_judge,'month_id'=>$month_id,'month'=>$month,'year'=>$year,'case_id'=>$case_id,'integration'=>$integration,'jugendamt_km_judge'=>$j_km_judge,'km_charge' => $km_charge,'case_km_charge' => $km_charge,'freelancer' => 1));[m[41m[m
-[32m+[m[41m[m
-[32m+[m				[32m$km_charge_daily = InvoiceFunctions::get_case_km_charge_daily(array( 'km_charge' => $km_charge, 'case_km_charge' => $km_charge, 'integration' =>$integration,"month" => $month, "year" => $year, 'freelancer' => 1,  'jugendamt_id' =>  $actual_judge, 'jugendamt_km_judge' => $j_km_judge , 'case_id' => $case_id, 'month_id' => $month_id));[m[41m[m
-[32m+[m[41m[m
-[32m+[m				[32m$handgeld = 0;[m[41m[m
-[32m+[m				[32m$current_date_judge = date("Y-m-d",mktime (0,0,0,$month  ,1,$year));[m[41m[m
-[32m+[m				[32m$retArr = InvoiceFunctions::get_invoice_entries(['integration'=>$integration,'replace_hours'=>1,'month_id'=>$month_id,'case_id'=>$case_id,'join_with_tatig' => 1,'freelancer_entries' => 1,'freelancer_user_id' => $user_id,'apply_setting' => $apply_setting,'percent_judge' => $percent_judge,'apply_from' => $apply_from,'current_date_judge' => $current_date_judge,'hourly_rate_daily' => $hourly_rate_daily,[m[41m[m
-[32m+[m				[32m'km_charge_daily' => $km_charge_daily]);[m[41m[m
-[32m+[m[41m		[m
-[32m+[m				[32m$live_dt =  env("APP_GO_LIVE_MONTH");[m[41m[m
-[32m+[m				[32m$betrag = 0;[m[41m[m
-[32m+[m				[32m$total_km = 0;[m[41m[m
-[32m+[m				[32mif(($live_dt != '') && (strtotime(date("Y-m-d")) >= strtotime($live_dt)) && (is_array($retArr['invoice_table_1_hours'])) && (count($retArr['invoice_table_1_hours']) > 0)){[m[41m[m
-[32m+[m					[32m$month_addi_percent = isset($retArr['month_addi_percent']) ? $retArr['month_addi_percent'] : 0;[m[41m[m
-[32m+[m					[32mforeach($retArr['invoice_table_1_hours'] as $k=>$v){[m[41m[m
-[32m+[m						[32m$v = (($v) + ($month_addi_percent));[m[41m[m
-[32m+[m						[32m$tot_betrag = $v *   (float) str_replace("'","",$k);[m[41m[m
-[32m+[m						[32m$betrag += $tot_betrag;[m[41m[m
-[32m+[m					[32m}[m[41m[m
-[32m+[m				[32m}else{[m[41m[m
-[32m+[m					[32mif(isset($retArr['month_hours_total'])){[m[41m[m
-[32m+[m						[32m$betrag = ($retArr['month_hours_total'] + $retArr['month_hours_non_total']);[m[41m[m
-[32m+[m					[32m}[m[41m[m
-[32m+[m					[32mif($u_satz > 0){[m[41m[m
-[32m+[m						[32m$betrag = (($betrag)*($u_satz));[m[41m[m
-[32m+[m					[32m}[m[41m[m
-[32m+[m				[32m}[m[41m[m
-[32m+[m[41m[m
-[32m+[m				[32mif(($live_dt != '') && (strtotime(date("Y-m-d")) >= strtotime($live_dt)) && (is_array($retArr['invoice_table_1_kms'])) && (count($retArr['invoice_table_1_kms']) > 0) && ($show_in_km_entry == 1)){[m[41m[m
-[32m+[m					[32mforeach($retArr['invoice_table_1_kms'] as $k=>$v){[m[41m[m
-[32m+[m						[32m$tot_km = $v *   (float) str_replace("'","",$k);[m[41m[m
-[32m+[m						[32m$total_km += $tot_km;[m[41m[m
-[32m+[m					[32m}[m[41m[m
-[32m+[m				[32m}else if ($show_in_km_entry == 1){[m[41m[m
-[32m+[m					[32mif(isset($retArr['month_km_total'])){[m[41m[m
-[32m+[m						[32m$total_km = ($retArr['month_km_total'] + $retArr['month_km_non_total']);[m[41m[m
-[32m+[m					[32m}[m[41m[m
-[32m+[m					[32mif($km_charge > 0){[m[41m[m
-[32m+[m						[32m$total_km = (($total_km)*($km_charge));[m[41m[m
-[32m+[m					[32m}[m[41m[m
-[32m+[m				[32m}[m[41m[m
-[32m+[m				[32m$total = (($betrag)+($total_km)+($handgeld));[m[41m[m
-[32m+[m[41m[m
-[32m+[m				[32m$invoice_number = InvoiceNumber::generate_invoice_number($params['month'],$params['year'],((isset($case_data[$i]))? $case_name : "" ),$case_id,1,$actual_judge,$total);[m[41m[m
-[32m+[m[41m[m
-[32m+[m				[32m$current_date = date("t.m.Y",strtotime ('01-'.$params['month'].'-'.$params['year']));[m[41m	[m
-[32m+[m				[32m$returnArr[$arr_cnt]['invoice_months_hrs_sum'] = number_format($betrag, 2, ',', '');[m[41m[m
-[32m+[m				[32m$returnArr[$arr_cnt]['invoice_km_dist_sum'] = number_format($total_km, 2, ',', '');[m[41m[m
-[32m+[m				[32m$returnArr[$arr_cnt]['invoice_date'] = $current_date;[m[41m[m
-[32m+[m				[32m$returnArr[$arr_cnt]['invoice_no'] = $invoice_number;[m[41m[m
-[32m+[m				[32m$returnArr[$arr_cnt]['invoice_last_name'] = $case_name;[m[41m[m
-[32m+[m				[32m$returnArr[$arr_cnt]['booking_acc_ar'] = $booking_acc_ar;[m[41m[m
-[32m+[m				[32m$returnArr[$arr_cnt]['u_firstname'] = $freefname;[m[41m[m
-[32m+[m				[32m$returnArr[$arr_cnt]['u_lastname'] = $freelname;[m[41m[m
-[32m+[m				[32m$returnArr[$arr_cnt]['booking_acc_er'] = $booking_acc_er;[m[41m[m
-[32m+[m				[32m$returnArr[$arr_cnt]['customer_account'] = $vendor_account;[m[41m[m
-[32m+[m				[32m$returnArr[$arr_cnt]['case_ref_id'] = $case_ref_id;[m[41m[m
-[32m+[m				[32m$returnArr[$arr_cnt]['case_judge_id'] = $actual_judge;[m[41m[m
-[32m+[m				[32m$returnArr[$arr_cnt]['u_free_id'] = $user_id;[m[41m[m
-[32m+[m				[32m$returnArr[$arr_cnt]['bic'] = $bic;[m[41m[m
-[32m+[m				[32m$returnArr[$arr_cnt]['iban'] = $iban;[m[41m[m
-[32m+[m				[32m$total_hours += $retArr['month_hours_total'];[m[41m[m
-[32m+[m[41m				 [m
-[32m+[m				[32m$returnArr[$arr_cnt]['admin_mis_total'] .= $retArr['month_hours_total']." >> ";[m[41m[m
-[32m+[m				[32m$arr_cnt++;[m[41m[m
-[32m+[m[41m				[m
-[32m+[m				[32m$invoice_number_free = InvoiceNumber::generate_invoice_number($params['month'],$params['year'],((isset($case_data[$i]))? $case_name : "" ),0,1,0,$total);[m[41m[m
-[32m+[m[41m[m
-[32m+[m[41m[m
-[32m+[m				[32m$retArr1 = ExportFunctions::get_freelancer_invoice_entries(['integration'=>$integration,'replace_hours'=>1,'month_id'=>$month_id,'user_id'=>$user_id,'apply_setting' => $apply_setting,'percent_judge' => $percent_judge,'apply_from' => $apply_from,'current_date_judge' => $current_date_judge]);[m[41m[m
-[32m+[m		[32m        if((isset($retArr1['month_hours_total']) && $retArr1['month_hours_total'] > 0) && ($freelancer_id != $user_id)){[m[41m[m
-[32m+[m					[32mif(isset($retArr1['month_hours_total'])){[m[41m[m
-[32m+[m						[32m$betrag = $retArr1['month_hours_total'];[m[41m[m
-[32m+[m						[32mif($u_satz > 0){[m[41m[m
-[32m+[m							[32m$betrag = (($betrag)*($u_satz));[m[41m[m
-[32m+[m						[32m}[m[41m[m
-[32m+[m					[32m}[m[41m[m
-[32m+[m					[32m$current_date = date("t.m.Y",strtotime ('01-'.$params['month'].'-'.$params['year']));[m[41m	[m
-[32m+[m					[32m$returnArr[$arr_cnt]['invoice_months_hrs_sum'] = number_format($betrag, 2, ',', '');[m[41m[m
-[32m+[m					[32m$returnArr[$arr_cnt]['invoice_km_dist_sum'] = number_format($total_km, 2, ',', '');[m[41m[m
-[32m+[m					[32m$returnArr[$arr_cnt]['invoice_date'] = $current_date;[m[41m[m
-[32m+[m					[32m$returnArr[$arr_cnt]['invoice_no'] = $invoice_number_free;[m[41m[m
-[32m+[m					[32m$returnArr[$arr_cnt]['invoice_last_name'] = $case_name;[m[41m[m
-[32m+[m					[32m$returnArr[$arr_cnt]['booking_acc_ar'] = $booking_acc_ar;[m[41m[m
-[32m+[m					[32m$returnArr[$arr_cnt]['u_firstname'] = $freefname;[m[41m[m
-[32m+[m					[32m$returnArr[$arr_cnt]['u_lastname'] = $freelname;[m[41m[m
-[32m+[m					[32m$returnArr[$arr_cnt]['booking_acc_er'] = $booking_acc_er;[m[41m[m
-[32m+[m					[32m$returnArr[$arr_cnt]['customer_account'] = $vendor_account;[m[41m[m
-[32m+[m					[32m$returnArr[$arr_cnt]['case_ref_id'] = $case_ref_id;[m[41m[m
-[32m+[m					[32m$returnArr[$arr_cnt]['case_judge_id'] = $actual_judge;[m[41m[m
-[32m+[m					[32m$returnArr[$arr_cnt]['freelancer_total'] = number_format($betrag, 2, ',', '');[m[41m[m
-[32m+[m					[32m$returnArr[$arr_cnt]['freelancer_entry'] = 1;[m[41m[m
-[32m+[m					[32m$returnArr[$arr_cnt]['u_free_id'] = $user_id;[m[41m[m
-[32m+[m					[32m$returnArr[$arr_cnt]['bic'] = $bic;[m[41m[m
-[32m+[m					[32m$returnArr[$arr_cnt]['iban'] = $iban;[m[41m[m
-[32m+[m					[32m$arr_cnt++;[m[41m[m
-[32m+[m					[32m$freelancer_id = $user_id;[m[41m[m
-[32m+[m				[32m}[m[41m[m
-[32m+[m[41m[m
-[32m+[m[41m				[m
-[32m+[m			[32m}[m[41m[m
-[32m+[m		[32m}[m[41m[m
-[32m+[m		[32mreturn $returnArr;[m[41m[m
-[32m+[m	[32m}[m[41m[m
- }[m
- ?>[m
-\ No newline at end of file[m
-[1mdiff --git a/app/Http/Controllers/ExportsController.php b/app/Http/Controllers/ExportsController.php[m
-[1mindex d258b4e..1932d55 100644[m
-[1m--- a/app/Http/Controllers/ExportsController.php[m
-[1m+++ b/app/Http/Controllers/ExportsController.php[m
-[36m@@ -13,6 +13,7 @@[m [muse App\Exports\AgendaExport;[m
- use Maatwebsite\Excel\Facades\Excel;[m
- use Carbon\Carbon;[m
- use ZipArchive;[m
-[32m+[m[32muse Log;[m[41m[m
- [m
- [m
- class ExportsController extends Controller[m
-[36m@@ -238,9 +239,11 @@[m [mclass ExportsController extends Controller[m
- 	{[m
-         $integration = (isset($request['integration'])) ? $request['integration'] : 0;[m
- 		list($curMnt, $curYre) = explode("-", $request['month_year']);[m
-[31m-		$field_array = AgendaExport::getSageUserInvoiceData(['month_id' => $request['month_year'], 'integration' => $integration,'user_id'=>$request['user_id'],'month'=>$curMnt,'year'=>$curYre,'fester'=>1]);[m
-[32m+[m		[32m$field_array = AgendaExport::getSageUserInvoiceDataFreelancer(['month_id' => $request['month_year'], 'integration' => $integration,'user_id'=>$request['user_id'],'month'=>$curMnt,'year'=>$curYre,'fester'=>1]);[m[41m[m
- 		$user_field_array = [];[m
- 		$total_amt= 0;[m
-[32m+[m		[32mLog::info($field_array);[m[41m[m
-[32m+[m		[32m$monthly_hrs_total = 0;[m[41m[m
- 		foreach($field_array as $f=>$value){[m
- 			[m
- 			if (!array_key_exists($value['u_free_id'], $user_field_array)) {[m
-[36m@@ -253,10 +256,11 @@[m [mclass ExportsController extends Controller[m
- 			}else{[m
- 				$total_amt += ((float) str_replace(",",".",$value['invoice_months_hrs_sum']) + (float) str_replace(",",".",$value['invoice_km_dist_sum']));[m
- 			}[m
-[32m+[m			[32m$monthly_hrs_total += (float) str_replace(",",".",$value['invoice_months_hrs_sum']) ;[m[41m[m
- [m
- 			$user_field_array[$value['u_free_id']] = array([m
- 				"user_name"=>$value['u_firstname']." ".$value['u_lastname'],[m
-[31m-				"user_total"=>InvoiceFunctions::format_number($total_amt),[m
-[32m+[m				[32m"user_total"=> $monthly_hrs_total, //InvoiceFunctions::format_number($total_amt),[m[41m[m
- 				"user_free_id"=>$value['u_free_id'][m
- 			);[m
- 		}[m
