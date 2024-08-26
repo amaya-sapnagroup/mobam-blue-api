@@ -95,12 +95,12 @@ class EntrieController extends Controller
 		if(isset($request['OrderBy']))
 		{
 			$Query->orderBy($request['OrderBy'], $request['Order']);
-			//$Query->orderBy('entries.date', 'desc');
+			$Query->orderBy('stunden_option', 'asc');
 		}
 		else
 		{
 			$Query->orderBy('entries.date', 'desc');
-			//$Query->orderBy('first_name', 'asc');
+			$Query->orderBy('stunden_option', 'asc');
 		}
 		
 		$page					=	(is_numeric($request['Page']))? $request['Page'] : 1;
@@ -292,6 +292,7 @@ class EntrieController extends Controller
 				// Get the results and return them.
 				$data_array1 = $Query1->first(); 
 		
+			
 			if(((isset($data_array1->judge))&&($data_array1->judge == 1)) && ($value['stunden_option'] == 2)){
 
 					foreach($this->GridField_array as $grd_field1=>$db_field1)

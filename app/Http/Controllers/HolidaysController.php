@@ -109,34 +109,31 @@ class HolidaysController extends Controller
 		$grid_data									=	array();
 		$grid										=	array();
 		$row_count									=	0;
-		// $current_year = Carbon::now()->format('Y');
+
 		$year = ($request['year']) ? (int) $request['year'] : date('Y');
-		// mail("j","j",print_r($year, 1));
-		// $t_year = $request['tyear'];
+
 		$holiday_dates = array();
 		$request['show_yearly']	=	trim($request['show_yearly']);
+		
 		foreach($data_array as $k1=>$data)
 		{
-			// if ($db_field == "holiday"){
-			// 	$grid_data[$row_count][$grd_field]	=	str_replace("on","",$data[$db_field]);
-			// }
             $holiday_dates[] = $data['holiday'];
 			foreach($this->GridField_array as $grd_field=>$db_field)
 			{
 				
 				$grid_data[$row_count][$grd_field]	=	$data[$db_field];
-			}		
+			}	
+			$request['holidaylist']	=	trim($request['holidaylist']);
+			if($request['holidaylist'] == 1){
+				$grid_data[$row_count]['weekend']	=	0;
+			}
 			$row_count++;
-			
+			// Log::info($request['show_yearly']);
 			if($data['yearly'] == 1 && $request['show_yearly'] == 1){
+
 				$date_arr = explode('-', $data['holiday']);
 				$new_date = date("Y-m-d", mktime(0, 0, 0, $date_arr[1], $date_arr[2], $year));
-				// $new_date1 = date("Y-m-d", mktime(0, 0, 0, $date_arr[1], $date_arr[2], $t_year));
-
-						// Log::info($new_date);
-						// mail("j","j",print_r($new_date1, 1));
 				if(!in_array($new_date,$holiday_dates)){
-
 					for ($y= $year-2; $y <= date('Y'); $y++){
 						$new_date1 = date("Y-m-d", mktime(0, 0, 0, $date_arr[1], $date_arr[2], $y));
 						$grid_data[$row_count]['Holiday']	=	$data['event'];
@@ -147,14 +144,13 @@ class HolidaysController extends Controller
 						}else{
 							$grid_data[$row_count]['weekend']	=	0;
 						}
+
 						$row_count++;
 					}
-					
-
-
 				}
 			}
 		}
+		
 		
 		$grid['title']			=	$this->GridTitle_array;
 		$grid['data']			=	$grid_data;
