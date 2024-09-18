@@ -245,7 +245,7 @@ class InvoiceUnpaidExport implements FromArray,ShouldAutoSize,WithHeadings,WithE
 					}
 					$data['amount_cell_color'] = $cell_color;
 					$data['retArr'] = $retArr;
-					
+					//Log::info($data);
 					if((isset($params['btn_export']) && $params['btn_export'] == '1')){
 						foreach($InvoiceUnpaidGridFieldExport_array as $grd_field=>$db_field)
 						{		
@@ -256,10 +256,10 @@ class InvoiceUnpaidExport implements FromArray,ShouldAutoSize,WithHeadings,WithE
 						}
 					}else{
 						foreach($InvoiceUnpaidGridField_array as $grd_field=>$db_field)
-						{		
-							$data['grandTotal'] = number_format((float) $data['grandTotal'], 2, ',', '.');
-							$data['paid_amount'] = number_format((float) $data['paid_amount'], 2, ',', '.');
-							$data['grandMonthHours'] = number_format((float) $data['grandMonthHours'], 2, ',', '.');
+						{
+							$data['grandTotal'] = number_format((float) $data['grandTotal'], 2, '.', '');
+							$data['paid_amount'] = number_format((float) $data['paid_amount'], 2, '.', '');
+							$data['grandMonthHours'] = number_format((float) $data['grandMonthHours'], 2, '.', '');
 							$grid_data[$row_count][$grd_field]	=	$data[$db_field];
 						}
 					}

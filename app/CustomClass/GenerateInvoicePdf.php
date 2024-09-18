@@ -736,9 +736,9 @@ class GenerateInvoicePdf extends GeneratePdf
                     foreach ($params['entries']['invoice_table_1_hours'] as $k=>$v){
 
                         // if both hour value and rate value are 0 then we skip showing in table
-                        if (( (float) $v == 0 ) && ( (float) $k == 0 )){
+                        /*if (( (float) $v == 0 ) && ( (float) $k == 0 )){
                             continue;
-                        }
+                        }*/
                         $v = (($v) + ($month_addi_percent));
                         $this->Row(array($this->format_number($v), $this->format_number( (float) str_replace("'","",$k))." ".$this->euro_sign(),utf8_decode($params['case_data']->case_name), ((isset($params['invoice_amount_row'][$k])) ?  $this->format_number( $params['invoice_amount_row'][$k]  )  : "0")." ".$this->euro_sign()    ));
                         
@@ -756,9 +756,9 @@ class GenerateInvoicePdf extends GeneratePdf
 					foreach ($params['entries']['invoice_table_1_kms'] as $k=>$v){
 
 						// if both hour value and rate value are 0 then we skip showing in table
-						if (( (float) $v == 0 ) && ( (float) $k == 0 )){
+						/*if (( (float) $v == 0 ) && ( (float) $k == 0 )){
 							continue;
-						}
+						}*/
 						
 						$this->Row(array($this->format_number($v),$this->format_number( (float) str_replace("'","",$k))." ".$this->euro_sign(),"Kilometergeld", ((isset($params['invoice_amount_row_km'][$k])) ?  $this->format_number( $params['invoice_amount_row_km'][$k]  )  : "0")." ".$this->euro_sign() ) );
 					}

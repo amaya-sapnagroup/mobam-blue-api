@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\DB;
 use App\Helpers\AdminHelper;
 use Carbon\Carbon;
 use App\CustomClass\ExportFunctions;
+use App\Models\UsersOfficeData;
 use Log;
 
 class EntrieController extends Controller
@@ -685,4 +686,24 @@ class EntrieController extends Controller
 
 		}
     }
+
+	public function checkOfficeData(Request $request)
+	{
+		$user_id = (is_numeric($request['user_id']))? $request['user_id'] : 0;
+		$date =	($request['date'])? $request['date'] : '';
+        if($user_id > 0 && !empty($date)){
+			$Query = UsersOfficeData::query()->where('user_id',$user_id)
+			->where('users_office_data.valid_from','<=',$date);
+			$Query->where(function ($query) use($date){
+				$query->where('users_office_data.valid_till','>=',$date)->orWhereNull('users_office_data.valid_till');
+			});
+			$Query->where('users_office_data.office','=',2);
+			$Query->orderBy('users_office_data.valid_from', 'DESC');
+			$data_array1		=	$Query->distinct()->get();
+			return count($data_array1);
+		}else{
+			return 0;
+		}
+		
+	}
 }

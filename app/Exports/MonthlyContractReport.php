@@ -41,7 +41,7 @@ class MonthlyContractReport implements FromArray,ShouldAutoSize,WithHeadings,Wit
 		{
 			$grid_data[$k1]['Fall']							=	$data['Fall'];
 			$grid_data[$k1]['Betreuer']						=	$data['Betreuer'];
-			$grid_data[$k1]['Bewilligte Stunden']			=	number_format((float) str_replace(',', '.', $data['Bewilligte Stunden']), 2, '.', '.');;
+			$grid_data[$k1]['Bewilligte Stunden']			=	number_format((float) str_replace(',', '.', $data['Bewilligte Stunden']), 2, '.', '.');
 			$grid_data[$k1]['Form']							=	$data['Form'];
 			$grid_data[$k1]['Abgerechnete Stunden']			=	number_format((float) str_replace(',', '.', $data['Abgerechnete Stunden']), 2, '.', '.');
 			$grid_data[$k1]['Quote']						=	$data['Quote'];

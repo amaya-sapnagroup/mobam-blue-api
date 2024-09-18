@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Models\Admin;
 use App\Models\PasswordReset;
 use App\Models\Rate;
+use App\Models\UsersOfficeData;
 use App\Models\UserMonthlyData;
 use App\Models\Module;
 use Validator;
@@ -283,6 +284,32 @@ class UsersController extends Controller
 							$mab = Rate::create($SalData_array);
 						}
 					}
+				}
+				$office_details = $input['office_details'];
+				$office_details = json_decode($office_details, true);
+				if (is_array($office_details) || is_object($office_details))
+				{
+					$userDel = UsersOfficeData::where('user_id', $user->id);
+                    $userDel->delete();
+					foreach($office_details as $mKey=>$mVal){
+						if(!empty($mVal['date_from_p'])){
+							if(empty($mVal['date_till_p'])){
+								$mVal['date_till_p'] = null;
+							}
+							if($mVal['date_till_p'] == 'Invalid date' || $mVal['date_till_p'] == 'null'){
+								$mVal['date_till_p'] = null;
+							}
+							$OfficeData_array = array();
+							$OfficeData_array['user_id']=$user->id;
+							$OfficeData_array['valid_from']=$mVal['date_from_p'];
+							$OfficeData_array['valid_till']=$mVal['date_till_p'];
+							$OfficeData_array['office']=$mVal['office'];
+							$OfficeData_array['office_label']=$mVal['office_label'];
+							$OfficeData_array['modified_by']=Auth::id();
+							$OfficeData_array['created_by']=Auth::id();
+							$officeSave = UsersOfficeData::create($OfficeData_array);
+						}
+					}
 			    }
 				$Wochenstd_details = $input['Wochenstd_details'];
 				$Wochenstd_details = json_decode($Wochenstd_details, true);
@@ -360,6 +387,30 @@ class UsersController extends Controller
 							$SalData_array['modified_by']=Auth::id();
 							$SalData_array['created_by']=Auth::id();
 							$mab = Rate::create($SalData_array);
+						}
+					}
+				}
+				$office_details = $input['office_details'];
+				$office_details = json_decode($office_details, true);
+				if (is_array($office_details) || is_object($office_details))
+				{
+					foreach($office_details as $mKey=>$mVal){
+						if(!empty($mVal['date_from_p'])){
+							if(empty($mVal['date_till_p'])){
+								$mVal['date_till_p'] = null;
+							}
+							if($mVal['date_till_p'] == 'Invalid date' || $mVal['date_till_p'] == 'null'){
+								$mVal['date_till_p'] = null;
+							}
+							$OfficeData_array = array();
+							$OfficeData_array['user_id']=$user->id;
+							$OfficeData_array['valid_from']=$mVal['date_from_p'];
+							$OfficeData_array['valid_till']=$mVal['date_till_p'];
+							$OfficeData_array['office']=$mVal['office'];
+							$OfficeData_array['office_label']=$mVal['office_label'];
+							$OfficeData_array['modified_by']=Auth::id();
+							$OfficeData_array['created_by']=Auth::id();
+							$officeSave = UsersOfficeData::create($OfficeData_array);
 						}
 					}
 			    }
@@ -558,10 +609,11 @@ class UsersController extends Controller
 
 		//$data 					= 	User::find($input['GID']);
 		$data 	= User::query()->leftJoin('rates', 
-		'users.id', '=', 'rates.main_id')->leftJoin('user_monthly_deta', 
+		'users.id', '=', 'rates.main_id')->leftJoin('users_office_data', 
+		'users.id', '=', 'users_office_data.user_id')->leftJoin('user_monthly_deta',
 		'users.id', '=', 'user_monthly_deta.user_id')->leftJoin('user_roles', 
 		'users.user_role', '=', 'user_roles.id')
-		->where("users.id",$input['GID'])->orderBy('rates.valid_from', 'asc')->orderBy('user_monthly_deta.date_till', 'asc')->selectRaw('users.*,rates.id as sal_data_id,rates.rate_val as sal_data,rates.valid_from as sal_date_from,rates.valid_till as sal_date_till,rates.rate_for as rates_rate_for,user_roles.role_name,user_monthly_deta.id as umd_id,user_monthly_deta.week_hours_user as week_hours_user,user_monthly_deta.year_holiday_user as year_holiday_user,user_monthly_deta.date_till as umd_date_till,user_monthly_deta.for_task as for_task')->get();
+		->where("users.id",$input['GID'])->orderBy('rates.valid_from', 'asc')->orderBy('user_monthly_deta.date_till', 'asc')->orderBy('users_office_data.valid_from', 'asc')->selectRaw('users.*,rates.id as sal_data_id,rates.rate_val as sal_data,rates.valid_from as sal_date_from,rates.valid_till as sal_date_till,rates.rate_for as rates_rate_for,user_roles.role_name,user_monthly_deta.id as umd_id,user_monthly_deta.week_hours_user as week_hours_user,user_monthly_deta.year_holiday_user as year_holiday_user,user_monthly_deta.date_till as umd_date_till,user_monthly_deta.for_task as for_task,users_office_data.id as office_data_id,users_office_data.valid_from as office_date_from,users_office_data.valid_till as office_date_till,users_office_data.office as office_id,users_office_data.office_label as office_label')->get();
 		$view_data				=	NULL;
 		if($data)
 		{	foreach($data as $k1=>$data1)
@@ -572,6 +624,9 @@ class UsersController extends Controller
 				}
 				if(!empty($data1['sal_data']  && $data1['rates_rate_for'] === 2 )){
 					$view_data['sal_details'][$data1['sal_date_from']]	=	array('sallery'=>$data1['sal_data'],'date_from'=>$data1['sal_date_from'],'date_till'=>$data1['sal_date_till']);
+				}
+				if(!empty($data1['office_data_id'])){
+					$view_data['office_details'][$data1['office_date_from']]	=	array('office'=>$data1['office_id'],'office_label'=>$data1['office_label'],'date_from'=>$data1['office_date_from'],'date_till'=>$data1['office_date_till']);
 				}
 				if(!empty($data1['for_task'] === 1)){
 					//if(!empty($data1['week_hours_user'])){

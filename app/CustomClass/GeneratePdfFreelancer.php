@@ -95,8 +95,8 @@ class GeneratePdfFreelancer extends GeneratePdf
 
         if (($live_dt != '') && (  strtotime(date("Y-m-d")) >= strtotime($live_dt) ) && (is_array($params['case_data']->entries['invoice_table_1_kms'])) && (count($params['case_data']->entries['invoice_table_1_kms']) > 0) && ($params['case_data']->show_in_km_entry == 1) ) {
             // in new invoices there could be multiple rates in given month
-           // $tot_km = $params['case_data']->entries['month_km_total'] + $params['case_data']->entries['month_km_non_total'];
-            $tot_km = $params['case_data']->entries['month_km_total'];
+            $tot_km = $params['case_data']->entries['month_km_total'] + $params['case_data']->entries['month_km_non_total'];
+            //$tot_km = $params['case_data']->entries['month_km_total'];
             foreach ($params['case_data']->entries['invoice_table_1_kms'] as $k=>$v){
 
                 // if both hour value and rate value are 0 then we skip showing in table
@@ -110,8 +110,8 @@ class GeneratePdfFreelancer extends GeneratePdf
             }
             
         }else if ($params['case_data']->show_in_km_entry == 1)  {
-           // $tot_km = $params['case_data']->entries['month_km_total'] + $params['case_data']->entries['month_km_non_total'];
-            $tot_km = $params['case_data']->entries['month_km_total'];
+            $tot_km = $params['case_data']->entries['month_km_total'] + $params['case_data']->entries['month_km_non_total'];
+            //$tot_km = $params['case_data']->entries['month_km_total'];
             $this->Row(array($this->format_number($tot_km ), $this->format_number($params['case_data']->case_km_charge)." ".$this->euro_sign() ,"Kilometergeld", $this->format_number($tot_km * $params['case_data']->case_km_charge)." ".$this->euro_sign() ) , array('L','','',"R"));
             $total += $tot_km * $params['case_data']->case_km_charge;
         }
@@ -154,7 +154,7 @@ class GeneratePdfFreelancer extends GeneratePdf
             foreach ($params['case_data']->entries['entry_array'] as $key=>$entry_values){
                 //$this->Row(array($entry_values['date'], utf8_decode($entry_values['entry_name']), $this->format_number(($entry_values['hours'] + $entry_values['hours_non']))." @ " .$this->format_number($entry_values['entry_hourly_rate'])." ".$this->euro_sign() , $this->format_number($entry_values['km'] + $entry_values['km_non'])." @ " .$this->format_number($entry_values['entry_km_charge'])." ".$this->euro_sign()));
 
-                $this->Row(array($entry_values['date'], utf8_decode($entry_values['entry_name']), $this->format_number(($entry_values['hours'] + $entry_values['hours_non'])) , $this->format_number($entry_values['km'])));
+                $this->Row(array($entry_values['date'], utf8_decode($entry_values['entry_name']), $this->format_number(($entry_values['hours'] + $entry_values['hours_non'])) , $this->format_number($entry_values['km'] + $entry_values['km_non'])));
             }
             $this->SetTableBorder(false);
             $this->SetWidths(array( 25,80,30,45));

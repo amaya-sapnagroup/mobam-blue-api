@@ -574,5 +574,8 @@ $router->group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']]
 
 	$router->options('/v1/monthly_check_hours_report','ReportsController@monthly_check_hours_report');
 	$router->post('/v1/monthly_check_hours_report','ReportsController@monthly_check_hours_report');
+
+	$router->options('/v1/entrie/data/checkOfficeData', 'EntrieController@checkOfficeData');
+	$router->post('/v1/entrie/data/checkOfficeData','EntrieController@checkOfficeData');
 	
 });
