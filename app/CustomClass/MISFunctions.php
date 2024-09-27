@@ -920,8 +920,9 @@ class MISFunctions
 				$holidays += $half_day_calc;
 			}
 		}
-		 
-		$total_days = $total_days - $holidays;
+		
+		$monthly_holidays_cnt = count($monthly_holidays);
+		$total_days = $total_days - $monthly_holidays_cnt;
 
 		// return back total number of working days
 		return array($total_days,$monthly_holidays,$all_month_days);
