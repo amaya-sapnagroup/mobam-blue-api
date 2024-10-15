@@ -22,7 +22,14 @@ class LumenPassportServiceProvider extends PassportServiceProvider
 
         if ($this->app->runningInConsole()) {
 
-            $this->registerMigrations();
+            //$this->registerPublishing();
+			$publishesMigrationsMethod = method_exists($this, 'publishesMigrations')
+                ? 'publishesMigrations'
+                : 'publishes';
+
+            $this->{$publishesMigrationsMethod}([
+                __DIR__.'/../database/migrations' => database_path('migrations'),
+            ], 'passport-migrations');
 
             $this->commands([
                 \Laravel\Passport\Console\InstallCommand::class,
