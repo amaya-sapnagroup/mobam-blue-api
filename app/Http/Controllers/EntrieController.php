@@ -350,7 +350,7 @@ class EntrieController extends Controller
 			$dropdown_data1[]	=	$data['month_year'];
 		}
 		$result = array_diff($months, $dropdown_data1);
-		
+		$result = array_reverse($result);
 		return $result;
 		
 	}
