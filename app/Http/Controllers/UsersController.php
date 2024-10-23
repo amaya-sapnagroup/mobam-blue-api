@@ -453,7 +453,7 @@ class UsersController extends Controller
 				$firstString = substr($email, 0, strpos($email, '@'));
 				$secondString = Str::random(5);
 				//make entry in admin table of mobam old system
-				if($input['email']){
+				if($input){
 					$admin_field_array = array();
 					$admin_field_array['first_name'] 					= 	$input['first_name'];
 					$admin_field_array['last_name'] 					= 	$input['last_name'];
