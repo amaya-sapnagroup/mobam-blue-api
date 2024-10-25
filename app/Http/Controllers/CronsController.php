@@ -214,7 +214,7 @@ class CronsController extends Controller
 				}
 				if ($message != ""){
 					// greeting line
-					if ($item->social_worker_id > 0){
+					/*if ($item->social_worker_id > 0){
 						$user = User::where('id', $item->social_worker_id)->select("first_name", "last_name", "email")->first();
 						if ((is_object($user)) && ($user->first_name != '')){
 							$greeting_line = "Hello ".$user->first_name.",";
@@ -225,8 +225,9 @@ class CronsController extends Controller
 					}else{	
 						$user = User::where('id', 63)->first();						
 						$greeting_line = "Hallo Lars,";
-					}
-
+					}*/
+					$user = User::where('id', 63)->first();						
+					$greeting_line = "Hallo Lars,";
 
 					if ($user){
 						
