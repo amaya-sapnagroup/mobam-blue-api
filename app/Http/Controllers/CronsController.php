@@ -231,8 +231,9 @@ class CronsController extends Controller
 
 					if ($user){
 						
-						$ccUser = User::where('id', 56)->select("email")->first();
-						$cc_user = (is_object($ccUser)) ? $ccUser->email : "";
+						//$ccUser = User::where('id', 56)->select("email")->first();
+						//$cc_user = (is_object($ccUser)) ? $ccUser->email : "";
+						$cc_user = "";
 
 						// lets send email.					
 						$user->notify(
