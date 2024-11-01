@@ -58,13 +58,14 @@ class ChildLebt extends Model implements AuthenticatableContract, AuthorizableCo
         return AdminHelper::uk_date($value);
     }
     public static function delete_model($id){
-        $data 					= 	self::find($id);
-        if ($data){
-            //$data->status		=	2;
-            //$data->deleted_by	=	auth()->id();
-            //$data->save();
-            $data->delete();
-            return array('DELETED',$data->id);
+        $data = self::where('child_id', $id)->get();
+
+        if ($data->isNotEmpty()) {
+            foreach ($data as $item) {
+                $item->deleted_by = auth()->id();
+                $item->delete();
+            }
+            return ['DELETED', $data->pluck('id')];
         }else{
             return array('Could not find.');
         }

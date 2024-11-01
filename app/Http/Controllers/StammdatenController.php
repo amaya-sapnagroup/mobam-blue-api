@@ -19,6 +19,7 @@ use Carbon\Carbon;
 use App\Helpers\AdminHelper;
 use App\Models\Person;
 use App\Models\User;
+use App\Models\Entrie;
 use Log;
 
 // use App\Traits\FileUploadTrait;
@@ -471,8 +472,22 @@ class StammdatenController extends Controller
 					'case_mahan'=>$data1['name'],'date_from_mab'=>$data1['date_from_mab'],'date_till_mab'=>$data1['date_till_mab']);
 				}
 				if(!empty($data1['case_studen'])){
+					if($data1['case_studen'] == 'Gesamtstunden'){
+						$case_date_till = $data1['case_date_till'];
+						if($data1['case_date_till'] == '0000-00-00' || empty($data1['case_date_till'])){
+							$case_date_till = date('Y-m')."-31";
+						}
+						$entrieQuery=Entrie::query()->where('case_id',$input['GID'])->where('date','>=',$data1['case_date_from'])->where('date','<=',$case_date_till);
+						$entrieQuery->selectRaw('entries.*,SUM(REPLACE (hours, ",",".")) as sum_hours');
+						$que = $entrieQuery->first();
+						$entry_sum_hrs = "";
+						if(isset($que->sum_hours) && (is_object($que))){
+							$entry_sum_hrs = number_format((float) $que->sum_hours, 2, ',', '.');
+						}
+
+					}
 					$view_data['case_details'][$data1['case_date_from']]	=	array('case_studen'=>$data1['case_studen'],
-					'case_studen_label'=>$data1['case_studen'],'date_till'=>$data1['case_date_till'],'date_from'=>$data1['case_date_from'],'month_hours_user'=>$data1['month_hours_user']);
+					'case_studen_label'=>$data1['case_studen'],'date_till'=>$data1['case_date_till'],'date_from'=>$data1['case_date_from'],'month_hours_user'=>$data1['month_hours_user'],'entry_sum_hrs'=>$entry_sum_hrs);
 				}
 				if(!empty($data1['judgeId'])){
 					$view_data['judge_details'][$data1['date_till_judge']]	=	array('date_till_judge'=>$data1['date_till_judge'],

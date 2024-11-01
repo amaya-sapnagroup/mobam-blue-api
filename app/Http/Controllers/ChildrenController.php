@@ -262,7 +262,8 @@ public function view(Request $request)
 			if($input['GID'])
 			{
 				list($msg,$id) = Child::delete_model($input['GID']);
-				// list($msg,$id) = ChildParents::delete_model($input['GID']);
+				list($msg,$id) = ChildParents::delete_model($input['GID']);
+				list($msg,$id) = ChildLebt::delete_model($input['GID']);
 			}
 			return response()->json(['GID' => $id, 'message' => $msg], 201);
 		}
