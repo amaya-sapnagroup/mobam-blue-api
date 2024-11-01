@@ -472,6 +472,7 @@ class StammdatenController extends Controller
 					'case_mahan'=>$data1['name'],'date_from_mab'=>$data1['date_from_mab'],'date_till_mab'=>$data1['date_till_mab']);
 				}
 				if(!empty($data1['case_studen'])){
+					$entry_sum_hrs = "";
 					if($data1['case_studen'] == 'Gesamtstunden'){
 						$case_date_till = $data1['case_date_till'];
 						if($data1['case_date_till'] == '0000-00-00' || empty($data1['case_date_till'])){
