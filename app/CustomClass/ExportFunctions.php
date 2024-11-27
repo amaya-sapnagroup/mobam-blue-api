@@ -26,7 +26,7 @@ class ExportFunctions
 			$Query->join('judge_monthly_deta as m','m.judge','=','j.id');
 			$Query->leftJoin('ansprechpartner as a','m.judgeAsd','=','a.id');
 			$Query->select('j.id as judgeId', 'j.name', 'j.address', 'j.postcode', 'j.town',
-            'j.tel_office', 'j.fax', 'j.satz', 'j.km_judge', 'j.name1', 'j.customer_account', 'j.km_selecttick', 'm.judgeAsd','j.apply_setting','j.percent_judge','j.apply_from', DB::raw('concat(a.first_name,\' \', a.surname) as asdName'),DB::raw('DATE_FORMAT(m.date_from, "%d.%m.%Y") as from_date_1'));
+            'j.tel_office', 'j.fax', 'j.satz', 'j.km_judge', 'j.name1', 'j.customer_account', 'j.km_selecttick', 'm.judgeAsd','j.apply_setting','j.percent_judge','j.apply_from','j.apply_till', DB::raw('concat(a.first_name,\' \', a.surname) as asdName'),DB::raw('DATE_FORMAT(m.date_from, "%d.%m.%Y") as from_date_1'));
 			$Query->where("m.user_id",$case_id);
 			if(isset($params['judge_id']) && $params['judge_id'] > 0){
 				$Query->where("m.judge",$params['judge_id']);
@@ -52,6 +52,7 @@ class ExportFunctions
                 $judgeDetails['apply_setting'] = $judge_data->apply_setting;	
                 $judgeDetails['percent_judge'] = $judge_data->percent_judge;	
                 $judgeDetails['apply_from'] = $judge_data->apply_from;	
+                $judgeDetails['apply_till'] = $judge_data->apply_till;	
             }
             return $judgeDetails;
 	}

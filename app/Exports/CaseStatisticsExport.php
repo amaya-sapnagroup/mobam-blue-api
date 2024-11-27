@@ -107,7 +107,7 @@ class CaseStatisticsExport implements FromArray,ShouldAutoSize,WithHeadings,With
 		$Query->selectRaw("stammdaten.id, stammdaten.case_name,
 		sum(REPLACE (e.hours, ',','.')) as sum_hours, sum(REPLACE (total_hours_1, ',','.')) as sum_hours_none,
 		stammdaten.jugendamt_id, stammdaten.km_charge, j.id as actual_judge, j.name as jud_name,
-		j.satz, j.id as j_id,j.km_judge,j.name,DATE_FORMAT(e.date, '%Y-%c') as month,stammdaten.stundensatz,stammdaten.km_charge,j.name as jud_name,e.month_year,j.apply_setting,j.percent_judge,j.apply_from,stammdaten.apply_alternate_rates,stammdaten.show_in_km_entry");
+		j.satz, j.id as j_id,j.km_judge,j.name,DATE_FORMAT(e.date, '%Y-%c') as month,stammdaten.stundensatz,stammdaten.km_charge,j.name as jud_name,e.month_year,j.apply_setting,j.percent_judge,j.apply_from,j.apply_till,stammdaten.apply_alternate_rates,stammdaten.show_in_km_entry");
 
 		$data_array	= $Query->get();
 
@@ -156,6 +156,7 @@ class CaseStatisticsExport implements FromArray,ShouldAutoSize,WithHeadings,With
 					$apply_setting = $judgeDetails['apply_setting'];
 					$percent_judge = $judgeDetails['percent_judge'];
 					$apply_from = $judgeDetails['apply_from'];
+					$apply_till = $judgeDetails['apply_till'];
 				}else{
 					$actual_judge = $data['actual_judge'];	
 					$j_satz = ((isset($data['satz']) && $data['satz'] > 0)? $data['satz'] : 0);
@@ -165,6 +166,7 @@ class CaseStatisticsExport implements FromArray,ShouldAutoSize,WithHeadings,With
 					$apply_setting = $data['apply_setting'];
 					$percent_judge = $data['percent_judge'];
 					$apply_from = $data['apply_from'];
+					$apply_till = $data['apply_till'];
 				}
 				if(!array_key_exists($month_year.'#'.$actual_judge,$final_check_arr)){
 					$final_check_arr[$month_year.'#'.$actual_judge] = $month_year.'#'.$actual_judge;
@@ -200,11 +202,11 @@ class CaseStatisticsExport implements FromArray,ShouldAutoSize,WithHeadings,With
 				$date_nov_2021 = date("Y-m-d",mktime (0,0,0,10,30,2021));
 				foreach($hourly_rate_daily['date_ranges'] as $jKey=>$date_ranges){
 				if($actual_judge == '1'){
-					$retArr = InvoiceFunctions::get_invoice_entries(['integration'=>$integration,'replace_hours'=>1,'judge_id'=>$actual_judge,'join_with_tatig' => 0,'agenda_export'=> 1,'month_id'=>$month_year,'case_id'=>$case_id,'mis_report' => 1,'apply_setting' => $apply_setting,'percent_judge' => $percent_judge,'apply_from' => $apply_from,'current_date_judge' => $current_date_judge,'date_nov_2021' => $date_nov_2021,'hourly_rate_daily' => $date_ranges,'km_charge_daily' => $km_charge_daily,'show_in_invoice' => 1]);
+					$retArr = InvoiceFunctions::get_invoice_entries(['integration'=>$integration,'replace_hours'=>1,'judge_id'=>$actual_judge,'join_with_tatig' => 0,'agenda_export'=> 1,'month_id'=>$month_year,'case_id'=>$case_id,'mis_report' => 1,'apply_setting' => $apply_setting,'percent_judge' => $percent_judge,'apply_from' => $apply_from,'apply_till' => $apply_till,'current_date_judge' => $current_date_judge,'date_nov_2021' => $date_nov_2021,'hourly_rate_daily' => $date_ranges,'km_charge_daily' => $km_charge_daily,'show_in_invoice' => 1]);
 					$handgeld =  0;
 				}else{
 					$handgeld = InvoiceFunctions::get_handgeld_value(array('case_id' => $case_id, 'month_id' => $month_year));
-					$retArr = InvoiceFunctions::get_invoice_entries(['integration'=>$integration,'replace_hours'=>1,'judge_id'=>$actual_judge,'join_with_tatig' => 0,'agenda_export'=> 1,'month_id'=>$month_year,'case_id'=>$case_id,'mis_report' => 1,'apply_setting' => $apply_setting,'percent_judge' => $percent_judge,'apply_from' => $apply_from,'current_date_judge' => $current_date_judge,'date_nov_2021' => $date_nov_2021,'hourly_rate_daily' => $date_ranges,'km_charge_daily' => $km_charge_daily,'show_in_invoice' => 1]);
+					$retArr = InvoiceFunctions::get_invoice_entries(['integration'=>$integration,'replace_hours'=>1,'judge_id'=>$actual_judge,'join_with_tatig' => 0,'agenda_export'=> 1,'month_id'=>$month_year,'case_id'=>$case_id,'mis_report' => 1,'apply_setting' => $apply_setting,'percent_judge' => $percent_judge,'apply_from' => $apply_from,'apply_till' => $apply_till,'current_date_judge' => $current_date_judge,'date_nov_2021' => $date_nov_2021,'hourly_rate_daily' => $date_ranges,'km_charge_daily' => $km_charge_daily,'show_in_invoice' => 1]);
 				}
 			
 				$grandMonthHoursNon += (float) $retArr['month_hours_non_total'];

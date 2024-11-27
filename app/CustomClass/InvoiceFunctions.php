@@ -7,6 +7,7 @@ use App\Models\InvoiceNumber;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Log;
+use Carbon\Carbon;
 
 class InvoiceFunctions
 {
@@ -698,14 +699,21 @@ class InvoiceFunctions
 		$return_array['month_km_non_total'] 	= $month_km_non_total;
 		$return_array['month_drive_total'] 	= $month_drive_total;		
 		$return_array['month_addi_percent'] = 0;		
-		$return_array['percent_judge_display'] = "";		
-		if ( (isset($params['apply_setting'])) && (isset($params['current_date_judge'])) && (isset($params['apply_from']))){
-			$return_array['percent_judge_display'] = $params['percent_judge']."% Vor-/Nachbereitung";	
-			//if($params['judge_id'] == 4 && $params['current_date_judge'] > $params['date_nov_2021']){
-			if($params['apply_setting'] == 1 && $params['current_date_judge'] >= $params['apply_from']){
-				$return_array['month_addi_percent'] = bcdiv((($params['percent_judge']/100) * $return_array['month_hours_total']),1,2);		
-				$return_array['month_hours_total'] 	= $return_array['month_hours_total'] + $return_array['month_addi_percent'];
+		$return_array['percent_judge_display'] = "";	
+		if ( (isset($params['apply_setting'])) && (isset($params['current_date_judge'])) && (isset($params['apply_from']))){	
+			$current_date = Carbon::parse($params['current_date_judge']);
+			// $current_date = Carbon::createFromFormat('m-Y', $params['month_id']);
+			$apply_till_date = Carbon::parse($params['apply_till']);
+			
+			if (($current_date->year == $apply_till_date->year) && ($current_date->month <= $apply_till_date->month)) {
+				$return_array['percent_judge_display'] = $params['percent_judge']."% Vor-/Nachbereitung";
+				//if($params['judge_id'] == 4 && $params['current_date_judge'] > $params['date_nov_2021']){
+				if($params['apply_setting'] == 1 && $params['current_date_judge'] >= $params['apply_from']){
+					$return_array['month_addi_percent'] = bcdiv((($params['percent_judge']/100) * $return_array['month_hours_total']),1,2);		
+					$return_array['month_hours_total'] 	= $return_array['month_hours_total'] + $return_array['month_addi_percent'];
+				}
 			}
+
 		}
 		$return_array['month_addi_percent_total'] = ($return_array['month_addi_percent'] > 0) ?  $month_hours_total + $return_array['month_addi_percent'] : 0;
 
@@ -847,7 +855,7 @@ class InvoiceFunctions
 		// show_in_km_entry is used to determine whether to show km in entry tablle pn page 1 in pdf
 		// km_hide is used to determine if we show the km column in table on page 2 in pdf
         $Query = DB::table('stammdaten as s');
-		$Query->select('s.id as case_id', 's.case_name','s.address as case_address','s.plz as case_postcode','s.postcode as case_location', 's.km_entry','s.show_in_km_entry','s.km_hide','s.km_charge','s.stundensatz','s.co_worker_id','s.co_worker_id2','s.co_worker_id3','s.variable_id','s.mab_text','s.ignore_kunde','s.asd','j.id as jugendamt_id','j.name as jugendamt_name', 'j.address as jugendamt_address', 'j.postcode as jugendamt_postcode', 'j.town as jugendamt_town','j.km_judge as jugendamt_km_judge','j.satz as jugendamt_satz',DB::raw("SUM(REPLACE (e.hours, ',','.')) as sum_hours"), DB::raw("SUM(REPLACE (total_hours_1, ',','.')) as sum_hours_none") , DB::raw(" IF (s.user_id_text != '', s.user_id_text, concat(a.first_name,' ', a.last_name))  as betreuer"), DB::raw(" concat(b.first_name,' ', b.last_name)  as betreuer_from_entries") , "b.id as betreuer_from_entries_id", 's.apply_alternate_rates','j.apply_setting','j.percent_judge','j.apply_from','j.km_selecttick' );
+		$Query->select('s.id as case_id', 's.case_name','s.address as case_address','s.plz as case_postcode','s.postcode as case_location', 's.km_entry','s.show_in_km_entry','s.km_hide','s.km_charge','s.stundensatz','s.co_worker_id','s.co_worker_id2','s.co_worker_id3','s.variable_id','s.mab_text','s.ignore_kunde','s.asd','j.id as jugendamt_id','j.name as jugendamt_name', 'j.address as jugendamt_address', 'j.postcode as jugendamt_postcode', 'j.town as jugendamt_town','j.km_judge as jugendamt_km_judge','j.satz as jugendamt_satz',DB::raw("SUM(REPLACE (e.hours, ',','.')) as sum_hours"), DB::raw("SUM(REPLACE (total_hours_1, ',','.')) as sum_hours_none") , DB::raw(" IF (s.user_id_text != '', s.user_id_text, concat(a.first_name,' ', a.last_name))  as betreuer"), DB::raw(" concat(b.first_name,' ', b.last_name)  as betreuer_from_entries") , "b.id as betreuer_from_entries_id", 's.apply_alternate_rates','j.apply_setting','j.percent_judge','j.apply_from','j.apply_till','j.km_selecttick' );
 		
 		$Query->leftJoin('entries as e','s.id','=','e.case_id');
 		$Query->leftJoin('jugendamt as j','e.entry_judge','=','j.id');
@@ -1008,7 +1016,7 @@ class InvoiceFunctions
 				if ($case_data[$i]->case_id > 0 )	$QueryJudMonth->where('m.user_id',$case_data[$i]->case_id);
 				$QueryJudMonth->where('m.date_from','<=',$edDate);				
 				$QueryJudMonth->orderBy('m.date_from','DESC');
-				$QueryJudMonth->select('m.id',DB::raw("concat(a.first_name, ' ', a.surname) as asdName"),"m.judge","m.judgeAsd",DB::raw("DATE_FORMAT(m.date_from, '%d.%m.%Y') as date_from_formatted"), "j.name as jugendamt_name", "j.address as jugendamt_address", 'j.postcode as jugendamt_postcode', 'j.town as jugendamt_town','j.km_judge as jugendamt_km_judge','j.satz as jugendamt_satz','j.apply_setting','j.percent_judge','j.apply_from','j.km_selecttick');
+				$QueryJudMonth->select('m.id',DB::raw("concat(a.first_name, ' ', a.surname) as asdName"),"m.judge","m.judgeAsd",DB::raw("DATE_FORMAT(m.date_from, '%d.%m.%Y') as date_from_formatted"), "j.name as jugendamt_name", "j.address as jugendamt_address", 'j.postcode as jugendamt_postcode', 'j.town as jugendamt_town','j.km_judge as jugendamt_km_judge','j.satz as jugendamt_satz','j.apply_setting','j.percent_judge','j.apply_from','j.apply_till','j.km_selecttick');
 				$judge_monthly_data_arr = $QueryJudMonth->get();
 				$judge_monthly_data = [];
 				if ((isset($judge_monthly_data_arr)) && (is_object($judge_monthly_data_arr)) && count($judge_monthly_data_arr) ){
@@ -1053,6 +1061,7 @@ class InvoiceFunctions
 								'apply_setting' => $judge_monthly_data_values->apply_setting,
 								'percent_judge' => $judge_monthly_data_values->percent_judge,
 								'apply_from' => $judge_monthly_data_values->apply_from,
+								'apply_till' => $judge_monthly_data_values->apply_till,
 								'join_with_tatig' => 1,
 								'integration' => $integration,
 								'replace_hours' => 1,
@@ -1225,6 +1234,7 @@ class InvoiceFunctions
 							'apply_setting' => $case_data[$i]->apply_setting,
 							'percent_judge' => $case_data[$i]->percent_judge,
 							'apply_from' => $case_data[$i]->apply_from,
+							'apply_till' => $case_data[$i]->apply_till,
 							'replace_hours' => 1,
 							'invoice_layout_type' => $invoice_type,
 							'current_date_judge' => $current_date_judge,
@@ -1703,6 +1713,7 @@ class InvoiceFunctions
 			$Query->where('m.user_id',$params['case_id']);
 			$Query->where('m.date_from','<=',$edDate);
 			$Query->select('v.name');
+			$Query->orderBy('m.date_from','DESC');
 			$variableData = $Query->first();
 			if ($variableData && ($variableData->name)){
 				return $variableData->name;
