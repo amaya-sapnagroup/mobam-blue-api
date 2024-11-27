@@ -701,11 +701,19 @@ class InvoiceFunctions
 		$return_array['month_addi_percent'] = 0;		
 		$return_array['percent_judge_display'] = "";	
 		if ( (isset($params['apply_setting'])) && (isset($params['current_date_judge'])) && (isset($params['apply_from']))){	
-			$current_date = Carbon::parse($params['current_date_judge']);
-			// $current_date = Carbon::createFromFormat('m-Y', $params['month_id']);
-			$apply_till_date = Carbon::parse($params['apply_till']);
-			
-			if (($current_date->year == $apply_till_date->year) && ($current_date->month <= $apply_till_date->month)) {
+			if(isset($params['apply_till'])){
+				$current_date = Carbon::parse($params['current_date_judge']);
+				// $current_date = Carbon::createFromFormat('m-Y', $params['month_id']);
+				$apply_till_date = Carbon::parse($params['apply_till']);
+				
+				if (($current_date->year == $apply_till_date->year) && ($current_date->month <= $apply_till_date->month)) {
+					$return_array['percent_judge_display'] = $params['percent_judge']."% Vor-/Nachbereitung";
+					if($params['apply_setting'] == 1 && $params['current_date_judge'] >= $params['apply_from']){
+						$return_array['month_addi_percent'] = bcdiv((($params['percent_judge']/100) * $return_array['month_hours_total']),1,2);		
+						$return_array['month_hours_total'] 	= $return_array['month_hours_total'] + $return_array['month_addi_percent'];
+					}
+				}
+			}else{
 				$return_array['percent_judge_display'] = $params['percent_judge']."% Vor-/Nachbereitung";
 				//if($params['judge_id'] == 4 && $params['current_date_judge'] > $params['date_nov_2021']){
 				if($params['apply_setting'] == 1 && $params['current_date_judge'] >= $params['apply_from']){
@@ -713,7 +721,6 @@ class InvoiceFunctions
 					$return_array['month_hours_total'] 	= $return_array['month_hours_total'] + $return_array['month_addi_percent'];
 				}
 			}
-
 		}
 		$return_array['month_addi_percent_total'] = ($return_array['month_addi_percent'] > 0) ?  $month_hours_total + $return_array['month_addi_percent'] : 0;
 
