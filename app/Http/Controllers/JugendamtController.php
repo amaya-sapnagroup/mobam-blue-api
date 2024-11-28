@@ -238,6 +238,8 @@ class JugendamtController extends Controller
 		$input 					= 	$request->all();
 		if(empty($input['apply_from'])){
 			$input['apply_from'] = null;
+		}
+		if(empty($input['apply_till'])){
 			$input['apply_till'] = null;
 		}
 		$validfields_array		=	[
