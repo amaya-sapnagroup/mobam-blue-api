@@ -54,7 +54,7 @@ class ChildrenController extends Controller
 
 		// $total_data				=	$Query->get(DB::raw('count(children.id) as count_records'));
 		$Query->groupBy('children.id');
-		$Query->selectRaw('children.*,TRIM(DATE_FORMAT(children.dob, "%d.%m.%Y")) as dob, GROUP_CONCAT(DISTINCT(concat(pl.first_name,\' \',pl.surname)) SEPARATOR "<br/>") as child_lebt');
+		$Query->selectRaw('children.*,TRIM(DATE_FORMAT(children.dob, "%d.%m.%Y")) as dob, GROUP_CONCAT(DISTINCT(concat(pl.first_name,\' \',pl.surname)) SEPARATOR ", ") as child_lebt');
 
 		// Get the results and return them.
 		$data_array		=	$Query->get();
