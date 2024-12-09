@@ -28,7 +28,7 @@ class Jugendamt extends Model
      * @var array
      */
 	protected $fillable = [
-        'name', 'address','postcode','town','tel_office','fax','comments','satz','km_judge','customer_account','name1','mod_check','created_by','updated_by','apply_setting','percent_judge','apply_from'
+        'name', 'address','postcode','town','tel_office','fax','comments','satz','km_judge','customer_account','name1','mod_check','created_by','updated_by','apply_setting','percent_judge','apply_from','apply_till'
     ];
 
     public $timestamps = true;

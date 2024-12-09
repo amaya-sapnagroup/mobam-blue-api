@@ -450,7 +450,7 @@ class ReportsController extends Controller
 		$Query->selectRaw("stammdaten.id, stammdaten.case_name,COUNT(e.id) as entry_count,
 		sum(REPLACE (e.hours, ',','.')) as sum_hours, sum(REPLACE (total_hours_1, ',','.')) as sum_hours_none,
 		stammdaten.jugendamt_id, stammdaten.km_charge, j.id as actual_judge,  
-		j.satz, j.id as j_id,j.km_judge,j.name,DATE_FORMAT(e.date, '%Y-%c') as month,stammdaten.stundensatz,stammdaten.km_charge,j.name as jud_name,j.apply_setting,j.percent_judge,j.apply_from,stammdaten.apply_alternate_rates,stammdaten.show_in_km_entry,j.km_selecttick");
+		j.satz, j.id as j_id,j.km_judge,j.name,DATE_FORMAT(e.date, '%Y-%c') as month,stammdaten.stundensatz,stammdaten.km_charge,j.name as jud_name,j.apply_setting,j.percent_judge,j.apply_from,j.apply_till,stammdaten.apply_alternate_rates,stammdaten.show_in_km_entry,j.km_selecttick");
 
 		$data_array									=	$Query->get();
 		$grid_data									=	array();
@@ -485,6 +485,7 @@ class ReportsController extends Controller
 						$apply_setting = $judgeDetails['apply_setting'];
 						$percent_judge = $judgeDetails['percent_judge'];
 						$apply_from = $judgeDetails['apply_from'];
+						$apply_till = $judgeDetails['apply_till'];
 					}else{
 						$actual_judge = $data['actual_judge'];	
 						$j_satz = ((isset($data['satz']) && $data['satz'] > 0)? $data['satz'] : 0);
@@ -494,6 +495,7 @@ class ReportsController extends Controller
 						$apply_setting = $data['apply_setting'];
 						$percent_judge = $data['percent_judge'];
 						$apply_from = $data['apply_from'];
+						$apply_till = $data['apply_till'];
 					}
 					
 					$show_in_km_entry = InvoiceFunctions::show_in_km_entry(array('case_id' => $case_id, 'month_id' => $month_year, 'show_in_km_entry' => $show_in_km_entry, "integration" => $integration, 'jugendamt_id' => $actual_judge, 'current_date_judge' => $current_date_judge, 'date_aug_2020' => $date_aug_2020 ));
@@ -520,11 +522,11 @@ class ReportsController extends Controller
 					
 					foreach($hourly_rate_daily['date_ranges'] as $jKey=>$date_ranges){
 					if($actual_judge == '1'){
-						$retArr = InvoiceFunctions::get_invoice_entries(['integration'=>$integration,'replace_hours'=>1,'judge_id'=>$actual_judge,'join_with_tatig' => 1,'agenda_export'=> 1,'month_id'=>$month_year,'case_id'=>$case_id,'apply_setting' => $apply_setting,'percent_judge' => $percent_judge,'apply_from' => $apply_from,'current_date_judge' => $current_date_judge,'date_nov_2021' => $date_nov_2021,'hourly_rate_daily' => $date_ranges,'km_charge_daily' => $km_charge_daily,'show_in_invoice' => 1]);
+						$retArr = InvoiceFunctions::get_invoice_entries(['integration'=>$integration,'replace_hours'=>1,'judge_id'=>$actual_judge,'join_with_tatig' => 1,'agenda_export'=> 1,'month_id'=>$month_year,'case_id'=>$case_id,'apply_setting' => $apply_setting,'percent_judge' => $percent_judge,'apply_from' => $apply_from,'apply_till' => $apply_till,'current_date_judge' => $current_date_judge,'date_nov_2021' => $date_nov_2021,'hourly_rate_daily' => $date_ranges,'km_charge_daily' => $km_charge_daily,'show_in_invoice' => 1]);
 						$handgeld =  0;
 					}else{
 						$handgeld = InvoiceFunctions::get_handgeld_value(array('case_id' => $case_id, 'month_id' => $month_year));
-						$retArr = InvoiceFunctions::get_invoice_entries(['integration'=>$integration,'replace_hours'=>1,'judge_id'=>$actual_judge,'join_with_tatig' => 0,'agenda_export'=> 1,'month_id'=>$month_year,'case_id'=>$case_id,'apply_setting' => $apply_setting,'percent_judge' => $percent_judge,'apply_from' => $apply_from,'current_date_judge' => $current_date_judge,'date_nov_2021' => $date_nov_2021,'hourly_rate_daily' => $date_ranges,'km_charge_daily' => $km_charge_daily,'show_in_invoice' => 1]);
+						$retArr = InvoiceFunctions::get_invoice_entries(['integration'=>$integration,'replace_hours'=>1,'judge_id'=>$actual_judge,'join_with_tatig' => 0,'agenda_export'=> 1,'month_id'=>$month_year,'case_id'=>$case_id,'apply_setting' => $apply_setting,'percent_judge' => $percent_judge,'apply_from' => $apply_from,'apply_till' => $apply_till,'current_date_judge' => $current_date_judge,'date_nov_2021' => $date_nov_2021,'hourly_rate_daily' => $date_ranges,'km_charge_daily' => $km_charge_daily,'show_in_invoice' => 1]);
 					}
 				
 					$live_dt =  env("APP_GO_LIVE_MONTH");

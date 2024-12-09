@@ -168,7 +168,7 @@ class StammdatenController extends Controller
 		//$Query->offset(($page-1) * $page_limit)->limit($page_limit);
 		
 		// Get the results and return them.
-		$Query->selectRaw('stammdaten.*,TRIM(CONCAT(IFNULL(DATE_FORMAT(stammdaten.start_date, "%d.%m.%Y"),\'\'),\'<br/>\',IFNULL(DATE_FORMAT(stammdaten.approval_until_date,"%d.%m.%Y"),\'\'))) as start_end_date,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as social_worker_name,GROUP_CONCAT(DISTINCT(jugendamt.name) SEPARATOR "<br/>") as amt,GROUP_CONCAT(TRIM((CONCAT(ansprechpartner.first_name,\' \',ansprechpartner.surname))) SEPARATOR "<br/>") as asd,TRIM(CONCAT(cases_eingestellt_status.eingestellt_status_title )) as eingestellt_status,TRIM(CONCAT(cases_old_status.old_status_title )) as old_status, TRIM(CONCAT(IFNULL(stammdaten.address,\'\'),\'<br/>\',IFNULL(stammdaten.postcode,\'\'),\' \',IFNULL(stammdaten.plz,\'\'))) as address,handgeld.id as handgeld,stammdaten.co_worker_id,stammdaten.co_worker_id2,jugendamt.km_selecttick');
+		$Query->selectRaw('stammdaten.*,TRIM(CONCAT(IFNULL(DATE_FORMAT(stammdaten.start_date, "%d.%m.%Y"),\'\'),\'\n\',IFNULL(DATE_FORMAT(stammdaten.approval_until_date,"%d.%m.%Y"),\'\'))) as start_end_date,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as social_worker_name,GROUP_CONCAT(DISTINCT(jugendamt.name) SEPARATOR "\n") as amt,GROUP_CONCAT(TRIM((CONCAT(ansprechpartner.first_name,\' \',ansprechpartner.surname))) SEPARATOR "\n") as asd,TRIM(CONCAT(cases_eingestellt_status.eingestellt_status_title )) as eingestellt_status,TRIM(CONCAT(cases_old_status.old_status_title )) as old_status, TRIM(CONCAT(IFNULL(stammdaten.address,\'\'),\'\n\',IFNULL(stammdaten.postcode,\'\'),\' \',IFNULL(stammdaten.plz,\'\'))) as address,handgeld.id as handgeld,stammdaten.co_worker_id,stammdaten.co_worker_id2,jugendamt.km_selecttick');
 		$data_array									=	$Query->get();
 		$grid_data									=	array();
 		$grid										=	array();
@@ -407,7 +407,7 @@ class StammdatenController extends Controller
 		$page_limit				=	(is_numeric($request['Page_Limit']))? $request['Page_Limit'] : 100;
 		$Query->offset(($page-1) * $page_limit)->limit($page_limit);
 		$Query->groupBy('file_uploads.id');
-		$Query->selectRaw('file_uploads.*,GROUP_CONCAT(DISTINCT(stammdaten.case_name) SEPARATOR "<br/>") as case_name,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as uname');
+		$Query->selectRaw('file_uploads.*,GROUP_CONCAT(DISTINCT(stammdaten.case_name) SEPARATOR "\n") as case_name,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as uname');
 	
 		// Get the results and return them.
 		// $Query->selectRaw('file_uploads.*,TRIM(CONCAT(IFNULL(DATE_FORMAT(file_uploads.start_date, "%d.%m.%Y"),\'\'),\'<br/>\',IFNULL(DATE_FORMAT(file_uploads.approval_until_date,"%d.%m.%Y"),\'\'))) as start_end_date,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as social_worker_name,GROUP_CONCAT(jugendamt.name SEPARATOR "<br/>") as amt,GROUP_CONCAT(TRIM(CONCAT(ansprechpartner.first_name,\' \',ansprechpartner.surname)) SEPARATOR "<br/>") as asd');
