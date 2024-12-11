@@ -607,6 +607,7 @@ class EntrieController extends Controller
 				if (is_array($ent_details) || is_object($ent_details))
 				{
 					
+					$endOfMonth = date('Y-m-t',strtotime('01-'.$input['month_year'])); 
 					$data 	= JudgeMonthlyData::query()->leftJoin('jugendamt','jugendamt.id', '=', 'judge_monthly_deta.judge')->leftJoin('ansprechpartner','ansprechpartner.id', '=', 'judge_monthly_deta.judgeAsd')->where("judge_monthly_deta.user_id",$input['case_id'])->where('judge_monthly_deta.date_from', '<=', $endOfMonth)->selectRaw('jugendamt.id as entry_judge')->get();
 					if($data){
 						foreach($data as $k1=>$data1){
