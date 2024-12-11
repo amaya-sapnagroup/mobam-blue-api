@@ -135,89 +135,90 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 
 						if ((isset($case_details['multi_judge_id'])) && (is_array($case_details['multi_judge_id']))) {
 							foreach ($case_details['multi_judge_id'] as $youth_office_id){
-								
-								if ($c == 1) {
+								if($youth_office_id > 0){
+									if ($c == 1) {
 
 
-									if ((isset($case_details['other_details'])) && ($case_details['other_details'] != null) && (is_array($case_details['other_details'][$y]))){
+										if ((isset($case_details['other_details'])) && ($case_details['other_details'] != null) && (is_array($case_details['other_details'][$y]))){
+											
+											// 14-03-2023 we are removing adding of team hrs in Col J since it has to match old reports.
+											//The team hrs although are not added in first row, but are added in total of Col J.
+
+											//$returnArr[] = [$user_details['user_name'] ,$case_details['name']." (".$case_details['other_details'][$y]['youth_office_name'].")", AdminHelper::format_number($case_details['other_details'][$y]['monthly_total_hrs']), AdminHelper::format_number($case_details['other_details'][$y]['monthly_billable_hrs']) , AdminHelper::format_number($case_details['other_details'][$y]['monthly_non_billable_hrs']) , AdminHelper::format_number($case_details['other_details'][$y]['entry_case_array_drive']), AdminHelper::format_number($case_details['other_details'][$y]['freelancer_team_hrs']), AdminHelper::format_number($case_details['other_details'][$y]['entry_case_array_billable_kms']), AdminHelper::format_number($case_details['other_details'][$y]['entry_case_array_nonbillable_kms']), AdminHelper::format_number($case_details['other_details'][$y]['grand_monthly_total_hrs'] + $case_details['other_details'][$y]['freelancer_team_hrs']) ,  AdminHelper::format_number($case_details['other_details'][$y]['case_total']) , AdminHelper::format_number($case_details['other_details'][$y]['user_sallery']) , ""];
+											$db_field_value = ($case_details['other_details'][$y]['case_total']-$case_details['other_details'][$y]['user_sallery']);
+											$returnArr[] = [$user_details['user_name'] ,$case_details['name']. (($case_details['other_details'][$y]['youth_office_name'] != '') ? " (".$case_details['other_details'][$y]['youth_office_name'].")" : "") , number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['monthly_total_hrs']), 2, '.', ''), number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['monthly_billable_hrs']), 2, '.', '') , number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['monthly_non_billable_hrs']), 2, '.', '') , number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['entry_case_array_drive']), 2, '.', ''), number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['freelancer_team_hrs']), 2, '.', ''), number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['entry_case_array_billable_kms']), 2, '.', ''), number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['entry_case_array_nonbillable_kms']), 2, '.', ''), number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['grand_monthly_total_hrs']), 2, '.', '') ,  (($this->request_user_type == 2 && $user_limited_admin_rights == 0) ? "" : number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['case_total']), 2, '.', '')) , (($this->request_user_type == 2 && $user_limited_admin_rights == 0)? "" : number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['user_sallery']), 2, '.', '')) , (($this->request_user_type == 2 && $user_limited_admin_rights == 0)? "" : number_format((float) str_replace(',', '.', $db_field_value), 2, '.', ''))];
+
+											$col_totals['L'] =  $case_details['other_details'][$y]['user_sallery'];
+											$col_totals['G'] = $case_details['other_details'][$y]['freelancer_team_hrs'];
+											//$col_totals['J'] += $case_details['other_details'][$y]['freelancer_team_hrs'];
+
+											// for old reports we add team hrs again. This was actually a bug in old system
+											/*if ( (strtotime($current_date_judge) < strtotime( date("Y-m-d",mktime (0,0,0, CUTOFF_MONTH , CUTOFF_DAY, CUTOFF_YEAR)))) ){
+												if (($case_details['name'] != '') && ($params['jud_id'] != 0)) {
+													// fix for old reports
+													$col_j_extra_team_hrs = $case_details['other_details'][$y]['freelancer_team_hrs'];
+												}
+											}*/
+											
+
+										}else{
+											// this  is when there are only freelancer team hours and no case assigned
+											$returnArr[] = [$user_details['user_name'] , $case_details['name'] , "" , "" ,"" , "", AdminHelper::format_number((isset($case_details['other_noncase_details']['freelancer_team_hrs'])) ? $case_details['other_noncase_details']['freelancer_team_hrs'] : "") ];
+
+											$col_totals['G'] = $case_details['other_noncase_details']['freelancer_team_hrs'];
+											//$col_totals['J'] +=  $case_details['other_noncase_details']['freelancer_team_hrs'];
+										}
 										
-										// 14-03-2023 we are removing adding of team hrs in Col J since it has to match old reports.
-										//The team hrs although are not added in first row, but are added in total of Col J.
 
-										//$returnArr[] = [$user_details['user_name'] ,$case_details['name']." (".$case_details['other_details'][$y]['youth_office_name'].")", AdminHelper::format_number($case_details['other_details'][$y]['monthly_total_hrs']), AdminHelper::format_number($case_details['other_details'][$y]['monthly_billable_hrs']) , AdminHelper::format_number($case_details['other_details'][$y]['monthly_non_billable_hrs']) , AdminHelper::format_number($case_details['other_details'][$y]['entry_case_array_drive']), AdminHelper::format_number($case_details['other_details'][$y]['freelancer_team_hrs']), AdminHelper::format_number($case_details['other_details'][$y]['entry_case_array_billable_kms']), AdminHelper::format_number($case_details['other_details'][$y]['entry_case_array_nonbillable_kms']), AdminHelper::format_number($case_details['other_details'][$y]['grand_monthly_total_hrs'] + $case_details['other_details'][$y]['freelancer_team_hrs']) ,  AdminHelper::format_number($case_details['other_details'][$y]['case_total']) , AdminHelper::format_number($case_details['other_details'][$y]['user_sallery']) , ""];
-										$db_field_value = ($case_details['other_details'][$y]['case_total']-$case_details['other_details'][$y]['user_sallery']);
-										$returnArr[] = [$user_details['user_name'] ,$case_details['name']. (($case_details['other_details'][$y]['youth_office_name'] != '') ? " (".$case_details['other_details'][$y]['youth_office_name'].")" : "") , number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['monthly_total_hrs']), 2, '.', ''), number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['monthly_billable_hrs']), 2, '.', '') , number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['monthly_non_billable_hrs']), 2, '.', '') , number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['entry_case_array_drive']), 2, '.', ''), number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['freelancer_team_hrs']), 2, '.', ''), number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['entry_case_array_billable_kms']), 2, '.', ''), number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['entry_case_array_nonbillable_kms']), 2, '.', ''), number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['grand_monthly_total_hrs']), 2, '.', '') ,  (($this->request_user_type == 2 && $user_limited_admin_rights == 0) ? "" : number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['case_total']), 2, '.', '')) , (($this->request_user_type == 2 && $user_limited_admin_rights == 0)? "" : number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['user_sallery']), 2, '.', '')) , (($this->request_user_type == 2 && $user_limited_admin_rights == 0)? "" : number_format((float) str_replace(',', '.', $db_field_value), 2, '.', ''))];
+										$this->cell_with_bold[][] = "A".$next_row;
+										$this->cell_with_black_border[] = array("B".$next_row.":M".$next_row);
 
-										$col_totals['L'] =  $case_details['other_details'][$y]['user_sallery'];
-										$col_totals['G'] = $case_details['other_details'][$y]['freelancer_team_hrs'];
-										//$col_totals['J'] += $case_details['other_details'][$y]['freelancer_team_hrs'];
-
-										// for old reports we add team hrs again. This was actually a bug in old system
-										/*if ( (strtotime($current_date_judge) < strtotime( date("Y-m-d",mktime (0,0,0, CUTOFF_MONTH , CUTOFF_DAY, CUTOFF_YEAR)))) ){
-											if (($case_details['name'] != '') && ($params['jud_id'] != 0)) {
-												// fix for old reports
-												$col_j_extra_team_hrs = $case_details['other_details'][$y]['freelancer_team_hrs'];
-											}
-										}*/
-										
-
-									}else{
-										// this  is when there are only freelancer team hours and no case assigned
-										$returnArr[] = [$user_details['user_name'] , $case_details['name'] , "" , "" ,"" , "", AdminHelper::format_number((isset($case_details['other_noncase_details']['freelancer_team_hrs'])) ? $case_details['other_noncase_details']['freelancer_team_hrs'] : "") ];
-
-										$col_totals['G'] = $case_details['other_noncase_details']['freelancer_team_hrs'];
-										//$col_totals['J'] +=  $case_details['other_noncase_details']['freelancer_team_hrs'];
-									}
-									
-
-									$this->cell_with_bold[][] = "A".$next_row;
-									$this->cell_with_black_border[] = array("B".$next_row.":M".$next_row);
-
-									
-								}else{
-									
-									if ((isset($case_details['other_details'])) && ($case_details['other_details'] != null) && (is_array($case_details['other_details'][$y]))){
-										$db_field_value = ($case_details['other_details'][$y]['case_total']-0);
-										$returnArr[] = [ (isset($row[$c]) ? $row[$c] : '') ,$case_details['name'].(($case_details['other_details'][$y]['youth_office_name'] != '') ? " (".$case_details['other_details'][$y]['youth_office_name'].")" : "") , number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['monthly_total_hrs']), 2, '.', ''), number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['monthly_billable_hrs']), 2, '.', '') , number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['monthly_non_billable_hrs']), 2, '.', '') , number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['entry_case_array_drive']), 2, '.', '') , "", number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['entry_case_array_billable_kms']), 2, '.', '') , number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['entry_case_array_nonbillable_kms']), 2, '.', ''), number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['grand_monthly_total_hrs']), 2, '.', '') , (($this->request_user_type == 2 && $user_limited_admin_rights == 0)? "" : number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['case_total']), 2, '.', '')) ,  "" , (($this->request_user_type == 2 && $user_limited_admin_rights == 0)? "" : number_format((float) str_replace(',', '.', $db_field_value), 2, '.', ''))];
 										
 									}else{
-										$returnArr[] = [ (isset($row[$c]) ? $row[$c] : '') , $case_details['name']];
+										
+										if ((isset($case_details['other_details'])) && ($case_details['other_details'] != null) && (is_array($case_details['other_details'][$y]))){
+											$db_field_value = ($case_details['other_details'][$y]['case_total']-0);
+											$returnArr[] = [ (isset($row[$c]) ? $row[$c] : '') ,$case_details['name'].(($case_details['other_details'][$y]['youth_office_name'] != '') ? " (".$case_details['other_details'][$y]['youth_office_name'].")" : "") , number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['monthly_total_hrs']), 2, '.', ''), number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['monthly_billable_hrs']), 2, '.', '') , number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['monthly_non_billable_hrs']), 2, '.', '') , number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['entry_case_array_drive']), 2, '.', '') , "", number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['entry_case_array_billable_kms']), 2, '.', '') , number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['entry_case_array_nonbillable_kms']), 2, '.', ''), number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['grand_monthly_total_hrs']), 2, '.', '') , (($this->request_user_type == 2 && $user_limited_admin_rights == 0)? "" : number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['case_total']), 2, '.', '')) ,  "" , (($this->request_user_type == 2 && $user_limited_admin_rights == 0)? "" : number_format((float) str_replace(',', '.', $db_field_value), 2, '.', ''))];
+											
+										}else{
+											$returnArr[] = [ (isset($row[$c]) ? $row[$c] : '') , $case_details['name']];
+										}
+										$last_row_displayed = $c;
+										
+										if (isset($row[$c])) $this->cell_with_black_border[] = array("A".$next_row);
+
+
+
 									}
-									$last_row_displayed = $c;
+										
+									$this->cell_with_bold[][] = "B".$next_row++;
+									$this->cell_with_black_border[] = array("B".($start_row+1).":F".$next_row);
+									$this->cell_with_black_border[] = array("H".($start_row+1).":K".$next_row);
+									$this->cell_with_black_right_border[] = array("L".($start_row+1).":L".$next_row);
+									$this->cell_with_black_right_border[] = array("M".($start_row+1).":M".$next_row);
+
+									if ((isset($case_details['other_details'])) && ($case_details['other_details'] != null)){
+										$col_totals['C'] = ((!isset($col_totals['C'])) && (array_key_exists('C',$col_totals)))  ? $case_details['other_details'][$y]['monthly_total_hrs'] : ((float) $col_totals['C'] + number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['monthly_total_hrs']), 2, '.', ''));
+										$col_totals['D'] = ((!isset($col_totals['D'])) && (array_key_exists('D',$col_totals)))  ? $case_details['other_details'][$y]['monthly_billable_hrs'] : ((float) $col_totals['D'] + number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['monthly_billable_hrs']), 2, '.', ''));
+										$col_totals['E'] = ((!isset($col_totals['E'])) && (array_key_exists('E',$col_totals)))  ? $case_details['other_details'][$y]['monthly_non_billable_hrs'] : ((float) $col_totals['E'] + number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['monthly_non_billable_hrs']), 2, '.', ''));
+										$col_totals['F'] = ((!isset($col_totals['F'])) && (array_key_exists('F',$col_totals)))  ? $case_details['other_details'][$y]['entry_case_array_drive'] : ((float) $col_totals['F'] + number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['entry_case_array_drive']), 2, '.', ''));							
+										$col_totals['H'] = ((!isset($col_totals['H'])) && (array_key_exists('H',$col_totals)))  ? $case_details['other_details'][$y]['entry_case_array_billable_kms'] : ((float) $col_totals['H'] + number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['entry_case_array_billable_kms']), 2, '.', ''));
+										$col_totals['I'] = ((!isset($col_totals['I'])) && (array_key_exists('I',$col_totals)))  ? $case_details['other_details'][$y]['entry_case_array_nonbillable_kms'] : ((float) $col_totals['I'] + number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['entry_case_array_nonbillable_kms']), 2, '.', ''));
+										$col_totals['J'] = ((!isset($col_totals['J'])) && (array_key_exists('J',$col_totals)))  ? $case_details['other_details'][$y]['grand_monthly_total_hrs'] : ((float) $col_totals['J']  + number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['grand_monthly_total_hrs']), 2, '.', '')  );
+										// 14-03-2023 - we removed ading f team hrs in first row so adding it here now		
+										//$col_totals['J'] += ($c == 1)? $case_details['other_details'][$y]['freelancer_team_hrs'] : 0;
+										//$col_totals['J'] +=  $case_details['other_details'][$y]['freelancer_team_hrs'];
+																	
+										$col_totals['J'] +=  ( ($c == 1) && (isset($user_details['kug_hrs'])) && ($user_details['kug_hrs'] > 0))? number_format((float) str_replace(',', '.', $user_details['kug_hrs']), 2, '.', '') : 0;
+										$col_totals['K'] = ((!isset($col_totals['K'])) && (array_key_exists('K',$col_totals)))  ? $case_details['other_details'][$y]['case_total'] : ((float) $col_totals['K'] + number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['case_total']), 2, '.', ''));
+
+										
+									}
+
 									
-									if (isset($row[$c])) $this->cell_with_black_border[] = array("A".$next_row);
 
-
-
+									$y++;
 								}
-									
-								$this->cell_with_bold[][] = "B".$next_row++;
-								$this->cell_with_black_border[] = array("B".($start_row+1).":F".$next_row);
-								$this->cell_with_black_border[] = array("H".($start_row+1).":K".$next_row);
-								$this->cell_with_black_right_border[] = array("L".($start_row+1).":L".$next_row);
-								$this->cell_with_black_right_border[] = array("M".($start_row+1).":M".$next_row);
-
-								if ((isset($case_details['other_details'])) && ($case_details['other_details'] != null)){
-									$col_totals['C'] = ((!isset($col_totals['C'])) && (array_key_exists('C',$col_totals)))  ? $case_details['other_details'][$y]['monthly_total_hrs'] : ((float) $col_totals['C'] + number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['monthly_total_hrs']), 2, '.', ''));
-									$col_totals['D'] = ((!isset($col_totals['D'])) && (array_key_exists('D',$col_totals)))  ? $case_details['other_details'][$y]['monthly_billable_hrs'] : ((float) $col_totals['D'] + number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['monthly_billable_hrs']), 2, '.', ''));
-									$col_totals['E'] = ((!isset($col_totals['E'])) && (array_key_exists('E',$col_totals)))  ? $case_details['other_details'][$y]['monthly_non_billable_hrs'] : ((float) $col_totals['E'] + number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['monthly_non_billable_hrs']), 2, '.', ''));
-									$col_totals['F'] = ((!isset($col_totals['F'])) && (array_key_exists('F',$col_totals)))  ? $case_details['other_details'][$y]['entry_case_array_drive'] : ((float) $col_totals['F'] + number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['entry_case_array_drive']), 2, '.', ''));							
-									$col_totals['H'] = ((!isset($col_totals['H'])) && (array_key_exists('H',$col_totals)))  ? $case_details['other_details'][$y]['entry_case_array_billable_kms'] : ((float) $col_totals['H'] + number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['entry_case_array_billable_kms']), 2, '.', ''));
-									$col_totals['I'] = ((!isset($col_totals['I'])) && (array_key_exists('I',$col_totals)))  ? $case_details['other_details'][$y]['entry_case_array_nonbillable_kms'] : ((float) $col_totals['I'] + number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['entry_case_array_nonbillable_kms']), 2, '.', ''));
-									$col_totals['J'] = ((!isset($col_totals['J'])) && (array_key_exists('J',$col_totals)))  ? $case_details['other_details'][$y]['grand_monthly_total_hrs'] : ((float) $col_totals['J']  + number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['grand_monthly_total_hrs']), 2, '.', '')  );
-									// 14-03-2023 - we removed ading f team hrs in first row so adding it here now		
-									//$col_totals['J'] += ($c == 1)? $case_details['other_details'][$y]['freelancer_team_hrs'] : 0;
-									//$col_totals['J'] +=  $case_details['other_details'][$y]['freelancer_team_hrs'];
-																
-									$col_totals['J'] +=  ( ($c == 1) && (isset($user_details['kug_hrs'])) && ($user_details['kug_hrs'] > 0))? number_format((float) str_replace(',', '.', $user_details['kug_hrs']), 2, '.', '') : 0;
-									$col_totals['K'] = ((!isset($col_totals['K'])) && (array_key_exists('K',$col_totals)))  ? $case_details['other_details'][$y]['case_total'] : ((float) $col_totals['K'] + number_format((float) str_replace(',', '.', $case_details['other_details'][$y]['case_total']), 2, '.', ''));
-
-									
-								}
-
-								
-
-								$y++;
 							} // end of youth office
 						}
 
