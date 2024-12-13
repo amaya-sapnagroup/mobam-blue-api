@@ -135,7 +135,7 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 
 						if ((isset($case_details['multi_judge_id'])) && (is_array($case_details['multi_judge_id']))) {
 							foreach ($case_details['multi_judge_id'] as $youth_office_id){
-								//if($youth_office_id > 0){
+								if($youth_office_id > 0){
 									if ($c == 1) {
 
 
@@ -218,7 +218,7 @@ class MISExport implements FromArray,ShouldAutoSize, WithEvents, WithStyles
 									
 
 									$y++;
-								//}
+								}
 							} // end of youth office
 						}
 
