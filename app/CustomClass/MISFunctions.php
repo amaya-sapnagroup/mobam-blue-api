@@ -434,7 +434,7 @@ class MISFunctions
 								$y = 0;
 								foreach ($user_entries['case_details'][$case_details[$j]->id]['multi_judge_id'] as $youth_off_id){
 									
-
+									if($youth_off_id > 0){
 									// get the youth office details
 									$Query = DB::table('jugendamt as j');
 									$Query->where('j.id',$youth_off_id);
@@ -778,6 +778,7 @@ class MISFunctions
 									}
 
 									$y++;
+									}
 								}
 							}
 

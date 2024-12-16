@@ -134,7 +134,7 @@ class HolidaysController extends Controller
 				$date_arr = explode('-', $data['holiday']);
 				$new_date = date("Y-m-d", mktime(0, 0, 0, $date_arr[1], $date_arr[2], $year));
 				if(!in_array($new_date,$holiday_dates)){
-					for ($y= $year-2; $y <= date('Y'); $y++){
+					for ($y= $year-2; $y <= date('Y') + 1; $y++){
 						$new_date1 = date("Y-m-d", mktime(0, 0, 0, $date_arr[1], $date_arr[2], $y));
 						$grid_data[$row_count]['Holiday']	=	$data['event'];
 						$grid_data[$row_count]['Date']	=	$new_date1;
