@@ -416,7 +416,10 @@ class ReportsController extends Controller
 		$jugId = $request['jugId'];
 	    $jugId = ((isset($request['jugId'])) && ($request['jugId'] > 0)) ? $request['jugId'] : 0;
 		$Query = Stammdaten::query()->where('stammdaten.active',1);
-		$Query->join('entries as e','stammdaten.id','=','e.case_id');
+		//$Query->join('entries as e','stammdaten.id','=','e.case_id');
+		$Query->join('entries as e', function($join) {
+				$join->on('stammdaten.id', '=', 'e.case_id')->where('e.stunden_option','!=',2);
+		});
 		$Query->leftJoin('jugendamt as j','e.entry_judge','=','j.id');
 		$Query->where('stammdaten.mod_check','=',$integration);	
 		$ryear =$request['year'];
