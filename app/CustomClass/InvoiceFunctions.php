@@ -457,7 +457,7 @@ class InvoiceFunctions
 			$Query->whereRaw(" e.date >= ? and e.date <= ?", [$params['hourly_rate_daily']['start'],$params['hourly_rate_daily']['end']]);	
 		}		
 
-		$Query->select('e.id', 'e.date as db_date', DB::raw('DATE_FORMAT(e.date, "%d.%m.%Y") as date'),'e.hours','e.hours_non','e.total_hours_1','e.km','e.km_non','e.sonstiges','e.entry_type','e.hrs_from','e.mins_from','e.hrs_to','e.mins_to','e.ort_option','e.sonstiges_val','e.method_val','e.method','e.ziel','e.erreicht','e.user_id', DB::raw(" concat(a.first_name,' ', a.last_name)  as betreuer_name_from_entries"),"e.case_id","e.drive","e.entry_judge");
+		$Query->select('e.id', 'e.date as db_date', DB::raw('DATE_FORMAT(e.date, "%d.%m.%Y") as date'),'e.hours','e.hours_non','e.total_hours_1','e.km','e.km_non','e.sonstiges','e.entry_type','e.hrs_from','e.mins_from','e.hrs_to','e.mins_to','e.ort_option','e.sonstiges_val','e.method_val','e.method','e.ziel','e.erreicht','e.user_id', DB::raw(" concat(a.first_name,' ', a.last_name)  as betreuer_name_from_entries"),"e.case_id","e.drive","e.entry_judge","e.stunden_option");
 		
 		if ((isset($params['join_with_tatig'])) && ($params['join_with_tatig'] == 1)){
 
@@ -473,7 +473,7 @@ class InvoiceFunctions
 		}
 
 		$Query->where("e.mod_check", (($integration == 1)? 1 : 0));
-		
+		$Query->where("e.stunden_option", '!=',2);
 		$Query->orderBy('e.date');
 		$entries = $Query->get();
 
@@ -576,6 +576,7 @@ class InvoiceFunctions
 					$entry_case_array['nonbillable_hrs'][$entry_values->case_id] = $entry_array[$entry_values->id]['hours_non'];
 					$entry_case_array['total_hrs'][$entry_values->case_id] = $entry_array[$entry_values->id]['hours'] + $entry_array[$entry_values->id]['hours_non'];
 					$entry_case_array['drive'][$entry_values->case_id] = $entry_values->drive;
+					$entry_case_array['stunden_option'][$entry_values->case_id] = $entry_values->stunden_option;
 					$entry_case_array['billable_kms'][$entry_values->case_id] = $entry_array[$entry_values->id]['km'];
 					$entry_case_array['nonbillable_kms'][$entry_values->case_id] = $entry_array[$entry_values->id]['km_non'];
 
@@ -586,6 +587,7 @@ class InvoiceFunctions
 					$entry_case_array['nonbillable_hrs'][$entry_values->case_id] +=  $entry_array[$entry_values->id]['hours_non'];
 					$entry_case_array['total_hrs'][$entry_values->case_id] +=  $entry_array[$entry_values->id]['hours'] + $entry_array[$entry_values->id]['hours_non'];
 					$entry_case_array['drive'][$entry_values->case_id] += $entry_values->drive;
+					$entry_case_array['stunden_option'][$entry_values->case_id] = $entry_values->stunden_option;
 					$entry_case_array['billable_kms'][$entry_values->case_id] +=  $entry_array[$entry_values->id]['km'];
 					$entry_case_array['nonbillable_kms'][$entry_values->case_id] +=  $entry_array[$entry_values->id]['km_non'];
 
