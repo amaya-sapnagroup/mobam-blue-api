@@ -81,6 +81,8 @@ class StammdatenController extends Controller
 
 		$Query->leftJoin('jugendamt','jugendamt.id', '=', 'judge_monthly_deta.judge');
 		$Query->leftJoin('ansprechpartner','ansprechpartner.id', '=', 'judge_monthly_deta.judgeAsd')->leftJoin('cases_eingestellt_status','cases_eingestellt_status.id', '=', 'stammdaten.eingestellt_status')->leftJoin('cases_old_status','cases_old_status.id', '=', 'stammdaten.old_status')->where('stammdaten.active',1)->orderBy('stammdaten.old_status','asc');//->orderBy('cases_old_status.old_status_title','asc' ); //->where('cases_old_status.id',1 );//->where('deleted_at', NULL);
+
+		$Query->leftJoin(DB::raw('(SELECT case_id, COUNT(*) as entries_count FROM entries GROUP BY case_id) as entries_count'),'entries_count.case_id', '=', 'stammdaten.id');
 		
 		$request['search_filter']	=	trim($request['search_filter']);
 		if($request['search_filter'])
@@ -168,7 +170,7 @@ class StammdatenController extends Controller
 		//$Query->offset(($page-1) * $page_limit)->limit($page_limit);
 		
 		// Get the results and return them.
-		$Query->selectRaw('stammdaten.*,TRIM(CONCAT(IFNULL(DATE_FORMAT(stammdaten.start_date, "%d.%m.%Y"),\'\'),\'\n\',IFNULL(DATE_FORMAT(stammdaten.approval_until_date,"%d.%m.%Y"),\'\'))) as start_end_date,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as social_worker_name,GROUP_CONCAT(DISTINCT(jugendamt.name) SEPARATOR "\n") as amt,GROUP_CONCAT(TRIM((CONCAT(ansprechpartner.first_name,\' \',ansprechpartner.surname))) SEPARATOR "\n") as asd,TRIM(CONCAT(cases_eingestellt_status.eingestellt_status_title )) as eingestellt_status,TRIM(CONCAT(cases_old_status.old_status_title )) as old_status, TRIM(CONCAT(IFNULL(stammdaten.address,\'\'),\'\n\',IFNULL(stammdaten.postcode,\'\'),\' \',IFNULL(stammdaten.plz,\'\'))) as address,handgeld.id as handgeld,stammdaten.co_worker_id,stammdaten.co_worker_id2,jugendamt.km_selecttick');
+		$Query->selectRaw('stammdaten.*,TRIM(CONCAT(IFNULL(DATE_FORMAT(stammdaten.start_date, "%d.%m.%Y"),\'\'),\'\n\',IFNULL(DATE_FORMAT(stammdaten.approval_until_date,"%d.%m.%Y"),\'\'))) as start_end_date,TRIM(CONCAT(users.first_name,\' \',users.last_name)) as social_worker_name,GROUP_CONCAT(DISTINCT(jugendamt.name) SEPARATOR "\n") as amt,GROUP_CONCAT(TRIM((CONCAT(ansprechpartner.first_name,\' \',ansprechpartner.surname))) SEPARATOR "\n") as asd,TRIM(CONCAT(cases_eingestellt_status.eingestellt_status_title )) as eingestellt_status,TRIM(CONCAT(cases_old_status.old_status_title )) as old_status, TRIM(CONCAT(IFNULL(stammdaten.address,\'\'),\'\n\',IFNULL(stammdaten.postcode,\'\'),\' \',IFNULL(stammdaten.plz,\'\'))) as address,handgeld.id as handgeld,stammdaten.co_worker_id,stammdaten.co_worker_id2,jugendamt.km_selecttick, CASE WHEN IFNULL(entries_count.entries_count, 0) > 0 THEN 1 ELSE 0 END as entries_exist');
 		$data_array									=	$Query->get();
 		$grid_data									=	array();
 		$grid										=	array();
@@ -212,6 +214,7 @@ class StammdatenController extends Controller
 						$grid_data[$row_count][$grd_field]	=	$data[$db_field];
 					}
 				}		
+				$grid_data[$row_count]['entries_exist'] = $data['entries_exist'];
 				$row_count++;
 			}
 			
