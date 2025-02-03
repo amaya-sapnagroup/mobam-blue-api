@@ -590,7 +590,9 @@ class EntrieController extends Controller
 						$entry_judge = $data1['entry_judge'];
 					}
 				}
-				
+				if(isset($input['stunden_option']) && $input['stunden_option'] == '2'){
+					$entry_judge = 1;
+				}
 				$upd_entries = Entrie::find($variable->id);
 				$upd_entries->entry_judge=$entry_judge;
 				$upd_entries->save();
@@ -659,7 +661,7 @@ class EntrieController extends Controller
 					$msg	=	'CREATED';
 					return response()->json(['GID' => 1,'CID' => $input['case_id'],'message' => $msg], 201);
 			    }else{
-				$d = explode('-',$input['month_year']);
+					$d = explode('-',$input['month_year']);
 					$variable = Entrie::create($field_array);
 				
 					$data 	= JudgeMonthlyData::query()->leftJoin('jugendamt','jugendamt.id', '=', 'judge_monthly_deta.judge')->leftJoin('ansprechpartner','ansprechpartner.id', '=', 'judge_monthly_deta.judgeAsd')->where("judge_monthly_deta.user_id",$input['case_id'])->where('judge_monthly_deta.date_from', '<=', $endOfMonth)->selectRaw('jugendamt.id as entry_judge')->get();
@@ -668,6 +670,10 @@ class EntrieController extends Controller
 							$entry_judge = $data1['entry_judge'];
 						}
 					}
+					if(isset($input['stunden_option']) && $input['stunden_option'] == '2'){
+						$entry_judge = 1;
+					}
+
 					$upd_entries = Entrie::find($variable->id);
 					$upd_entries->entry_judge=$entry_judge;
 					if(empty($upd_entries['date'])){
