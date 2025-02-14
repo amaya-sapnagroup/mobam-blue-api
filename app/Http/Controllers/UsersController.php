@@ -770,10 +770,11 @@ class UsersController extends Controller
 		}
 
 		$request['mod_check']	=	trim($request['mod_check']);
-		// if(($user->limited_admin_rights == 1))
-		// {
-			$Query->where('mod_check', '=', $request['mod_check']);
-		// }
+		if($request['mod_check']>=0)
+		{
+			$Query->where('stammdaten.mod_check', '=', $request['mod_check']);
+		}
+
 		$Query->orderBy('first_name', 'asc');
 		$Query->selectRaw('users.*');
 		// Get the results and return them.
