@@ -1165,6 +1165,21 @@ class MISFunctions
 			if (is_object($user)){
 				foreach ($user as $user_data){
 					if ($user_data->date_till != '') {
+
+						if($user_data->date_till != $monthStartDate){
+							$Query = DB::table('user_monthly_deta as u');
+							$Query->where('user_id',$params['user_id']);
+							$Query->where('for_task',1);			
+							$Query->select('date_till','week_hours_user');
+							$Query->where('u.date_till','<=',$monthStartDate);
+							$Query->orderBy('date_till', 'DESC');
+							$user_desc = $Query->first();
+							if (is_object($user)){
+								$date_ranges[] = $monthStartDate;
+								$date_ranges_hrs[] = $user_desc->week_hours_user;
+							}
+						}
+
 						$date_ranges[] = $user_data->date_till;
 						$date_ranges_hrs[] = $user_data->week_hours_user;
 					}
