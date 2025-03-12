@@ -13,6 +13,7 @@ use App\Models\SickDay;
 use Carbon\Carbon;
 use App\Helpers\AdminHelper;
 use App\CustomClass\MISFunctions;
+use App\Models\UserBackUpHolidays;
 use Log;
 
 
@@ -521,7 +522,7 @@ class FesteMitarbeiterUrlaubController extends Controller
     {
 		// echo $user = $request->user()->modules;  exit;
 		
-		$input 					= 	$request->all();
+		$input 					= 	$request->all(); 
 		$validfields_array		=	[
 										'user_id' => 'required|numeric'
 									];
@@ -537,7 +538,21 @@ class FesteMitarbeiterUrlaubController extends Controller
 		
 		try 
 		{
-			
+			if(isset($input["from_date"])){
+				$xy = strtotime($input["from_date"]);
+				$leaveYear = date("Y", $xy);
+				$current_year = Carbon::now()->format('Y');
+				$prev_year = date("Y")-1;;
+				$next_year = Carbon::now()->addYear()->format('Y');
+				$leaveYearArr[] = $prev_year;
+				$leaveYearArr[] = $current_year;
+				$leaveYearArr[] = $next_year;
+
+				if(!in_array($leaveYear,$leaveYearArr)){
+					return response()->json(['message' => __('general_messages.leavePastError'),'errors' => 'Leaves can\'t be added for past years'.$prev_year], 409);
+				}
+			}	
+
 			if(array_key_exists('GID', $input) && $input['GID'])
 			{
 				$holiday 				= 	FesteMitarbeiterUrlaub::find($input['GID']);
@@ -554,11 +569,39 @@ class FesteMitarbeiterUrlaubController extends Controller
 				// return response()->json(['GID' => $user->id, 'message' => 'UPDATED'], 201);
 				
 				$msg	=	'UPDATED';
+
+				$year = date("Y")-1;
+				$mntTime = mktime(0,0,0,12,1, $year);
+				$last_month_date = date("Y-m-t", $mntTime);
+
+				if($leaveYear == $year){
+					$userHolidayEntryF = UserBackUpHolidays::where('user_id', $input['user_id'])->where('date',$last_month_date)->first();
+					if ((is_object($userHolidayEntryF)) && ($userHolidayEntryF->holiday_left != '')) {
+						$params = array();
+						$params['user_id'] = $input['user_id'];
+						$result = app('App\Http\Controllers\CronsController')->user_old_holidays($params);
+					}
+				}
+
 			}
 			else
 			{
 				$holiday 						= 	FesteMitarbeiterUrlaub::create($field_array);
 				$msg	=	'CREATED';
+                
+				$year = date("Y")-1;
+				$mntTime = mktime(0,0,0,12,1, $year);
+				$last_month_date = date("Y-m-t", $mntTime);
+
+				if($leaveYear == $year){
+					$userHolidayEntryF = UserBackUpHolidays::where('user_id', $input['user_id'])->where('date',$last_month_date)->first();
+					if ((is_object($userHolidayEntryF)) && ($userHolidayEntryF->holiday_left != '')) {
+						$params = array();
+						$params['user_id'] = $input['user_id'];
+						$result = app('App\Http\Controllers\CronsController')->user_old_holidays($params);
+					}
+				}
+
 			}
 			return response()->json(['GID' => $holiday->id, 'message' => $msg, 'smessage' => __('general_messages.SuccesMessage')], 201);
 			
