@@ -597,7 +597,7 @@ class CronsController extends Controller
 	 * For refugees its not done yet.
 	 * This cron runs on 1st Jan every year
 	 */
-	public function user_old_holidays()
+	public function user_old_holidays($params = '')
 	{
 		$year = date("Y")-1;
 		$mntTime = mktime(0,0,0,12,1, $year);
@@ -606,7 +606,11 @@ class CronsController extends Controller
 		list($lastMnt, $lastYre) = explode("-", $last_month);
 
 		$Query = DB::table('users as a');
-		$data = $Query->where('fester',2)->select('id')->get();
+		$Query->where('fester',2);
+		if(isset($params['user_id'])){
+			$Query->where('id',$params['user_id']);
+		}
+		$data = $Query->select('id')->get();
 
 		 
 		if (is_object($data)){
@@ -651,16 +655,31 @@ class CronsController extends Controller
 				$field_array['holiday_left'] = $holidays_left;
 				$field_array['date'] = $last_month_date;
 				UserBackUpHolidays::create($field_array);
-				echo "<Br/>User: ".$item->id." == ".$holidays_left;
+				
+				if(isset($params['user_id'])){
+					//
+				}else{
+					echo "<Br/>User: ".$item->id." == ".$holidays_left;
+				}
+
 				if ($old_value != $holidays_left){
-					echo "----------> old value (".$old_value.") was updated";
+					if(isset($params['user_id'])){
+						//
+					}else{
+						echo "----------> old value (".$old_value.") was updated";
+					}
 				}
 				
 
 				
 			}
 		}
-		echo "<br/>Cron ran for all fester=2 users";
+		if(isset($params['user_id'])){
+			return 1;
+		}else{
+			echo "<br/>Cron ran for all fester=2 users";
+		}
+		
 	}
 
 	public function hours_not_set()
