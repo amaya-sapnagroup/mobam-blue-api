@@ -580,6 +580,15 @@ class EntrieController extends Controller
 						$variable->{$this->dbField_array[$key]} 	=	$val;
 					}
 				}
+
+				if(isset($input['stunden_option']) && $input['stunden_option'] == '2'){
+					if (!empty($input['month_year'])) {
+						$d = explode('-', $input['month_year']);
+						$variable->date = date("Y-m-d", mktime(0, 0, 0, $d[0], 1, $d[1]));
+					}
+				}
+				
+
 				$variable->save();
 				
 				$entry_judge = 0;
