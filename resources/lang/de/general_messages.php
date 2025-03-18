@@ -5,7 +5,9 @@ return [
 
     'SuccesMessage' => 'Eintrag erfolgreich gespeichert.',
 
-    'oldPassNotMatchDbPass' => 'alte Passwort ist ung&uuml;ltig.'
+    'oldPassNotMatchDbPass' => 'alte Passwort ist ung&uuml;ltig.',
+
+    'leavePastError' => 'Für vergangene Jahre können keine Urlaubseinträge hinzugefügt werden.'
 ];
 
 ?>
