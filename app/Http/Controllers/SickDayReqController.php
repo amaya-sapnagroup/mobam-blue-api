@@ -357,6 +357,13 @@ class SickDayReqController extends Controller
 		{
 			$Query->where('users.mod_check', '=', $request['mod_check']);
 		}
+		
+		$request['mod_check']	=	trim($request['mod_check']);
+		if($request['mod_check'] >=0)
+		{
+			$Query->where('users.mod_check', '=', $request['mod_check']);
+		}
+
 		$request['userId']	=	trim($request['userId']);
 		if($request['userId'] != '')
 		{
