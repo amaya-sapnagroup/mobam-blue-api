@@ -514,18 +514,20 @@ class UsersController extends Controller
 				}
 				//end of make entry in admin table of mobam old system
 			}
-			
-			$Url = env('ORANGE_URL')."/admin/bluesUpdateUserDetails.php?userID=".$user->id."&first_name=".$input['first_name']."&last_name=".$input['last_name']."&email=".$input['email']."&orange_login_type=".$input['orange_login_type']."&active=".$input['status'];
-			$header[] = "Accept: application/json";
-			$ch = curl_init();
-			curl_setopt($ch, CURLOPT_URL, $Url);
-			curl_setopt($ch, CURLOPT_HTTPHEADER, $header);
-			curl_setopt($ch, CURLOPT_HEADER, 0);
-			curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-			curl_setopt($ch, CURLOPT_TIMEOUT, 30);
-			$output = curl_exec($ch);
-			curl_close($ch);
-			$arrData = json_decode($output, true);
+				
+			if($input['orange_login_type'] == 1 || $input['orange_login_type'] == 2){
+				$Url = env('ORANGE_URL')."/admin/bluesUpdateUserDetails.php?userID=".$user->id."&first_name=".$input['first_name']."&last_name=".$input['last_name']."&email=".$input['email']."&orange_login_type=".$input['orange_login_type']."&active=".$input['status'];
+				$header[] = "Accept: application/json";
+				$ch = curl_init();
+				curl_setopt($ch, CURLOPT_URL, $Url);
+				curl_setopt($ch, CURLOPT_HTTPHEADER, $header);
+				curl_setopt($ch, CURLOPT_HEADER, 0);
+				curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+				curl_setopt($ch, CURLOPT_TIMEOUT, 30);
+				$output = curl_exec($ch);
+				curl_close($ch);
+				$arrData = json_decode($output, true);
+			}
 		
 			return response()->json(['GID' => $user->id, 'message' => $msg, 'smessage' => __('general_messages.SuccesMessage')], 201);
 			
