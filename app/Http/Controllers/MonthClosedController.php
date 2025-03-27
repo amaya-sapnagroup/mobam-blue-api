@@ -227,9 +227,10 @@ class MonthClosedController extends Controller
 	{
 		if (!$request->file) return null;
 
-		if(Storage::disk('local')->exists($request->file)){
-			$filepath = storage_path().'/app/';
-			return response()->download($filepath.$request->file)->deleteFileAfterSend(true);
+		$base_file_path = base_path($request->file);
+		$base_file_path = Str::replace('admin-api/', '', $base_file_path);
+		if(file_exists($base_file_path)){
+			return response()->download($base_file_path);
 		}else{
 			return null;
 		}
