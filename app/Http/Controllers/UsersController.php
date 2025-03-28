@@ -514,9 +514,22 @@ class UsersController extends Controller
 				}
 				//end of make entry in admin table of mobam old system
 			}
-				
+
 			if($input['orange_login_type'] == 1 || $input['orange_login_type'] == 2){
-				$Url = env('ORANGE_URL')."/admin/bluesUpdateUserDetails.php?userID=".$user->id."&first_name=".$input['first_name']."&last_name=".$input['last_name']."&email=".$input['email']."&orange_login_type=".$input['orange_login_type']."&active=".$input['status'];
+				$first_name = urlencode($input['first_name']);
+				$last_name = urlencode($input['last_name']);
+				$email = urlencode($input['email']);
+				$orange_login_type = urlencode($input['orange_login_type']);
+				$status = urlencode($input['status']);
+
+				// Construct the URL
+				$Url = env('ORANGE_URL') . "/admin/bluesUpdateUserDetails.php?userID=" . $user->id . 
+					"&first_name=" . $first_name . 
+					"&last_name=" . $last_name . 
+					"&email=" . $email . 
+					"&orange_login_type=" . $orange_login_type . 
+					"&active=" . $status;
+				
 				$header[] = "Accept: application/json";
 				$ch = curl_init();
 				curl_setopt($ch, CURLOPT_URL, $Url);
