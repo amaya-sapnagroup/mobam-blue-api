@@ -634,7 +634,7 @@ class CronsController extends Controller
 				}
 				
 				// yearly holidays of previous year
-				$yearly_holidays = MISFunctions::user_yearly_holidays_available(array('user_id' => $item->id , 'month' => 12, 'year' => date('Y')-1 ,'cron' => 1 ));
+				$yearly_holidays = MISFunctions::user_yearly_holidays_available(array('user_id' => $item->id , 'month' => 12, 'year' => $year ,'cron' => 1 ));
 
 				// holidays left
 				$holidays_left = 0;
@@ -643,7 +643,7 @@ class CronsController extends Controller
 				}
 				
 				// now lets add the overtime if any for entire previous year
-				$overtime_for_entire_year = DB::table('holiday_req as h')->where('user_id',$item->id)->whereRaw(" DATE_FORMAT( from_date, '%Y' ) = ? ",[$year])->selectRaw("SUM(over_days) as over_days")->first();
+				$overtime_for_entire_year = DB::table('holiday_req as h')->where('user_id',$item->id)->where('status',1)->whereRaw(" DATE_FORMAT( from_date, '%Y' ) = ? ",[$year])->selectRaw("SUM(over_days) as over_days")->first();
 				if ((is_object($overtime_for_entire_year)) && ($overtime_for_entire_year->over_days)) {
 					$holidays_left += $overtime_for_entire_year->over_days;					 
 				}
