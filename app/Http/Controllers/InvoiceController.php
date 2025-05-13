@@ -153,10 +153,22 @@ class InvoiceController extends Controller
 		/*if ((isset($request['month_2_raw_label'])) && ($request['month_2_raw_label'] != '')){
 			$Query->where('e.month_year','=',$request['month_2_raw_label']);
 		}*/
-		$Query->selectRaw("DATE_FORMAT(e.date, '%c') as month, DATE_FORMAT(e.date, '%Y') as year");
+		$Query->selectRaw("DATE_FORMAT(e.date, '%c') as month, DATE_FORMAT(e.date, '%Y') as year, e.date as date");
 		$Query->groupBy('e.date');
-		$Query->orderBy('e.date','DESC');
-		$dates = $Query->distinct()->get();
+		
+		// second list is from freelancer table
+		$Query2 = DB::table('freelancers  as f');
+		$Query2->leftJoin('users as a','a.id','=','f.user_id');
+		$Query2->where('f.status','=',1);
+		if((isset($user)) && ($user->limited_admin_rights === 0) && ($user->user_type === 2)){
+			$Query2->where('f.user_id','=',$userId);
+		}else{
+			$Query2->where('f.user_id','>',0);
+		}
+		$Query2->where('a.mod_check','=',(($integration) ? 1 : 0));
+		$Query2->selectRaw("DATE_FORMAT(f.date, '%c') as month, DATE_FORMAT(f.date, '%Y') as year, f.date as date");
+
+		$dates = $Query->union($Query2)->orderBy('date','DESC')->distinct()->get();
 
 		//Log::info("-----month_drop_list_2----");
 		//Log::info($Query->toSql());
@@ -261,11 +273,22 @@ class InvoiceController extends Controller
 			$Query->where('e.month_year','=',$request['month_2_raw_label']);
 		}
 		$Query->selectRaw("DISTINCT a.id, concat(a.first_name, ' ',a.last_name) as name");
-		$Query->orderBy('name');
-		//Log::info("-----users_drop_list----");
-		//Log::info($Query->toSql());
+		
+		$Query2 = DB::table('freelancers  as f');
+		$Query2->leftJoin('users as a','a.id','=','f.user_id');
+		$Query2->where('a.fester','=',1);
+		if((isset($user)) && ($user->limited_admin_rights === 0) && ($user->user_type === 2)){
+			$Query2->where('f.user_id','=',$userId);
+		}else{
+			$Query2->where('f.user_id','>',0);
+		}
+		$Query2->where('a.mod_check','=',(($integration) ? 1 : 0));
+		if ((isset($request['month_2_raw_label'])) && ($request['month_2_raw_label'] != '')){
+			$Query2->where('f.month_year','=',$request['month_2_raw_label']);
+		}
+		$Query2->selectRaw("DISTINCT a.id, concat(a.first_name, ' ',a.last_name) as name");
 
-		$users = $Query->distinct()->get();
+		$users = $Query->union($Query2)->orderBy('name','ASC')->distinct()->get();
 
 		$return_data = null;
 		if ($users && (count($users) >0) ){
@@ -553,11 +576,10 @@ class InvoiceController extends Controller
 		
 		//if ($this->log_sqls) Log::info((DB::getQueryLog()));
 		
-		//return $invoice_data;
+		$f_case_data = InvoiceFreelancerFunctions::case_data_main_freelancer(array('user_id' => $user_id , 'month' => $month,'year' => $year,'month_id' => $month_id , 'integration' => $integration, 'userArr'=>$request['userArr']));
 
 		
-
-		if ((isset($invoice_data)) && (isset($invoice_data['case_data']))  && count($invoice_data['case_data']) ){
+		if ( ((isset($invoice_data)) && (isset($invoice_data['case_data']))  && count($invoice_data['case_data'])) || (count($f_case_data) > 0)) {
 
 			if (Storage::disk('local')->has('invoices')){
 				Storage::deleteDirectory('invoices');			
@@ -576,85 +598,117 @@ class InvoiceController extends Controller
 				
 			$previous_free_id = 0;
 			$file_folder = "";
-			for ($i=0; $i  < count($invoice_data['case_data']); $i++){
+			if (count($invoice_data['case_data']) > 0){
+				for ($i=0; $i  < count($invoice_data['case_data']); $i++){
 				
-				if ($glacier_store == 1)
-				{
-					if ( ( $previous_free_id == 0 ) || ($previous_free_id !=  $invoice_data['case_data'][$i]->freelancer_id)){
-						$this->fpdf = new GeneratePdfFreelancer("P","mm","A4");
-						$this->fpdf->setShowHeaderRow(true);
-						$this->fpdf->setShowLogo(true);
-						$this->fpdf->SetLeftMargin(15);
-						$this->fpdf->SetTopMargin(5);
-						$this->fpdf->AddPage("P", 'A4');
+					if ($glacier_store == 1)
+					{
+						if ( ( $previous_free_id == 0 ) || ($previous_free_id !=  $invoice_data['case_data'][$i]->freelancer_id)){
+							$this->fpdf = new GeneratePdfFreelancer("P","mm","A4");
+							$this->fpdf->setShowHeaderRow(true);
+							$this->fpdf->setShowLogo(true);
+							$this->fpdf->SetLeftMargin(15);
+							$this->fpdf->SetTopMargin(5);
+							$this->fpdf->AddPage("P", 'A4');
+						}
+						
+
+						if (($previous_free_id > 0) && ($i < ($total_Cases-1))){
+							$this->fpdf->AddPage("P", 'A4');					
+						}
+					}
+
+					
+					
+
+					$params['case_data'] = $invoice_data['case_data'][$i];
+					$params['month'] = $month;
+					$params['year'] = $year;
+					$this->fpdf->printData($params);	
+
+					// check if any entry exists in the freelancer table
+					if ( ($i == ($total_Cases-1)) || ((isset($invoice_data['case_data'][$i+1]->freelancer_id)) && ($invoice_data['case_data'][$i]->freelancer_id != $invoice_data['case_data'][$i+1]->freelancer_id)) ) {
+						$entries = InvoiceFreelancerFunctions::get_invoice_entries_freelancers(array('user_id' => $invoice_data['case_data'][$i]->freelancer_id, 'month' => $month,'year' => $year, 'month_id' => $month_id));
+						if ((isset($entries)) && is_array($entries) && count($entries) ){
+							$this->fpdf->AddPage("P", 'A4');
+							$params['entries'] = $entries; 
+							$this->fpdf->printEntries($params);
+						}
 					}
 					
 
-					if (($previous_free_id > 0) && ($i < ($total_Cases-1))){
-						$this->fpdf->AddPage("P", 'A4');					
+					if (($glacier_store == 1)  && ( (isset($invoice_data['case_data'][$i+1]->freelancer_id)) && ($invoice_data['case_data'][$i+1]->freelancer_id != $invoice_data['case_data'][$i]->freelancer_id)) ){
+
+						// if the next id exists and its same as current then we add to same pdf
+						if ((isset($invoice_data['case_data'][$i+1]->freelancer_id)) && ($invoice_data['case_data'][$i+1]->freelancer_id > 0) && ($invoice_data['case_data'][$i]->freelancer_id == $invoice_data['case_data'][$i+1]->freelancer_id)){
+							// we add to same pdf
+							if ($i < ($total_Cases-1)){
+								$this->fpdf->AddPage("P", 'A4');					
+							}
+						}else{
+							$generated_file = $this->fpdf->Output('S');
+						
+							$file_name = "Rechnungen ".$invoice_data['case_data'][$i]->freelancer_id."-".InvoiceFunctions::replace_chars($invoice_data['case_data'][$i]->case_name)."-".$month_id.".pdf";
+							$file_folder = (($integration == 1)? "integration-" : "")."freie_mitarbeiter_rechnungen/".(($integration == 1)? "Integration-" : "Mobam-")."Freie-Mobile-Betreuung-Bamberg-".$params['year']."-".$params['month'];
+							$file_path = $file_folder."/".$file_name;
+							Storage::disk('invoice_zip_path')->put($file_path, $generated_file);
+		
+							$zip = new ZipArchive;
+							$Zipfilename = Storage::disk('invoice_zip_path')->path("").$file_folder.".zip";
+							if ($zip->open($Zipfilename, ZipArchive::CREATE)!==TRUE) {
+								exit("cannot open <$Zipfilename>\n");
+							}
+							$zip->addFile(Storage::disk('invoice_zip_path')->path("").$file_path, $file_name);
+						}
+
+						
+
 					}
-				}
 
-				
-				
 
-				$params['case_data'] = $invoice_data['case_data'][$i];
-				$params['month'] = $month;
-				$params['year'] = $year;
-				$this->fpdf->printData($params);	
-
-				// check if any entry exists in the freelancer table
-				if ( ($i == ($total_Cases-1)) || ((isset($invoice_data['case_data'][$i+1]->freelancer_id)) && ($invoice_data['case_data'][$i]->freelancer_id != $invoice_data['case_data'][$i+1]->freelancer_id)) ) {
-					$entries = InvoiceFreelancerFunctions::get_invoice_entries_freelancers(array('user_id' => $invoice_data['case_data'][$i]->freelancer_id, 'month' => $month,'year' => $year, 'month_id' => $month_id));
-					if ((isset($entries)) && is_array($entries) && count($entries) ){
-						$this->fpdf->AddPage("P", 'A4');
-						$params['entries'] = $entries; 
-						$this->fpdf->printEntries($params);
-					}
-				}
-				
-
-				if (($glacier_store == 1)  && ( (isset($invoice_data['case_data'][$i+1]->freelancer_id)) && ($invoice_data['case_data'][$i+1]->freelancer_id != $invoice_data['case_data'][$i]->freelancer_id)) ){
-
-					// if the next id exists and its same as current then we add to same pdf
-					if ((isset($invoice_data['case_data'][$i+1]->freelancer_id)) && ($invoice_data['case_data'][$i+1]->freelancer_id > 0) && ($invoice_data['case_data'][$i]->freelancer_id == $invoice_data['case_data'][$i+1]->freelancer_id)){
-						// we add to same pdf
+					if (($glacier_store == 0)  )
+					{
 						if ($i < ($total_Cases-1)){
 							$this->fpdf->AddPage("P", 'A4');					
 						}
-					}else{
-						$generated_file = $this->fpdf->Output('S');
+					}
 					
-						$file_name = "Rechnungen ".$invoice_data['case_data'][$i]->freelancer_id."-".InvoiceFunctions::replace_chars($invoice_data['case_data'][$i]->case_name)."-".$month_id.".pdf";
-						$file_folder = (($integration == 1)? "integration-" : "")."freie_mitarbeiter_rechnungen/".(($integration == 1)? "Integration-" : "Mobam-")."Freie-Mobile-Betreuung-Bamberg-".$params['year']."-".$params['month'];
-						$file_path = $file_folder."/".$file_name;
-						Storage::disk('invoice_zip_path')->put($file_path, $generated_file);
-	
-						$zip = new ZipArchive;
-						$Zipfilename = Storage::disk('invoice_zip_path')->path("").$file_folder.".zip";
-						if ($zip->open($Zipfilename, ZipArchive::CREATE)!==TRUE) {
-							exit("cannot open <$Zipfilename>\n");
-						}
-						$zip->addFile(Storage::disk('invoice_zip_path')->path("").$file_path, $file_name);
+					$previous_free_id = $invoice_data['case_data'][$i]->freelancer_id;
+
+					
+			
+				}
+			}else if (count($f_case_data) > 0){
+				// new case added on 13/05/2025 to allow generating freelancer invoices which dont have case data but only team hours
+				$this->fpdf = new GeneratePdfFreelancer("P","mm","A4");
+				$this->fpdf->setShowHeaderRow(true);
+				$this->fpdf->setShowLogo(true);
+				$this->fpdf->SetLeftMargin(15);
+				$this->fpdf->SetTopMargin(5);
+				$this->fpdf->AddPage("P", 'A4');	
+				
+				$params['month'] = $month;
+				$params['year'] = $year;
+
+				for ($i=0; $i  < count($f_case_data); $i++){
+					
+					$params['case_data'] = $f_case_data[$i];
+
+					$entries = InvoiceFreelancerFunctions::get_invoice_entries_freelancers(array('user_id' => $f_case_data[$i]->freelancer_id, 'month' => $month,'year' => $year, 'month_id' => $month_id));
+
+					if ((isset($entries)) && is_array($entries) && count($entries) ){
+						$params['entries'] = $entries; 
+						$this->fpdf->printEntries($params);
 					}
 
-					
-
-				}
-
-
-				if (($glacier_store == 0)  )
-				{
-					if ($i < ($total_Cases-1)){
+					if ($i < (count($f_case_data)-1)){
 						$this->fpdf->AddPage("P", 'A4');					
 					}
-				}
-				
-				$previous_free_id = $invoice_data['case_data'][$i]->freelancer_id;
-
-				
-		
+				} 
 			}
+			
+
+
 
 			if (($glacier_store == 1) && (isset($zip))){
 				$zip->close();

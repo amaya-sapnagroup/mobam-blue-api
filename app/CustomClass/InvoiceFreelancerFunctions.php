@@ -419,6 +419,34 @@ class InvoiceFreelancerFunctions
 
 	}
 
+	static function case_data_main_freelancer($params)
+	{
+		if (!$params['month_id']){
+			return null;
+		}
+		$month_id = $params['month_id'];
+        $integration = $params['integration'];
+        $user_id = ((isset($params['user_id'])) && ($params['user_id'] > 0)) ? $params['user_id'] : 0;
+        $userArr = isset($params['userArr']) ? array_map('intval', explode(',', $params['userArr'])) : [];
+
+		$Query = DB::table('freelancers as f');
+		$Query->leftJoin('users as a','f.user_id','=','a.id');
+		$Query->where('a.mod_check','=',(($integration) ? 1 : 0));
+
+		if ($month_id != ''){
+			$Query->where('f.month_year',$month_id);
+		}
+		$Query->where('a.fester',1);
+		if(count($userArr) > 0)	{
+			$Query->whereIn('f.user_id',$userArr);
+		}else if ($user_id > 0){
+			$Query->where('f.user_id',$user_id);
+		}
+		$Query->select( 'a.first_name as freelancer_first_name','a.last_name as freelancer_last_name',DB::raw(" concat(a.first_name,' ', a.last_name)  as freelancer_name"),'a.address as freelancer_address','a.postcode as freelancer_postcode','a.town as freelancer_town','f.user_id as freelancer_id');
+		$Query->orderBy('a.id','asc');
+		return $Query->get();
+	}
+
 }
 
 ?>
