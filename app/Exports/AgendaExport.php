@@ -365,9 +365,7 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 
 		$invoice_data = InvoiceFreelancerFunctions::freelancer_invoice_data(array('user_id' => $user_id , 'month' => $month,'year' => $year,'month_id' => $month_id , 'integration' => $integration, 'userArr'=>$params['userArr']));
 
-		$f_case_data = InvoiceFreelancerFunctions::case_data_main_freelancer(array('user_id' => $user_id , 'month' => $month,'year' => $year,'month_id' => $month_id , 'integration' => $integration, 'userArr'=>$request['userArr']));
-
-		$f_case_data_entries = InvoiceFreelancerFunctions::get_invoice_entries_freelancers(array('user_id' => $user_id , 'month' => $month,'year' => $year,'month_id' => $month_id , 'integration' => $integration, 'userArr'=>$request['userArr']));
+		$f_case_data = InvoiceFreelancerFunctions::case_data_main_freelancer(array('user_id' => $user_id , 'month' => $month,'year' => $year,'month_id' => $month_id , 'integration' => $integration));
 
 		//Log::info($invoice_data);
 		if ( ((isset($invoice_data)) && (isset($invoice_data['case_data']))  && count($invoice_data['case_data'])) || (count($f_case_data) > 0)) {
@@ -498,6 +496,8 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 				for ($i=0; $i  < count($f_case_data); $i++){
 					$params['case_data'] = $f_case_data[$i];
  
+					$f_case_data_entries = InvoiceFreelancerFunctions::get_invoice_entries_freelancers(array('user_id' => $f_case_data[$i]->freelancer_id , 'month' => $month,'year' => $year,'month_id' => $month_id , 'integration' => $integration));
+
 					$total = $f_case_data_entries['grand_total_with_rate'];
 					$current_date = date("t.m.Y",strtotime ('01-'.$params['month'].'-'.$params['year']));
 					$returnArr[$arr_cnt]['invoice_months_hrs_sum'] = number_format($total, 2, ',', '');
