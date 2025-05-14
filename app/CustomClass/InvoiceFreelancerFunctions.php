@@ -444,6 +444,7 @@ class InvoiceFreelancerFunctions
 		}
 		$Query->select( 'a.first_name as freelancer_first_name','a.last_name as freelancer_last_name',DB::raw(" concat(a.first_name,' ', a.last_name)  as freelancer_name"),'a.address as freelancer_address','a.postcode as freelancer_postcode','a.town as freelancer_town','f.user_id as freelancer_id');
 		$Query->orderBy('a.id','asc');
+		$Query->groupBy('a.id');
 		return $Query->get();
 	}
 

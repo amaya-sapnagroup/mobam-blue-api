@@ -127,10 +127,24 @@ class ExportsController extends Controller
 		if(isset($request['month_year'])){			
 			$Query->where('e.month_year','=',$request['month_year']);
 		}
-		//$Query->groupBy('a.id');	
-		$Query->orderBy('name');
-		//$data_array = $Query->distinct()->get();
-		$data_array	= $Query->get();
+		 
+		if ((isset($request['fester'])) && ($request['fester'] == 1)) {
+			$Query2 = DB::table('freelancers  as f');
+			$Query2->leftJoin('users as a','a.id','=','f.user_id');
+			$Query2->select(DB::raw("distinct(a.id) as id"),DB::raw("concat(a.first_name, ' ',a.last_name,if(a.status='0',' - (Inaktiv)','')) as name"));
+			$Query2->where('a.fester','=',$fester);
+			$Query2->where('a.mod_check','=',(($integration) ? 1 : 0));
+			if(isset($request['month_year'])){			
+				$Query2->where('f.month_year','=',$request['month_year']);
+			}
+			$Query2->select(DB::raw("distinct(a.id) as id"),DB::raw("concat(a.first_name, ' ',a.last_name,if(a.status='0',' - (Inaktiv)','')) as name"));
+
+			$data_array = $Query->union($Query2)->orderBy('name','ASC')->distinct()->get();
+
+		}else{
+			$data_array	= $Query->get();
+		}
+		
         $dropdown_data	=	array();
 		if ($data_array && (count($data_array) >0) ){
 			foreach ($data_array as $k=>$user_data){
@@ -239,6 +253,7 @@ class ExportsController extends Controller
         $integration = (isset($request['integration'])) ? $request['integration'] : 0;
 		list($curMnt, $curYre) = explode("-", $request['month_year']);
 		$field_array = AgendaExport::getSageUserInvoiceData(['month_id' => $request['month_year'], 'integration' => $integration,'user_id'=>$request['user_id'],'month'=>$curMnt,'year'=>$curYre,'fester'=>1]);
+		
 		$user_field_array = [];
 		$total_amt= 0;
 		foreach($field_array as $f=>$value){
