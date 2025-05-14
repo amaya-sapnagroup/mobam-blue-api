@@ -854,13 +854,13 @@ class GenerateInvoicePdf extends GeneratePdf
                 }
                 
 
-                if (($c == $first_breakpoint) || (($sec_breakpoint > 0) && ($c== ($sec_breakpoint + 47)) ) ){
+                /*if (($c == $first_breakpoint) || (($sec_breakpoint > 0) && ($c== ($sec_breakpoint + 47)) ) ){
                     $sec_breakpoint = $c;
                     $this->SetXY($this->GetX()-20, $this->GetY());
                     $this->AddPage();
                     $this->SetXY($this->GetX()-20, $this->GetY());
                     $this->printSmallBoxes(" ", $this->GetX(), $this->GetY(), 180, "L", 0);
-                }
+                }*/
                 $c++;                                    
             }
 
