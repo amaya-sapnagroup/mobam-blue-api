@@ -921,7 +921,7 @@ class MISFunctions
 			}
 		}
 		
-		$monthly_holidays_cnt = count($monthly_holidays);
+		$monthly_holidays_cnt = collect($monthly_holidays)->sum();
 		$total_days = $total_days - $monthly_holidays_cnt;
 
 		// return back total number of working days
