@@ -430,9 +430,13 @@ class ExportsController extends Controller
 		foreach($field_array as $f=>$value){
 			
 			$freelancer_entry = (isset($value['freelancer_entry']))?$value['freelancer_entry']:0;
+			$freelancer_team_entry = (isset($value['freelancer_team_entry']))?$value['freelancer_team_entry']:0;
 
 			if($freelancer_entry == 1){
 				$controlSum = (float) str_replace(",",".",$value['freelancer_total']);
+				$case_ref = "Verwendung: Team ".$curMnt.$curYre;
+			}else if($freelancer_team_entry == 1){
+				$controlSum = ((float) str_replace(",",".",$value['invoice_months_hrs_sum']));
 				$case_ref = "Verwendung: Team ".$curMnt.$curYre;
 			}else{
 				$controlSum = ((float) str_replace(",",".",$value['invoice_months_hrs_sum']) + (float) str_replace(",",".",$value['invoice_km_dist_sum']));
