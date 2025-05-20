@@ -359,6 +359,9 @@ class InvoiceFreelancerFunctions
 		$Query->where('e.user_id','=',$params['user_id']);		
 		$Query->where('e.user_id','>',0);
 		$Query->where('e.month_year','=',$params['month_id']);
+		if ((isset($params['skip_ids'])) && (is_array($params['skip_ids']))){
+			$Query->whereNotIn('e.id', $params['skip_ids']);
+		}
 		$Query->orderBy('e.date');
 		$Query->select('e.id', DB::raw('DATE_FORMAT(e.date, "%d.%m.%Y") as date'),'e.hours','e.km', DB::raw(" concat(a.first_name,' ', a.last_name)  as name"),"a.address","a.postcode as free_postcode","a.town","e.name as free_name","e.description","a.satz_team","e.date as entry_date");
 		$entries = $Query->get();
@@ -378,10 +381,9 @@ class InvoiceFreelancerFunctions
 			if(!$monthsSatz) $monthsSatz = $hourly_rate['rate'];
 		}
 
-		$return_array['freelancer_rate'] 	= (float) str_replace(",",".", ($monthsSatz>0) ? $monthsSatz : 0);
-
 		if ((isset($entries)) && is_object($entries) && (count($entries))){
-			
+			$return_array['freelancer_rate'] 	= (float) str_replace(",",".", ($monthsSatz>0) ? $monthsSatz : 0);
+
 			foreach ($entries as $key=>$entry_values){
 				$entry_array[$entry_values->id]['date'] = $entry_values->date; 	
 				$entry_array[$entry_values->id]['hours'] =  (float) str_replace(",",".", ((isset($entry_values->hours)) && ($entry_values->hours != '')) ? $entry_values->hours : 0);
