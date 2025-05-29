@@ -512,7 +512,7 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 						$returnArr[$arr_cnt]['booking_acc_ar'] = '';
 						$returnArr[$arr_cnt]['u_firstname'] = $f_case_data[$i]->freelancer_first_name;
 						$returnArr[$arr_cnt]['u_lastname'] = $f_case_data[$i]->freelancer_last_name;
-						$returnArr[$arr_cnt]['booking_acc_er'] = '';
+						$returnArr[$arr_cnt]['booking_acc_er'] = '4010';
 						$returnArr[$arr_cnt]['customer_account'] = '';
 						$returnArr[$arr_cnt]['case_ref_id'] = 0;
 						$returnArr[$arr_cnt]['case_judge_id'] = 0;
