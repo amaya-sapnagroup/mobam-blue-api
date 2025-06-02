@@ -359,6 +359,9 @@ class InvoiceFreelancerFunctions
 		$Query->where('e.user_id','=',$params['user_id']);		
 		$Query->where('e.user_id','>',0);
 		$Query->where('e.month_year','=',$params['month_id']);
+		if ((isset($params['skip_ids'])) && (is_array($params['skip_ids']))){
+			$Query->whereNotIn('e.id', $params['skip_ids']);
+		}
 		$Query->orderBy('e.date');
 		$Query->select('e.id', DB::raw('DATE_FORMAT(e.date, "%d.%m.%Y") as date'),'e.hours','e.km', DB::raw(" concat(a.first_name,' ', a.last_name)  as name"),"a.address","a.postcode as free_postcode","a.town","e.name as free_name","e.description","a.satz_team","e.date as entry_date");
 		$entries = $Query->get();
@@ -378,10 +381,9 @@ class InvoiceFreelancerFunctions
 			if(!$monthsSatz) $monthsSatz = $hourly_rate['rate'];
 		}
 
-		$return_array['freelancer_rate'] 	= (float) str_replace(",",".", ($monthsSatz>0) ? $monthsSatz : 0);
-
 		if ((isset($entries)) && is_object($entries) && (count($entries))){
-			
+			$return_array['freelancer_rate'] 	= (float) str_replace(",",".", ($monthsSatz>0) ? $monthsSatz : 0);
+
 			foreach ($entries as $key=>$entry_values){
 				$entry_array[$entry_values->id]['date'] = $entry_values->date; 	
 				$entry_array[$entry_values->id]['hours'] =  (float) str_replace(",",".", ((isset($entry_values->hours)) && ($entry_values->hours != '')) ? $entry_values->hours : 0);
@@ -417,6 +419,35 @@ class InvoiceFreelancerFunctions
 		}
 		return $return_array;
 
+	}
+
+	static function case_data_main_freelancer($params)
+	{
+		if (!$params['month_id']){
+			return null;
+		}
+		$month_id = $params['month_id'];
+        $integration = $params['integration'];
+        $user_id = ((isset($params['user_id'])) && ($params['user_id'] > 0)) ? $params['user_id'] : 0;
+        $userArr = isset($params['userArr']) ? array_map('intval', explode(',', $params['userArr'])) : [];
+
+		$Query = DB::table('freelancers as f');
+		$Query->leftJoin('users as a','f.user_id','=','a.id');
+		$Query->where('a.mod_check','=',(($integration) ? 1 : 0));
+
+		if ($month_id != ''){
+			$Query->where('f.month_year',$month_id);
+		}
+		$Query->where('a.fester',1);
+		if(count($userArr) > 0)	{
+			$Query->whereIn('f.user_id',$userArr);
+		}else if ($user_id > 0){
+			$Query->where('f.user_id',$user_id);
+		}
+		$Query->select( 'a.first_name as freelancer_first_name','a.last_name as freelancer_last_name',DB::raw(" concat(a.first_name,' ', a.last_name)  as freelancer_name"),'a.address as freelancer_address','a.postcode as freelancer_postcode','a.town as freelancer_town','f.user_id as freelancer_id');
+		$Query->orderBy('a.id','asc');
+		$Query->groupBy('a.id');
+		return $Query->get();
 	}
 
 }
