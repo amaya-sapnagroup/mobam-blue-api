@@ -26,7 +26,7 @@ use Log;
 use App\Models\FileUpload;
 use App\Helpers\StringHelper;
 use Illuminate\Support\Facades\Storage;
-
+use Illuminate\Support\Facades\Auth;
 
 
 class StammdatenController extends Controller
@@ -39,6 +39,66 @@ class StammdatenController extends Controller
 	private $upload_dbField_array		=	array('src_id'=>'src_id','src_table'=>'src_table', 'upload_type'=>'upload_type', 'dir_path'=>'dir_path', 'filename'=>'filename','file_type'=>'file_type','file_size'=>'file_size','slot_no'=>'slot_no','module_name'=>'module_name','status'=>1,'created_by'=>'created_by','created_at'=>'created_at','updated_by'=>'updated_by','file_hash_id'=>'file_hash_id','uname'=>'uname','caption'=>'caption','alt_text'=>'alt_text');
 	private $upload_GridField_array	=	array('GID'=>'id','src_id'=>'src_id','src_table'=>'src_table', 'upload_type'=>'upload_type', 'dir_path'=>'dir_path', 'filename'=>'filename','file_type'=>'file_type','file_size'=>'file_size','slot_no'=>'slot_no','module_name'=>'module_name','status'=>1,'created_by'=>'created_by','created_at'=>'created_at','updated_by'=>'updated_by','file_hash_id'=>'file_hash_id','uname'=>'uname','caption'=>'caption','alt_text'=>'alt_text','case_name'=>'case_name');
 	private $upload_GridTitle_array		=	array('src_id'=>'src_id','src_table'=>'src_table', 'upload_type'=>'upload_type', 'dir_path'=>'dir_path', 'filename'=>'filename','file_type'=>'file_type','file_size'=>'file_size','slot_no'=>'slot_no','module_name'=>'module_name','status'=>1,'created_by'=>'created_by','created_at'=>'created_at','updated_by'=>'updated_by','file_hash_id'=>'file_hash_id','uname'=>'uname','caption'=>'caption','alt_text'=>'alt_text','case_name'=>'case_name');
+
+	function getModuleAccessPermissions($params){
+
+		$ret_module_access = [];
+		if ($params['user_type'] == 1){
+			// admin user allow editing all fields
+			$ret_module_access['read_perm'] = 1;
+			$ret_module_access['create_perm'] = 1;
+			$ret_module_access['delete_perm'] = 1;
+			$ret_module_access['edit_perm_all_fields'] = 1;
+			$ret_module_access['edit_perm_some_fields'] = 0;
+		}else if ($params['user_type'] > 1){
+			 
+
+			$userModel = new User;
+			$module_access = $userModel->get_module_list(null,$params['user_role'],$params['user_type']);
+			 
+			foreach($module_access as $k=>$mod_val)
+			{
+				if (  (strstr($mod_val['webpath'], '/Normal/cases/')) && ($params['mod_check'] == 0) ) {					
+					$ret_module_access['read_perm'] = $mod_val['read_perm'];
+					$ret_module_access['create_perm'] = $mod_val['create_perm'];
+					$ret_module_access['delete_perm'] = $mod_val['delete_perm'];
+					break;					
+				}
+				 
+
+				if (  (strstr($mod_val['webpath'], '/Integration/cases/')) && ($params['mod_check'] == 1) ) {					
+					$ret_module_access['read_perm'] = $mod_val['read_perm'];
+					$ret_module_access['create_perm'] = $mod_val['create_perm'];
+					$ret_module_access['delete_perm'] = $mod_val['delete_perm'];
+					break;		
+				}
+			}
+
+			if (($ret_module_access['read_perm'] == 1) && ($ret_module_access['create_perm'] == 0) && ($params['mod_check'] == 1) ){
+				// for integration with read permissions we allow to view the case but no edits allowed
+				$ret_module_access['edit_perm_all_fields'] = 0;
+				$ret_module_access['edit_perm_some_fields'] = 1;
+				$ret_module_access['editable_fields_case'] = [];
+			}elseif (($ret_module_access['read_perm'] == 1) && ($ret_module_access['create_perm'] == 0) && ($params['mod_check'] == 0) ){				
+				// only for normal cases we allow below fields to be editable not for integration
+				$ret_module_access['edit_perm_all_fields'] = 0;
+				$ret_module_access['edit_perm_some_fields'] = 1;
+				$ret_module_access['editable_fields_case'] = array('sachkosten', 'sachkosten_hide','advice1_hide','advice1','advice1_name','advice2','advice2_name','advice2_hide','advice3','advice3_name','advice3_hide','letzter','nachster','childlistadd','personlistadd');
+			}else if ($ret_module_access['create_perm'] == 1){				// if create permissions exists
+				
+				$ret_module_access['edit_perm_all_fields'] = 1;
+				$ret_module_access['edit_perm_some_fields'] = 0;
+				$ret_module_access['editable_fields_case'] = [];
+			}else{				
+				$ret_module_access['edit_perm_all_fields'] = 0;
+				$ret_module_access['edit_perm_some_fields'] = 0;
+				$ret_module_access['editable_fields_case'] = [];
+			}
+			
+		}
+		return $ret_module_access;
+		 
+	}
 
 	public function getDBFields($input)
 	{
@@ -438,6 +498,8 @@ class StammdatenController extends Controller
 
 	public function view($GID)
     {
+		$user = Auth::user();
+		
 		$validfields_array		=	[
 										'GID' => 'required|numeric',
 									];
@@ -508,6 +570,14 @@ class StammdatenController extends Controller
 			}
 				$view_data['createdBy'] = AdminHelper::owner_info($data1->created_by_user);
 				$view_data['updatedBy'] = AdminHelper::owner_info($data1->updated_by_user);
+
+				$view_data['module_access_cases'] =  $this->getModuleAccessPermissions(array('user_role' => $user->user_role, 'user_type' =>  $user->user_type, 'mod_check' => $data1['mod_check'] ));
+				$view_data['edit_perm_all_fields'] = $view_data['module_access_cases']['edit_perm_all_fields'];
+				$view_data['edit_perm_some_fields'] = $view_data['module_access_cases']['edit_perm_some_fields'];
+				$view_data['module_access_cases_fields'] = $view_data['module_access_cases']['editable_fields_case'];
+				$view_data['user_type'] = Auth::user()->user_type;
+				$view_data['user_role'] = Auth::user()->user_role;
+
 				return $view_data;	
 		}
 		else
@@ -752,7 +822,15 @@ return response()->json($response_array);
 
 public function save(Request $request)
 {
-	// echo $user = $request->user()->modules;  exit;
+	$module_access_cases = $this->getModuleAccessPermissions(array('user_role' => $request->user()->user_role, 'user_type' => $request->user()->user_type, 'mod_check' => $request->mod_check ));
+
+	if  ($request->mod_check == 0){
+		if (($module_access_cases['edit_perm_all_fields'] == 0) && ($module_access_cases['edit_perm_some_fields'] == 0)){
+			// You do not have enough permissions to update case data.
+			return response(['message' => 'Sie haben nicht genügend Berechtigungen, um die Falldaten zu aktualisieren.2', 'errors' =>  [], 'status' => false], 422);
+		}
+	}
+
 	
 	$input 					= 	$request->all();
 	//start date not set or invalid date
@@ -811,103 +889,134 @@ public function save(Request $request)
 		{
 			$cases 				= 	Stammdaten::find($input['GID']);
 
-			foreach($input as $key=>$val)
-			{
-				if(array_key_exists($key, $this->dbField_array) && isset($this->dbField_array[$key]))
+			// if all fields are editable then do below
+			if ($module_access_cases['edit_perm_all_fields'] == 1){
+				foreach($input as $key=>$val)
 				{
-					$cases->{$this->dbField_array[$key]} 	=	$val;
-				}
-			}
-			$cases->save();
-			$mab_details = $input['mab_details'];
-			$mab_details = json_decode($mab_details, true);
-			if (is_array($mab_details) || is_object($mab_details))
-			{
-				$mabDel = MabMonthlyData::where('user_id', $cases->id);
-				$mabDel->delete();
-				foreach($mab_details as $mKey=>$mVal){
-					if(!empty($mVal['date_from_mab_p'])){
-						$MabData_array = array();
-						$MabData_array['user_id']=$cases->id;
-						$MabData_array['date_from']=$mVal['date_from_mab_p'];
-						$MabData_array['date_till']=(!empty($mVal['date_till_mab_p']) && $mVal['date_till_mab_p'] != 'Invalid date') ? $mVal['date_till_mab_p']:null;
-						$MabData_array['mab']=$mVal['case_mahan'];
-						$MabData_array['admin_id']=$input['user_id'];
-						$mab = MabMonthlyData::create($MabData_array);
+					if(array_key_exists($key, $this->dbField_array) && isset($this->dbField_array[$key]))
+					{
+						$cases->{$this->dbField_array[$key]} 	=	$val;
 					}
 				}
-			}
-
-			$case_details = $input['case_details'];
-			$case_details = json_decode($case_details, true);
-			if (is_array($case_details) || is_object($case_details))
-			{
-				$caseDel = CaseMonthlyData::where('user_id', $cases->id);
-				$caseDel->delete();
-				foreach($case_details as $mKey=>$mVal){
-					if(!empty($mVal['date_from_p'])){
-						$CaseData_array = array();
-						$CaseData_array['user_id']=$cases->id;
-						$CaseData_array['month_hours_user']=$mVal['month_hours_user'];
-						$CaseData_array['date_from']=$mVal['date_from_p'];
-						$CaseData_array['date_till']=(!empty($mVal['date_till_p']) && $mVal['date_till_p'] != 'Invalid date') ? $mVal['date_till_p']:null;
-						$CaseData_array['case_studen']=$mVal['case_studen_label'];
-						$CaseData_array['for_task']=12;
-						$CaseData_array['admin_id']=$input['user_id'];
-						$casMon = CaseMonthlyData::create($CaseData_array);
+				$cases->save();
+			}else if (($module_access_cases['edit_perm_all_fields'] == 0) && ($module_access_cases['edit_perm_some_fields'] == 1))  {
+				if (is_array($module_access_cases['editable_fields_case'])){
+					foreach($input as $key=>$val)
+					{
+						if(in_array($key, $module_access_cases['editable_fields_case']))
+						{
+							$cases->{$key} 	=	$val;
+						}
 					}
+					$cases->save();
+				}else{
+					return response(['message' => 'There are no fields defined for editing.', 'errors' =>  [], 'status' => false], 422);
 				}
 			}
 
-			$judge_details = $input['judge_details'];
-			$judge_details = json_decode($judge_details, true);
-			if (is_array($judge_details) || is_object($judge_details))
-			{
-				$caseDel = JudgeMonthlyData::where('user_id', $cases->id);
-				$caseDel->delete();
-				foreach($judge_details as $mKey=>$mVal){
-					if(!empty($mVal['date_till_judge_p'])){
-						$JudgeData_array = array();
-						$JudgeData_array['user_id']=$cases->id;
-						$JudgeData_array['date_from']=$mVal['date_till_judge_p'];
-						$JudgeData_array['judge']=$mVal['case_judge'];
-						$JudgeData_array['judgeAsd']= (!empty($mVal['case_asd'])) ? $mVal['case_asd']:0;
-						$JudgeData_array['admin_id']=$input['user_id'];
-						$judgeMon = JudgeMonthlyData::create($JudgeData_array);
+			
+			if (($module_access_cases['edit_perm_all_fields'] == 1) || (($module_access_cases['edit_perm_all_fields'] == 0) && ($module_access_cases['edit_perm_some_fields'] == 1) && (is_array($module_access_cases['editable_fields_case'])) && (in_array('mab_details', $module_access_cases['editable_fields_case']))   ) ) {
 
-						list($year, $month, $day) = explode("-", $mVal['date_till_judge_p']);
-						$current_year = Carbon::now()->format('Y');
-						$edDate = date("Y-m-d", mktime(0, 0, 0,$month, date("t", mktime(0, 0, 0, $month, 1, $year)), $year));
-						if($year >= $current_year){
-							$affected = DB::table('entries as e');
-							//$affected->whereRaw(" e.date >= ? and e.date <= ?", [$mVal['date_till_judge_p'],$edDate]);
-							$affected->where("e.case_id",$cases->id);	
-							$affected->where("e.date", ">=",[$mVal['date_till_judge_p']]);	
-							$affected->where("e.entry_judge", "!=",$mVal['case_judge']);	
-							$affected->update(['e.entry_judge' => $mVal['case_judge']]);
+				$mab_details = $input['mab_details'];
+				$mab_details = json_decode($mab_details, true);
+				if (is_array($mab_details) || is_object($mab_details))
+				{
+					$mabDel = MabMonthlyData::where('user_id', $cases->id);
+					$mabDel->delete();
+					foreach($mab_details as $mKey=>$mVal){
+						if(!empty($mVal['date_from_mab_p'])){
+							$MabData_array = array();
+							$MabData_array['user_id']=$cases->id;
+							$MabData_array['date_from']=$mVal['date_from_mab_p'];
+							$MabData_array['date_till']=(!empty($mVal['date_till_mab_p']) && $mVal['date_till_mab_p'] != 'Invalid date') ? $mVal['date_till_mab_p']:null;
+							$MabData_array['mab']=$mVal['case_mahan'];
+							$MabData_array['admin_id']=$input['user_id'];
+							$mab = MabMonthlyData::create($MabData_array);
 						}
 					}
 				}
 			}
 
-			$agent_details = $input['agent_details'];
-			$agent_details = json_decode($agent_details, true);
-			if (is_array($agent_details) || is_object($agent_details))
-			{
-				$agemtDel = AgentMonthlyData::where('user_id', $cases->id);
-				$agemtDel->delete();
-				foreach($agent_details as $mKey=>$mVal){
-					if(!empty($mVal['date_from_agent_p'])){
-						$AgentData_array = array();
-						$AgentData_array['user_id']=$cases->id;
-						$AgentData_array['date_from']=$mVal['date_from_agent_p'];
-						$AgentData_array['agentAsd']=$mVal['agent_asd'];
-						$AgentData_array['show_invoice']=$mVal['show_invoice'];
-						$AgentData_array['admin_id']=$input['user_id'];
-						$agent = AgentMonthlyData::create($AgentData_array);
+			if (($module_access_cases['edit_perm_all_fields'] == 1) || (($module_access_cases['edit_perm_all_fields'] == 0) && ($module_access_cases['edit_perm_some_fields'] == 1) && (is_array($module_access_cases['editable_fields_case'])) && (in_array('case_details', $module_access_cases['editable_fields_case']))   ) ) {
+
+				$case_details = $input['case_details'];
+				$case_details = json_decode($case_details, true);
+				if (is_array($case_details) || is_object($case_details))
+				{
+					$caseDel = CaseMonthlyData::where('user_id', $cases->id);
+					$caseDel->delete();
+					foreach($case_details as $mKey=>$mVal){
+						if(!empty($mVal['date_from_p'])){
+							$CaseData_array = array();
+							$CaseData_array['user_id']=$cases->id;
+							$CaseData_array['month_hours_user']=$mVal['month_hours_user'];
+							$CaseData_array['date_from']=$mVal['date_from_p'];
+							$CaseData_array['date_till']=(!empty($mVal['date_till_p']) && $mVal['date_till_p'] != 'Invalid date') ? $mVal['date_till_p']:null;
+							$CaseData_array['case_studen']=$mVal['case_studen_label'];
+							$CaseData_array['for_task']=12;
+							$CaseData_array['admin_id']=$input['user_id'];
+							$casMon = CaseMonthlyData::create($CaseData_array);
+						}
 					}
 				}
 			}
+
+			if (($module_access_cases['edit_perm_all_fields'] == 1) || (($module_access_cases['edit_perm_all_fields'] == 0) && ($module_access_cases['edit_perm_some_fields'] == 1) && (is_array($module_access_cases['editable_fields_case'])) && (in_array('judge_details', $module_access_cases['editable_fields_case']))   ) ) {
+
+				$judge_details = $input['judge_details'];
+				$judge_details = json_decode($judge_details, true);
+				if (is_array($judge_details) || is_object($judge_details))
+				{
+					$caseDel = JudgeMonthlyData::where('user_id', $cases->id);
+					$caseDel->delete();
+					foreach($judge_details as $mKey=>$mVal){
+						if(!empty($mVal['date_till_judge_p'])){
+							$JudgeData_array = array();
+							$JudgeData_array['user_id']=$cases->id;
+							$JudgeData_array['date_from']=$mVal['date_till_judge_p'];
+							$JudgeData_array['judge']=$mVal['case_judge'];
+							$JudgeData_array['judgeAsd']= (!empty($mVal['case_asd'])) ? $mVal['case_asd']:0;
+							$JudgeData_array['admin_id']=$input['user_id'];
+							$judgeMon = JudgeMonthlyData::create($JudgeData_array);
+
+							list($year, $month, $day) = explode("-", $mVal['date_till_judge_p']);
+							$current_year = Carbon::now()->format('Y');
+							$edDate = date("Y-m-d", mktime(0, 0, 0,$month, date("t", mktime(0, 0, 0, $month, 1, $year)), $year));
+							if($year >= $current_year){
+								$affected = DB::table('entries as e');
+								//$affected->whereRaw(" e.date >= ? and e.date <= ?", [$mVal['date_till_judge_p'],$edDate]);
+								$affected->where("e.case_id",$cases->id);	
+								$affected->where("e.date", ">=",[$mVal['date_till_judge_p']]);	
+								$affected->where("e.entry_judge", "!=",$mVal['case_judge']);	
+								$affected->update(['e.entry_judge' => $mVal['case_judge']]);
+							}
+						}
+					}
+				}
+			}
+
+			if (($module_access_cases['edit_perm_all_fields'] == 1) || (($module_access_cases['edit_perm_all_fields'] == 0) && ($module_access_cases['edit_perm_some_fields'] == 1) && (is_array($module_access_cases['editable_fields_case'])) && (in_array('agent_details', $module_access_cases['editable_fields_case']))   ) ) {
+
+				$agent_details = $input['agent_details'];
+				$agent_details = json_decode($agent_details, true);
+				if (is_array($agent_details) || is_object($agent_details))
+				{
+					$agemtDel = AgentMonthlyData::where('user_id', $cases->id);
+					$agemtDel->delete();
+					foreach($agent_details as $mKey=>$mVal){
+						if(!empty($mVal['date_from_agent_p'])){
+							$AgentData_array = array();
+							$AgentData_array['user_id']=$cases->id;
+							$AgentData_array['date_from']=$mVal['date_from_agent_p'];
+							$AgentData_array['agentAsd']=$mVal['agent_asd'];
+							$AgentData_array['show_invoice']=$mVal['show_invoice'];
+							$AgentData_array['admin_id']=$input['user_id'];
+							$agent = AgentMonthlyData::create($AgentData_array);
+						}
+					}
+				}
+			}
+
 			/*$hour_details = $input['hour_details'];
 			$hour_details = json_decode($hour_details, true);
 			if (is_array($hour_details) || is_object($hour_details))
