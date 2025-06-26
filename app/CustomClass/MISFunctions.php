@@ -1166,7 +1166,7 @@ class MISFunctions
 				foreach ($user as $user_data){
 					if ($user_data->date_till != '') {
 
-						if($user_data->date_till != $monthStartDate){
+						if($user_data->date_till != $monthStartDate && !in_array($monthStartDate,$date_ranges)){
 							$Query = DB::table('user_monthly_deta as u');
 							$Query->where('user_id',$params['user_id']);
 							$Query->where('for_task',1);			
