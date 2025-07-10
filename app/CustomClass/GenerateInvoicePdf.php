@@ -8,6 +8,7 @@ use App\Models\InvoiceNumber;
 use Illuminate\Support\Str;
 use App\CustomClass\InvoiceFunctions;
 use App\CustomClass\GeneratePdf;
+use Log;
 
 class GenerateInvoicePdf extends GeneratePdf
 {
@@ -33,6 +34,7 @@ class GenerateInvoicePdf extends GeneratePdf
      */
     function printData($params)
     {
+        //Log::info($params);
         // here we define whats different for Integration and Mobam invoices
         if ($params['integration'] == 1){
             $asd_label = "Ansprechpartner";
@@ -71,7 +73,12 @@ class GenerateInvoicePdf extends GeneratePdf
             
                 // print invoice number
                 if ($params['year'] >= 2008){
-                    $this->setStyle("black", "white", '', 9);
+                    if (!empty($params['new_layout_from']) && $params['current_date_judge'] >= $params['new_layout_from']) {
+                        $this->setStyle("black", "white", '', 9,'B');
+                    }else{
+                        $this->setStyle("black", "white", '', 9);
+                    }
+
                     $this->SetXY($this->x+13, $this->y + 10);                              
                     $this->printSmallBoxes("Rechnungsnummer: ".$params['invoice_number'], $this->x, $this->y+6, 80, "L", 0);
                 }
@@ -82,7 +89,11 @@ class GenerateInvoicePdf extends GeneratePdf
                 }else{
                     $this->SetXY($this->x+13, $this->y +7);
                 }
-                $this->setStyle("black", "white", '', 9,'B');
+                if (!empty($params['new_layout_from']) && $params['current_date_judge'] >= $params['new_layout_from']) {
+                    $this->setStyle("black", "white", '', 9);
+                }else{
+                    $this->setStyle("black", "white", '', 9,'B');   
+                }
                 $this->printSmallBoxes("Abrechnung ".utf8_decode( ((isset($params['variable_name'])) && ($params['variable_name'] != '') ) ? $params['variable_name'] : ''), $this->x, $this->y, 130, "L", 0);
 
                 // Case details table
@@ -139,9 +150,12 @@ class GenerateInvoicePdf extends GeneratePdf
                     $this->page1_disclaimer($params,array('total' => $this->format_number($params['invoice_amount_grand_total'])." ".$this->euro_sign()));
 
                     // Date and signature row
-                    $this->page1_date_sign_row(array('next_month' => $next_month, 'yAxis' => 260));      
-                    
-                    
+                    $this->page1_date_sign_row(array('next_month' => $next_month, 'yAxis' => 247));
+                     
+                    if (!empty($params['new_layout_from']) && $params['current_date_judge'] >= $params['new_layout_from']) {
+                        $this->page1_footer($params);
+                    }
+
                     // second page added with all special cases in one place
                     
                     if ( ($params['invoice_type'] == 2) && (isset($params['other_hours'])) && ($params['other_hours'] == 1)) {
@@ -453,7 +467,12 @@ class GenerateInvoicePdf extends GeneratePdf
                     $this->SetAligns(array('C','C','C','R'));     
                     $this->setStyle("black", "grey", '', 9,'B');
                     $this->SetXY($this->x, $this->y+5);
-                    $this->Row(array('Betreuungszeit','Fachleistungsstundensatz','Gegenstand der Betreuung','Betrag'),array('LT','LT','LT','LTR'),true);
+                    if (!empty($params['new_layout_from']) && $params['current_date_judge'] >= $params['new_layout_from']) {
+                        $this->Row(array('Betreuungszeit','FLS*','Gegenstand der Betreuung','Betrag'),array('LT','LT','LT','LTR'),true);
+                    }else{
+                        $this->Row(array('Betreuungszeit','Fachleistungsstundensatz','Gegenstand der Betreuung','Betrag'),array('LT','LT','LT','LTR'),true);     
+                    }
+                    
                     $this->SetXY($this->x, $this->y);
                     $this->setStyle("black", "white", '', 9,'');
                     $this->Row(array($this->format_number($params['entries']['month_hours_total']),$this->format_number($params['hourly_rate']['rate'])." ".$this->euro_sign(),utf8_decode($params['case_data']->case_name),$this->format_number($params['invoice_amount_grand_total'])." ".$this->euro_sign() ), array('LT','LT','LT','LTR') );
@@ -479,15 +498,23 @@ class GenerateInvoicePdf extends GeneratePdf
                     $this->Row(array("Betreuung",$this->format_number($betrag25_total)." ".$this->euro_sign() ), array('LTR','LTR'), true );
                     $this->SetXY($this->x, $this->y+10);
                     $this->setStyle("black", "grey", '', 9,'B');
-                    $this->Row(array("Gesamtbetreuungsaufwand     ".utf8_decode(__('months.format_1.'.Str::padLeft($params['month'], 2,"0")))." ".$params['year'],$this->format_number($betrag25_total)." ".$this->euro_sign() ), array('LTR','LTR'), true );
+                    
+                    if (!empty($params['new_layout_from']) && $params['current_date_judge'] >= $params['new_layout_from']) {
+                        $this->Row(array("Rechnungsbetrag     ".utf8_decode(__('months.format_1.'.Str::padLeft($params['month'], 2,"0")))." ".$params['year'],$this->format_number($betrag25_total)." ".$this->euro_sign() ), array('LTR','LTR'), true );
+                    }else{
+                        $this->Row(array("Gesamtbetreuungsaufwand     ".utf8_decode(__('months.format_1.'.Str::padLeft($params['month'], 2,"0")))." ".$params['year'],$this->format_number($betrag25_total)." ".$this->euro_sign() ), array('LTR','LTR'), true );   
+                    }
 
                     // page1_disclaimer
                     $this->setStyle("black", "white", '', 9,'');
                     $this->page1_disclaimer($params,array('total' => $this->format_number($betrag25_total)." ".$this->euro_sign(),'yAxisAdd' => 10));
 
                     // Date and signature row
-                    $this->page1_date_sign_row(array('next_month' => $next_month, 'yAxis' => 260));      
+                    $this->page1_date_sign_row(array('next_month' => $next_month, 'yAxis' => 247));      
 
+                    if (!empty($params['new_layout_from']) && $params['current_date_judge'] >= $params['new_layout_from']) {
+                        $this->page1_footer($params);
+                    }
                     // E.g. Integration: Ayaz Devin, Februar 2022, Mobam: Seegräber Lena, Dezember 2009
                     $this->AddPage('L','A4');
                         
@@ -724,7 +751,11 @@ class GenerateInvoicePdf extends GeneratePdf
             $this->SetTableBorder(false);
             $this->SetWidths(array(50,50,50,30));
             $this->SetAligns(array('C','C','L','R'));
-            $this->Row(array("Betreuungszeit","Fachleistungsstundensatz","Gegenstand der Betreuung","Betrag"),array('TB','TB','TB','TB'));
+            if (!empty($params['new_layout_from']) && $params['current_date_judge'] >= $params['new_layout_from']) {
+                $this->Row(array("Betreuungszeit","FLS*","Gegenstand der Betreuung","Betrag"),array('TB','TB','TB','TB'));
+            }else{
+                $this->Row(array("Betreuungszeit","Fachleistungsstundensatz","Gegenstand der Betreuung","Betrag"),array('TB','TB','TB','TB'));
+            }
             $this->setStyle("black", "white", '', 9,'');
             $this->SetXY($this->x, $this->y+5);
 
@@ -793,7 +824,11 @@ class GenerateInvoicePdf extends GeneratePdf
             if (isset($params['invoice_amount_grand_total'])){
                 //$this->SetXY($this->x, $this->y+5);
                 $this->Row(array("","","", "" ) );
-                $this->Row(array("Gesamtbetreuungsaufwand","","", $this->format_number($params['invoice_amount_grand_total'])." ".  $this->euro_sign()),array('TB','TB','TB','TB'));    
+                if (!empty($params['new_layout_from']) && $params['current_date_judge'] >= $params['new_layout_from']) {
+                    $this->Row(array("Rechnungsbetrag","","", $this->format_number($params['invoice_amount_grand_total'])." ".  $this->euro_sign()),array('TB','TB','TB','TB'));
+                }else{
+                    $this->Row(array("Gesamtbetreuungsaufwand","","", $this->format_number($params['invoice_amount_grand_total'])." ".  $this->euro_sign()),array('TB','TB','TB','TB'));
+                }
             }            
         }
     }
@@ -1217,20 +1252,34 @@ class GenerateInvoicePdf extends GeneratePdf
 
     function page1_disclaimer($params,$extra_params)
     {
-        $yAxisAdd = (isset($extra_params['yAxisAdd'])) ? $extra_params['yAxisAdd'] : ((($params['integration'] == 1) || ($params['invoice_type'] == 1)) ? 0 : 5);
-        if ($params['invoice_type'] != 3){
-            if (($params['case_data']->jugendamt_name=="Stadtjugendamt Bamberg Beispiel") || ($params['invoice_type'] == 1)) {
+        //$yAxisAdd = (isset($extra_params['yAxisAdd'])) ? $extra_params['yAxisAdd'] : ((($params['integration'] == 1) || ($params['invoice_type'] == 1)) ? 0 : 5);
+        $yAxisAdd = 5;
+        if (!empty($params['new_layout_from']) && $params['current_date_judge'] >= $params['new_layout_from']) {
+           /* if (($params['case_data']->jugendamt_name=="Stadtjugendamt Bamberg Beispiel") || ($params['invoice_type'] == 1)) {
                 $this->printSmallBoxes("Die Stundenaufstellung entnehmen Sie bitte der Anlage der Rechnung.", $this->x, $this->y+5, 180, "L", 0);
             }else{
-                $this->printSmallBoxes(utf8_decode("Die Stundenaufstellung entnehmen Sie bitte der Anlage der Rechnung. Die Richtigkeit der geleisteten Stunden wird durch die Leitung bestätigt."), $this->x, $this->y+5, 180, "L", 0);
+                $this->printSmallBoxes(utf8_decode("Bitte überweisen Sie den Rechnungsbetrag unter Angabe der Rechnungsnummer  im Verwendungszweck."), $this->x, $this->y+5, 180, "L", 0);
+            }*/
+            $this->printSmallBoxes(utf8_decode("Bitte überweisen Sie den Rechnungsbetrag unter Angabe der Rechnungsnummer  im Verwendungszweck."), $this->x, $this->y+5, 180, "L", 0);
+
+            $this->printSmallBoxes(utf8_decode("Die Stundenaufstellung entnehmen Sie bitte der Anlage der Rechnung. Die Richtigkeit der geleisteten"), $this->x, $this->y+$yAxisAdd, 180, "L", 0,false,3);
+            $this->setStyle("black", "white", '', 9,'');
+            $this->printSmallBoxes(utf8_decode("Stunden wird durch die Leitung bestätigt."), $this->x, $this->y, 180, "L", 0);
+        }else{
+            if ($params['invoice_type'] != 3){
+                if (($params['case_data']->jugendamt_name=="Stadtjugendamt Bamberg Beispiel") || ($params['invoice_type'] == 1)) {
+                    $this->printSmallBoxes("Die Stundenaufstellung entnehmen Sie bitte der Anlage der Rechnung.", $this->x, $this->y+5, 180, "L", 0);
+                }else{
+                    $this->printSmallBoxes(utf8_decode("Die Stundenaufstellung entnehmen Sie bitte der Anlage der Rechnung. Die Richtigkeit der geleisteten Stunden wird durch die Leitung bestätigt."), $this->x, $this->y+5, 180, "L", 0);
+                }
             }
+        
+            $this->printSmallBoxes(utf8_decode("Bitte überweisen Sie den Betrag in Höhe von ").$extra_params['total'], $this->x, $this->y+$yAxisAdd, 180, "L", 0);
+            $this->setStyle("black", "white", '', 9,'');
+            $this->printSmallBoxes("auf unser Konto 329842150 bei der Hypo Vereinsbank BLZ 773 200 72", $this->x, $this->y, 180, "L", 0);
+            $this->printSmallBoxes("IBAN: DE92 7732 0072 0329 8421 50", $this->x, $this->y, 180, "L", 0);
+            $this->printSmallBoxes("BIC: HYVEDEMM412", $this->x, $this->y, 180, "L", 0);
         }
-       
-        $this->printSmallBoxes(utf8_decode("Bitte überweisen Sie den Betrag in Höhe von ").$extra_params['total'], $this->x, $this->y+$yAxisAdd, 180, "L", 0);
-        $this->setStyle("black", "white", '', 9,'');
-        $this->printSmallBoxes("auf unser Konto 329842150 bei der Hypo Vereinsbank BLZ 773 200 72", $this->x, $this->y, 180, "L", 0);
-        $this->printSmallBoxes("IBAN: DE92 7732 0072 0329 8421 50", $this->x, $this->y, 180, "L", 0);
-        $this->printSmallBoxes("BIC: HYVEDEMM412", $this->x, $this->y, 180, "L", 0);
     }
 
     function page1_date_sign_row($extra_params)
@@ -1250,20 +1299,42 @@ class GenerateInvoicePdf extends GeneratePdf
     {
         $this->setStyle("black", "white", '', 9, 'BI');
         if ($this->show_logo) {
-            $image_name = AdminHelper::public_path()."/images/mobam_logo.jpg";               
-            $this->Image($image_name, $this->x+143, $this->y, 35, 44, 'jpg', '');
+            if (!empty($params['new_layout_from']) && $params['current_date_judge'] >= $params['new_layout_from']) {
+                $image_name = AdminHelper::public_path()."/images/mobam_new.jpg"; 
+                $this->Image($image_name, $this->x+143, $this->y, 35, 22, 'jpg', '');    
+            }else{
+                $image_name = AdminHelper::public_path()."/images/mobam_logo.jpg"; 
+                 $this->Image($image_name, $this->x+143, $this->y, 35, 44, 'jpg', '');    
+            }          
+           
         }
-        
+        //Log::info($params['new_layout_from']);
+        //Log::info($params['current_date_judge']);
         // Set company address
-        $this->setStyle("black", "white", '', 7);
-        $this->printSmallBoxes(__('company_address.address_1.line_1'), $this->x+143, $this->GetY()+45, 50, "L", 0);
-        $this->printSmallBoxes(utf8_decode(__('company_address.address_1.line_2')), $this->x+143, $this->GetY()+2, 50, "L", 0,false,3);	
-        $this->printSmallBoxes(__('company_address.address_1.line_3'), $this->x+143, $this->GetY(), 50, "L", 0,false,3);	
-        $this->printSmallBoxes(__('company_address.address_1.line_4'), $this->x+143, $this->GetY()+3, 50, "L", 0,false,3);	
-        $this->printSmallBoxes(__('company_address.address_1.line_5'), $this->x+143, $this->GetY(), 50, "L", 0,false,3);	
-        $this->printSmallBoxes(__('company_address.address_1.tel'), $this->x+143, $this->GetY()+3, 50, "L", 0,false,3);	
-        $this->printSmallBoxes(__('company_address.address_1.fax'), $this->x+143, $this->GetY(), 50, "L", 0,false,3);	
-        $this->printSmallBoxes(__('company_address.address_1.email'), $this->x+143, $this->GetY(), 50, "L", 0,false,3);	
+        if (!empty($params['new_layout_from']) && $params['current_date_judge'] >= $params['new_layout_from']) {
+            $this->setStyle("black", "white", '', 7);
+            $this->printSmallBoxes(__('company_address.address_1.tel'), $this->x+143, $this->GetY()+23, 50, "L", 0,false,3);	
+            $this->printSmallBoxes(__('company_address.address_1.fax'), $this->x+143, $this->GetY(), 50, "L", 0,false,3);	
+            $this->printSmallBoxes(__('company_address.address_1.email'), $this->x+143, $this->GetY(), 50, "L", 0,false,3);	
+
+            $this->printSmallBoxes(__('company_address.address_1.line_1').":", $this->x+143, $this->GetY()+2, 50, "L", 0,false,3);
+            $this->printSmallBoxes(__('company_address.address_1.line_3'), $this->x+143, $this->GetY(), 50, "L", 0,false,3);
+            $this->printSmallBoxes(utf8_decode(__('company_address.address_1.line_2')), $this->x+143, $this->GetY(), 50, "L", 0,false,3);
+            $y_axis_address_2 = 38;
+            //$this->printSmallBoxes(__('company_address.address_1.line_4'), $this->x+143, $this->GetY()+3, 50, "L", 0,false,3);	
+            //$this->printSmallBoxes(__('company_address.address_1.line_5'), $this->x+143, $this->GetY(), 50, "L", 0,false,3);	
+        }else{
+            $this->setStyle("black", "white", '', 7);
+            $this->printSmallBoxes(__('company_address.address_1.line_1'), $this->x+143, $this->GetY()+45, 50, "L", 0);
+            $this->printSmallBoxes(utf8_decode(__('company_address.address_1.line_2')), $this->x+143, $this->GetY()+2, 50, "L", 0,false,3);	
+            $this->printSmallBoxes(__('company_address.address_1.line_3'), $this->x+143, $this->GetY(), 50, "L", 0,false,3);	
+            $this->printSmallBoxes(__('company_address.address_1.line_4'), $this->x+143, $this->GetY()+3, 50, "L", 0,false,3);	
+            $this->printSmallBoxes(__('company_address.address_1.line_5'), $this->x+143, $this->GetY(), 50, "L", 0,false,3);	
+            $this->printSmallBoxes(__('company_address.address_1.tel'), $this->x+143, $this->GetY()+3, 50, "L", 0,false,3);	
+            $this->printSmallBoxes(__('company_address.address_1.fax'), $this->x+143, $this->GetY(), 50, "L", 0,false,3);	
+            $this->printSmallBoxes(__('company_address.address_1.email'), $this->x+143, $this->GetY(), 50, "L", 0,false,3);	
+            $y_axis_address_2 = 64;
+        }
 
         if ((isset($params['month'])) && ($params['month'] != ''))
             $this->printSmallBoxes(__('company_address.address_1.line_8').' '.$params['next_month'], $this->x+143, $this->GetY()+3, 50, "L", 0,false,3);	
@@ -1272,20 +1343,20 @@ class GenerateInvoicePdf extends GeneratePdf
         // company line header
 
         $this->setStyle("black", "white", '', 7);
-        $this->printSmallBoxes(__('company_address.address_2.line_1'), $this->x+13, 64, 50, "L",0);	
-        $this->SetXY($this->x + 57, 64);          
+        $this->printSmallBoxes(__('company_address.address_2.line_1'), $this->x+13, $y_axis_address_2, 50, "L",0);	
+        $this->SetXY($this->x + 57, $y_axis_address_2);          
         $this->setStyle("black", "white", '', 20);
         $this->printSmallBoxes(".", $this->x, $this->y-2, 5, "L", 0);
-        $this->SetXY($this->x + 60, 64);
+        $this->SetXY($this->x + 60, $y_axis_address_2);
         $this->setStyle("black", "white", '', 7);
         $this->printSmallBoxes(__('company_address.address_2.line_2'), $this->x, $this->y, 60, "L", 0);	
 
         
-        $this->SetXY($this->x + 60 + 20, 64);
+        $this->SetXY($this->x + 60 + 20, $y_axis_address_2);
         $this->setStyle("black", "white", '', 20);
         $this->printSmallBoxes(".", $this->x, $this->y-2, 5, "L", 0);	
         
-        $this->SetXY($this->x + 60 + 20 + 3, 64);
+        $this->SetXY($this->x + 60 + 20 + 3, $y_axis_address_2);
         $this->setStyle("black", "white", '', 7, '','');
         $this->printSmallBoxes(__('company_address.address_2.line_3'), $this->x, $this->y, 20, "L", 0);	
         $yout_office_address_yAxis = $this->y;
@@ -1306,7 +1377,95 @@ class GenerateInvoicePdf extends GeneratePdf
 
     }
 
-    
+    function page1_footer($params){
+        $footerY = $this->y + 5;
+        $startX = $this->x;      // Start at the base X without +13
+        $currentX = $startX;
+
+        // --- Block 1: "Bankverbindung"
+        $this->setStyle("black", "white", '', 7);
+        $this->SetXY($currentX, $footerY);
+        $this->printSmallBoxes("Bankverbindung", $currentX, $footerY, 20, "L", 0);
+        $currentX += 22;
+
+        // --- Dot separator
+        $this->setStyle("black", "white", '', 20);
+        $this->SetXY($currentX, $footerY - 2);
+        $this->printSmallBoxes('.', $currentX, $footerY - 2, 3, "C", 0);
+        $currentX += 3;
+
+        // --- Block 2: "Empfänger MOBAM GmbH"
+        $this->setStyle("black", "white", '', 7);
+        $this->SetXY($currentX, $footerY);
+        $this->printSmallBoxes(utf8_decode("Empfänger MOBAM GmbH"), $currentX, $footerY, 33, "L", 0);
+        $currentX += 35;
+
+        // --- Dot separator
+        $this->setStyle("black", "white", '', 20);
+        $this->SetXY($currentX, $footerY - 2);
+        $this->printSmallBoxes('.', $currentX, $footerY - 2, 3, "C", 0);
+        $currentX += 3;
+
+        // --- Block 3: "Kreditinstitut HypoVereinsbank"
+        $this->setStyle("black", "white", '', 7);
+        $this->SetXY($currentX, $footerY);
+        $this->printSmallBoxes(utf8_decode("Kreditinstitut HypoVereinsbank"), $currentX, $footerY, 37, "L", 0);
+        $currentX += 39;
+
+        // --- Dot separator
+        $this->setStyle("black", "white", '', 20);
+        $this->SetXY($currentX, $footerY - 2);
+        $this->printSmallBoxes('.', $currentX, $footerY - 2, 3, "C", 0);
+        $currentX += 3;
+
+        // --- Block 4: "IBAN DE92773200720329842150"
+        $this->setStyle("black", "white", '', 7);
+        $this->SetXY($currentX, $footerY);
+        $this->printSmallBoxes(utf8_decode("IBAN DE92773200720329842150"), $currentX, $footerY, 41, "L", 0);
+        $currentX += 43;
+
+        // --- Dot separator
+        $this->setStyle("black", "white", '', 20);
+        $this->SetXY($currentX, $footerY - 2);
+        $this->printSmallBoxes('.', $currentX, $footerY - 2, 3, "C", 0);
+        $currentX += 3;
+
+        // --- Block 5: "BIC HYVEDEMM412"
+        $this->setStyle("black", "white", '', 7);
+        $this->SetXY($currentX, $footerY);
+        $this->printSmallBoxes(utf8_decode("BIC HYVEDEMM412"), $currentX, $footerY, 28, "L", 0);
+
+        $footerY += 5;
+        $startX = $this->x;
+        $currentX = $startX;
+
+        $this->setStyle("black", "white", '', 7);
+        $this->SetXY($currentX, $footerY);
+        $this->printSmallBoxes("Steuernummer 207/132/60259", $currentX, $footerY, 40, "L", 0);
+        $currentX += 42;
+
+        // --- Dot separator
+        $this->setStyle("black", "white", '', 20);
+        $this->SetXY($currentX, $footerY - 2);
+        $this->printSmallBoxes('.', $currentX, $footerY - 2, 3, "C", 0);
+        $currentX += 3;
+
+        $this->setStyle("black", "white", '', 7);
+        $this->SetXY($currentX, $footerY);
+        $this->printSmallBoxes("Die Leistung ist steuerfrei nach § 4 UStG.", $currentX, $footerY, 50, "L", 0);
+        $currentX += 52;
+
+        // --- Dot separator
+        $this->setStyle("black", "white", '', 20);
+        $this->SetXY($currentX, $footerY - 2);
+        $this->printSmallBoxes('.', $currentX, $footerY - 2, 3, "C", 0);
+        $currentX += 3;
+
+        $this->setStyle("black", "white", '', 7);
+        $this->SetXY($currentX, $footerY);
+        $this->printSmallBoxes("*FLS = Fachleistungsstundensatz", $currentX, $footerY, 40, "L", 0);
+        $currentX += 42;
+    }
 
 }
 
