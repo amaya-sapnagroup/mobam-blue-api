@@ -1341,25 +1341,45 @@ class GenerateInvoicePdf extends GeneratePdf
         //$y_after_company_address = $this->GetY();
 
         // company line header
+        if (!empty($params['new_layout_from']) && $params['current_date_judge'] >= $params['new_layout_from']) {
+            $this->setStyle("black", "white", '', 7);
+            $this->printSmallBoxes(__('company_address.address_2.line_1'), $this->x+13, $y_axis_address_2, 50, "L",0);	
+            $this->SetXY($this->x + 54, $y_axis_address_2);          
+            $this->setStyle("black", "white", '', 20);
+            $this->printSmallBoxes(".", $this->x, $this->y-2, 5, "L", 0);
+            $this->SetXY($this->x + 57, $y_axis_address_2);
+            $this->setStyle("black", "white", '', 7);
+            $this->printSmallBoxes(__('company_address.address_2.line_2'), $this->x, $this->y, 60, "L", 0);	
 
-        $this->setStyle("black", "white", '', 7);
-        $this->printSmallBoxes(__('company_address.address_2.line_1'), $this->x+13, $y_axis_address_2, 50, "L",0);	
-        $this->SetXY($this->x + 57, $y_axis_address_2);          
-        $this->setStyle("black", "white", '', 20);
-        $this->printSmallBoxes(".", $this->x, $this->y-2, 5, "L", 0);
-        $this->SetXY($this->x + 60, $y_axis_address_2);
-        $this->setStyle("black", "white", '', 7);
-        $this->printSmallBoxes(__('company_address.address_2.line_2'), $this->x, $this->y, 60, "L", 0);	
+            
+            $this->SetXY($this->x + 60 + 17, $y_axis_address_2);
+            $this->setStyle("black", "white", '', 20);
+            $this->printSmallBoxes(".", $this->x, $this->y-2, 5, "L", 0);	
+            
+            $this->SetXY($this->x + 60 + 20, $y_axis_address_2);
+            $this->setStyle("black", "white", '', 7, '','');
+            $this->printSmallBoxes(__('company_address.address_2.line_3'), $this->x, $this->y, 20, "L", 0);	
+            $yout_office_address_yAxis = $this->y;
+        }else{
+            $this->setStyle("black", "white", '', 7);
+            $this->printSmallBoxes(__('company_address.address_2.line_1'), $this->x+13, $y_axis_address_2, 50, "L",0);	
+            $this->SetXY($this->x + 57, $y_axis_address_2);          
+            $this->setStyle("black", "white", '', 20);
+            $this->printSmallBoxes(".", $this->x, $this->y-2, 5, "L", 0);
+            $this->SetXY($this->x + 60, $y_axis_address_2);
+            $this->setStyle("black", "white", '', 7);
+            $this->printSmallBoxes(__('company_address.address_2.line_2'), $this->x, $this->y, 60, "L", 0);	
 
-        
-        $this->SetXY($this->x + 60 + 20, $y_axis_address_2);
-        $this->setStyle("black", "white", '', 20);
-        $this->printSmallBoxes(".", $this->x, $this->y-2, 5, "L", 0);	
-        
-        $this->SetXY($this->x + 60 + 20 + 3, $y_axis_address_2);
-        $this->setStyle("black", "white", '', 7, '','');
-        $this->printSmallBoxes(__('company_address.address_2.line_3'), $this->x, $this->y, 20, "L", 0);	
-        $yout_office_address_yAxis = $this->y;
+            
+            $this->SetXY($this->x + 60 + 20, $y_axis_address_2);
+            $this->setStyle("black", "white", '', 20);
+            $this->printSmallBoxes(".", $this->x, $this->y-2, 5, "L", 0);	
+            
+            $this->SetXY($this->x + 60 + 20 + 3, $y_axis_address_2);
+            $this->setStyle("black", "white", '', 7, '','');
+            $this->printSmallBoxes(__('company_address.address_2.line_3'), $this->x, $this->y, 20, "L", 0);	
+            $yout_office_address_yAxis = $this->y;
+        }
 
         // Judgenment name and address
         if ( ($params['case_ignore_kunde'] != 1) && (isset($params['actual_jugendamt_name'])) ) {
@@ -1386,7 +1406,7 @@ class GenerateInvoicePdf extends GeneratePdf
         $this->setStyle("black", "white", '', 7);
         $this->SetXY($currentX, $footerY);
         $this->printSmallBoxes("Bankverbindung", $currentX, $footerY, 20, "L", 0);
-        $currentX += 22;
+        $currentX += 20;
 
         // --- Dot separator
         $this->setStyle("black", "white", '', 20);
@@ -1398,7 +1418,7 @@ class GenerateInvoicePdf extends GeneratePdf
         $this->setStyle("black", "white", '', 7);
         $this->SetXY($currentX, $footerY);
         $this->printSmallBoxes(utf8_decode("Empfänger MOBAM GmbH"), $currentX, $footerY, 33, "L", 0);
-        $currentX += 35;
+        $currentX += 32;
 
         // --- Dot separator
         $this->setStyle("black", "white", '', 20);
@@ -1410,7 +1430,7 @@ class GenerateInvoicePdf extends GeneratePdf
         $this->setStyle("black", "white", '', 7);
         $this->SetXY($currentX, $footerY);
         $this->printSmallBoxes(utf8_decode("Kreditinstitut HypoVereinsbank"), $currentX, $footerY, 37, "L", 0);
-        $currentX += 39;
+        $currentX += 36;
 
         // --- Dot separator
         $this->setStyle("black", "white", '', 20);
@@ -1422,7 +1442,7 @@ class GenerateInvoicePdf extends GeneratePdf
         $this->setStyle("black", "white", '', 7);
         $this->SetXY($currentX, $footerY);
         $this->printSmallBoxes(utf8_decode("IBAN DE92773200720329842150"), $currentX, $footerY, 41, "L", 0);
-        $currentX += 43;
+        $currentX += 39;
 
         // --- Dot separator
         $this->setStyle("black", "white", '', 20);
@@ -1442,7 +1462,7 @@ class GenerateInvoicePdf extends GeneratePdf
         $this->setStyle("black", "white", '', 7);
         $this->SetXY($currentX, $footerY);
         $this->printSmallBoxes("Steuernummer 207/132/60259", $currentX, $footerY, 40, "L", 0);
-        $currentX += 42;
+        $currentX += 36;
 
         // --- Dot separator
         $this->setStyle("black", "white", '', 20);
@@ -1453,7 +1473,7 @@ class GenerateInvoicePdf extends GeneratePdf
         $this->setStyle("black", "white", '', 7);
         $this->SetXY($currentX, $footerY);
         $this->printSmallBoxes("Die Leistung ist steuerfrei nach § 4 UStG.", $currentX, $footerY, 50, "L", 0);
-        $currentX += 52;
+        $currentX += 49;
 
         // --- Dot separator
         $this->setStyle("black", "white", '', 20);
