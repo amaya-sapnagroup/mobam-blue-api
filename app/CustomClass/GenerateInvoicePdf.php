@@ -150,7 +150,11 @@ class GenerateInvoicePdf extends GeneratePdf
                     $this->page1_disclaimer($params,array('total' => $this->format_number($params['invoice_amount_grand_total'])." ".$this->euro_sign()));
 
                     // Date and signature row
-                    $this->page1_date_sign_row(array('next_month' => $next_month, 'yAxis' => 247));
+                    if (!empty($params['new_layout_from']) && $params['current_date_judge'] >= $params['new_layout_from']) {
+                        $this->page1_date_sign_row(array('next_month' => $next_month, 'yAxis' => 247));
+                    }else{
+                        $this->page1_date_sign_row(array('next_month' => $next_month, 'yAxis' => 260));
+                    }
                      
                     if (!empty($params['new_layout_from']) && $params['current_date_judge'] >= $params['new_layout_from']) {
                         $this->page1_footer($params);
