@@ -79,7 +79,7 @@ class GenerateInvoicePdf extends GeneratePdf
                         $this->setStyle("black", "white", '', 9);
                     }
 
-                    $this->SetXY($this->x+13, $this->y + 10);                              
+                    $this->SetXY($this->x+13, $this->y + 12);                              
                     $this->printSmallBoxes("Rechnungsnummer: ".$params['invoice_number'], $this->x, $this->y+6, 80, "L", 0);
                 }
 
@@ -96,6 +96,7 @@ class GenerateInvoicePdf extends GeneratePdf
                 }
                 $this->printSmallBoxes("Abrechnung ".utf8_decode( ((isset($params['variable_name'])) && ($params['variable_name'] != '') ) ? $params['variable_name'] : ''), $this->x, $this->y, 130, "L", 0);
 
+                $this->SetXY($this->x, $this->y + 2);      
                 // Case details table
                 if ((isset($params['case_data'])) && (is_object($params['case_data']))) {
                     //$this->SetXY($this->x, $y_after_company_address+4);
@@ -1266,9 +1267,9 @@ class GenerateInvoicePdf extends GeneratePdf
             }*/
             $this->printSmallBoxes(utf8_decode("Bitte überweisen Sie den Rechnungsbetrag unter Angabe der Rechnungsnummer  im Verwendungszweck."), $this->x, $this->y+5, 180, "L", 0);
 
-            $this->printSmallBoxes(utf8_decode("Die Stundenaufstellung entnehmen Sie bitte der Anlage der Rechnung. Die Richtigkeit der geleisteten"), $this->x, $this->y+$yAxisAdd, 180, "L", 0,false,3);
+            $this->printSmallBoxes(utf8_decode("Die Stundenaufstellung entnehmen Sie bitte der Anlage der Rechnung. Die Richtigkeit der geleisteten"), $this->x, $this->y+$yAxisAdd, 180, "L", 0);
             $this->setStyle("black", "white", '', 9,'');
-            $this->printSmallBoxes(utf8_decode("Stunden wird durch die Leitung bestätigt."), $this->x, $this->y, 180, "L", 0);
+            $this->printSmallBoxes(utf8_decode("Stunden wird durch die Leitung bestätigt."), $this->x, $this->y+1, 180, "L", 0);
         }else{
             if ($params['invoice_type'] != 3){
                 if (($params['case_data']->jugendamt_name=="Stadtjugendamt Bamberg Beispiel") || ($params['invoice_type'] == 1)) {
@@ -1459,7 +1460,7 @@ class GenerateInvoicePdf extends GeneratePdf
         $this->SetXY($currentX, $footerY);
         $this->printSmallBoxes(utf8_decode("BIC HYVEDEMM412"), $currentX, $footerY, 28, "L", 0);
 
-        $footerY += 5;
+        $footerY += 6;
         $startX = $this->x;
         $currentX = $startX;
 
@@ -1476,8 +1477,8 @@ class GenerateInvoicePdf extends GeneratePdf
 
         $this->setStyle("black", "white", '', 7);
         $this->SetXY($currentX, $footerY);
-        $this->printSmallBoxes("Die Leistung ist steuerfrei nach § 4 UStG.", $currentX, $footerY, 50, "L", 0);
-        $currentX += 49;
+        $this->printSmallBoxes(utf8_decode("Die Leistung ist steuerfrei nach § 4 UStG."), $currentX, $footerY, 50, "L", 0);
+        $currentX += 47;
 
         // --- Dot separator
         $this->setStyle("black", "white", '', 20);
