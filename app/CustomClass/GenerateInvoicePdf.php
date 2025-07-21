@@ -96,7 +96,7 @@ class GenerateInvoicePdf extends GeneratePdf
                 }
                 $this->printSmallBoxes("Abrechnung ".utf8_decode( ((isset($params['variable_name'])) && ($params['variable_name'] != '') ) ? $params['variable_name'] : ''), $this->x, $this->y, 130, "L", 0);
 
-                $this->SetXY($this->x, $this->y + 2);      
+                $this->SetXY($this->x, $this->y + 4);      
                 // Case details table
                 if ((isset($params['case_data'])) && (is_object($params['case_data']))) {
                     //$this->SetXY($this->x, $y_after_company_address+4);
