@@ -75,12 +75,12 @@ class GenerateInvoicePdf extends GeneratePdf
                 if ($params['year'] >= 2008){
                     if (!empty($params['new_layout_from']) && $params['current_date_judge'] >= $params['new_layout_from']) {
                         $this->setStyle("black", "white", '', 9,'B');
+                        $this->SetXY($this->x+13, $this->y + 24); 
                     }else{
                         $this->setStyle("black", "white", '', 9);
-                    }
-
-                    $this->SetXY($this->x+13, $this->y + 12);                              
-                    $this->printSmallBoxes("Rechnungsnummer: ".$params['invoice_number'], $this->x, $this->y+12, 80, "L", 0);
+                        $this->SetXY($this->x+13, $this->y + 16); 
+                    }                             
+                    $this->printSmallBoxes("Rechnungsnummer: ".$params['invoice_number'], $this->x, $this->y, 80, "L", 0);
                 }
 
                 // Abrechnung
@@ -96,7 +96,10 @@ class GenerateInvoicePdf extends GeneratePdf
                 }
                 $this->printSmallBoxes("Abrechnung ".utf8_decode( ((isset($params['variable_name'])) && ($params['variable_name'] != '') ) ? $params['variable_name'] : ''), $this->x, $this->y, 130, "L", 0);
 
-                $this->SetXY($this->x, $this->y + 12);      
+                if (!empty($params['new_layout_from']) && $params['current_date_judge'] >= $params['new_layout_from']) {
+                    $this->SetXY($this->x, $this->y + 12);  
+                }
+
                 // Case details table
                 if ((isset($params['case_data'])) && (is_object($params['case_data']))) {
                     //$this->SetXY($this->x, $y_after_company_address+4);
@@ -1257,9 +1260,8 @@ class GenerateInvoicePdf extends GeneratePdf
 
     function page1_disclaimer($params,$extra_params)
     {
-        //$yAxisAdd = (isset($extra_params['yAxisAdd'])) ? $extra_params['yAxisAdd'] : ((($params['integration'] == 1) || ($params['invoice_type'] == 1)) ? 0 : 5);
-        $yAxisAdd = 5;
         if (!empty($params['new_layout_from']) && $params['current_date_judge'] >= $params['new_layout_from']) {
+            $yAxisAdd = 5;
            /* if (($params['case_data']->jugendamt_name=="Stadtjugendamt Bamberg Beispiel") || ($params['invoice_type'] == 1)) {
                 $this->printSmallBoxes("Die Stundenaufstellung entnehmen Sie bitte der Anlage der Rechnung.", $this->x, $this->y+5, 180, "L", 0);
             }else{
@@ -1271,6 +1273,8 @@ class GenerateInvoicePdf extends GeneratePdf
             $this->setStyle("black", "white", '', 9,'');
             $this->printSmallBoxes(utf8_decode("Stunden wird durch die Leitung bestätigt."), $this->x, $this->y+1, 180, "L", 0);
         }else{
+            $yAxisAdd = (isset($extra_params['yAxisAdd'])) ? $extra_params['yAxisAdd'] : ((($params['integration'] == 1) || ($params['invoice_type'] == 1)) ? 0 : 5);
+            
             if ($params['invoice_type'] != 3){
                 if (($params['case_data']->jugendamt_name=="Stadtjugendamt Bamberg Beispiel") || ($params['invoice_type'] == 1)) {
                     $this->printSmallBoxes("Die Stundenaufstellung entnehmen Sie bitte der Anlage der Rechnung.", $this->x, $this->y+5, 180, "L", 0);
