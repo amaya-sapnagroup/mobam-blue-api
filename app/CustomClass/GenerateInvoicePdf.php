@@ -80,7 +80,7 @@ class GenerateInvoicePdf extends GeneratePdf
                     }
 
                     $this->SetXY($this->x+13, $this->y + 12);                              
-                    $this->printSmallBoxes("Rechnungsnummer: ".$params['invoice_number'], $this->x, $this->y+6, 80, "L", 0);
+                    $this->printSmallBoxes("Rechnungsnummer: ".$params['invoice_number'], $this->x, $this->y+12, 80, "L", 0);
                 }
 
                 // Abrechnung
@@ -96,7 +96,7 @@ class GenerateInvoicePdf extends GeneratePdf
                 }
                 $this->printSmallBoxes("Abrechnung ".utf8_decode( ((isset($params['variable_name'])) && ($params['variable_name'] != '') ) ? $params['variable_name'] : ''), $this->x, $this->y, 130, "L", 0);
 
-                $this->SetXY($this->x, $this->y + 4);      
+                $this->SetXY($this->x, $this->y + 12);      
                 // Case details table
                 if ((isset($params['case_data'])) && (is_object($params['case_data']))) {
                     //$this->SetXY($this->x, $y_after_company_address+4);
