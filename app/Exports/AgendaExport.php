@@ -138,12 +138,12 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 							$km_tick_changes =  env("APP_KM_TICK_CHANGES");
 							if(strtotime(date("Y-m-d")) >= strtotime($km_tick_changes)){
 								if($value['km_selecttick'] == 1){
-									$returnArr[] = [$value['invoice_km_dist_sum'],'',$km_gkonto,$value['invoice_no'],'',$value['invoice_date'],$km_konto,'','','',$buchtext,'','','test'];
+									$returnArr[] = [$value['invoice_km_dist_sum'],'',$km_gkonto,$value['invoice_no'],'',$value['invoice_date'],$km_konto,'','','',$buchtext,'','',''];
 								}
 							}else{
 								if($freelancer_entry != 1){
 									//fputcsv($fd, array(0,0,$km_gkonto,$value['invoice_no'],0,$value['invoice_date'],$km_konto,0,0,0,$buchtext,0,0,$inv_amt_dist[0],$inv_amt_dist[1],0,0,0,0,0,0,0,0,0,0,0));
-									$returnArr[] = [$value['invoice_km_dist_sum'],'',$km_gkonto,$value['invoice_no'],'',$value['invoice_date'],$km_konto,'','','',$buchtext,'','','test 1'];
+									$returnArr[] = [$value['invoice_km_dist_sum'],'',$km_gkonto,$value['invoice_no'],'',$value['invoice_date'],$km_konto,'','','',$buchtext,'','',''];
 								}
 							}
 						} 
