@@ -406,6 +406,7 @@ class InvoiceFreelancerFunctions
 	 * year
 	 */
 	static function get_invoice_entries_freelancers($params){
+		$free_month = $params['month'];
 		$params['month'] = (int) $params['month'];
 		$params['year'] = (int) $params['year'];
 		
@@ -419,7 +420,7 @@ class InvoiceFreelancerFunctions
 			$Query->whereNotIn('e.id', $params['skip_ids']);
 		}
 		$Query->orderBy('e.date');
-		$Query->select('e.id', DB::raw('DATE_FORMAT(e.date, "%d.%m.%Y") as date'),'e.hours','e.km', DB::raw(" concat(a.first_name,' ', a.last_name)  as name"),"a.address","a.postcode as free_postcode","a.town","e.name as free_name","e.description","a.satz_team","e.date as entry_date");
+		$Query->select('e.id', DB::raw('DATE_FORMAT(e.date, "%d.%m.%Y") as date'),'e.hours','e.km', DB::raw(" concat(a.first_name,' ', a.last_name)  as name"),"a.id as free_id","a.address","a.postcode as free_postcode","a.town","e.name as free_name","e.description","a.satz_team","e.date as entry_date");
 		$entries = $Query->get();
 
 		$entry_array = [];
@@ -436,7 +437,8 @@ class InvoiceFreelancerFunctions
 			$hourly_rate = self::get_hourly_rate(["user_id" => $params['user_id'], "month" => $params['month'], "year" => $params['year']  ] );
 			if(!$monthsSatz) $monthsSatz = $hourly_rate['rate'];
 		}
-
+		$freelancer_name = "";
+		$freelancer_id = "";
 		if ((isset($entries)) && is_object($entries) && (count($entries))){
 			$return_array['freelancer_rate'] 	= (float) str_replace(",",".", ($monthsSatz>0) ? $monthsSatz : 0);
 
@@ -465,13 +467,16 @@ class InvoiceFreelancerFunctions
 
 				$month_hours_total += $entry_array[$entry_values->id]['hours'];
 				$month_satz_total += $entry_array[$entry_values->id]['satz_total'];
+				$freelancer_name = $entry_values->name;
+				$freelancer_id = $entry_values->free_id;
 			}
 			$return_array['entry_array'] 		= $entry_array;
 			$return_array['month_hours_total'] 	= $month_hours_total;
 			$return_array['month_satz_total'] 	= $month_satz_total;
 			$return_array['month_km_total'] 	= $month_km_total;			
 			$return_array['grand_total_with_rate'] 	= $month_hours_total * $return_array['freelancer_rate'];
-
+			// Invoice number generation
+			$return_array['invoice_number'] = InvoiceNumberFreelancer::generate_invoice_number($free_month,$params['year'],$freelancer_id, $freelancer_name, "",0, $return_array['grand_total_with_rate'],$return_array['freelancer_rate']);
 		}
 		return $return_array;
 

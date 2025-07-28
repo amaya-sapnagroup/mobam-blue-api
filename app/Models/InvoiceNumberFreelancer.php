@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Log;
 
 class InvoiceNumberFreelancer extends Model
 {
@@ -36,26 +37,26 @@ class InvoiceNumberFreelancer extends Model
     {
         //update invoice rate for existing invoice entries of 2023 from old system
         $existing = self::where('month',$month)->where('year',$year)->where('user_id',$user_id);
-        if($case_id > 0){
-            $existing->where('case_id',$case_id);
-        }
+        $existing->where('case_id',$case_id);
         $existing = $existing->first();
         // If entry exists
         if ($existing) {
+            
             // If amount or rate has changed, update it
-            if (
-                $existing->invoice_amount != $amount ||
-                $existing->invoice_rate != $invoice_rate
+            if(
+                bccomp($existing->invoice_amount, $amount, 2) !== 0 ||
+                bccomp($existing->invoice_rate, $invoice_rate, 2) !== 0
             ) {
-                self::table('invoice_number_freelancer')
-                    ->where('id', $existing->id)
-                    ->update([
-                        'invoice_amount' => $amount,
-                        'invoice_rate' => $invoice_rate,
-                        'updated_at' => now(),
-                    ]);
+                Log::info((float) $existing->invoice_amount."--inv amt---". (float)$amount);
+                Log::info((float) $existing->invoice_rate."--inv rate---". (float) $invoice_rate);
+                bccomp($existing->invoice_amount, $amount, 2);
+                bccomp($existing->invoice_rate, $invoice_rate, 2);
+                $existing->update([
+                    'invoice_amount' => $amount,
+                    'invoice_rate' => $invoice_rate,
+                    'updated_at' => Carbon::now(),
+                ]);
             }
-
             // Return existing invoice number
             return $existing->invoice_number;
         }else{

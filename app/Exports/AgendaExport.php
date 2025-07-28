@@ -8,6 +8,7 @@ use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use App\CustomClass\ExportFunctions;
 use App\Models\InvoiceNumber;
+use App\Models\InvoiceNumberFreelancer;
 use App\CustomClass\InvoiceFunctions;
 use App\CustomClass\InvoiceFreelancerFunctions;
 use Maatwebsite\Excel\Concerns\FromCollection;
@@ -137,12 +138,12 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 							$km_tick_changes =  env("APP_KM_TICK_CHANGES");
 							if(strtotime(date("Y-m-d")) >= strtotime($km_tick_changes)){
 								if($value['km_selecttick'] == 1){
-									$returnArr[] = [$value['invoice_km_dist_sum'],'',$km_gkonto,$value['invoice_no'],'',$value['invoice_date'],$km_konto,'','','',$buchtext,'','',''];
+									$returnArr[] = [$value['invoice_km_dist_sum'],'',$km_gkonto,$value['invoice_no'],'',$value['invoice_date'],$km_konto,'','','',$buchtext,'','','test'];
 								}
 							}else{
 								if($freelancer_entry != 1){
 									//fputcsv($fd, array(0,0,$km_gkonto,$value['invoice_no'],0,$value['invoice_date'],$km_konto,0,0,0,$buchtext,0,0,$inv_amt_dist[0],$inv_amt_dist[1],0,0,0,0,0,0,0,0,0,0,0));
-									$returnArr[] = [$value['invoice_km_dist_sum'],'',$km_gkonto,$value['invoice_no'],'',$value['invoice_date'],$km_konto,'','','',$buchtext,'','',''];
+									$returnArr[] = [$value['invoice_km_dist_sum'],'',$km_gkonto,$value['invoice_no'],'',$value['invoice_date'],$km_konto,'','','',$buchtext,'','','test 1'];
 								}
 							}
 						} 
@@ -446,8 +447,9 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 						$total += $params['case_data']->handgeld;
 					}
 
-					$invoice_number = InvoiceNumber::generate_invoice_number($params['month'],$params['year'],((isset($params['case_data']->case_name))? $params['case_data']->case_name : "" ),$params['case_data']->case_id,1,$params['case_data']->judge_id,$total);
+					$invoice_number = InvoiceNumberFreelancer::generate_invoice_number($params['month'],$params['year'],$params['case_data']->freelancer_id,$params['case_data']->freelancer_first_name.' '.$params['case_data']->freelancer_first_name, ((isset($params['case_data']->case_name))? $params['case_data']->case_name : "" ),$params['case_data']->case_id, $total,$params['case_data']->hourly_rate['rate']);
 
+					//$invoice_number = 0;
 					$current_date = date("t.m.Y",strtotime ('01-'.$params['month'].'-'.$params['year']));	
 					$returnArr[$arr_cnt]['invoice_months_hrs_sum'] = number_format($invoice_months_hrs_sum, 2, ',', '');
 					$returnArr[$arr_cnt]['invoice_km_dist_sum'] = number_format($invoice_km_dist_sum, 2, ',', '');
@@ -471,7 +473,7 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 						if((isset($entries)) && is_array($entries) && count($entries) && isset($entries['month_satz_total']) && ($entries['month_satz_total'] > 0)){
 							if (is_array($entries['entry_array'])) 	$freelancer_ids = array_keys($entries['entry_array']);
 
-							$invoice_number_free = InvoiceNumber::generate_invoice_number($params['month'],$params['year'],((isset($params['case_data']->case_name))? $params['case_data']->case_name : "" ),$params['case_data']->case_id,1,$params['case_data']->judge_id,$entries['grand_total_with_rate']);
+							$invoice_number_free = InvoiceNumberFreelancer::generate_invoice_number($params['month'],$params['year'],$params['case_data']->freelancer_id,$params['case_data']->freelancer_first_name.' '.$params['case_data']->freelancer_last_name,"",0, $entries['grand_total_with_rate'],$entries['freelancer_rate']);
 
 							$returnArr[$arr_cnt]['invoice_months_hrs_sum'] = number_format($entries['month_satz_total'], 2, ',', '');
 							$returnArr[$arr_cnt]['invoice_km_dist_sum'] = number_format($entries['month_km_total'], 2, ',', '');

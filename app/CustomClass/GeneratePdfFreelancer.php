@@ -203,8 +203,16 @@ class GeneratePdfFreelancer extends GeneratePdf
 
             $this->printSmallBoxes(utf8_decode(__('company_address.address_4.line_1')."\n".__('company_address.address_4.line_2')."\n".__('company_address.address_4.line_3')), $this->x, $this->y+1, 150, "L", 0);
             
-            $this->setStyle("black", "white", '', 9,'B');
-            $this->printSmallBoxes(utf8_decode("Abrechung Teamsitzung/en ".__('months.format_1.'.Str::padLeft($params['month'], 2,"0"))." ".$params['year']), $this->x, $this->y+15, 150, "L", 0);
+            if($params['entries']['invoice_number'] !== ''){
+                $this->setStyle("black", "white", '', 9);                    
+                $this->printSmallBoxes("Rechnungsnummer: ".$params['entries']['invoice_number'], $this->x, $this->y+10, 80, "L", 0);
+                $this->setStyle("black", "white", '', 9,'B');
+                $this->printSmallBoxes(utf8_decode("Abrechung Teamsitzung/en ".__('months.format_1.'.Str::padLeft($params['month'], 2,"0"))." ".$params['year']), $this->x, $this->y, 150, "L", 0);
+            }else{
+                $this->setStyle("black", "white", '', 9,'B');
+                $this->printSmallBoxes(utf8_decode("Abrechung Teamsitzung/en ".__('months.format_1.'.Str::padLeft($params['month'], 2,"0"))." ".$params['year']), $this->x, $this->y+15, 150, "L", 0);
+            }
+           
 
 
             $this->SetTableBorder(true);
