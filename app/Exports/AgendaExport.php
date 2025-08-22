@@ -469,7 +469,8 @@ class AgendaExport implements FromArray,ShouldAutoSize,WithHeadings
 					if ( ($i == ($total_Cases-1)) || ((isset($invoice_data['case_data'][$i+1]->freelancer_id)) && ($invoice_data['case_data'][$i]->freelancer_id != $invoice_data['case_data'][$i+1]->freelancer_id)) ) {
 						$entries = InvoiceFreelancerFunctions::get_invoice_entries_freelancers(array('user_id' => $invoice_data['case_data'][$i]->freelancer_id, 'month' => $month,'year' => $year, 'month_id' => $month_id));
 						if((isset($entries)) && is_array($entries) && count($entries) && isset($entries['month_satz_total']) && ($entries['month_satz_total'] > 0)){
-							if (is_array($entries['entry_array'])) 	$freelancer_ids = array_keys($entries['entry_array']);
+							if (is_array($entries['entry_array'])) 	$freelancer_ids = array_merge($freelancer_ids, array_keys($entries['entry_array']));
+
 
 							$invoice_number_free = InvoiceNumber::generate_invoice_number($params['month'],$params['year'],((isset($params['case_data']->case_name))? $params['case_data']->case_name : "" ),$params['case_data']->case_id,1,$params['case_data']->judge_id,$entries['grand_total_with_rate']);
 
