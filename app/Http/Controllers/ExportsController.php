@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
-use Log;
+
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
@@ -461,7 +461,7 @@ class ExportsController extends Controller
 		$xml_main29->appendChild($xml_main30);	
 		$controlSum = 0;
 		//Log::info($field_array);
-		Log::info(print_r($field_array,1));
+		//45Log::info(print_r($field_array,1));
 		foreach($field_array as $f=>$value){
 			
 			$freelancer_entry = (isset($value['freelancer_entry']))?$value['freelancer_entry']:0;
