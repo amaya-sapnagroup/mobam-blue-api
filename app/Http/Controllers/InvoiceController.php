@@ -444,6 +444,7 @@ class InvoiceController extends Controller
 							$params['actual_jugendamt_address'] = (isset($case_judge_entries['jugendamt_address'])) ? $case_judge_entries['jugendamt_address'] : '';	
 							$params['actual_jugendamt_postcode'] = (isset($case_judge_entries['jugendamt_postcode'])) ? $case_judge_entries['jugendamt_postcode'] : '';	
 							$params['actual_jugendamt_town'] = (isset($case_judge_entries['jugendamt_town'])) ? $case_judge_entries['jugendamt_town'] : '';	
+							$params['new_layout_from'] = (isset($case_judge_entries['new_layout_from'])) ? $case_judge_entries['new_layout_from'] : '';	
 							$params['case_id'] = $case_data[$i]->case_id;
 							$params['month'] = $month;
 							$params['year'] = $year;						

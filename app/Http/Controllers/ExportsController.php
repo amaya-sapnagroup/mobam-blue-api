@@ -13,7 +13,7 @@ use App\Exports\AgendaExport;
 use Maatwebsite\Excel\Facades\Excel;
 use Carbon\Carbon;
 use ZipArchive;
-
+use Illuminate\Support\Facades\Log;
 
 class ExportsController extends Controller
 {
@@ -253,8 +253,8 @@ class ExportsController extends Controller
         $integration = (isset($request['integration'])) ? $request['integration'] : 0;
 		list($curMnt, $curYre) = explode("-", $request['month_year']);
 		$field_array = AgendaExport::getSageUserInvoiceData(['month_id' => $request['month_year'], 'integration' => $integration,'user_id'=>$request['user_id'],'month'=>$curMnt,'year'=>$curYre,'fester'=>1]);
-		
-		$user_field_array = [];
+		//Log::info("==total_amt==".print_r($field_array,1));
+		/*$user_field_array = [];
 		$total_amt= 0;
 		foreach($field_array as $f=>$value){
 			
@@ -267,6 +267,12 @@ class ExportsController extends Controller
 				$total_amt += ((float) str_replace(",",".",$value['freelancer_total']));
 			}else{
 				$total_amt += ((float) str_replace(",",".",$value['invoice_months_hrs_sum']) + (float) str_replace(",",".",$value['invoice_km_dist_sum']));
+
+				if($value['u_free_id'] === 115){
+					Log::info(str_replace(",",".",$value['invoice_months_hrs_sum']));
+					Log::info(str_replace(",",".",$value['invoice_km_dist_sum']));
+					Log::info("==total_amt==".$total_amt);
+				}
 			}
 
 			$user_field_array[$value['u_free_id']] = array(
@@ -274,11 +280,38 @@ class ExportsController extends Controller
 				"user_total"=>InvoiceFunctions::format_number($total_amt),
 				"user_free_id"=>$value['u_free_id']
 			);
-		}
-		$keys = array_column($user_field_array, 'user_name');
-		array_multisort($keys, SORT_ASC, $user_field_array);
+		}*/
 
-		return response()->json($user_field_array);
+		$grouped = [];
+		foreach($field_array as $row){
+			$uid = $row['u_free_id'];
+
+			if (!isset($grouped[$uid])) {
+				$grouped[$uid] = [
+					'user_name' => $row['u_firstname']." ".$row['u_lastname'],
+					'user_total' => 0,
+					'user_free_id'=>$uid
+				];
+			}
+
+			$freelancer_entry = (isset($row['freelancer_entry'])) ? $row['freelancer_entry'] : 0;
+
+			if ($freelancer_entry == 1) {
+				$grouped[$uid]['user_total'] += (float) str_replace(",",".",$row['freelancer_total']);
+			} else {
+				$sum = (float) str_replace(",",".",$row['invoice_months_hrs_sum']) +
+					(float) str_replace(",",".",$row['invoice_km_dist_sum']);
+				$grouped[$uid]['user_total'] += $sum;
+			}
+		}
+		// Optionally format for output:
+		foreach ($grouped as &$user) {
+			$user['user_total'] = InvoiceFunctions::format_number($user['user_total']);
+		}
+		$keys = array_column($grouped, 'user_name');
+		array_multisort($keys, SORT_ASC, $grouped);
+
+		return response()->json($grouped);
 	}
 
 	public function generateXML(Request $request){
