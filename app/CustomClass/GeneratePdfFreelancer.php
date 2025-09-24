@@ -4,7 +4,6 @@ namespace App\CustomClass;
 
 use Codedge\Fpdf\Fpdf\Fpdf;
 use App\Helpers\AdminHelper;
-use App\Models\InvoiceNumber;
 use Illuminate\Support\Str;
 use App\CustomClass\InvoiceFunctions;
 use App\CustomClass\GeneratePdf;
@@ -31,8 +30,19 @@ class GeneratePdfFreelancer extends GeneratePdf
 
         $this->printSmallBoxes(utf8_decode(__('company_address.address_4.line_1')."\n".__('company_address.address_4.line_2')."\n".__('company_address.address_4.line_3')), $this->x, $this->y+1, 150, "L", 0);
         
-        $this->setStyle("black", "white", '', 9,'B');
-        $this->printSmallBoxes(utf8_decode("Abrechnung ".$params['case_data']->variable_name), $this->x, $this->y+20, 180, "L", 0);
+        // print invoice number
+        if ($params['year'] >= 2025){
+            $this->setStyle("black", "white", '', 9);                    
+            $this->printSmallBoxes("Rechnungsnummer: ".$params['case_data']->invoice_number, $this->x, $this->y + 20, 80, "L", 0);
+
+            $this->setStyle("black", "white", '', 9,'B');
+            $this->printSmallBoxes(utf8_decode("Abrechnung ".$params['case_data']->variable_name), $this->x, $this->y, 180, "L", 0);
+        }else{
+            $this->setStyle("black", "white", '', 9,'B');
+            $this->printSmallBoxes(utf8_decode("Abrechnung ".$params['case_data']->variable_name), $this->x, $this->y+20, 180, "L", 0);
+        }
+
+       
 
         $this->setStyle("black", "white", '', 9,'');
         $this->SetTableBorder(false);
@@ -115,13 +125,11 @@ class GeneratePdfFreelancer extends GeneratePdf
             $this->Row(array($this->format_number($tot_km ), $this->format_number($params['case_data']->case_km_charge)." ".$this->euro_sign() ,"Kilometergeld", $this->format_number($tot_km * $params['case_data']->case_km_charge)." ".$this->euro_sign() ) , array('L','','',"R"));
             $total += $tot_km * $params['case_data']->case_km_charge;
         }
-            
         
         if ($params['case_data']->handgeld)  {
             $this->Row(array("", "" ,"Handgeld", $this->format_number($params['case_data']->handgeld)." ".$this->euro_sign() ) , array('L','','',"R"));
             $total += $params['case_data']->handgeld;
         }
-            
 
         $this->Row(array("","","",""), array('T','T','T',"T"));
 
@@ -195,8 +203,16 @@ class GeneratePdfFreelancer extends GeneratePdf
 
             $this->printSmallBoxes(utf8_decode(__('company_address.address_4.line_1')."\n".__('company_address.address_4.line_2')."\n".__('company_address.address_4.line_3')), $this->x, $this->y+1, 150, "L", 0);
             
-            $this->setStyle("black", "white", '', 9,'B');
-            $this->printSmallBoxes(utf8_decode("Abrechung Teamsitzung/en ".__('months.format_1.'.Str::padLeft($params['month'], 2,"0"))." ".$params['year']), $this->x, $this->y+15, 150, "L", 0);
+            if($params['entries']['invoice_number'] !== ''){
+                $this->setStyle("black", "white", '', 9);                    
+                $this->printSmallBoxes("Rechnungsnummer: ".$params['entries']['invoice_number'], $this->x, $this->y+10, 80, "L", 0);
+                $this->setStyle("black", "white", '', 9,'B');
+                $this->printSmallBoxes(utf8_decode("Abrechung Teamsitzung/en ".__('months.format_1.'.Str::padLeft($params['month'], 2,"0"))." ".$params['year']), $this->x, $this->y, 150, "L", 0);
+            }else{
+                $this->setStyle("black", "white", '', 9,'B');
+                $this->printSmallBoxes(utf8_decode("Abrechung Teamsitzung/en ".__('months.format_1.'.Str::padLeft($params['month'], 2,"0"))." ".$params['year']), $this->x, $this->y+15, 150, "L", 0);
+            }
+           
 
 
             $this->SetTableBorder(true);

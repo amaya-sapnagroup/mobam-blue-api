@@ -460,6 +460,8 @@ class ExportsController extends Controller
 		$xml_main30->appendChild($xml->createTextNode( "HYVEDEMM412" ));
 		$xml_main29->appendChild($xml_main30);	
 		$controlSum = 0;
+		//Log::info($field_array);
+		//45Log::info(print_r($field_array,1));
 		foreach($field_array as $f=>$value){
 			
 			$freelancer_entry = (isset($value['freelancer_entry']))?$value['freelancer_entry']:0;
@@ -467,13 +469,13 @@ class ExportsController extends Controller
 
 			if($freelancer_entry == 1){
 				$controlSum = (float) str_replace(",",".",$value['freelancer_total']);
-				$case_ref = "Verwendung: Team ".$curMnt.$curYre;
+				$case_ref = "Verwendung: Team ".$curMnt.$curYre." ".$value['invoice_no'];
 			}else if($freelancer_team_entry == 1){
 				$controlSum = ((float) str_replace(",",".",$value['invoice_months_hrs_sum']));
-				$case_ref = "Verwendung: Team ".$curMnt.$curYre;
+				$case_ref = "Verwendung: Team ".$curMnt.$curYre." ".$value['invoice_no'];
 			}else{
 				$controlSum = ((float) str_replace(",",".",$value['invoice_months_hrs_sum']) + (float) str_replace(",",".",$value['invoice_km_dist_sum']));
-				$case_ref = "Verwendung: ".$value['case_ref_id']." ".$curMnt.$curYre;
+				$case_ref = "Verwendung: ".$value['case_ref_id']." ".$curMnt.$curYre." ".$value['invoice_no'];
 			}
 
 			if($controlSum != 0)

@@ -4,6 +4,7 @@ namespace App\CustomClass;
 
 use App\Helpers\AdminHelper;
 use App\Models\InvoiceNumber;
+use App\Models\InvoiceNumberFreelancer;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use App\CustomClass\InvoiceFunctions;
@@ -333,6 +334,61 @@ class InvoiceFreelancerFunctions
 				$return_data['case_data'][$i]->case_km_charge = self::get_case_km_charge(array( 'km_charge' => $case_data[$i]->case_km_charge, 'case_km_charge' => $case_data[$i]->case_km_charge, 'integration' =>$integration,"month" => $month, "year" => $year, 'freelancer' => 1,  'jugendamt_id' =>  $case_data[$i]->judge_id, 'jugendamt_km_judge' => $case_data[$i]->jugendamt_km_judge , 'case_id' => $case_data[$i]->case_id, 'month_id' => $month_id));
 
 				$return_data['case_data'][$i]->handgeld = self::get_handgeld_value(array('case_id' => $case_data[$i]->case_id, 'month_id' => $month_id));
+				
+				$month_hours_total = $return_data['case_data'][$i]->entries['month_hours_total'] + $return_data['case_data'][$i]->entries['month_hours_non_total'];
+				
+				$live_dt =  env("APP_GO_LIVE_MONTH");
+				$total = 0;
+
+				if (  ($live_dt != '') && (  strtotime(date("Y-m-d")) >= strtotime($live_dt) ) && (is_array($return_data['case_data'][$i]->entries['invoice_table_1_hours'])) && (count($return_data['case_data'][$i]->entries['invoice_table_1_hours']) > 0) ) {
+					// in new invoices there could be multiple rates in given month
+					$month_addi_percent = isset($return_data['case_data'][$i]->entries['month_addi_percent']) ? $return_data['case_data'][$i]->entries['month_addi_percent'] : 0;
+					foreach ($return_data['case_data'][$i]->entries['invoice_table_1_hours'] as $k=>$v){
+						$v = (($v) + ($month_addi_percent));
+
+						// lets add hrs + nonhrs                     
+						if ((isset($return_data['case_data'][$i]->entries['invoice_table_1_hours_non'][$k])) && ($return_data['case_data'][$i]->entries['invoice_table_1_hours_non'][$k] > 0)) {
+							$v += $return_data['case_data'][$i]->entries['invoice_table_1_hours_non'][$k];
+						}
+
+						// if both hour value and rate value are 0 then we skip showing in table
+						if (( (float) $v == 0 ) && ( (float) $k == 0 )){
+							continue;
+						}
+						$invoice_amount_row = 0;
+						$invoice_amount_row = ((($v) *   (float) str_replace("'","",$k)) + ($month_addi_percent));
+						//Log::info($invoice_amount_row);
+						$total += $invoice_amount_row;
+						//Log::info($total);
+						
+					}
+						
+				}else{
+					$total = $month_hours_total * $return_data['case_data'][$i]->hourly_rate['rate'];
+				}
+
+				if (($live_dt != '') && (  strtotime(date("Y-m-d")) >= strtotime($live_dt) ) && (is_array($return_data['case_data'][$i]->entries['invoice_table_1_kms'])) && (count($return_data['case_data'][$i]->entries['invoice_table_1_kms']) > 0) && ($return_data['case_data'][$i]->show_in_km_entry == 1) ) {
+					// in new invoices there could be multiple rates in given month
+					$tot_km = $return_data['case_data'][$i]->entries['month_km_total'] + $return_data['case_data'][$i]->entries['month_km_non_total'];
+					//$tot_km = $params['case_data']->entries['month_km_total'];
+					foreach ($return_data['case_data'][$i]->entries['invoice_table_1_kms'] as $k=>$v){
+
+						// if both hour value and rate value are 0 then we skip showing in table
+						if (( (float) $v == 0 ) && ( (float) $k == 0 )){
+							continue;
+						}
+						$invoice_amount_row_km = 0;
+						$invoice_amount_row_km = $v *   (float) str_replace("'","",$k);
+						$total += $invoice_amount_row_km;
+					}
+				}else if ($return_data['case_data'][$i]->show_in_km_entry == 1)  {
+					$tot_km = $return_data['case_data'][$i]->entries['month_km_total'] + $return_data['case_data'][$i]->entries['month_km_non_total'];
+					//$tot_km = $params['case_data']->entries['month_km_total'];
+					$total += $tot_km * $return_data['case_data'][$i]->case_km_charge;
+				}
+				
+				// Invoice number generation
+				$return_data['case_data'][$i]->invoice_number = InvoiceNumberFreelancer::generate_invoice_number($month,$year,$return_data['case_data'][$i]->freelancer_id, $return_data['case_data'][$i]->freelancer_first_name.' '.$return_data['case_data'][$i]->freelancer_last_name, ((isset($return_data['case_data'][$i])) ? $return_data['case_data'][$i]->case_name : "" ),$return_data['case_data'][$i]->case_id, $total,$return_data['case_data'][$i]->hourly_rate['rate']);
 
 			}
 
@@ -350,6 +406,7 @@ class InvoiceFreelancerFunctions
 	 * year
 	 */
 	static function get_invoice_entries_freelancers($params){
+		$free_month = $params['month'];
 		$params['month'] = (int) $params['month'];
 		$params['year'] = (int) $params['year'];
 		
@@ -363,7 +420,7 @@ class InvoiceFreelancerFunctions
 			$Query->whereNotIn('e.id', $params['skip_ids']);
 		}
 		$Query->orderBy('e.date');
-		$Query->select('e.id', DB::raw('DATE_FORMAT(e.date, "%d.%m.%Y") as date'),'e.hours','e.km', DB::raw(" concat(a.first_name,' ', a.last_name)  as name"),"a.address","a.postcode as free_postcode","a.town","e.name as free_name","e.description","a.satz_team","e.date as entry_date");
+		$Query->select('e.id', DB::raw('DATE_FORMAT(e.date, "%d.%m.%Y") as date'),'e.hours','e.km', DB::raw(" concat(a.first_name,' ', a.last_name)  as name"),"a.id as free_id","a.address","a.postcode as free_postcode","a.town","e.name as free_name","e.description","a.satz_team","e.date as entry_date");
 		$entries = $Query->get();
 
 		$entry_array = [];
@@ -380,7 +437,8 @@ class InvoiceFreelancerFunctions
 			$hourly_rate = self::get_hourly_rate(["user_id" => $params['user_id'], "month" => $params['month'], "year" => $params['year']  ] );
 			if(!$monthsSatz) $monthsSatz = $hourly_rate['rate'];
 		}
-
+		$freelancer_name = "";
+		$freelancer_id = "";
 		if ((isset($entries)) && is_object($entries) && (count($entries))){
 			$return_array['freelancer_rate'] 	= (float) str_replace(",",".", ($monthsSatz>0) ? $monthsSatz : 0);
 
@@ -409,13 +467,16 @@ class InvoiceFreelancerFunctions
 
 				$month_hours_total += $entry_array[$entry_values->id]['hours'];
 				$month_satz_total += $entry_array[$entry_values->id]['satz_total'];
+				$freelancer_name = $entry_values->name;
+				$freelancer_id = $entry_values->free_id;
 			}
 			$return_array['entry_array'] 		= $entry_array;
 			$return_array['month_hours_total'] 	= $month_hours_total;
 			$return_array['month_satz_total'] 	= $month_satz_total;
 			$return_array['month_km_total'] 	= $month_km_total;			
 			$return_array['grand_total_with_rate'] 	= $month_hours_total * $return_array['freelancer_rate'];
-
+			// Invoice number generation
+			$return_array['invoice_number'] = InvoiceNumberFreelancer::generate_invoice_number($free_month,$params['year'],$freelancer_id, $freelancer_name, "",0, $return_array['grand_total_with_rate'],$return_array['freelancer_rate']);
 		}
 		return $return_array;
 
