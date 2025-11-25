@@ -975,6 +975,7 @@ class InvoiceFunctions
         $date_2010 = date("Y-m-d",mktime (0,0,0,12,31,2010));
         $date_nov_2021 = date("Y-m-d",mktime (0,0,0,10,30,2021));
 		$date_aug_2020 = date("Y-m-d",mktime (0,0,0,07,31,2020));
+		$date_oct_2025 = date("Y-m-d",mktime (0,0,0,9,30,2025));
 		$date_check_for_amd_name = date("Y-m-d", mktime(0, 0, 0, $params['month'] , date("t", mktime(0, 0, 0, $params['month'] , 1, $params['year'])), $params['year']));
 
         // lets loop through the cases one by one and 
@@ -1110,6 +1111,7 @@ class InvoiceFunctions
 								$return_data[$case_data[$i]->case_id][$j][$jKey]['date_2010'] = $date_2010;
 								$return_data[$case_data[$i]->case_id][$j][$jKey]['date_nov_2021'] = $date_nov_2021;
 								$return_data[$case_data[$i]->case_id][$j][$jKey]['date_aug_2020'] = $date_aug_2020;
+								$return_data[$case_data[$i]->case_id][$j][$jKey]['date_oct_2025'] = $date_oct_2025;
 								$return_data[$case_data[$i]->case_id][$j][$jKey]['amd_name'] = self::case_amd_name($case_data[$i]->case_id,$date_check_for_amd_name );
 								
 
@@ -1278,6 +1280,7 @@ class InvoiceFunctions
 							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['date_2010'] = $date_2010;
 							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['date_nov_2021'] = $date_nov_2021;
 							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['date_aug_2020'] = $date_aug_2020;
+							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['date_oct_2025'] = $date_oct_2025;
 							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['amd_name'] = self::case_amd_name($case_data[$i]->case_id,$date_check_for_amd_name );
 							
 							
