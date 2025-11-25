@@ -457,7 +457,7 @@ class InvoiceFunctions
 			$Query->whereRaw(" e.date >= ? and e.date <= ?", [$params['hourly_rate_daily']['start'],$params['hourly_rate_daily']['end']]);	
 		}		
 
-		$Query->select('e.id', 'e.date as db_date', DB::raw('DATE_FORMAT(e.date, "%d.%m.%Y") as date'),'e.hours','e.hours_non','e.total_hours_1','e.km','e.km_non','e.sonstiges','e.entry_type','e.hrs_from','e.mins_from','e.hrs_to','e.mins_to','e.ort_option','e.sonstiges_val','e.method_val','e.method','e.ziel','e.erreicht','e.user_id', DB::raw(" concat(a.first_name,' ', a.last_name)  as betreuer_name_from_entries"),"e.case_id","e.drive","e.entry_judge","e.stunden_option");
+		$Query->select('e.id', 'e.date as db_date', DB::raw('DATE_FORMAT(e.date, "%d.%m.%Y") as date'),'e.hours','e.hours_non','e.total_hours_1','e.km','e.km_non','e.sonstiges','e.entry_type','e.hrs_from','e.mins_from','e.hrs_to','e.mins_to','e.ort_option','e.sonstiges_val','e.method_val','e.method','e.ziel','e.erreicht','e.user_id', DB::raw(" concat(a.first_name,' ', a.last_name)  as betreuer_name_from_entries"), DB::raw('SUBSTRING(a.first_name,1, 3) as entry_fname'), DB::raw('SUBSTRING(a.last_name,1, 3) as entry_lname') ,"e.case_id","e.drive","e.entry_judge","e.stunden_option");
 		
 		if ((isset($params['join_with_tatig'])) && ($params['join_with_tatig'] == 1)){
 
@@ -623,6 +623,9 @@ class InvoiceFunctions
 				$entry_array[$entry_values->id]['erreicht_label'] = ($entry_values->erreicht > 0) ? self::$erreicht[$entry_values->erreicht] : '';
 				if  ($entry_values->betreuer_name_from_entries != '') {
 					$return_array['entry_user_names'][$entry_values->user_id] = $entry_values->betreuer_name_from_entries;
+				}
+				if  ($entry_values->entry_fname != '') {
+					$return_array['entry_user_initials'][$entry_values->user_id] = $entry_values->entry_fname.$entry_values->entry_lname;
 				}
 				
 
@@ -867,7 +870,7 @@ class InvoiceFunctions
 		// show_in_km_entry is used to determine whether to show km in entry tablle pn page 1 in pdf
 		// km_hide is used to determine if we show the km column in table on page 2 in pdf
         $Query = DB::table('stammdaten as s');
-		$Query->select('s.id as case_id', 's.case_name','s.address as case_address','s.plz as case_postcode','s.postcode as case_location', 's.km_entry','s.show_in_km_entry','s.km_hide','s.km_charge','s.stundensatz','s.co_worker_id','s.co_worker_id2','s.co_worker_id3','s.variable_id','s.mab_text','s.ignore_kunde','s.asd','j.id as jugendamt_id','j.name as jugendamt_name', 'j.address as jugendamt_address', 'j.postcode as jugendamt_postcode', 'j.town as jugendamt_town','j.km_judge as jugendamt_km_judge','j.satz as jugendamt_satz',DB::raw("SUM(REPLACE (e.hours, ',','.')) as sum_hours"), DB::raw("SUM(REPLACE (total_hours_1, ',','.')) as sum_hours_none") , DB::raw(" IF (s.user_id_text != '', s.user_id_text, concat(a.first_name,' ', a.last_name))  as betreuer"), DB::raw(" concat(b.first_name,' ', b.last_name)  as betreuer_from_entries") , "b.id as betreuer_from_entries_id", 's.apply_alternate_rates','j.apply_setting','j.percent_judge','j.apply_from','j.apply_till','j.km_selecttick' );
+		$Query->select('s.id as case_id', 's.case_name','s.address as case_address','s.plz as case_postcode','s.postcode as case_location', 's.km_entry','s.show_in_km_entry','s.km_hide','s.km_charge','s.stundensatz','s.co_worker_id','s.co_worker_id2','s.co_worker_id3','s.variable_id','s.mab_text','s.ignore_kunde','s.asd','j.id as jugendamt_id','j.name as jugendamt_name', 'j.address as jugendamt_address', 'j.postcode as jugendamt_postcode', 'j.town as jugendamt_town','j.km_judge as jugendamt_km_judge','j.satz as jugendamt_satz',DB::raw("SUM(REPLACE (e.hours, ',','.')) as sum_hours"), DB::raw("SUM(REPLACE (total_hours_1, ',','.')) as sum_hours_none") , DB::raw(" IF (s.user_id_text != '', s.user_id_text, concat(a.first_name,' ', a.last_name))  as betreuer"), DB::raw(" concat(b.first_name,' ', b.last_name)  as betreuer_from_entries"), DB::raw('SUBSTRING(b.first_name,1, 3) as entry_fname') ,DB::raw('SUBSTRING(b.last_name,1, 3) as entry_lname') , "b.id as betreuer_from_entries_id", 's.apply_alternate_rates','j.apply_setting','j.percent_judge','j.apply_from','j.apply_till','j.km_selecttick' );
 		
 		$Query->leftJoin('entries as e','s.id','=','e.case_id');
 		$Query->leftJoin('jugendamt as j','e.entry_judge','=','j.id');

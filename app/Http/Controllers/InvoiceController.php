@@ -475,7 +475,15 @@ class InvoiceController extends Controller
 							$params['hourly_rate_daily'] = (isset($case_judge_entries['hourly_rate_daily'])) ? $case_judge_entries['hourly_rate_daily'] : null;
 							$params['km_charge_daily'] = (isset($case_judge_entries['km_charge_daily'])) ? $case_judge_entries['km_charge_daily'] : null;
 							$params['invoice_amount_row_km'] = (isset($case_judge_entries['invoice_amount_row_km'])) ? $case_judge_entries['invoice_amount_row_km'] : 0; // when there was only one rate for entire month we would use this... for new invoices we can have multiple rates in given month
-							
+							if (is_array($case_judge_entries['entries']['entry_user_initials']))
+								$params['entry_user_initials'] = implode(', ', array_values($case_judge_entries['entries']['entry_user_initials']));
+							else
+								$params['entry_user_initials'] = $case_data[$i]->entry_fname.$case_data[$i]->entry_lname;
+							if ($params['entry_user_initials'] != '')
+								$params['entry_user_initials'] = ", (".$params['entry_user_initials'].")";
+							else
+								$params['entry_user_initials'] = "";
+
 							// mark the invoice as opened
 							//InvoiceFunctions::set_invoice_as_opened(); -> uses invoice_copy table, but searched to see where this table is used and couldnt find
 
