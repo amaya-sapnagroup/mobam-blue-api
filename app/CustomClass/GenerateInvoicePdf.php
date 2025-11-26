@@ -387,7 +387,7 @@ class GenerateInvoicePdf extends GeneratePdf
                                         $this->Row(array(utf8_decode("Hilfeart: ".$params['variable_name']),""), array("LBR"));
                                     }else{
                                         $this->SetWidths(array(150,110,10));
--                                       $this->SetAligns(array('L','L','L'));
+                                        $this->SetAligns(array('L','L','L'));
                                         $this->setStyle("black", "white", '', 9,'');
                                         $this->Row(array(utf8_decode("Fachkraft im Jugendamt: ".$params['ansprechpartner_name']),"",""),array('TL','T','TR'));
                                         $this->SetXY($this->x, $this->y);

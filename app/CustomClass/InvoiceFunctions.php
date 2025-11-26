@@ -658,8 +658,7 @@ class InvoiceFunctions
 				$entry_array[$entry_values->id]['tatigmeth'] = (!$entry_values->sonstiges) ? $entry_array[$entry_values->id]['entry_name'] : $entry_values->sonstiges;
 				$entry_array[$entry_values->id]['youth_office_id'] = $entry_values->entry_judge;
 
-				if($method_val != '') $entry_array[$entry_values->id]['tatigmeth'] .= ' ('.$method_val.')';
-
+				if (($method_val != '') && ($params['current_date_judge'] <= $params['date_oct_2025'])) $entry_array[$entry_values->id]['tatigmeth'] .= ' ('.$method_val.')';
 				
 				$month_hours_total += (float) str_replace(",",".",$entry_array[$entry_values->id]['hours']);
 
@@ -1084,7 +1083,8 @@ class InvoiceFunctions
 								'date_nov_2021' => $date_nov_2021,
 								'hourly_rate_daily' => $date_ranges,
 								'show_in_invoice' => 1,
-								'km_charge_daily' => $km_charge_daily));
+								'km_charge_daily' => $km_charge_daily,
+								'date_oct_2025' => $date_oct_2025));
 								
 							if(count($case_entries_array['entry_array']) > 0){
 								$return_data[$case_data[$i]->case_id][$j][$jKey]['entries'] = $case_entries_array;
@@ -1256,7 +1256,8 @@ class InvoiceFunctions
 							'current_date_judge' => $current_date_judge,
 							'date_nov_2021' => $date_nov_2021,
 							'hourly_rate_daily' => $date_ranges,
-							'km_charge_daily' => $km_charge_daily));
+							'km_charge_daily' => $km_charge_daily,
+							'date_oct_2025' => $date_oct_2025));
 							
 						if(count($case_entries_array['entry_array']) > 0){
 							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['entries'] = $case_entries_array;	
