@@ -989,7 +989,7 @@ class InvoiceFunctions
                 // get Judgement for case from cached table
                 $QueryJudMonth = DB::table('case_month_judge as cm');
 				$QueryJudMonth->join('jugendamt as j','cm.judgement_id','=','j.id');
-				$QueryJudMonth->select('j.id as jugendamt_id','j.name as jugendamt_name', 'j.address as jugendamt_address', 'j.postcode as jugendamt_postcode', 'j.town as jugendamt_town','j.km_judge as jugendamt_km_judge','j.satz as jugendamt_satz','j.new_layout_from');
+				$QueryJudMonth->select('j.id as jugendamt_id','j.name as jugendamt_name', 'j.address as jugendamt_address', 'j.postcode as jugendamt_postcode', 'j.town as jugendamt_town','j.km_judge as jugendamt_km_judge','j.satz as jugendamt_satz','j.new_layout_from','j.inv_user_initial_from');
 				if ($case_data[$i]->jugendamt_id > 0)	$QueryJudMonth->where('cm.judgement_id',$case_data[$i]->jugendamt_id);
 				if ($case_data[$i]->case_id > 0 )	$QueryJudMonth->where('cm.case_id',$case_data[$i]->case_id);
 				if ($month_id != '' ) $QueryJudMonth->where('cm.month_id',$month_id);
@@ -1004,6 +1004,7 @@ class InvoiceFunctions
 					$case_data[$i]->jugendamt_km_judge 	= $jud_data->jugendamt_km_judge;
 					$case_data[$i]->jugendamt_satz 		= $jud_data->jugendamt_satz;
 					$case_data[$i]->new_layout_from 	= $jud_data->new_layout_from;
+					$case_data[$i]->inv_user_initial_from 	= $jud_data->inv_user_initial_from;
 				}
 					
 				
@@ -1032,7 +1033,7 @@ class InvoiceFunctions
 				if ($case_data[$i]->case_id > 0 )	$QueryJudMonth->where('m.user_id',$case_data[$i]->case_id);
 				$QueryJudMonth->where('m.date_from','<=',$edDate);				
 				$QueryJudMonth->orderBy('m.date_from','DESC');
-				$QueryJudMonth->select('m.id',DB::raw("concat(a.first_name, ' ', a.surname) as asdName"),"m.judge","m.judgeAsd",DB::raw("DATE_FORMAT(m.date_from, '%d.%m.%Y') as date_from_formatted"), "j.name as jugendamt_name", "j.address as jugendamt_address", 'j.postcode as jugendamt_postcode', 'j.town as jugendamt_town','j.km_judge as jugendamt_km_judge','j.satz as jugendamt_satz','j.apply_setting','j.percent_judge','j.apply_from','j.apply_till','j.km_selecttick','j.new_layout_from');
+				$QueryJudMonth->select('m.id',DB::raw("concat(a.first_name, ' ', a.surname) as asdName"),"m.judge","m.judgeAsd",DB::raw("DATE_FORMAT(m.date_from, '%d.%m.%Y') as date_from_formatted"), "j.name as jugendamt_name", "j.address as jugendamt_address", 'j.postcode as jugendamt_postcode', 'j.town as jugendamt_town','j.km_judge as jugendamt_km_judge','j.satz as jugendamt_satz','j.apply_setting','j.percent_judge','j.apply_from','j.apply_till','j.km_selecttick','j.new_layout_from','j.inv_user_initial_from');
 				$judge_monthly_data_arr = $QueryJudMonth->get();
 				$judge_monthly_data = [];
 				if ((isset($judge_monthly_data_arr)) && (is_object($judge_monthly_data_arr)) && count($judge_monthly_data_arr) ){
@@ -1096,6 +1097,7 @@ class InvoiceFunctions
 								$return_data[$case_data[$i]->case_id][$j][$jKey]['jugendamt_postcode'] =  $judge_monthly_data_values->jugendamt_postcode; // not sure where this is actually used in older system.
 								$return_data[$case_data[$i]->case_id][$j][$jKey]['jugendamt_town'] =  $judge_monthly_data_values->jugendamt_town; // not sure where this is actually used in older system.
 								$return_data[$case_data[$i]->case_id][$j][$jKey]['new_layout_from'] =  $judge_monthly_data_values->new_layout_from; // not sure where this is actually used in older system.
+								$return_data[$case_data[$i]->case_id][$j][$jKey]['inv_user_initial_from'] =  $judge_monthly_data_values->inv_user_initial_from;
 								$return_data[$case_data[$i]->case_id][$j][$jKey]['case_km_entry'] = $case_data[$i]->km_entry; // not sure where this is actually used in older system.
 								$return_data[$case_data[$i]->case_id][$j][$jKey]['show_in_km_entry'] = $show_in_km_entry;						
 								$return_data[$case_data[$i]->case_id][$j][$jKey]['km_charge'] = $km_charge;	
@@ -1266,6 +1268,7 @@ class InvoiceFunctions
 							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['jugendamt_postcode'] =  $case_data[$i]->jugendamt_postcode;
 							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['jugendamt_town'] =  $case_data[$i]->jugendamt_town;
 							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['new_layout_from'] =  $case_data[$i]->new_layout_from;
+							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['inv_user_initial_from'] =  $case_data[$i]->inv_user_initial_from;
 							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['case_km_entry'] = $case_data[$i]->km_entry; 
 							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['show_in_km_entry'] = $show_in_km_entry;						
 							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['km_charge'] = $km_charge;	
