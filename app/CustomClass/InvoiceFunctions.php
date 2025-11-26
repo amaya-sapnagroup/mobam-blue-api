@@ -658,7 +658,7 @@ class InvoiceFunctions
 				$entry_array[$entry_values->id]['tatigmeth'] = (!$entry_values->sonstiges) ? $entry_array[$entry_values->id]['entry_name'] : $entry_values->sonstiges;
 				$entry_array[$entry_values->id]['youth_office_id'] = $entry_values->entry_judge;
 
-				if (($method_val != '') && ($params['current_date_judge'] <= $params['date_oct_2025'])) $entry_array[$entry_values->id]['tatigmeth'] .= ' ('.$method_val.')';
+				if (($method_val != '') && (strtotime($params['current_date_judge']) <= strtotime($params['date_oct_2025']))) $entry_array[$entry_values->id]['tatigmeth'] .= ' ('.$method_val.')';
 				
 				$month_hours_total += (float) str_replace(",",".",$entry_array[$entry_values->id]['hours']);
 
