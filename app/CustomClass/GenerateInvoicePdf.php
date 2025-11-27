@@ -421,9 +421,9 @@ class GenerateInvoicePdf extends GeneratePdf
                                             $col23 = "Abgerechnete ".$studenValue.": ".$this->format_number($params['case_studen']['hours']);
                                             
                                         }else{
-                                            $col22 = "Abgerechnete Wochenstunden:";
+                                            $col23 = "Abgerechnete Wochenstunden:";
                                             if ($caseGesamt){
-                                                $col23 = "Reststunden: ".$this->format_number($caseGesamt);
+                                                $col23 .= "Reststunden: ".$this->format_number($caseGesamt);
                                             }
                                                                                             
                                         }
