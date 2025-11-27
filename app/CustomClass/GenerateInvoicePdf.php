@@ -972,16 +972,18 @@ class GenerateInvoicePdf extends GeneratePdf
                 //$this->SetXY($this->GetX()-20, $this->GetY());
                 //$this->printSmallBoxes(" ", $this->GetX(), $this->GetY(), 180, "L", 0);
 
-                if ($c == $first_breakpoint){
-                    $sec_breakpoint = $c;
-                    $this->SetXY($this->GetX()-20, $this->GetY());
-                    if (strtotime($params['current_date_judge']) > strtotime($params['date_oct_2025'])){
-                        $this->AddPage();
-                    }else{
-                        if ($params['invoice_type'] == 1) $this->AddPage('L','A4'); else $this->AddPage();
+                if (strtotime($params['current_date_judge']) <= strtotime($params['date_oct_2025'])){
+                    if ($c == $first_breakpoint){
+                        $sec_breakpoint = $c;
+                        $this->SetXY($this->GetX()-20, $this->GetY());
+                        if (strtotime($params['current_date_judge']) > strtotime($params['date_oct_2025'])){
+                            $this->AddPage();
+                        }else{
+                            if ($params['invoice_type'] == 1) $this->AddPage('L','A4'); else $this->AddPage();
+                        }
+                        $this->SetXY($this->GetX()-20, $this->GetY());
+                        $this->printSmallBoxes(" ", $this->GetX(), $this->GetY(), 180, "L", 0);
                     }
-                    $this->SetXY($this->GetX()-20, $this->GetY());
-                    $this->printSmallBoxes(" ", $this->GetX(), $this->GetY(), 180, "L", 0);
                 }
 
                 $c++;
