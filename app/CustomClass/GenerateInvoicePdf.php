@@ -342,8 +342,11 @@ class GenerateInvoicePdf extends GeneratePdf
 
                     }else if ( ($params['invoice_type'] == 1) ){
                         
-                        $this->AddPage('L','A4');
-
+                        if (strtotime($current_date_judge) > strtotime($params['date_oct_2025'])){
+                            $this->AddPage();
+                        }else{
+                            $this->AddPage('L','A4');
+                        }
 
                         if (strtotime($current_date_judge) <= strtotime($date_march_2011)){
                             // this is simiar to page 2 of Case 3
@@ -371,18 +374,32 @@ class GenerateInvoicePdf extends GeneratePdf
                                     $this->printSmallBoxes(utf8_decode("Vorlage für Kurzbericht des Trägers"), $this->x, $this->y, 180, "L", 0);
 
                                     $this->SetXY($this->x, $this->y+5);
-                                    $this->SetTableBorder(false);
-                                    $this->SetWidths(array(150,110,10));
-                                    $this->SetAligns(array('L','L','L'));
-                                    $this->setStyle("black", "white", '', 9,'');
-                                    $this->Row(array(utf8_decode("Fachkraft im Jugendamt: ".$params['ansprechpartner_name']),"",""),array('TL','T','TR'));
-                                    $this->SetXY($this->x, $this->y);
-                                    $this->Row(array(utf8_decode("Hilfeart: ".$params['variable_name']),"Monat / Jahr: ".$params['month']." / ".$params['year'],""),array('LB','B','RB'));
                                     
-
+                                    if (strtotime($current_date_judge) > strtotime($params['date_oct_2025'])){
+                                        $this->SetTableBorder(false);
+                                        $this->SetWidths(array(100,81));
+                                        $this->SetAligns(array('L','R'));
+                                        $this->setStyle("black", "white", '', 9,'');
+                                        $this->Row(array(utf8_decode("Fachkraft im Jugendamt: ".$params['ansprechpartner_name']),"Monat / Jahr: ".$params['month']." / ".$params['year']),array('TL','TR'));
+                                        $this->SetTableBorder(false);
+                                        $this->SetWidths(array(181));
+                                        $this->SetXY($this->x, $this->y);
+                                        $this->Row(array(utf8_decode("Hilfeart: ".$params['variable_name']),""), array("LBR"));
+                                    }else{
+                                        $this->SetWidths(array(150,110,10));
+                                        $this->SetAligns(array('L','L','L'));
+                                        $this->setStyle("black", "white", '', 9,'');
+                                        $this->Row(array(utf8_decode("Fachkraft im Jugendamt: ".$params['ansprechpartner_name']),"",""),array('TL','T','TR'));
+                                        $this->SetXY($this->x, $this->y);
+                                        $this->Row(array(utf8_decode("Hilfeart: ".$params['variable_name']),"Monat / Jahr: ".$params['month']." / ".$params['year'],""),array('LB','B','RB'));
+                                    }
                                     
                                     $this->SetTableBorder(false);
-                                    $this->SetWidths(array(120,90,60));
+                                    if (strtotime($current_date_judge) > strtotime($params['date_oct_2025'])){
+                                        $this->SetWidths(array(120,2,60));
+                                    }else{
+                                        $this->SetWidths(array(120,90,60));
+                                    }
                                     $this->SetAligns(array('L','L','L'));
                                     $this->SetXY($this->x, $this->y+5);
                                     $this->Row(array(utf8_decode("Fallnummer:"),"",""),array('TL','T','TR'));
@@ -421,9 +438,14 @@ class GenerateInvoicePdf extends GeneratePdf
 
                                     $this->page2_entries_table_type2($params); 
                                     
+
                                     $this->SetLeftMargin(10);                                   
                                     $this->SetTableBorder(false);
-                                    $this->SetWidths(array(99,80,91));
+                                    if (strtotime($current_date_judge) > strtotime($params['date_oct_2025'])){
+                                        $this->SetWidths(array(85,16,81));
+                                    }else{
+                                        $this->SetWidths(array(99,80,91));
+                                    }
                                     $this->SetAligns(array('L'));     
                                     $this->setStyle("black", "white", '', 9,'B');
                                     $this->SetXY($this->GetX(), $this->y+15);
@@ -922,24 +944,42 @@ class GenerateInvoicePdf extends GeneratePdf
         if ((isset($params['entries'])) && is_array($params['entries']) && count($params['entries'])){
                                             
             $this->SetTableBorder(true);
-            $this->SetWidths(array(20,13,13,13,40,100,40,31));
-            $this->SetAligns(array('L','C','C','C','C','C','C','C'));
+            if (strtotime($params['current_date_judge']) > strtotime($params['date_oct_2025'])){
+                $this->SetWidths(array(20,13,13,13,30,92));
+                $this->SetAligns(array('L','C','C','C','C','C'));
+            }else{
+                $this->SetWidths(array(20,13,13,13,40,100,40,31));
+                $this->SetAligns(array('L','C','C','C','C','C','C','C'));
+            }
             $this->SetXY($this->x, $this->y+5);
             $this->setStyle("black", "white", '', 8,'B');
-            $this->Row(array("Datum","Beginn","Ende","Zeit/km","Ort",utf8_decode("Tätigkeit / Inhalt / Methode"),"Ziel gem HP/Ziffer XY","Tagesziel erreicht J/N/TW"));
+            if (strtotime($params['current_date_judge']) > strtotime($params['date_oct_2025'])){
+                $this->Row(array("Datum","Beginn","Ende","Zeit/km","Ort",utf8_decode("Tätigkeit / Inhalt / Methode")));
+            }else{
+                $this->Row(array("Datum","Beginn","Ende","Zeit/km","Ort",utf8_decode("Tätigkeit / Inhalt / Methode"),"Ziel gem HP/Ziffer XY","Tagesziel erreicht J/N/TW"));
+            }
             
             $this->setStyle("black", "white", '', 9,'');
            
             foreach ($params['entries']['entry_array'] as $key=>$entry_values){
                 $this->SetXY($this->x, $this->y);
-                $this->Row(array($entry_values['date'],InvoiceFunctions::format_time($entry_values['hrs_from']),InvoiceFunctions::format_time($entry_values['hrs_to']),$this->format_number($entry_values['hours'])." ".$this->format_number($entry_values['km']),utf8_decode($entry_values['ort_option_text']),utf8_decode($entry_values['tatigmeth']),utf8_decode($entry_values['ziel']),utf8_decode($entry_values['erreicht_label'])));
+                if (strtotime($params['current_date_judge']) > strtotime($params['date_oct_2025'])){
+                    $this->Row(array($entry_values['date'],InvoiceFunctions::format_time($entry_values['hrs_from']),InvoiceFunctions::format_time($entry_values['hrs_to']),$this->format_number($entry_values['hours'])." ".$this->format_number($entry_values['km']),utf8_decode($entry_values['ort_option_text']),utf8_decode($entry_values['tatigmeth'])));
+                }else{
+                    $this->Row(array($entry_values['date'],InvoiceFunctions::format_time($entry_values['hrs_from']),InvoiceFunctions::format_time($entry_values['hrs_to']),$this->format_number($entry_values['hours'])." ".$this->format_number($entry_values['km']),utf8_decode($entry_values['ort_option_text']),utf8_decode($entry_values['tatigmeth']),utf8_decode($entry_values['ziel']),utf8_decode($entry_values['erreicht_label'])));
+                }
+
                 //$this->SetXY($this->GetX()-20, $this->GetY());
                 //$this->printSmallBoxes(" ", $this->GetX(), $this->GetY(), 180, "L", 0);
 
                 if ($c == $first_breakpoint){
                     $sec_breakpoint = $c;
                     $this->SetXY($this->GetX()-20, $this->GetY());
-                    if ($params['invoice_type'] == 1) $this->AddPage('L','A4'); else $this->AddPage();
+                    if (strtotime($params['current_date_judge']) > strtotime($params['date_oct_2025'])){
+                        $this->AddPage();
+                    }else{
+                        if ($params['invoice_type'] == 1) $this->AddPage('L','A4'); else $this->AddPage();
+                    }
                     $this->SetXY($this->GetX()-20, $this->GetY());
                     $this->printSmallBoxes(" ", $this->GetX(), $this->GetY(), 180, "L", 0);
                 }
@@ -947,7 +987,7 @@ class GenerateInvoicePdf extends GeneratePdf
                 $c++;
             }
 
-            if (isset($params['entry_special_vals'])){
+            if ((isset($params['entry_special_vals'])) && (strtotime($params['current_date_judge']) <= strtotime($params['date_oct_2025'])) ){
                 $this->SetTableBorder(false);
                 $this->SetWidths(array(270));
                 $this->SetAligns(array('L'));                                        
@@ -958,8 +998,6 @@ class GenerateInvoicePdf extends GeneratePdf
                 $this->SetXY($this->x, $this->y);
                 $this->Row(array(utf8_decode("Motivation / Mitwirkungsbereitschaft: ".((isset($params['entry_special_vals']['motivation'])) ? $params['entry_special_vals']['motivation'] : '')."\nPrognose / Einschätzung zur Erreichung der Hilfeziele: ".((isset($params['entry_special_vals']['prognose'])) ?  $params['entry_special_vals']['prognose']  : '')."\nBesonderheiten: ".((isset($params['entry_special_vals']['particular'])) ? $params['entry_special_vals']['particular'] : '')."\n ")),array('LBR'));
             }
-            
-           
         }  
     }
     

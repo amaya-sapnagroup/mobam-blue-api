@@ -658,8 +658,7 @@ class InvoiceFunctions
 				$entry_array[$entry_values->id]['tatigmeth'] = (!$entry_values->sonstiges) ? $entry_array[$entry_values->id]['entry_name'] : $entry_values->sonstiges;
 				$entry_array[$entry_values->id]['youth_office_id'] = $entry_values->entry_judge;
 
-				if($method_val != '') $entry_array[$entry_values->id]['tatigmeth'] .= ' ('.$method_val.')';
-
+				if (($method_val != '') && (strtotime($params['current_date_judge']) <= strtotime($params['date_oct_2025']))) $entry_array[$entry_values->id]['tatigmeth'] .= ' ('.$method_val.')';
 				
 				$month_hours_total += (float) str_replace(",",".",$entry_array[$entry_values->id]['hours']);
 
@@ -975,6 +974,7 @@ class InvoiceFunctions
         $date_2010 = date("Y-m-d",mktime (0,0,0,12,31,2010));
         $date_nov_2021 = date("Y-m-d",mktime (0,0,0,10,30,2021));
 		$date_aug_2020 = date("Y-m-d",mktime (0,0,0,07,31,2020));
+		$date_oct_2025 = date("Y-m-d",mktime (0,0,0,9,30,2025));
 		$date_check_for_amd_name = date("Y-m-d", mktime(0, 0, 0, $params['month'] , date("t", mktime(0, 0, 0, $params['month'] , 1, $params['year'])), $params['year']));
 
         // lets loop through the cases one by one and 
@@ -1083,7 +1083,8 @@ class InvoiceFunctions
 								'date_nov_2021' => $date_nov_2021,
 								'hourly_rate_daily' => $date_ranges,
 								'show_in_invoice' => 1,
-								'km_charge_daily' => $km_charge_daily));
+								'km_charge_daily' => $km_charge_daily,
+								'date_oct_2025' => $date_oct_2025));
 								
 							if(count($case_entries_array['entry_array']) > 0){
 								$return_data[$case_data[$i]->case_id][$j][$jKey]['entries'] = $case_entries_array;
@@ -1110,6 +1111,7 @@ class InvoiceFunctions
 								$return_data[$case_data[$i]->case_id][$j][$jKey]['date_2010'] = $date_2010;
 								$return_data[$case_data[$i]->case_id][$j][$jKey]['date_nov_2021'] = $date_nov_2021;
 								$return_data[$case_data[$i]->case_id][$j][$jKey]['date_aug_2020'] = $date_aug_2020;
+								$return_data[$case_data[$i]->case_id][$j][$jKey]['date_oct_2025'] = $date_oct_2025;
 								$return_data[$case_data[$i]->case_id][$j][$jKey]['amd_name'] = self::case_amd_name($case_data[$i]->case_id,$date_check_for_amd_name );
 								
 
@@ -1254,7 +1256,8 @@ class InvoiceFunctions
 							'current_date_judge' => $current_date_judge,
 							'date_nov_2021' => $date_nov_2021,
 							'hourly_rate_daily' => $date_ranges,
-							'km_charge_daily' => $km_charge_daily));
+							'km_charge_daily' => $km_charge_daily,
+							'date_oct_2025' => $date_oct_2025));
 							
 						if(count($case_entries_array['entry_array']) > 0){
 							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['entries'] = $case_entries_array;	
@@ -1278,6 +1281,7 @@ class InvoiceFunctions
 							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['date_2010'] = $date_2010;
 							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['date_nov_2021'] = $date_nov_2021;
 							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['date_aug_2020'] = $date_aug_2020;
+							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['date_oct_2025'] = $date_oct_2025;
 							$return_data[$case_data[$i]->case_id][$case_data[$i]->jugendamt_id][$jKey]['amd_name'] = self::case_amd_name($case_data[$i]->case_id,$date_check_for_amd_name );
 							
 							
