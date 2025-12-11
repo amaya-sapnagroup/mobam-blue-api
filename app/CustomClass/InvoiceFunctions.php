@@ -626,6 +626,7 @@ class InvoiceFunctions
 				}
 				if  ($entry_values->entry_fname != '') {
 					$return_array['entry_user_initials'][$entry_values->user_id] = $entry_values->entry_fname.$entry_values->entry_lname;
+					$entry_array[$entry_values->id]['entry_user_initials'] = $entry_values->entry_fname.$entry_values->entry_lname;
 				}
 				
 

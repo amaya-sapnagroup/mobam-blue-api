@@ -902,18 +902,19 @@ class GenerateInvoicePdf extends GeneratePdf
 
             $c = 1;
             $params['total_hrs'] = 0;
-            foreach ($params['entries']['entry_array'] as $key=>$entry_values){
 
+            foreach ($params['entries']['entry_array'] as $key=>$entry_values){
+                $user_initials = user_initials($params['show_entry_user_initials'],$entry_values['entry_user_initials']);
                 $this->SetXY($this->x, $this->GetY());
                 if (isset($entry_values['entry_name'])){
                     if ($params['case_km_hide'] == 1){
                         //$this->Row(array($entry_values['date'],utf8_decode($entry_values['entry_name']),$this->format_number($entry_values['hours'])." @ " .$this->format_number($entry_values['entry_hourly_rate'])." ".$this->euro_sign()));
-                        $this->Row(array($entry_values['date'],utf8_decode($entry_values['entry_name']).utf8_decode($params['entry_user_initials']),$this->format_number($entry_values['hours'])));
+                        $this->Row(array($entry_values['date'],utf8_decode($entry_values['entry_name']).$user_initials,$this->format_number($entry_values['hours'])));
                     }else if($params['case_data']->km_selecttick == 0){
-                        $this->Row(array($entry_values['date'],utf8_decode($entry_values['entry_name']).utf8_decode($params['entry_user_initials']),$this->format_number($entry_values['hours'])));
+                        $this->Row(array($entry_values['date'],utf8_decode($entry_values['entry_name']).$user_initials,$this->format_number($entry_values['hours'])));
                     }else{
                         //$this->Row(array($entry_values['date'],utf8_decode($entry_values['entry_name']),$this->format_number($entry_values['hours']) ." @ ".$this->format_number($entry_values['entry_hourly_rate'])." ".$this->euro_sign(),$this->format_number($entry_values['km'])." @ ".$this->format_number($entry_values['entry_km_charge'])." ".$this->euro_sign() ));
-                        $this->Row(array($entry_values['date'],utf8_decode($entry_values['entry_name']).utf8_decode($params['entry_user_initials']),$this->format_number($entry_values['hours']),$this->format_number($entry_values['km'])));
+                        $this->Row(array($entry_values['date'],utf8_decode($entry_values['entry_name']).$user_initials,$this->format_number($entry_values['hours']),$this->format_number($entry_values['km'])));
                     }
                     $params['total_hrs'] += $entry_values['hours'];
                 }
@@ -962,11 +963,12 @@ class GenerateInvoicePdf extends GeneratePdf
             $this->setStyle("black", "white", '', 9,'');
            
             foreach ($params['entries']['entry_array'] as $key=>$entry_values){
+                $user_initials = user_initials($params['show_entry_user_initials'],$entry_values['entry_user_initials']);
                 $this->SetXY($this->x, $this->y);
                 if (strtotime($params['current_date_judge']) > strtotime($params['date_oct_2025'])){
-                    $this->Row(array($entry_values['date'],InvoiceFunctions::format_time($entry_values['hrs_from']),InvoiceFunctions::format_time($entry_values['hrs_to']),$this->format_number($entry_values['hours'])." ".$this->format_number($entry_values['km']),utf8_decode($entry_values['ort_option_text']),utf8_decode($entry_values['tatigmeth']).utf8_decode($params['entry_user_initials'])));
+                    $this->Row(array($entry_values['date'],InvoiceFunctions::format_time($entry_values['hrs_from']),InvoiceFunctions::format_time($entry_values['hrs_to']),$this->format_number($entry_values['hours'])." ".$this->format_number($entry_values['km']),utf8_decode($entry_values['ort_option_text']),utf8_decode($entry_values['tatigmeth']).$user_initials));
                 }else{
-                    $this->Row(array($entry_values['date'],InvoiceFunctions::format_time($entry_values['hrs_from']),InvoiceFunctions::format_time($entry_values['hrs_to']),$this->format_number($entry_values['hours'])." ".$this->format_number($entry_values['km']),utf8_decode($entry_values['ort_option_text']),utf8_decode($entry_values['tatigmeth']).utf8_decode($params['entry_user_initials']),utf8_decode($entry_values['ziel']),utf8_decode($entry_values['erreicht_label'])));
+                    $this->Row(array($entry_values['date'],InvoiceFunctions::format_time($entry_values['hrs_from']),InvoiceFunctions::format_time($entry_values['hrs_to']),$this->format_number($entry_values['hours'])." ".$this->format_number($entry_values['km']),utf8_decode($entry_values['ort_option_text']),utf8_decode($entry_values['tatigmeth']).$user_initials,utf8_decode($entry_values['ziel']),utf8_decode($entry_values['erreicht_label'])));
                 }
 
                 //$this->SetXY($this->GetX()-20, $this->GetY());
@@ -1039,12 +1041,13 @@ class GenerateInvoicePdf extends GeneratePdf
             $params['total_hrs'] = 0;
             foreach ($params['entries']['entry_array'] as $key=>$entry_values){
 
+                $user_initials = user_initials($params['show_entry_user_initials'],$entry_values['entry_user_initials']);
                 $this->SetXY($this->x, $this->GetY());
                 if (isset($entry_values['entry_name'])){
                     if ($params['case_km_hide'] == 1){
-                        $this->Row(array($entry_values['date'],InvoiceFunctions::format_time($entry_values['hrs_from'])." - ".InvoiceFunctions::format_time($entry_values['hrs_to']),utf8_decode($entry_values['entry_name']).utf8_decode($params['entry_user_initials']),$this->format_number($entry_values['hours']) ));
+                        $this->Row(array($entry_values['date'],InvoiceFunctions::format_time($entry_values['hrs_from'])." - ".InvoiceFunctions::format_time($entry_values['hrs_to']),utf8_decode($entry_values['entry_name']).$user_initials,$this->format_number($entry_values['hours']) ));
                     }else{
-                        $this->Row(array($entry_values['date'],InvoiceFunctions::format_time($entry_values['hrs_from'])." - ".InvoiceFunctions::format_time($entry_values['hrs_to']),utf8_decode($entry_values['entry_name']).utf8_decode($params['entry_user_initials']),$this->format_number($entry_values['hours']),$this->format_number($entry_values['km']) ));
+                        $this->Row(array($entry_values['date'],InvoiceFunctions::format_time($entry_values['hrs_from'])." - ".InvoiceFunctions::format_time($entry_values['hrs_to']),utf8_decode($entry_values['entry_name']).$user_initials,$this->format_number($entry_values['hours']),$this->format_number($entry_values['km']) ));
                     }
                     $params['total_hrs'] += $entry_values['hours'];
                 }
@@ -1537,5 +1540,14 @@ class GenerateInvoicePdf extends GeneratePdf
     }
 
 }
+
+function user_initials($show_entry_user_initials,$entry_user_initials){
+    $user_initials = '';
+    if ($show_entry_user_initials){
+        $user_initials = ($entry_user_initials != '')? ", (".utf8_decode($entry_user_initials).")" : '';
+    }
+    return $user_initials;
+}
+
 
 ?>
