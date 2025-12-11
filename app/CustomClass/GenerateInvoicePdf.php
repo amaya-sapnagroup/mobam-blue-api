@@ -1544,7 +1544,7 @@ class GenerateInvoicePdf extends GeneratePdf
 function user_initials($show_entry_user_initials,$entry_user_initials){
     $user_initials = '';
     if ($show_entry_user_initials){
-        $user_initials = ($entry_user_initials != '')? ", (".utf8_decode($entry_user_initials).")" : '';
+        $user_initials = ($entry_user_initials != '')? " (".utf8_decode($entry_user_initials).")" : '';
     }
     return $user_initials;
 }
