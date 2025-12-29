@@ -47,7 +47,7 @@ class LumenPassportServiceProvider extends PassportServiceProvider
     {
         if ($this->app->runningInConsole()) {
             $this->publishes([
-                __DIR__.'/../config/passport.php' => app('config')->get('passport.php'),
+                __DIR__.'/../config/passport.php' => Config::get('passport.php'),
             ], 'passport-config');
         }
     }

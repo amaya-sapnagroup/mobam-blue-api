@@ -25,7 +25,7 @@ class LumenPassport extends Passport
 
         $options = array_merge($defaultOptions, $options);
 
-        app('router')->group($options, function ($router) use ($callback) {
+        Route::group($options, function ($router) use ($callback) {
             $callback(new LumenRouteRegistrar($router));
         });
     }
