@@ -14,8 +14,8 @@ class UpdateInvoiceTable extends Migration
     public function up()
     {
         //
-		Schema::table('invoice_number', function (Blueprint $table) {
-            $table->bigInteger('invoice_unique')->comment("This column is added to avoid duplication on invoice number.");
+        Schema::table('invoice_number', function (Blueprint $table) {
+            $table->bigInteger('invoice_unique')->comment('This column is added to avoid duplication on invoice number.');
         });
     }
 

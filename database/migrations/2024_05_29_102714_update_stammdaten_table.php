@@ -15,7 +15,7 @@ class UpdateStammdatenTable extends Migration
     {
         //
         Schema::table('stammdaten', function (Blueprint $table) {
-            $table->string('km_entry_non_2')->nullable();        
+            $table->string('km_entry_non_2')->nullable();
         });
     }
 
@@ -28,7 +28,7 @@ class UpdateStammdatenTable extends Migration
     {
         //
         Schema::table('stammdaten', function (Blueprint $table) {
-            $table->dropColumn('km_entry_non_2');        
+            $table->dropColumn('km_entry_non_2');
         });
     }
 }

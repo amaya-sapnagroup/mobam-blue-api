@@ -20,7 +20,7 @@ class CreateAgentMonthlyDetaTable extends Migration
             $table->integer('agentAsd')->default(0);
             $table->tinyInteger('show_invoice')->default(0);
             $table->integer('admin_id')->default(0);
-            $table->timestamps();           
+            $table->timestamps();
         });
     }
 

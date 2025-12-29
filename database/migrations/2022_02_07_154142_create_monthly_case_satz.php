@@ -19,7 +19,7 @@ class CreateMonthlyCaseSatz extends Migration
             $table->string('month')->nullable();
             $table->float('stundensatz')->nullable();
             $table->string('month_id')->nullable()->index();
-           
+
         });
     }
 

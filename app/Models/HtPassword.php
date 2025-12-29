@@ -2,14 +2,11 @@
 
 namespace App\Models;
 
-
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\DB;
-// use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Helpers\AdminHelper;
+// use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Model;
 
-
-class HtPassword extends Model 
+class HtPassword extends Model
 {
     /**
      * The attributes that are mass assignable.
@@ -17,8 +14,9 @@ class HtPassword extends Model
      * @var array
      */
     protected $table = 'htpass_new';
-   protected $fillable = [
-        'password','send_reminder'
+
+    protected $fillable = [
+        'password', 'send_reminder',
     ];
 
     public $timestamps = true;
@@ -26,12 +24,12 @@ class HtPassword extends Model
     public static function boot()
     {
         parent::boot();
-        
-        static::creating(function($model){
+
+        static::creating(function ($model) {
             $model->created_by = auth()->id();
         });
 
-        static::saving(function ($model){
+        static::saving(function ($model) {
             $model->updated_by = auth()->id();
         });
 
@@ -39,12 +37,12 @@ class HtPassword extends Model
 
     public function created_by_user()
     {
-        return $this->belongsTo(User::class, 'created_by');        
+        return $this->belongsTo(User::class, 'created_by');
     }
 
     public function updated_by_user()
     {
-        return $this->belongsTo(User::class, 'updated_by');        
+        return $this->belongsTo(User::class, 'updated_by');
     }
 
     public function getCreatedAtAttribute($value)
@@ -56,6 +54,4 @@ class HtPassword extends Model
     {
         return AdminHelper::uk_date($value);
     }
-
-    
 }

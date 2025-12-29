@@ -14,7 +14,7 @@ class UpdateUserMonthlyDetaTableFldHrs extends Migration
     public function up()
     {
         Schema::table('user_monthly_deta', function (Blueprint $table) {
-            $table->string('week_hours_user')->default('')->change();        
+            $table->string('week_hours_user')->default('')->change();
         });
     }
 

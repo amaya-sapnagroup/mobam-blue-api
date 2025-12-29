@@ -1,21 +1,22 @@
 <?php
 
 namespace App\Models;
-use Illuminate\Database\Eloquent\Model;
+
 use App\Helpers\AdminHelper;
+use Illuminate\Database\Eloquent\Model;
 
 class Settings extends Model
 {
-    //use HasApiTokens, Authenticatable, Authorizable, HasFactory, Notifiable;
-	protected $table = 'settings';
-    
-     /**
+    // use HasApiTokens, Authenticatable, Authorizable, HasFactory, Notifiable;
+    protected $table = 'settings';
+
+    /**
      * The attributes that are mass assignable.
      *
      * @var array
      */
-	protected $fillable = [
-        'value', 'var_type','updated_by'
+    protected $fillable = [
+        'value', 'var_type', 'updated_by',
     ];
 
     public $timestamps = true;
@@ -23,7 +24,7 @@ class Settings extends Model
     public static function boot()
     {
         parent::boot();
-        
+
         /*static::creating(function($model){
             $model->created_by = auth()->id();
         });
@@ -34,14 +35,14 @@ class Settings extends Model
 
     }
 
-   /* public function created_by_user()
-    {
-        return $this->belongsTo(User::class, 'created_by');        
-    }*/
+    /* public function created_by_user()
+     {
+         return $this->belongsTo(User::class, 'created_by');
+     }*/
 
     public function updated_by_user()
     {
-        return $this->belongsTo(User::class, 'updated_by');        
+        return $this->belongsTo(User::class, 'updated_by');
     }
 
     public function getCreatedAtAttribute($value)
@@ -53,5 +54,4 @@ class Settings extends Model
     {
         return AdminHelper::uk_date($value);
     }
-
 }

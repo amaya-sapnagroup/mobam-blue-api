@@ -16,10 +16,10 @@ class CreateMonthlyCaseIgnorekunde extends Migration
         Schema::create('monthly_case_ignorekunde', function (Blueprint $table) {
             $table->id()->index;
             $table->bigInteger('case_id')->default(0)->index();
-            $table->char('month',50)->nullable();
+            $table->char('month', 50)->nullable();
             $table->tinyInteger('ignore_kunde')->default(0);
-            $table->char('month_id',10)->nullable()->index();
-            
+            $table->char('month_id', 10)->nullable()->index();
+
         });
     }
 

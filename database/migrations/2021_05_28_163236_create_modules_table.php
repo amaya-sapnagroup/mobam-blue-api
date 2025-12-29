@@ -14,12 +14,12 @@ class CreateModulesTable extends Migration
     public function up()
     {
         Schema::create('modules', function (Blueprint $table) {
-			$table->increments('id')->index();
+            $table->increments('id')->index();
 
-			$table->string('name')->default('');
-			$table->string('webpath')->index()->default('');
+            $table->string('name')->default('');
+            $table->string('webpath')->index()->default('');
 
-			$table->timestamps();
+            $table->timestamps();
         });
     }
 
@@ -30,6 +30,6 @@ class CreateModulesTable extends Migration
      */
     public function down()
     {
-		Schema::dropIfExists('modules');
+        Schema::dropIfExists('modules');
     }
 }

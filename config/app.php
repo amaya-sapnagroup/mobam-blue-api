@@ -123,7 +123,6 @@ return [
         Maatwebsite\Excel\ExcelServiceProvider::class,
     ],
 
-
     /*
     |--------------------------------------------------------------------------
     | Class Aliases

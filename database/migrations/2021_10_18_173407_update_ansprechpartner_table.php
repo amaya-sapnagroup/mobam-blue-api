@@ -1,7 +1,6 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 class UpdateAnsprechpartnerTable extends Migration
@@ -14,7 +13,7 @@ class UpdateAnsprechpartnerTable extends Migration
     public function up()
     {
         //
-        Schema::table('ansprechpartner', function ($table){
+        Schema::table('ansprechpartner', function ($table) {
             $table->softDeletes();
             $table->bigInteger('created_by')->default(0)->index();
             $table->bigInteger('updated_by')->default(0)->index();

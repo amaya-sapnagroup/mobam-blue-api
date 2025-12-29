@@ -7,7 +7,5 @@ return [
 
     'oldPassNotMatchDbPass' => 'alte Passwort ist ung&uuml;ltig.',
 
-    'leavePastError' => 'Für vergangene Jahre können keine Urlaubseinträge hinzugefügt werden.'
+    'leavePastError' => 'Für vergangene Jahre können keine Urlaubseinträge hinzugefügt werden.',
 ];
-
-?>

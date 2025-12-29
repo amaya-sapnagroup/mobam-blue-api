@@ -1,7 +1,6 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 class UpdateUsersRolesTable extends Migration
@@ -14,8 +13,8 @@ class UpdateUsersRolesTable extends Migration
     public function up()
     {
         //
-		Schema::table('user_roles', function ($table){
-            $table->tinyInteger('show_user_drop')->default(0);   
+        Schema::table('user_roles', function ($table) {
+            $table->tinyInteger('show_user_drop')->default(0);
         });
     }
 

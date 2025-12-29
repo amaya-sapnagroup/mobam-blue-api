@@ -15,8 +15,8 @@ class CreatePasswordResets extends Migration
     {
         Schema::create('password_resets', function (Blueprint $table) {
             $table->id();
-			$table->string('email')->index();
-			$table->string('token');
+            $table->string('email')->index();
+            $table->string('token');
             $table->timestamps();
         });
     }

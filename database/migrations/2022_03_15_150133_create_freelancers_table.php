@@ -29,9 +29,9 @@ class CreateFreelancersTable extends Migration
             $table->string('drive')->nullable();
             $table->string('month_year')->nullable()->index();
             $table->bigInteger('user_id')->nullable()->index();
-            $table->tinyInteger('status')->default(1)->comment("1:Active,2-Deleted");
+            $table->tinyInteger('status')->default(1)->comment('1:Active,2-Deleted');
             $table->bigInteger('created_by')->nullable();
-			$table->bigInteger('updated_by')->nullable();
+            $table->bigInteger('updated_by')->nullable();
             $table->bigInteger('deleted_by')->default(0);
             $table->timestamps();
             $table->softDeletes();

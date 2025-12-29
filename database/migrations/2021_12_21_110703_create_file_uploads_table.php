@@ -16,12 +16,12 @@ class CreateFileUploadsTable extends Migration
         Schema::create('file_uploads', function (Blueprint $table) {
             $table->id();
             $table->uuid('file_hash_id')->index();
-            $table->char('src_table',100)->index();
+            $table->char('src_table', 100)->index();
             $table->bigInteger('src_id')->index();
-            $table->char('upload_type',100);
-            $table->char('dir_path',255);
-            $table->char('filename',255);
-            $table->string('file_type',255);
+            $table->char('upload_type', 100);
+            $table->char('dir_path', 255);
+            $table->char('filename', 255);
+            $table->string('file_type', 255);
             $table->integer('file_size');
             $table->integer('width')->nullable();
             $table->integer('height')->nullable();
@@ -29,7 +29,7 @@ class CreateFileUploadsTable extends Migration
             $table->text('caption')->nullable();
             $table->integer('order_no');
             $table->tinyInteger('slot_no');
-            $table->char('module_name',255);            
+            $table->char('module_name', 255);
             $table->tinyInteger('status')->comment('1:Active,2-Deleted');
             $table->timestamps();
             $table->softDeletes();

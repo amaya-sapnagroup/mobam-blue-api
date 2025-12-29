@@ -18,7 +18,7 @@ class CreateChildParentsTable extends Migration
             $table->integer('child_id')->nullable()->index();
             $table->integer('parent_id')->default(0)->index();
             $table->bigInteger('created_by')->nullable();
-			$table->bigInteger('updated_by')->nullable();
+            $table->bigInteger('updated_by')->nullable();
             $table->bigInteger('deleted_by')->default(0);
             $table->timestamps();
             $table->softDeletes();

@@ -82,13 +82,12 @@ $app->configure('app');
 //     'auth' => App\Http\Middleware\Authenticate::class,
 // ]);
 
-
 $app->routeMiddleware([
     'auth' => App\Http\Middleware\Authenticate::class,
     'client' => \Laravel\Passport\Http\Middleware\CheckClientCredentials::class,
     'cors' => App\Http\Middleware\CorsMiddleware::class,
     'access' => App\Http\Middleware\AccessMiddleware::class,
-	'json.response' => \App\Http\Middleware\ForceJsonResponseMiddleware::class,
+    'json.response' => \App\Http\Middleware\ForceJsonResponseMiddleware::class,
 ]);
 
 /*
@@ -102,7 +101,7 @@ $app->routeMiddleware([
 |
 */
 
- $app->register(App\Providers\AppServiceProvider::class);
+$app->register(App\Providers\AppServiceProvider::class);
 $app->register(App\Providers\AuthServiceProvider::class);
 // $app->register(App\Providers\EventServiceProvider::class);
 
@@ -111,20 +110,18 @@ $app->register(Illuminate\Notifications\NotificationServiceProvider::class);
 $app->register(Maatwebsite\Excel\ExcelServiceProvider::class);
 
 // 'providers' => [
-    // // others
-    // Illuminate\Notifications\NotificationServiceProvider::class,
+// // others
+// Illuminate\Notifications\NotificationServiceProvider::class,
 // ],
 // 'aliases' => [
-    // // others
-    // 'Notification' => Illuminate\Support\Facades\Notification::class,
+// // others
+// 'Notification' => Illuminate\Support\Facades\Notification::class,
 // ],
 
-
 $app->withFacades(true, [
-'Illuminate\Support\Facades\Notification' => 'Notification',
-'Maatwebsite\Excel\Facades\Excel::class' => 'Excel',
+    'Illuminate\Support\Facades\Notification' => 'Notification',
+    'Maatwebsite\Excel\Facades\Excel::class' => 'Excel',
 ]);
-
 
 $app->register(Illuminate\Mail\MailServiceProvider::class);
 // $app->alias('mailer', \Illuminate\Contracts\Mail\Mailer::class);

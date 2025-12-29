@@ -18,7 +18,7 @@ class CreateHourRateMonthlyDataTable extends Migration
             $table->integer('user_id')->default(0)->index();
             $table->date('date_from')->nullable();
             $table->string('user_name');
-            $table->decimal('hourly_rate',10,2);
+            $table->decimal('hourly_rate', 10, 2);
             $table->integer('admin_id')->default(0)->index();
             $table->timestamps();
         });

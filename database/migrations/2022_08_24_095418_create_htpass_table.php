@@ -15,9 +15,9 @@ class CreateHtpassTable extends Migration
     {
         Schema::create('htpass', function (Blueprint $table) {
             $table->id()->index();
-			$table->string('password',100);
-			$table->tinyInteger('send_reminder');
-			$table->bigInteger('updated_by')->nullable();
+            $table->string('password', 100);
+            $table->tinyInteger('send_reminder');
+            $table->bigInteger('updated_by')->nullable();
             $table->datetime('updated_at')->nullable();
             // $table->timestamps();
             // $table->softDeletes();
