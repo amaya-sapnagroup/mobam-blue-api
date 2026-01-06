@@ -52,7 +52,7 @@ class InvoiceController extends Controller
         $Query = DB::table('stammdaten as s');
         $Query->select('s.id as value', 's.case_name as label', DB::raw("SUM(REPLACE (e.hours, ',','.')) as sum_hours"), DB::raw("SUM(REPLACE (total_hours_1, ',','.')) as sum_hours_none"));
         $Query->leftJoin('entries as e', 's.id', '=', 'e.case_id');
-        if ((isset($user)) && ($user->limited_admin_rights === 0) && ($user->user_type === 2)) {
+        if (is_object($user) && ($user->limited_admin_rights === 0) && ($user->user_type === 2)) {
             // mail(":",":",'in');
             $Query->where('e.user_id', '=', $userId);
         } else {
@@ -90,7 +90,7 @@ class InvoiceController extends Controller
 
         // this was added else we do not get judg entries
         $Query->where('e.entry_judge', '>', 0);
-        if ((isset($user)) && ($user->limited_admin_rights === 0) && ($user->user_type === 2)) {
+        if (is_object($user) && ($user->limited_admin_rights === 0) && ($user->user_type === 2)) {
             $Query->where('e.user_id', '=', $userId);
         } else {
             $Query->where('e.user_id', '>', 0);
@@ -143,7 +143,7 @@ class InvoiceController extends Controller
         // });
         $Query->where('a.fester', '=', 1);
         // $Query->where('e.user_id','>',0);
-        if ((isset($user)) && ($user->limited_admin_rights === 0) && ($user->user_type === 2)) {
+        if (is_object($user) && ($user->limited_admin_rights === 0) && ($user->user_type === 2)) {
             $Query->where('e.user_id', '=', $userId);
         } else {
             $Query->where('e.user_id', '>', 0);
@@ -160,7 +160,7 @@ class InvoiceController extends Controller
         $Query2 = DB::table('freelancers  as f');
         $Query2->leftJoin('users as a', 'a.id', '=', 'f.user_id');
         $Query2->where('f.status', '=', 1);
-        if ((isset($user)) && ($user->limited_admin_rights === 0) && ($user->user_type === 2)) {
+        if (is_object($user) && ($user->limited_admin_rights === 0) && ($user->user_type === 2)) {
             $Query2->where('f.user_id', '=', $userId);
         } else {
             $Query2->where('f.user_id', '>', 0);
@@ -224,7 +224,7 @@ class InvoiceController extends Controller
             $Query->where('s.id', '=', $case_id);
         }
 
-        if ((isset($user)) && ($user->limited_admin_rights === 0) && ($user->user_type === 2)) {
+        if (is_object($user) && ($user->limited_admin_rights === 0) && ($user->user_type === 2)) {
             $Query->where('e.user_id', '=', $userId);
         }
         $Query->groupBy('j.id');

@@ -659,7 +659,7 @@ class InvoiceFunctions
                 $entry_array[$entry_values->id]['tatigmeth'] = (! $entry_values->sonstiges) ? $entry_array[$entry_values->id]['entry_name'] : $entry_values->sonstiges;
                 $entry_array[$entry_values->id]['youth_office_id'] = $entry_values->entry_judge;
 
-                if (($method_val != '') && (strtotime($params['current_date_judge']) <= strtotime($params['date_oct_2025']))) {
+                if (($method_val != '') && isset($params['current_date_judge']) && isset($params['date_oct_2025']) && (strtotime($params['current_date_judge']) <= strtotime($params['date_oct_2025']))) {
                     $entry_array[$entry_values->id]['tatigmeth'] .= ' ('.$method_val.')';
                 }
 
@@ -876,7 +876,7 @@ class InvoiceFunctions
         $Query->where('j.mod_check', '=', (($integration) ? 1 : 0));
         $Query->where('b.mod_check', '=', (($integration) ? 1 : 0));
 
-        if ((isset($user)) && ($user->limited_admin_rights === 0) && ($user->user_type === 2) && ($userId > 0)) {
+        if (is_object($user) && ($user->limited_admin_rights === 0) && ($user->user_type === 2) && ($userId > 0)) {
             $Query->where('e.user_id', '=', $userId);
         }
 
@@ -931,7 +931,7 @@ class InvoiceFunctions
         if ((isset($params['jud_id'])) && ($params['jud_id'] == 1)) {
             $invoice_type = 1;
 
-            if (strtotime($params['current_date_judge']) > strtotime($params['date_2010'])) {
+            if (isset($params['current_date_judge']) && isset($params['date_2010']) && strtotime($params['current_date_judge']) > strtotime($params['date_2010'])) {
                 $invoice_type = 1;
             } else {
                 $invoice_type = 3;
@@ -1145,6 +1145,7 @@ class InvoiceFunctions
 
                                 // for new invoices this invoice rows will be multiple
                                 $live_dt = env('APP_GO_LIVE_MONTH');
+                                $km_tick_changes = env('APP_KM_TICK_CHANGES');
                                 if (($live_dt != '') && (strtotime(date('Y-m-d')) >= strtotime($live_dt))) {
 
                                     // table with rows for hourly rate

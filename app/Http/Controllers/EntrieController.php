@@ -194,6 +194,18 @@ class EntrieController extends Controller
                         $ckm_non += (isset($value['ckm_non']) && $value['ckm_non'] != '') ? (float) $value['ckm_non'] : 0;
                         $cdrive += (isset($value['cdrive']) && $value['cdrive'] != '') ? (float) $value['cdrive'] : 0;
 
+                        if (! isset($user_entries_ids[$key1][$value['user_id']])) {
+                            $user_entries_ids[$key1][$value['user_id']] = [
+                                'user_chours' => 0,
+                                'user_chours_non' => 0,
+                                'user_ctotal_hours' => 0,
+                                'user_ckm' => 0,
+                                'user_ckm_non' => 0,
+                                'user_cdrive' => 0,
+                                'user_initial' => '',
+                            ];
+                        }
+
                         $user_chours = (isset($value['chours']) && $value['chours'] != '') ? (float) $value['chours'] : 0;
                         $user_entries_ids[$key1][$value['user_id']]['user_chours'] += $user_chours;
 

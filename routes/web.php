@@ -1,17 +1,10 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-        
-use Illuminate\Support\Facades\Route;
-
-Route::get('/', function () {
-    return view('welcome');
-});
-*/
+/*use Illuminate\Support\Facades\Route;
 
 use Illuminate\Support\Facades\App;
 
-App::setLocale('de');
+App::setLocale('de'); */
 
 /*
 |--------------------------------------------------------------------------
@@ -24,7 +17,7 @@ App::setLocale('de');
 |
 */
 // $router->get('/v1/invoice_pdf_generate4','InvoiceController@pdf_generate');
-Route::get('/', function () {
+/*Route::get('/', function () {
 
     return '404';
     // // return $router->app->version();
@@ -35,9 +28,9 @@ Route::get('/', function () {
 
 Route::get('/flush', function () {
     Cache::flush();
-});
+}); */
 
-Route::get('/v1/stammdaten/data/download', 'StammdatenController@download');
+/* Route::get('/v1/stammdaten/data/download', 'StammdatenController@download');
 Route::get('/v1/stammdaten/data/download_files', 'StammdatenController@download_files');
 Route::get('/v1/invoice/download', 'InvoiceController@download_invoice');
 Route::get('/v1/download_file', 'ExportsController@download_file');
@@ -85,12 +78,13 @@ Route::get('/v1/cron/push_to_glacier_integration_freelancer', 'GlacierController
 Route::get('/v1/cron/check_htpass_if_empty', 'CronsController@check_htpass_if_empty'); // htpass cron
 Route::get('/v1/cron/htpass_change_reminder', 'CronsController@htpass_change_reminder'); // htpass cron - htpass_change_reminder
 Route::get('/v1/cron/update_holiday_req_total_days', 'CronsController@update_holiday_req_total_days');
+*/
 
-Route::group(['middleware' => 'cors'], function () use ($router) {
+//Route::group(['middleware' => 'cors'], function () use ($router) {
 
-    Route::get('/v1/key', function () {
-        return \Illuminate\Support\Str::random(32);
-    });
+   // Route::get('/v1/key', function () {
+      //  return \Illuminate\Support\Str::random(32);
+   // });
 
     /*Route::get('/v1/invoice_pdf_generate2', function (Codedge\Fpdf\Fpdf\Fpdf $fpdf) {
 
@@ -100,9 +94,9 @@ Route::group(['middleware' => 'cors'], function () use ($router) {
         $fpdf->Output('D');
 
     });*/
-});
+//}); 
 
-Route::group(['middleware' => ['cors', 'json.response', 'access']], function () use ($router) {
+/*Route::group(['middleware' => ['cors', 'json.response', 'access']], function () use ($router) {
 
     Route::post('/v1/user/login', '\Laravel\Passport\Http\Controllers\AccessTokenController@issueToken');
 
@@ -572,4 +566,5 @@ Route::group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']], 
     Route::options('/v1/entrie/data/checkOfficeData', 'EntrieController@checkOfficeData');
     Route::post('/v1/entrie/data/checkOfficeData','EntrieController@checkOfficeData');
 
-});
+}); */
+

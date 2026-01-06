@@ -44,7 +44,15 @@ class StammdatenController extends Controller
     public function getModuleAccessPermissions($params)
     {
 
-        $ret_module_access = [];
+        $ret_module_access = [
+            'read_perm' => 0,
+            'create_perm' => 0,
+            'delete_perm' => 0,
+            'edit_perm_all_fields' => 0,
+            'edit_perm_some_fields' => 0,
+            'editable_fields_case' => [],
+        ];
+
         if ($params['user_type'] == 1) {
             // admin user allow editing all fields
             $ret_module_access['read_perm'] = 1;
@@ -614,19 +622,45 @@ class StammdatenController extends Controller
     // ////////download
     public function download(Request $request)
     {
+        $file = $request->file;
         $destination_path = 'file-uploads/';
+        $full_path = $destination_path.$file;
 
-        return Storage::download($destination_path.$request->file);
+        if (Storage::disk('local')->exists($full_path)) {
+            return Storage::download($full_path);
+        }
 
+        // Fallback for legacy files in storage/app/file-uploads
+        $legacyPath = storage_path('app/'.$full_path);
+        if (file_exists($legacyPath)) {
+            $path = realpath($legacyPath);
+
+            return response()->download($path);
+        }
+
+        abort(404, 'File not found');
     }
 
     // ////////download for download module
     public function download_files(Request $request)
     {
+        $file = $request->file;
         $destination_path = 'download-files/';
+        $full_path = $destination_path.$file;
 
-        return Storage::download($destination_path.$request->file);
+        if (Storage::disk('local')->exists($full_path)) {
+            return Storage::download($full_path);
+        }
 
+        // Fallback for legacy files in storage/app/download-files
+        $legacyPath = storage_path('app/'.$full_path);
+        if (file_exists($legacyPath)) {
+            $path = realpath($legacyPath);
+
+            return response()->download($path);
+        }
+
+        abort(404, 'File not found');
     }
 
     public function verifyAndStoreDocumentDynamics($fileData, $case_id, $directory = '', $slot = 1, $module_name = '', $alt_name = '', $assign_case = '')

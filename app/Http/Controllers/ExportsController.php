@@ -162,11 +162,18 @@ class ExportsController extends Controller
 
         $fd = fopen($csvPath, 'w');
         if ($request->bill_type == 1) {
-            $field_array = $this->getSageInvoiceData(['month_id' => $request['month_year'], 'integration' => $integration, 'jugId' => $request['jugId'], 'month' => $request['month'], 'year' => $request['year']]);
+            $field_array = $this->getSageInvoiceData(['month_id' => $request['month_year'], 'integration' => $integration, 'jugId' => $request['jugId'], 'month' => $request['month'], 'year' => $request['year']]) ?? [];
             // return response()->json($field_array);
         } else {
             // for user
-            $field_array = $this->getSageUserInvoiceData(['month_id' => $request['month_year'], 'integration' => $integration, 'user_id' => $request['user_id'], 'month' => $request['month'], 'year' => $request['year']]);
+            $field_array = $this->getSageUserInvoiceData([
+                'month_id' => $request['month_year'],
+                'integration' => $integration,
+                'user_id' => $request['user_id'],
+                'month' => $request['month'],
+                'year' => $request['year'],
+                'userArr' => $request['userArr'] ?? null
+            ]);
             $field_array = [];
 
         }
@@ -242,20 +249,33 @@ class ExportsController extends Controller
         }
 
         if (Storage::disk('local')->exists($request->file)) {
-            $filepath = storage_path().'/app/';
+            $path = Storage::disk('local')->path($request->file);
 
-            return response()->download($filepath.$request->file)->deleteFileAfterSend(true);
-        } else {
-            return null;
+            return response()->download($path)->deleteFileAfterSend(true);
         }
-        // return Storage::download($request->file, 'csv-downloaded-'.time().'.csv')->delete($request->file);
+
+        // Fallback for legacy files stored directly in storage/app
+        $legacyPath = storage_path('app/'.$request->file);
+        if (file_exists($legacyPath)) {
+            return response()->download($legacyPath)->deleteFileAfterSend(true);
+        }
+
+        return null;
     }
 
     public function freelancerlist(Request $request)
     {
         $integration = (isset($request['integration'])) ? $request['integration'] : 0;
         [$curMnt, $curYre] = explode('-', $request['month_year']);
-        $field_array = AgendaExport::getSageUserInvoiceData(['month_id' => $request['month_year'], 'integration' => $integration, 'user_id' => $request['user_id'], 'month' => $curMnt, 'year' => $curYre, 'fester' => 1]);
+        $field_array = AgendaExport::getSageUserInvoiceData([
+            'month_id' => $request['month_year'],
+            'integration' => $integration,
+            'user_id' => $request['user_id'],
+            'month' => $curMnt,
+            'year' => $curYre,
+            'fester' => 1,
+            'userArr' => $request['userArr'] ?? null
+        ]) ?? [];
         // Log::info("==total_amt==".print_r($field_array,1));
         /*$user_field_array = [];
         $total_amt= 0;
@@ -323,7 +343,7 @@ class ExportsController extends Controller
         $filename = 'exports/Freie-Mitarbeiter-Ueberweisungen.xml';
         $integration = (isset($request['integration'])) ? $request['integration'] : 0;
         [$curMnt, $curYre] = explode('-', $request['month_year']);
-        $field_array = AgendaExport::getSageUserInvoiceData(['month_id' => $request['month_year'], 'integration' => $integration, 'user_id' => $request['user_id'], 'month' => $curMnt, 'year' => $curYre, 'fester' => 1, 'userArr' => $request['userArr']]);
+        $field_array = AgendaExport::getSageUserInvoiceData(['month_id' => $request['month_year'], 'integration' => $integration, 'user_id' => $request['user_id'], 'month' => $curMnt, 'year' => $curYre, 'fester' => 1, 'userArr' => $request['userArr']]) ?? [];
         // $keys = array_column($field_array, 'u_firstname');
         // array_multisort($keys, SORT_ASC, $field_array);
         $controlSum = 0;
@@ -540,18 +560,19 @@ class ExportsController extends Controller
         }
         $xml->appendChild($xml_main);
 
-        $filepath = storage_path().'/app/';
-
-        $xml->save($filepath.$filename);
+        $xmlContent = $xml->saveXML();
+        Storage::disk('local')->put($filename, $xmlContent);
 
         $zip = new ZipArchive;
-        $fileName = $filepath.'XML-Export.zip';
-        if ($zip->open($fileName, ZipArchive::CREATE) === true) {
-            $relativeNameInZipFile = basename($filepath.$filename);
-            $zip->addFile($filepath.$filename, $relativeNameInZipFile);
-        }
-        $zip->close();
+        $zipFileName = 'XML-Export.zip';
+        $fullZipPath = Storage::disk('local')->path($zipFileName);
+        $fullXmlPath = Storage::disk('local')->path($filename);
 
-        return response(['message' => 'SUCCESS', 'path' => 'XML-Export.zip'], 200);
+        if ($zip->open($fullZipPath, ZipArchive::CREATE) === true) {
+            $zip->addFile($fullXmlPath, basename($fullXmlPath));
+            $zip->close();
+        }
+
+        return response(['message' => 'SUCCESS', 'path' => $zipFileName], 200);
     }
 }

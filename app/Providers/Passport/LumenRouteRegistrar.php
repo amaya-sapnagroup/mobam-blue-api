@@ -2,7 +2,7 @@
 
 namespace App\Providers\Passport;
 
-use Laravel\Lumen\Routing\Router;
+use Illuminate\Routing\Router;
 use Laravel\Passport\RouteRegistrar;
 
 class LumenRouteRegistrar extends RouteRegistrar

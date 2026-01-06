@@ -42,7 +42,7 @@ class AuthServiceProvider extends ServiceProvider
             $router->forTransientTokens();
         });*/
 
-        \App\Providers\Passport\LumenPassport::enablePasswordGrant();
+        //\App\Providers\Passport\LumenPassport::enablePasswordGrant();
 
         \App\Providers\Passport\LumenPassport::tokensExpireIn(Carbon::now()->addMinutes((int) env('REACT_ADMIN_APP_TOKENTIME')));
 

@@ -26,7 +26,15 @@ class AgendaExport implements FromArray, ShouldAutoSize, WithHeadings
             $field_array = $this->getSageInvoiceData(['month_id' => $request['month_year'], 'integration' => $integration, 'jugId' => $request['jugId'], 'month' => $request['month'], 'year' => $request['year']]);
             // return response()->json($field_array);
         } else {
-            $field_array = self::getSageUserInvoiceData(['month_id' => $request['month_year'], 'integration' => $integration, 'user_id' => $request['user_id'], 'month' => $request['month'], 'year' => $request['year'], 'fester' => $request['fester']]);
+            $field_array = self::getSageUserInvoiceData([
+                'month_id' => $request['month_year'],
+                'integration' => $integration,
+                'user_id' => $request['user_id'],
+                'month' => $request['month'],
+                'year' => $request['year'],
+                'fester' => $request['fester'],
+                'userArr' => $request['userArr'] ?? null
+            ]);
             // $field_array=[];
             // return $returnArr[] = $field_array;
         }
@@ -364,7 +372,14 @@ class AgendaExport implements FromArray, ShouldAutoSize, WithHeadings
         $user_id = ((isset($params['user_id'])) && ($params['user_id'] > 0)) ? $params['user_id'] : 0;
         $returnArr = null;
 
-        $invoice_data = InvoiceFreelancerFunctions::freelancer_invoice_data(['user_id' => $user_id, 'month' => $month, 'year' => $year, 'month_id' => $month_id, 'integration' => $integration, 'userArr' => $params['userArr']]);
+        $invoice_data = InvoiceFreelancerFunctions::freelancer_invoice_data([
+            'user_id' => $user_id,
+            'month' => $month,
+            'year' => $year,
+            'month_id' => $month_id,
+            'integration' => $integration,
+            'userArr' => $params['userArr'] ?? null
+        ]);
 
         $f_case_data = InvoiceFreelancerFunctions::case_data_main_freelancer(['user_id' => $user_id, 'month' => $month, 'year' => $year, 'month_id' => $month_id, 'integration' => $integration]);
 

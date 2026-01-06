@@ -192,14 +192,15 @@ class GeneratePdf extends Fpdf
         // Calculate the height of the row
         $nb = 0;
         for ($i = 0; $i < count($data); $i++) {
-            $nb = max($nb, $this->NbLines($this->widths[$i], $data[$i]));
+            $w = isset($this->widths[$i]) ? $this->widths[$i] : 0;
+            $nb = max($nb, $this->NbLines($w, $data[$i]));
         }
         $h = 5 * $nb;
         // Issue a page break first if needed
         $this->CheckPageBreak($h);
         // Draw the cells of the row
         for ($i = 0; $i < count($data); $i++) {
-            $w = $this->widths[$i];
+            $w = isset($this->widths[$i]) ? $this->widths[$i] : 0;
             $a = isset($this->aligns[$i]) ? $this->aligns[$i] : 'L';
             // Save the current position
             $x = $this->GetX();

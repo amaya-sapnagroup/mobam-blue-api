@@ -425,25 +425,25 @@ class UsersController extends Controller
                 // make entry in admin table of mobam old system
                 if ($input) {
                     $admin_field_array = [];
-                    $admin_field_array['first_name'] = $input['first_name'];
-                    $admin_field_array['last_name'] = $input['last_name'];
+                    $admin_field_array['first_name'] = $input['first_name'] ?? '';
+                    $admin_field_array['last_name'] = $input['last_name'] ?? '';
                     $admin_field_array['username'] = $firstString.$secondString;
-                    $admin_field_array['password'] = Hash::make($input['password']);
-                    $admin_field_array['gender'] = $input['gender'];
+                    $admin_field_array['password'] = Hash::make($input['password'] ?? 'default_password');
+                    $admin_field_array['gender'] = $input['gender'] ?? 0;
                     $admin_field_array['user_work'] = '';
-                    $admin_field_array['address'] = $input['address'];
-                    $admin_field_array['postcode'] = $input['postcode'];
+                    $admin_field_array['address'] = $input['address'] ?? '';
+                    $admin_field_array['postcode'] = $input['postcode'] ?? '';
                     $admin_field_array['town'] = '';
                     $admin_field_array['tel_private'] = '';
                     $admin_field_array['tel_office'] = '';
                     $admin_field_array['mobile'] = '';
                     $admin_field_array['fax'] = '';
-                    $admin_field_array['email'] = $input['email'];
+                    $admin_field_array['email'] = $input['email'] ?? '';
                     $admin_field_array['week_hours'] = '';
                     $admin_field_array['year_holiday'] = 0;
                     $admin_field_array['admin_type'] = 0;
-                    $admin_field_array['active'] = $input['status'];
-                    $admin_field_array['fester'] = $input['fester'];
+                    $admin_field_array['active'] = $input['status'] ?? 0;
+                    $admin_field_array['fester'] = $input['fester'] ?? 0;
                     $admin_field_array['team_leader'] = 0;
                     $admin_field_array['week_days'] = 0;
                     $admin_field_array['satz'] = '';
@@ -461,7 +461,7 @@ class UsersController extends Controller
                     $admin_field_array['no_mis'] = 0;
                     $admin_field_array['send_email'] = 0;
                     $admin_field_array['last_login'] = Carbon::now();
-                    $admin_field_array['mod_check'] = $input['mod_check'];
+                    $admin_field_array['mod_check'] = $input['mod_check'] ?? 0;
                     $admin_field_array['date_time'] = Carbon::now();
                     $admin_field_array['salt_id'] = '';
                     $admin_field_array['old_password'] = 0;

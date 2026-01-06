@@ -9,7 +9,7 @@ class LumenPassportServiceProvider extends PassportServiceProvider
     /**
      * Bootstrap the application services.
      */
-    public function boot()
+    public function boot(): void
     {
         $this->app->singleton(\Illuminate\Database\Connection::class, function () {
             return $this->app['db.connection'];
