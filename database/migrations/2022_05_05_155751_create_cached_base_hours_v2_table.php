@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateCachedBaseHoursV2Table extends Migration
+return new class extends Migration
 {
     /**
      * Run the migrations.
@@ -35,4 +35,4 @@ class CreateCachedBaseHoursV2Table extends Migration
     {
         Schema::dropIfExists('cached_base_hours_v2');
     }
-}
+};

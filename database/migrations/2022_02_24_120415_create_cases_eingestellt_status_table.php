@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateCasesEingestelltStatusTable extends Migration
+return new class extends Migration
 {
     /**
      * Run the migrations.
@@ -30,4 +30,4 @@ class CreateCasesEingestelltStatusTable extends Migration
     {
         Schema::dropIfExists('cases_eingestellt_status');
     }
-}
+};
