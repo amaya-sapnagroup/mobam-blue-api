@@ -80,21 +80,21 @@ Route::get('/v1/cron/htpass_change_reminder', 'CronsController@htpass_change_rem
 Route::get('/v1/cron/update_holiday_req_total_days', 'CronsController@update_holiday_req_total_days');
 */
 
-//Route::group(['middleware' => 'cors'], function () use ($router) {
+// Route::group(['middleware' => 'cors'], function () use ($router) {
 
-   // Route::get('/v1/key', function () {
-      //  return \Illuminate\Support\Str::random(32);
-   // });
+// Route::get('/v1/key', function () {
+//  return \Illuminate\Support\Str::random(32);
+// });
 
-    /*Route::get('/v1/invoice_pdf_generate2', function (Codedge\Fpdf\Fpdf\Fpdf $fpdf) {
+/*Route::get('/v1/invoice_pdf_generate2', function (Codedge\Fpdf\Fpdf\Fpdf $fpdf) {
 
-        $fpdf->AddPage();
-        $fpdf->SetFont('Courier', 'B', 18);
-        $fpdf->Cell(50, 25, 'Hello World!');
-        $fpdf->Output('D');
+    $fpdf->AddPage();
+    $fpdf->SetFont('Courier', 'B', 18);
+    $fpdf->Cell(50, 25, 'Hello World!');
+    $fpdf->Output('D');
 
-    });*/
-//}); 
+});*/
+// });
 
 /*Route::group(['middleware' => ['cors', 'json.response', 'access']], function () use ($router) {
 
@@ -567,4 +567,3 @@ Route::group(['middleware' => ['cors', 'json.response', 'access', 'auth:api']], 
     Route::post('/v1/entrie/data/checkOfficeData','EntrieController@checkOfficeData');
 
 }); */
-

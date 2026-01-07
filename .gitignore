@@ -1,4 +1,5 @@
 /.idea
+/.nova
 Homestead.json
 Homestead.yaml
 .env
@@ -14,6 +15,7 @@ Homestead.yaml
 .local
 .editorconfig
 /storage/*.key
+/storage/pail
 /storage/app
 /vendor
 /public/storage

@@ -494,16 +494,16 @@ class InvoiceFreelancerFunctions
         $Query->where('a.mod_check', '=', (($integration) ? 1 : 0));
 
         if ($month_id != '') {
-            $Query->where('f.month_year',$month_id);
+            $Query->where('f.month_year', $month_id);
         }
-        $Query->where('a.fester',1);
+        $Query->where('a.fester', 1);
         if (count($userArr) > 0) {
-            $Query->whereIn('f.user_id',$userArr);
+            $Query->whereIn('f.user_id', $userArr);
         } elseif ($user_id > 0) {
-            $Query->where('f.user_id',$user_id);
+            $Query->where('f.user_id', $user_id);
         }
-        $Query->select('a.first_name as freelancer_first_name','a.last_name as freelancer_last_name',DB::raw(" concat(a.first_name,' ', a.last_name)  as freelancer_name"),'a.address as freelancer_address','a.postcode as freelancer_postcode','a.town as freelancer_town','f.user_id as freelancer_id');
-        $Query->orderBy('a.id','asc');
+        $Query->select('a.first_name as freelancer_first_name', 'a.last_name as freelancer_last_name', DB::raw(" concat(a.first_name,' ', a.last_name)  as freelancer_name"), 'a.address as freelancer_address', 'a.postcode as freelancer_postcode', 'a.town as freelancer_town', 'f.user_id as freelancer_id');
+        $Query->orderBy('a.id', 'asc');
         $Query->groupBy('a.id');
 
         return $Query->get();

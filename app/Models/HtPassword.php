@@ -3,8 +3,9 @@
 namespace App\Models;
 
 use App\Helpers\AdminHelper;
-// use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Model;
+// use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class HtPassword extends Model
 {
@@ -35,12 +36,12 @@ class HtPassword extends Model
 
     }
 
-    public function created_by_user()
+    public function created_by_user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
     }
 
-    public function updated_by_user()
+    public function updated_by_user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'updated_by');
     }

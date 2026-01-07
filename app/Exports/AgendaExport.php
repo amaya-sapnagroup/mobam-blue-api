@@ -33,7 +33,7 @@ class AgendaExport implements FromArray, ShouldAutoSize, WithHeadings
                 'month' => $request['month'],
                 'year' => $request['year'],
                 'fester' => $request['fester'],
-                'userArr' => $request['userArr'] ?? null
+                'userArr' => $request['userArr'] ?? null,
             ]);
             // $field_array=[];
             // return $returnArr[] = $field_array;
@@ -378,7 +378,7 @@ class AgendaExport implements FromArray, ShouldAutoSize, WithHeadings
             'year' => $year,
             'month_id' => $month_id,
             'integration' => $integration,
-            'userArr' => $params['userArr'] ?? null
+            'userArr' => $params['userArr'] ?? null,
         ]);
 
         $f_case_data = InvoiceFreelancerFunctions::case_data_main_freelancer(['user_id' => $user_id, 'month' => $month, 'year' => $year, 'month_id' => $month_id, 'integration' => $integration]);

@@ -1819,9 +1819,9 @@ class InvoiceFunctions
     public static function format_time($time, $clock_time = false)
     {
         if ($clock_time) {
-            $time = str_replace('.25','.15',$time);
-            $time = str_replace('.50','.30',$time);
-            $time = str_replace('.75','.45',$time);
+            $time = str_replace('.25', '.15', $time);
+            $time = str_replace('.50', '.30', $time);
+            $time = str_replace('.75', '.45', $time);
         }
 
         return number_format((float) $time, 2, ':');
@@ -1831,29 +1831,29 @@ class InvoiceFunctions
     {
         $str = $str;
 
-        $str = str_replace('Ä','Ae',$str);
-        $str = str_replace('ä','ae',$str);
-        $str = str_replace('Ö','Oe',$str);
-        $str = str_replace('ö','oe',$str);
-        $str = str_replace('Ü','Ue',$str);
-        $str = str_replace('ü','ue',$str);
-        $str = str_replace('ß','ss',$str);
-        $str = str_replace('ß','ss',$str);
-        $str = str_replace('à','a',$str);
-        $str = str_replace(' / ','-',$str);
-        $str = str_replace('/','-',$str);
-        $str = str_replace(' ','-',$str);
+        $str = str_replace('Ä', 'Ae', $str);
+        $str = str_replace('ä', 'ae', $str);
+        $str = str_replace('Ö', 'Oe', $str);
+        $str = str_replace('ö', 'oe', $str);
+        $str = str_replace('Ü', 'Ue', $str);
+        $str = str_replace('ü', 'ue', $str);
+        $str = str_replace('ß', 'ss', $str);
+        $str = str_replace('ß', 'ss', $str);
+        $str = str_replace('à', 'a', $str);
+        $str = str_replace(' / ', '-', $str);
+        $str = str_replace('/', '-', $str);
+        $str = str_replace(' ', '-', $str);
 
         return $str;
     }
 
-    public static function case_amd_name($case_id,$date_check_for_amd_name)
+    public static function case_amd_name($case_id, $date_check_for_amd_name)
     {
         $Query = DB::table('ansprechpartner as a');
-        $Query->join('agent_monthly_deta as amd','a.id','=','amd.agentAsd');
-        $Query->where('amd.user_id',$case_id);
-        $Query->whereRaw(' (amd.date_from <= ?)',[$date_check_for_amd_name]);
-        $Query->where('amd.show_invoice',1);
+        $Query->join('agent_monthly_deta as amd', 'a.id', '=', 'amd.agentAsd');
+        $Query->where('amd.user_id', $case_id);
+        $Query->whereRaw(' (amd.date_from <= ?)', [$date_check_for_amd_name]);
+        $Query->where('amd.show_invoice', 1);
         $Query->select(DB::raw("concat(a.first_name, ' ', a.surname) as amdName"));
         $data = $Query->first();
         if ((is_object($data)) && ($data->amdName != '')) {

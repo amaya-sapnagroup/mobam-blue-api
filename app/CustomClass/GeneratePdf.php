@@ -296,8 +296,8 @@ class GeneratePdf extends Fpdf
         return chr(128);
     }
 
-    public function format_time($time,$clock_time = false)
+    public function format_time($time, $clock_time = false)
     {
-        return InvoiceFunctions::format_time($time,$clock_time);
+        return InvoiceFunctions::format_time($time, $clock_time);
     }
 }

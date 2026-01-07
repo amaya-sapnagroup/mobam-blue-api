@@ -782,7 +782,7 @@ class UsersController extends Controller
 
     public function get_module_list(Request $request, $role_id = 0, $user_type = 0)
     {
-        $dropdown_data = $request->user()->get_module_list($request,$role_id,$user_type);
+        $dropdown_data = $request->user()->get_module_list($request, $role_id, $user_type);
 
         return $dropdown_data;
     }

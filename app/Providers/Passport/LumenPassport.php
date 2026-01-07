@@ -2,8 +2,8 @@
 
 namespace App\Providers\Passport;
 
-use Laravel\Passport\Passport;
 use Illuminate\Support\Facades\Route;
+use Laravel\Passport\Passport;
 
 class LumenPassport extends Passport
 {
@@ -21,7 +21,6 @@ class LumenPassport extends Passport
 
         $defaultOptions = [
             'prefix' => 'oauth',
-            'namespace' => '\Laravel\Passport\Http\Controllers',
         ];
 
         $options = array_merge($defaultOptions, $options);

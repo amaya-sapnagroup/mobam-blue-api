@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateOauthClientsTable extends Migration
+return new class extends Migration
 {
     /**
      * The database schema.
@@ -35,10 +35,8 @@ class CreateOauthClientsTable extends Migration
 
     /**
      * Run the migrations.
-     *
-     * @return void
      */
-    public function up()
+    public function up(): void
     {
         $this->schema->create('oauth_clients', function (Blueprint $table) {
             $table->bigIncrements('id');
@@ -56,11 +54,9 @@ class CreateOauthClientsTable extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
-    public function down()
+    public function down(): void
     {
         $this->schema->dropIfExists('oauth_clients');
     }
-}
+};

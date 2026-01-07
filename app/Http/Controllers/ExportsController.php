@@ -172,7 +172,7 @@ class ExportsController extends Controller
                 'user_id' => $request['user_id'],
                 'month' => $request['month'],
                 'year' => $request['year'],
-                'userArr' => $request['userArr'] ?? null
+                'userArr' => $request['userArr'] ?? null,
             ]);
             $field_array = [];
 
@@ -274,7 +274,7 @@ class ExportsController extends Controller
             'month' => $curMnt,
             'year' => $curYre,
             'fester' => 1,
-            'userArr' => $request['userArr'] ?? null
+            'userArr' => $request['userArr'] ?? null,
         ]) ?? [];
         // Log::info("==total_amt==".print_r($field_array,1));
         /*$user_field_array = [];

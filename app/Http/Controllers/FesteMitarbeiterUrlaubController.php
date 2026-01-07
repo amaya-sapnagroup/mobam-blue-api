@@ -536,7 +536,7 @@ class FesteMitarbeiterUrlaubController extends Controller
                     if ((is_object($userHolidayEntryF)) && ($userHolidayEntryF->holiday_left != '')) {
                         $params = [];
                         $params['user_id'] = $input['user_id'];
-                        $result = app('App\Http\Controllers\CronsController')->user_old_holidays($params);
+                        $result = app(\App\Http\Controllers\CronsController::class)->user_old_holidays($params);
                     }
                 }
 
@@ -553,7 +553,7 @@ class FesteMitarbeiterUrlaubController extends Controller
                     if ((is_object($userHolidayEntryF)) && ($userHolidayEntryF->holiday_left != '')) {
                         $params = [];
                         $params['user_id'] = $input['user_id'];
-                        $result = app('App\Http\Controllers\CronsController')->user_old_holidays($params);
+                        $result = app(\App\Http\Controllers\CronsController::class)->user_old_holidays($params);
                     }
                 }
 

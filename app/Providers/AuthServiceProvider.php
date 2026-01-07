@@ -10,20 +10,16 @@ class AuthServiceProvider extends ServiceProvider
 {
     /**
      * Register any application services.
-     *
-     * @return void
      */
-    public function register()
+    public function register(): void
     {
         //
     }
 
     /**
      * Boot the authentication services for the application.
-     *
-     * @return void
      */
-    public function boot()
+    public function boot(): void
     {
         // Here you may define how you wish users to be authenticated for your Lumen
         // application. The callback which receives the incoming request instance
@@ -42,7 +38,7 @@ class AuthServiceProvider extends ServiceProvider
             $router->forTransientTokens();
         });*/
 
-        //\App\Providers\Passport\LumenPassport::enablePasswordGrant();
+        // \App\Providers\Passport\LumenPassport::enablePasswordGrant();
 
         \App\Providers\Passport\LumenPassport::tokensExpireIn(Carbon::now()->addMinutes((int) env('REACT_ADMIN_APP_TOKENTIME')));
 

@@ -70,7 +70,7 @@ class GenerateMISPdfFreelancer extends GeneratePdf
         $this->SetWidths([50, 80, 50]);
         $this->SetAligns(['C', 'C', 'C']);
         $this->SetXY($this->GetX(), $this->GetY() + 30);
-        $this->Row(['Datum', '', 'MOBAM'],['T', '', 'T']);
+        $this->Row(['Datum', '', 'MOBAM'], ['T', '', 'T']);
 
     }
 }

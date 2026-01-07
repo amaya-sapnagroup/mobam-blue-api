@@ -18,10 +18,8 @@ class ExampleListener
 
     /**
      * Handle the event.
-     *
-     * @return void
      */
-    public function handle(ExampleEvent $event)
+    public function handle(ExampleEvent $event): void
     {
         //
     }
