@@ -21,7 +21,6 @@ class LumenPassport extends Passport
 
         $defaultOptions = [
             'prefix' => 'oauth',
-            'namespace' => '\Laravel\Passport\Http\Controllers',
         ];
 
         $options = array_merge($defaultOptions, $options);
