@@ -6,14 +6,14 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\Access\Authorizable as AuthorizableContract;
 // use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
 // use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Helpers\AdminHelper;
+use Illuminate\Database\Eloquent\Model;
 // use Laravel\Lumen\Auth\Authorizable;
 // use Laravel\Passport\HasApiTokens;
 // use Illuminate\Support\Facades\Hash;
 // use Illuminate\Notifications\Notifiable;
 // use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 // class FesteMitarbeiterUrlaub extends Model implements AuthenticatableContract, AuthorizableContract

@@ -12,9 +12,9 @@ namespace App\Models;
 // use Illuminate\Notifications\Notifiable;
 // use Carbon\Carbon;
 
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Helpers\AdminHelper;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 // class SickDay extends Model implements AuthenticatableContract, AuthorizableContract
