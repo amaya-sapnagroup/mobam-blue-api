@@ -21,7 +21,7 @@ class ExampleListener
      *
      * @return void
      */
-    public function handle(ExampleEvent $event)
+    public function handle(ExampleEvent $event): void
     {
         //
     }

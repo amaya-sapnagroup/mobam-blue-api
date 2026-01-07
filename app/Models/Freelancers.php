@@ -6,6 +6,7 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\Access\Authorizable as AuthorizableContract;
 // use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
 // use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Helpers\AdminHelper;
 // use Laravel\Lumen\Auth\Authorizable;
 // use Laravel\Passport\HasApiTokens;
@@ -45,12 +46,12 @@ class Freelancers extends Model
 
     }
 
-    public function created_by_user()
+    public function created_by_user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
     }
 
-    public function updated_by_user()
+    public function updated_by_user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'updated_by');
     }

@@ -35,7 +35,7 @@ class PasswordSetRequest extends Notification implements ShouldQueue
      * @param  mixed  $notifiable
      * @return array
      */
-    public function via($notifiable)
+    public function via($notifiable): array
     {
         return ['mail'];
     }
@@ -46,7 +46,7 @@ class PasswordSetRequest extends Notification implements ShouldQueue
      * @param  mixed  $notifiable
      * @return \Illuminate\Notifications\Messages\MailMessage
      */
-    public function toMail($notifiable)
+    public function toMail($notifiable): MailMessage
     {
         $url = url(env('REACT_ADMIN_DOMAIN').'#/reset-password/'.$this->token); // url('/v1/user/password/find/'.$this->token);
 
@@ -67,7 +67,7 @@ class PasswordSetRequest extends Notification implements ShouldQueue
      * @param  mixed  $notifiable
      * @return array
      */
-    public function toArray($notifiable)
+    public function toArray($notifiable): array
     {
         return [
             //

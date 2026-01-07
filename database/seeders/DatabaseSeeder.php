@@ -11,7 +11,7 @@ class DatabaseSeeder extends Seeder
      *
      * @return void
      */
-    public function run()
+    public function run(): void
     {
         $this->call(UsersSeeder::class);			// Uncomment when taking live and run this database seeder
         $this->call(ModulesSeeder::class);			// Uncomment when taking live and run this database seeder

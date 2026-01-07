@@ -12,7 +12,7 @@ class CasesEingestelltStatusSeeder extends Seeder
      *
      * @return void
      */
-    public function run()
+    public function run(): void
     {
         //
         $EingestelltStatuses = [

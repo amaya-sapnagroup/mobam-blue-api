@@ -12,7 +12,7 @@ class CasesOldStatusSeeder extends Seeder
      *
      * @return void
      */
-    public function run()
+    public function run(): void
     {
         // Module::truncate();
         $CasesStatuses = [

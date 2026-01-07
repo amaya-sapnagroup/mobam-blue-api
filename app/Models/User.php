@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Helpers\AdminHelper;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -87,12 +88,12 @@ class User extends Authenticatable
         }
     }
 
-    public function created_by_user()
+    public function created_by_user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
     }
 
-    public function updated_by_user()
+    public function updated_by_user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'updated_by');
     }
