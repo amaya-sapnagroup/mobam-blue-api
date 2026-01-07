@@ -2,7 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 
-//use Illuminate\Support\Facades\App;
+// use Illuminate\Support\Facades\App;
 
 App::setLocale('de');
 
@@ -25,40 +25,37 @@ Route::get('/flush', function () {
     Cache::flush();
 });
 
-
 /*Route::get('/v1/key', function () {
     return \Illuminate\Support\Str::random(32);
 });*/
 
-
-
-use App\Http\Controllers\PasswordResetController;
-use App\Http\Controllers\FileDownloadController;
-use App\Http\Controllers\UsersController;
-use App\Http\Controllers\UserController;
-use App\Http\Controllers\StammdatenController;
-use App\Http\Controllers\PersonController;
 use App\Http\Controllers\ChildrenController;
-use App\Http\Controllers\VariablesController;
-use App\Http\Controllers\JugendamtController;
 use App\Http\Controllers\ContactPartnerController;
-use App\Http\Controllers\EntrieController;
-use App\Http\Controllers\HtPasswordController;
-use App\Http\Controllers\HolidaysController;
-use App\Http\Controllers\MonthClosedController;
-use App\Http\Controllers\ReportsController;
-use App\Http\Controllers\FreelancersController;
-use App\Http\Controllers\OrangeLoginController;
-use App\Http\Controllers\DownloadController;
-use App\Http\Controllers\InvoiceController;
-use App\Http\Controllers\ExportsController;
-use App\Http\Controllers\MisReportController;
 use App\Http\Controllers\CronsController;
-use App\Http\Controllers\GlacierController;
-use App\Http\Controllers\SickDayReqController;
-use App\Http\Controllers\UserRoleController;
+use App\Http\Controllers\DownloadController;
+use App\Http\Controllers\EntrieController;
+use App\Http\Controllers\ExportsController;
 use App\Http\Controllers\FesteMitarbeiterUrlaubController;
+use App\Http\Controllers\FileDownloadController;
+use App\Http\Controllers\FreelancersController;
+use App\Http\Controllers\GlacierController;
+use App\Http\Controllers\HolidaysController;
+use App\Http\Controllers\HtPasswordController;
+use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\JugendamtController;
 use App\Http\Controllers\KugController;
+use App\Http\Controllers\MisReportController;
+use App\Http\Controllers\MonthClosedController;
+use App\Http\Controllers\OrangeLoginController;
+use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\PersonController;
+use App\Http\Controllers\ReportsController;
+use App\Http\Controllers\SickDayReqController;
+use App\Http\Controllers\StammdatenController;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\UserRoleController;
+use App\Http\Controllers\UsersController;
+use App\Http\Controllers\VariablesController;
 
 Route::get('/v1/stammdaten/data/download', [StammdatenController::class, 'download']);
 Route::get('/v1/stammdaten/data/download_files', [StammdatenController::class, 'download_files']);
@@ -129,15 +126,15 @@ Route::middleware('cors', 'json.response', 'access')->group(function () {
 
     Route::post('/v1/user/login', [\Laravel\Passport\Http\Controllers\AccessTokenController::class, 'issueToken']);
 
-    Route::post('/v1/user/password/request', [PasswordResetController::class,'create']);
-    Route::get('/v1/user/password/find/{token}', [PasswordResetController::class,'find']);
-    Route::post('/v1/user/password/reset', [PasswordResetController::class,'reset']);
+    Route::post('/v1/user/password/request', [PasswordResetController::class, 'create']);
+    Route::get('/v1/user/password/find/{token}', [PasswordResetController::class, 'find']);
+    Route::post('/v1/user/password/reset', [PasswordResetController::class, 'reset']);
     Route::post('/v1/user/refresh', [\Laravel\Passport\Http\Controllers\AccessTokenController::class, 'issueToken']);
 
     // $router->options('/v1/variable/data/save','VariablesController@save');
     // $router->post('/v1/variable/data/save','VariablesController@save');
     // $router->post('/v1/stammdaten/data/save','StammdatenController@save');
-    Route::get('/v1/file_download/{folder}/{filename}', [FileDownloadController::class,'file_download']); // create and store the glacier zip
+    Route::get('/v1/file_download/{folder}/{filename}', [FileDownloadController::class, 'file_download']); // create and store the glacier zip
 
 });
 

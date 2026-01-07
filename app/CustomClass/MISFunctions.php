@@ -1351,7 +1351,7 @@ class MISFunctions
         $Query->orderBy('date_till', 'DESC');
         $user = $Query->first();
         if ((is_object($user)) && ($user->week_hours_user) && ($user->week_hours_user > 0)) {
-            return str_replace(',','.',$user->week_hours_user);
+            return str_replace(',', '.', $user->week_hours_user);
         }
 
         return 0;
@@ -1365,14 +1365,14 @@ class MISFunctions
     {
         if (($params['user_id'] > 0) && ($params['month_id'] != '')) {
             $Query = DB::table('kug as k');
-            $Query->where('k.user_id',$params['user_id']);
-            $Query->where('k.month_year',$params['month_id']);
+            $Query->where('k.user_id', $params['user_id']);
+            $Query->where('k.month_year', $params['month_id']);
             $Query->select('k.hours');
             $user_hours = $Query->get();
             $total = 0;
             if ((is_object($user_hours)) && (count($user_hours))) {
                 foreach ($user_hours as $user_hour) {
-                    $total += (float) str_replace(',','.',$user_hour->hours);
+                    $total += (float) str_replace(',', '.', $user_hour->hours);
                 }
             }
 

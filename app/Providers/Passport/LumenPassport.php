@@ -2,8 +2,8 @@
 
 namespace App\Providers\Passport;
 
-use Laravel\Passport\Passport;
 use Illuminate\Support\Facades\Route;
+use Laravel\Passport\Passport;
 
 class LumenPassport extends Passport
 {

@@ -12,7 +12,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         //
-        \App\Providers\Passport\LumenPassport::enablePasswordGrant(); #important - otherwise login doesnt work
+        \App\Providers\Passport\LumenPassport::enablePasswordGrant(); // important - otherwise login doesnt work
     }
 
     /**

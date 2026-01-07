@@ -19,12 +19,12 @@ return Application::configure(basePath: dirname(__DIR__))
         ]); */
 
         $middleware->alias([
-			'auth' => App\Http\Middleware\Authenticate::class,
-			'client' => \Laravel\Passport\Http\Middleware\CheckClientCredentials::class,
-			'cors' => \Illuminate\Http\Middleware\HandleCors::class,
-			'access' => App\Http\Middleware\AccessMiddleware::class,
-			'json.response' => \App\Http\Middleware\ForceJsonResponseMiddleware::class,
-		]);
+            'auth' => App\Http\Middleware\Authenticate::class,
+            'client' => \Laravel\Passport\Http\Middleware\CheckClientCredentials::class,
+            'cors' => \Illuminate\Http\Middleware\HandleCors::class,
+            'access' => App\Http\Middleware\AccessMiddleware::class,
+            'json.response' => \App\Http\Middleware\ForceJsonResponseMiddleware::class,
+        ]);
 
     })
     ->withExceptions(function (Exceptions $exceptions) {

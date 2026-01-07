@@ -875,8 +875,8 @@ class MisReportController extends Controller
 
         if ($freelancer_user_id > 0) {
             $Query = DB::table('users as a');
-            $Query->where('a.id',$freelancer_user_id);
-            $Query->select('a.id','a.last_name','a.gender');
+            $Query->where('a.id', $freelancer_user_id);
+            $Query->select('a.id', 'a.last_name', 'a.gender');
             $user_freelancer = $Query->first();
 
             $params['user_gender_salute'] = ($user_freelancer->gender == 1) ? 'geehrte Frau' : 'geehrter Herr';
