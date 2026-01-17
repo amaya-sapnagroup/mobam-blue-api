@@ -16,8 +16,8 @@ class CreateUserBackUpHolidaysTable extends Migration
         Schema::create('user_back_up_holidays', function (Blueprint $table) {
             $table->id();
             $table->bigInteger('user_id')->default(0);
-            $table->float('holiday_left',10,2)->default(0.0);
-            $table->date('date')->nullable();            
+            $table->float('holiday_left', 10, 2)->default(0.0);
+            $table->date('date')->nullable();
         });
     }
 

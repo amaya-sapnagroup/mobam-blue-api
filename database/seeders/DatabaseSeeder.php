@@ -13,7 +13,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run()
     {
-        $this->call(UsersSeeder::class);			#Uncomment when taking live and run this database seeder
-        $this->call(ModulesSeeder::class);			#Uncomment when taking live and run this database seeder
+        $this->call(UsersSeeder::class);			// Uncomment when taking live and run this database seeder
+        $this->call(ModulesSeeder::class);			// Uncomment when taking live and run this database seeder
     }
 }

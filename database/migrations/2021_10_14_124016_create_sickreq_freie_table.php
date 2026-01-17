@@ -13,7 +13,7 @@ class CreateSickreqFreieTable extends Migration
      */
     public function up()
     {
-        
+
         Schema::create('sickday_req', function (Blueprint $table) {
             $table->increments('id')->index();
             $table->integer('user_id')->index()->default(0);

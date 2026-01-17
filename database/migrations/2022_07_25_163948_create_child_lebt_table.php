@@ -19,7 +19,7 @@ class CreateChildLebtTable extends Migration
             $table->integer('parent_id')->default(0)->index();
             $table->string('comment')->nullable();
             $table->bigInteger('created_by')->nullable();
-			$table->bigInteger('updated_by')->nullable();
+            $table->bigInteger('updated_by')->nullable();
             $table->bigInteger('deleted_by')->default(0);
             $table->timestamps();
             $table->softDeletes();

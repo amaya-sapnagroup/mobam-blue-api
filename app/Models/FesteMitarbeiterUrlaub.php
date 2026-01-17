@@ -2,45 +2,48 @@
 
 namespace App\Models;
 
-//use Illuminate\Auth\Authenticatable;
-//use Illuminate\Contracts\Auth\Access\Authorizable as AuthorizableContract;
-//use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
-//use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
-//use Laravel\Lumen\Auth\Authorizable;
-//use Laravel\Passport\HasApiTokens;
-//use Illuminate\Support\Facades\Hash;
-//use Illuminate\Notifications\Notifiable;
-//use Carbon\Carbon;
-use Illuminate\Database\Eloquent\SoftDeletes;
+// use Illuminate\Auth\Authenticatable;
+// use Illuminate\Contracts\Auth\Access\Authorizable as AuthorizableContract;
+// use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
+// use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\Helpers\AdminHelper;
-//class FesteMitarbeiterUrlaub extends Model implements AuthenticatableContract, AuthorizableContract
+// use Laravel\Lumen\Auth\Authorizable;
+// use Laravel\Passport\HasApiTokens;
+// use Illuminate\Support\Facades\Hash;
+// use Illuminate\Notifications\Notifiable;
+// use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+// class FesteMitarbeiterUrlaub extends Model implements AuthenticatableContract, AuthorizableContract
 class FesteMitarbeiterUrlaub extends Model
 {
     use SoftDeletes;
-    
-     /**
+
+    /**
      * The attributes that are mass assignable.
      *
      * @var array
      */
-    //use HasApiTokens, Authenticatable, Authorizable, HasFactory, Notifiable;
+    // use HasApiTokens, Authenticatable, Authorizable, HasFactory, Notifiable;
     protected $table = 'holiday_req';
-     protected $fillable = [
-        'user_id','approved','from_date','to_date','met_leave_cal','first_half','last_half','over_days','type','status' ,'total_days','created_by','updated_by'
-        //,'from_date_show','to_date_show','last_half',,'active','first_half'
+
+    protected $fillable = [
+        'user_id', 'approved', 'from_date', 'to_date', 'met_leave_cal', 'first_half', 'last_half', 'over_days', 'type', 'status', 'total_days', 'created_by', 'updated_by',
+        // ,'from_date_show','to_date_show','last_half',,'active','first_half'
     ];
+
     public $timestamps = true;
 
     public static function boot()
     {
         parent::boot();
-        
-        static::creating(function($model){
+
+        static::creating(function ($model) {
             $model->created_by = auth()->id();
         });
 
-        static::saving(function ($model){
+        static::saving(function ($model) {
             $model->updated_by = auth()->id();
         });
 
@@ -48,12 +51,12 @@ class FesteMitarbeiterUrlaub extends Model
 
     public function created_by_user()
     {
-        return $this->belongsTo(User::class, 'created_by');        
+        return $this->belongsTo(User::class, 'created_by');
     }
 
     public function updated_by_user()
     {
-        return $this->belongsTo(User::class, 'updated_by');        
+        return $this->belongsTo(User::class, 'updated_by');
     }
 
     public function getCreatedAtAttribute($value)
@@ -66,18 +69,18 @@ class FesteMitarbeiterUrlaub extends Model
         return AdminHelper::uk_date($value);
     }
 
-    public static function delete_model($id){
-        $data                   =   self::find($id);
-        if ($data){
-            $data->status       =   2;
-            $data->deleted_by   =   auth()->id();
+    public static function delete_model($id)
+    {
+        $data = self::find($id);
+        if ($data) {
+            $data->status = 2;
+            $data->deleted_by = auth()->id();
             $data->save();
             $data->delete();
-            return array('DELETED',$data->id);
-        }else{
-            return array('Could not find user role.');
+
+            return ['DELETED', $data->id];
+        } else {
+            return ['Could not find user role.'];
         }
     }
-
 }
-

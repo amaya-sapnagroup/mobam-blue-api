@@ -2,22 +2,16 @@
 
 namespace App\Models;
 
-use Illuminate\Auth\Authenticatable;
-use Illuminate\Contracts\Auth\Access\Authorizable as AuthorizableContract;
-use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Laravel\Lumen\Auth\Authorizable;
-use Laravel\Passport\HasApiTokens;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Notifications\Notifiable;
-use Carbon\Carbon;
 
-class Holiday extends Model implements AuthenticatableContract, AuthorizableContract
+class Holiday extends Model
 {
-    use HasApiTokens, Authenticatable, Authorizable, HasFactory, Notifiable;
-	protected $table = 'bank_holiday';
-	protected $fillable = [
-        'event', 'holiday','half_day','yearly'
+    use HasFactory;
+
+    protected $table = 'bank_holiday';
+
+    protected $fillable = [
+        'event', 'holiday', 'half_day', 'yearly',
     ];
 }

@@ -1,23 +1,13 @@
 <?php
 
- 
-
 namespace App\Models;
-
- 
 
 use Illuminate\Database\Eloquent\Model;
 
- 
-
 class Module extends Model
-
 {
-
     /**
-
      * The users that belong to the module.
-
      */
 
     /*public function users()

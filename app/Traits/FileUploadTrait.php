@@ -2,34 +2,32 @@
 
 namespace App\Traits;
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use App\Helpers\StringHelper;
 use App\Models\FileUpload;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
-trait FileUploadTrait {
-
+trait FileUploadTrait
+{
     /**
      * Does very basic image validity checking and stores it.
+     *
      * @Notice: This is not an alternative to the model validation for this field.
      *
-     * @param Request $request
-     * @param $directory - local, public
+     * @param  Request  $request
+     * @param  $directory  - local, public
      * @return $this|false|string
      */
 
-
     // public function verifyAndStoreImage( Request $request, $directory = '' ) {
-      
-    //     // pending: 
+
+    //     // pending:
     //     // need to validate the type of images
     //     // creation of thumbnails
 
-
     //     // $this->validate($request, [
 
-	//     	//'title' => 'required',
+    //     	//'title' => 'required',
 
     //         //'image' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
 
@@ -38,7 +36,7 @@ trait FileUploadTrait {
     //     if ($request->file('FileData')->isValid()){
 
     //         $file = $request->file('FileData');
-    //         // Other method to store uploaded file inside app/images folder            
+    //         // Other method to store uploaded file inside app/images folder
     //         //$file->store('images');
     //         //'its file valid: '.$file->path()." and extension is ".$file->extension()
 
@@ -54,21 +52,21 @@ trait FileUploadTrait {
     //             ]);
     //         }else{
     //             return response()->json([
-    //                 'message' => 'FILE_UPLOAD_FAILED'                   
+    //                 'message' => 'FILE_UPLOAD_FAILED'
     //             ]);
     //         }
     //     }else{
     //         return response()->json([
-	// 			'message' => 'FILE_UPLOAD_FAILED'
-	// 		]);
-    //     }        
+    // 			'message' => 'FILE_UPLOAD_FAILED'
+    // 		]);
+    //     }
 
     //     return null;
 
     // }
 
     // function verifyAndStoreDocument(Request $request, $directory = '',$slot = 1, $module_name=''){
-        
+
     //     try {
 
     //         if ($request->file('FileData') && $request->file('FileData')->isValid()){
@@ -77,8 +75,7 @@ trait FileUploadTrait {
     //             $extension = StringHelper::str_lower(pathinfo($request->file('FileData')->getClientOriginalName(), PATHINFO_EXTENSION));
     //             $full_file_name = $filename."_".time().'.'.$extension;
     //             $path = Storage::putFileAs($directory.'/uploads', $request->file('FileData'),$full_file_name);
-    
-               
+
     //             // lets store in table
     //             try
     //             {
@@ -88,15 +85,15 @@ trait FileUploadTrait {
     //                     'upload_type' => ($request->file('FileData')->getType()) ? $request->file('FileData')->getType() : 'file',
     //                     'dir_path' => $path,
     //                     'filename' => $full_file_name,
-    //                     'file_type' => mime_content_type($request->file('FileData')->getRealPath()), // gets the file at tmp/ 
+    //                     'file_type' => mime_content_type($request->file('FileData')->getRealPath()), // gets the file at tmp/
     //                     'file_size' => $request->file('FileData')->getSize(),
     //                     'slot_no' => 1,
-    //                     'module_name' => $module_name,                        
-    //                     'status' => 1                        
+    //                     'module_name' => $module_name,
+    //                     'status' => 1
     //                 ]);
     //             }
-    //             catch (\Exception $e) 
-    //             {			
+    //             catch (\Exception $e)
+    //             {
     //                 return $e;
     //             }
 
@@ -105,30 +102,30 @@ trait FileUploadTrait {
     //                     'message' => 'FILE_UPLOAD_SUCCESS',
     //                     'filepath' => $path,
     //                     'dbStore' => $dbStore
-    //                 );                    
+    //                 );
     //             }else{
     //                 $res = array(
-    //                     'message' => 'FILE_UPLOAD_FAILED'                
-    //                 );                   
+    //                     'message' => 'FILE_UPLOAD_FAILED'
+    //                 );
     //             }
     //             return (object) $res;
-                
+
     //         }else{
     //             $res = array(
-    //                 'message' => 'FILE_UPLOAD_FAILED'                
+    //                 'message' => 'FILE_UPLOAD_FAILED'
     //             );
     //             return (object) $res;
-               
-    //         }  
+
+    //         }
     //     }
     //     catch(Exception $e) {
     //         $res = array(
     //             'message' => 'FILE_UPLOAD_FAILED' ,
-    //             'error' => $e              
+    //             'error' => $e
     //         );
     //         return (object) $res;
     //     }
-        
+
     //     return null;
     // }
 
@@ -144,15 +141,14 @@ trait FileUploadTrait {
     //     if (Storage::disk($disk)->exists($filePath)) {
     //         Storage::delete($filePath);
     //         return response()->json([
-	// 			'message' => 'File deleted successfully.'                
-	// 		]);
+    // 			'message' => 'File deleted successfully.'
+    // 		]);
     //     }else{
     //         return response()->json([
-	// 			'message' => 'File not found.'                
-	// 		]);
-    //     }        
+    // 			'message' => 'File not found.'
+    // 		]);
+    //     }
     // }
-
 
     // /**
     //  * This function will delete entire directory inside the storage/app folder
@@ -165,12 +161,12 @@ trait FileUploadTrait {
     //     if(Storage::exists($dirPath)) {
     //         Storage::deleteDirectory($dirPath);
     //         return response()->json([
-	// 			'message' => 'Directory deleted.'                
-	// 		]);
+    // 			'message' => 'Directory deleted.'
+    // 		]);
     //     }else{
     //         return response()->json([
-	// 			'message' => 'Directory not found.'                
-	// 		]);
+    // 			'message' => 'Directory not found.'
+    // 		]);
     //     }
     // }
 
@@ -187,80 +183,72 @@ trait FileUploadTrait {
     //     }else{
     //         return "FILE_NOT_FOUND";
     //     }
-        
+
     // }
 
- function verifyAndStoreDocumentDynamic($fileData, $directory = '',$slot = 1, $module_name=''){
-        		// mail('request', 'request', print_r($fileData, 1)); 
-			// mail('in', 'in', print_r("in", 1)); 
-
+    public function verifyAndStoreDocumentDynamic($fileData, $directory = '', $slot = 1, $module_name = '')
+    {
+        // mail('request', 'request', print_r($fileData, 1));
+        // mail('in', 'in', print_r("in", 1));
 
         try {
 
- 
-            
-            if ($fileData && $fileData->isValid()){
+            if ($fileData && $fileData->isValid()) {
                 $file = $fileData;
                 $filename = StringHelper::str_sanitize(StringHelper::str_lower(pathinfo($fileData->getClientOriginalName(), PATHINFO_FILENAME)));
                 $extension = StringHelper::str_lower(pathinfo($fileData->getClientOriginalName(), PATHINFO_EXTENSION));
-                $full_file_name = $filename."_".time().'.'.$extension;
-                $path = Storage::putFileAs($directory.'/uploads', $fileData,$full_file_name);
-               
+                $full_file_name = $filename.'_'.time().'.'.$extension;
+                $path = Storage::putFileAs($directory.'/uploads', $fileData, $full_file_name);
+
                 // lets store in table
-                try
-                {
-                    $dbStore  = 	FileUpload::create([
+                try {
+                    $dbStore = FileUpload::create([
                         'src_id' => 1,
                         'src_table' => 'stammdaten',
                         'upload_type' => ($fileData->getType()) ? $fileData->getType() : 'file',
                         'dir_path' => $path,
                         'filename' => $full_file_name,
-                        'file_type' => mime_content_type($fileData->getRealPath()), // gets the file at tmp/ 
+                        'file_type' => mime_content_type($fileData->getRealPath()), // gets the file at tmp/
                         'file_size' => $fileData->getSize(),
                         'slot_no' => $slot,
-                        'module_name' => $module_name,                        
-                        'status' => 1                        
+                        'module_name' => $module_name,
+                        'status' => 1,
                     ]);
-                }
-                catch (\Exception $e) 
-                {			
+                } catch (\Exception $e) {
                     return $e;
                 }
 
                 if (Storage::exists($path)) {
-                    $res = array(
+                    $res = [
                         'message' => 'FILE_UPLOAD_SUCCESS',
                         'filepath' => $path,
-                        'dbStore' => $dbStore
-                    );                    
-                }else{
-                    $res = array(
-                        'message' => 'FILE_UPLOAD_FAILED'                
-                    );                   
+                        'dbStore' => $dbStore,
+                    ];
+                } else {
+                    $res = [
+                        'message' => 'FILE_UPLOAD_FAILED',
+                    ];
                 }
+
                 return (object) $res;
-                
-            }else{
-                $res = array(
-                    'message' => 'FILE_UPLOAD_FAILED'                
-                );
+
+            } else {
+                $res = [
+                    'message' => 'FILE_UPLOAD_FAILED',
+                ];
+
                 return (object) $res;
-               
-            }  
-        }
-        catch(Exception $e) {
-            $res = array(
-                'message' => 'FILE_UPLOAD_FAILED' ,
-                'error' => $e              
-            );
+
+            }
+        } catch (Exception $e) {
+            $res = [
+                'message' => 'FILE_UPLOAD_FAILED',
+                'error' => $e,
+            ];
+
             return (object) $res;
         }
-        
+
         return null;
     }
-
-
 }
-
-
-?>

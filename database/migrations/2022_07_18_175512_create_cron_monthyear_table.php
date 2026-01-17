@@ -16,7 +16,7 @@ class CreateCronMonthyearTable extends Migration
         Schema::create('cron_monthyear', function (Blueprint $table) {
             $table->id();
             $table->string('month_year')->default('');
-            $table->tinyInteger('status')->default(0);            
+            $table->tinyInteger('status')->default(0);
         });
     }
 

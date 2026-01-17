@@ -2,15 +2,13 @@
 
 namespace App\Providers\Passport;
 
-use Laravel\Lumen\Routing\Router;
+use Illuminate\Routing\Router;
 use Laravel\Passport\RouteRegistrar;
 
 class LumenRouteRegistrar extends RouteRegistrar
 {
     /**
      * Create a new route registrar instance.
-     *
-     * @param  Router $router
      */
     public function __construct(Router $router)
     {
@@ -24,13 +22,13 @@ class LumenRouteRegistrar extends RouteRegistrar
      */
     public function forAccessTokens()
     {
-		$this->router->group(['middleware' => ['cors']], function ($router) {
-			
-			$router->post('/token', [
-				'uses' => 'AccessTokenController@issueToken',
-				'as' => 'passport.token',
-			]);
-		});
+        $this->router->group(['middleware' => ['cors']], function ($router) {
+
+            $router->post('/token', [
+                'uses' => 'AccessTokenController@issueToken',
+                'as' => 'passport.token',
+            ]);
+        });
 
         $this->router->group(['middleware' => ['web', 'auth']], function ($router) {
             $router->get('/tokens', [
@@ -44,5 +42,4 @@ class LumenRouteRegistrar extends RouteRegistrar
             ]);
         });
     }
-
 }

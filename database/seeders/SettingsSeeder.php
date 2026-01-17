@@ -2,14 +2,11 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\Settings;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Database\Seeder;
+
 class SettingsSeeder extends Seeder
 {
-	
-	 
-	
     /**
      * Run the database seeds.
      *
@@ -17,14 +14,14 @@ class SettingsSeeder extends Seeder
      */
     public function run()
     {
-		Settings::truncate(); 
-	   
-		Settings::create([
-		   'value' => "lars.mueller@mobam.de",
-		   'var_type' => "TO_EMAIL_BEWILLIGUNGSZEITRAUM_MODULE",
-		   'updated_by' => 4,
-		   
-		]);
-	   
+        Settings::truncate();
+
+        Settings::create([
+            'value' => 'lars.mueller@mobam.de',
+            'var_type' => 'TO_EMAIL_BEWILLIGUNGSZEITRAUM_MODULE',
+            'updated_by' => 4,
+
+        ]);
+
     }
 }

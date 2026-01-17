@@ -2,45 +2,44 @@
 
 namespace App\Models;
 
-//use Illuminate\Auth\Authenticatable;
-//use Illuminate\Contracts\Auth\Access\Authorizable as AuthorizableContract;
-//use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
-//use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
-//use Laravel\Lumen\Auth\Authorizable;
-//use Laravel\Passport\HasApiTokens;
-//use Illuminate\Support\Facades\Hash;
-//use Illuminate\Notifications\Notifiable;
-//use Carbon\Carbon;
-//use Illuminate\Database\Eloquent\SoftDeletes;
+// use Illuminate\Auth\Authenticatable;
+// use Illuminate\Contracts\Auth\Access\Authorizable as AuthorizableContract;
+// use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
+// use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\Helpers\AdminHelper;
+// use Laravel\Lumen\Auth\Authorizable;
+// use Laravel\Passport\HasApiTokens;
+// use Illuminate\Support\Facades\Hash;
+// use Illuminate\Notifications\Notifiable;
+// use Carbon\Carbon;
+// use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Model;
 
 class Freelancers extends Model
 {
-    
-	protected $table = 'freelancers';
-    //use SoftDeletes;
-    
-     /**
+    protected $table = 'freelancers';
+    // use SoftDeletes;
+
+    /**
      * The attributes that are mass assignable.
      *
      * @var array
      */
-	protected $fillable = [
-       'name','description','hours', 'date','month_year','user_id'
+    protected $fillable = [
+        'name', 'description', 'hours', 'date', 'month_year', 'user_id',
     ];
-    
+
     public $timestamps = true;
 
     public static function boot()
     {
         parent::boot();
-        
-        static::creating(function($model){
+
+        static::creating(function ($model) {
             $model->created_by = auth()->id();
         });
 
-        static::saving(function ($model){
+        static::saving(function ($model) {
             $model->updated_by = auth()->id();
         });
 
@@ -48,12 +47,12 @@ class Freelancers extends Model
 
     public function created_by_user()
     {
-        return $this->belongsTo(User::class, 'created_by');        
+        return $this->belongsTo(User::class, 'created_by');
     }
 
     public function updated_by_user()
     {
-        return $this->belongsTo(User::class, 'updated_by');        
+        return $this->belongsTo(User::class, 'updated_by');
     }
 
     public function getCreatedAtAttribute($value)
@@ -66,20 +65,20 @@ class Freelancers extends Model
         return AdminHelper::uk_date($value);
     }
 
-    public static function delete_model($id){
-        //$data 					= 	self::find($id);
+    public static function delete_model($id)
+    {
+        // $data 					= 	self::find($id);
         $data = Freelancers::where('id', $id)->delete();
-        if ($data){
-            //$data->delete();
-            //$data->status		=	2;
-            //$data->deleted_by	=	auth()->id();
-            //$data->save();
-            //$data->delete();
-            return array('DELETED',$id);
-        }else{
-            return array('Could not find.');
-            
+        if ($data) {
+            // $data->delete();
+            // $data->status		=	2;
+            // $data->deleted_by	=	auth()->id();
+            // $data->save();
+            // $data->delete();
+            return ['DELETED', $id];
+        } else {
+            return ['Could not find.'];
+
         }
     }
-
 }

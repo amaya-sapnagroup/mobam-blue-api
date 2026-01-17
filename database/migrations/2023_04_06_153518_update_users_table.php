@@ -15,7 +15,7 @@ class UpdateUsersTable extends Migration
     {
         //
         Schema::table('users', function (Blueprint $table) {
-        $table->tinyInteger('limited_admin_rights')->default(0);
+            $table->tinyInteger('limited_admin_rights')->default(0);
         });
 
     }

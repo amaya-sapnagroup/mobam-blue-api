@@ -20,8 +20,7 @@ class CreateHandgeld extends Migration
             $table->string('money')->nullable();
             $table->string('month')->nullable();
             $table->string('month_id')->nullable()->index();
-           
-           
+
         });
     }
 

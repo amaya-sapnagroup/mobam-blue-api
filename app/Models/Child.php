@@ -2,37 +2,31 @@
 
 namespace App\Models;
 
-use Illuminate\Auth\Authenticatable;
-use Illuminate\Contracts\Auth\Access\Authorizable as AuthorizableContract;
-use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
+use App\Helpers\AdminHelper;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Laravel\Lumen\Auth\Authorizable;
-use Laravel\Passport\HasApiTokens;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Notifications\Notifiable;
-use Carbon\Carbon;
-use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Helpers\AdminHelper;
 
-class Child extends Model implements AuthenticatableContract, AuthorizableContract
+class Child extends Model
 {
-    use HasApiTokens, Authenticatable, Authorizable, HasFactory, Notifiable;
-	protected $table = 'children';
-	protected $fillable = [
-        'surname','first_name','dob','mobile','child_lives_with','case_id','created_by','updated_by'
+    use HasFactory;
+
+    protected $table = 'children';
+
+    protected $fillable = [
+        'surname', 'first_name', 'dob', 'mobile', 'child_lives_with', 'case_id', 'created_by', 'updated_by',
     ];
+
     public $timestamps = true;
 
     public static function boot()
     {
         parent::boot();
-        
-        static::creating(function($model){
+
+        static::creating(function ($model) {
             $model->created_by = auth()->id();
         });
 
-        static::saving(function ($model){
+        static::saving(function ($model) {
             $model->updated_by = auth()->id();
         });
 
@@ -40,12 +34,12 @@ class Child extends Model implements AuthenticatableContract, AuthorizableContra
 
     public function created_by_user()
     {
-        return $this->belongsTo(User::class, 'created_by');        
+        return $this->belongsTo(User::class, 'created_by');
     }
 
     public function updated_by_user()
     {
-        return $this->belongsTo(User::class, 'updated_by');        
+        return $this->belongsTo(User::class, 'updated_by');
     }
 
     public function getCreatedAtAttribute($value)
@@ -57,15 +51,18 @@ class Child extends Model implements AuthenticatableContract, AuthorizableContra
     {
         return AdminHelper::uk_date($value);
     }
-    public static function delete_model($id){
-        $data 					= 	self::find($id);
-        if ($data){
-            $data->status		=	2;
-            $data->deleted_by	=	auth()->id();
+
+    public static function delete_model($id)
+    {
+        $data = self::find($id);
+        if ($data) {
+            $data->status = 2;
+            $data->deleted_by = auth()->id();
             $data->save();
-            return array('DELETED',$data->id);
-        }else{
-            return array('Could not find.');
+
+            return ['DELETED', $data->id];
+        } else {
+            return ['Could not find.'];
         }
     }
 }

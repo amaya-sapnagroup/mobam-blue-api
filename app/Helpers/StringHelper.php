@@ -4,10 +4,11 @@ namespace App\Helpers;
 
 use Illuminate\Support\Str;
 
-class StringHelper{
-   
+class StringHelper
+{
     /**
      * Function to clean a string make it URL safe
+     *
      * @params $str - string accepted as input
      * @params $space - what the spaces shuld be replaced with
      */
@@ -17,8 +18,9 @@ class StringHelper{
         $str = preg_replace('/[^a-zA-Z0-9 _-]/', '', $str); // remove non alpha-numerics
         $str = preg_replace('/\s+/', ' ', $str); // condense white space
         $str = str_replace(' ', $space, $str); // replace spaces with $space
-        $str = preg_replace('|-+|', $space, $str); //remove excessive $space characters
+        $str = preg_replace('|-+|', $space, $str); // remove excessive $space characters
         $str = trim(strtolower($str), $space); // Lowercase and trim spaces
+
         return $str;
     }
 
@@ -29,8 +31,4 @@ class StringHelper{
     {
         return Str::lower($str);
     }
-
 }
-
-
-?>

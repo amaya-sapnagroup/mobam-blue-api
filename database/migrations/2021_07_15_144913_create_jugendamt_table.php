@@ -14,7 +14,7 @@ class CreateJugendamtTable extends Migration
     public function up()
     {
         Schema::create('jugendamt', function (Blueprint $table) {
-			$table->increments('id')->index;
+            $table->increments('id')->index;
             $table->string('name')->unique()->index;
             $table->string('address')->nullable();
             $table->string('postcode')->nullable();

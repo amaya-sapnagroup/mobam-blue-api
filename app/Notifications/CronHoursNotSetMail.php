@@ -1,72 +1,78 @@
 <?php
+
 namespace App\Notifications;
+
 use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Notification;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Notifications\Notification;
 
-class CustomMailMessage extends MailMessage {
-
-    public function splitInLines($steps){
+class CustomMailMessage extends MailMessage
+{
+    public function splitInLines($steps)
+    {
         $arrSteps = explode("\n", $steps);
-        if(!empty($arrSteps)){
+        if (! empty($arrSteps)) {
             foreach ($arrSteps as $line) {
-               $this->with($line);
+                $this->with($line);
             }
-          }
-         return $this; 
+        }
+
+        return $this;
     }
 }
 
-
-class CronHoursNotSetMail extends Notification 
+class CronHoursNotSetMail extends Notification
 {
     use Queueable;
-    protected $greeting_line, $message;
-     
+
+    protected $greeting_line;
+
+    protected $message;
+
     /**
-    * Create a new notification instance.
-    *
-    * @return void
-    */
+     * Create a new notification instance.
+     *
+     * @return void
+     */
     public function __construct($greeting_line, $message)
     {
         $this->greeting_line = $greeting_line;
-        $this->message = $message;       
+        $this->message = $message;
     }
+
     /**
-    * Get the notification's delivery channels.
-    *
-    * @param  mixed  $notifiable
-    * @return array
-    */
+     * Get the notification's delivery channels.
+     *
+     * @param  mixed  $notifiable
+     * @return array
+     */
     public function via($notifiable)
     {
         return ['mail'];
     }
-     /**
+
+    /**
      * Get the mail representation of the notification.
      *
      * @param  mixed  $notifiable
      * @return \Illuminate\Notifications\Messages\MailMessage
      */
-     public function toMail($notifiable)
-     {
+    public function toMail($notifiable)
+    {
         return (new CustomMailMessage)
-			->subject("Blank hours entries")
+            ->subject('Blank hours entries')
             ->greeting($this->greeting_line)
-            ->splitInLines($this->message)            
-            ->salutation("\r\n\r\n Danke,\r\n Mobam team")
-            ;
-
+            ->splitInLines($this->message)
+            ->salutation("\r\n\r\n Danke,\r\n Mobam team");
 
     }
+
     /**
-    * Get the array representation of the notification.
-    *
-    * @param  mixed  $notifiable
-    * @return array
-    */
+     * Get the array representation of the notification.
+     *
+     * @param  mixed  $notifiable
+     * @return array
+     */
     public function toArray($notifiable)
     {
         return [

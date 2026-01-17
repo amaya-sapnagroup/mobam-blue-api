@@ -1,22 +1,22 @@
 <?php
+
 namespace App\Models;
 
- 
+use App\Helpers\AdminHelper;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Helpers\AdminHelper;
 
 class Variable extends Model
 {
     use SoftDeletes;
-    
-     /**
+
+    /**
      * The attributes that are mass assignable.
      *
      * @var array
      */
     protected $fillable = [
-        'name', 'active','booking_acc_er','booking_acc_ar','mod_check','created_by','updated_by'
+        'name', 'active', 'booking_acc_er', 'booking_acc_ar', 'mod_check', 'created_by', 'updated_by',
     ];
 
     public $timestamps = true;
@@ -24,12 +24,12 @@ class Variable extends Model
     public static function boot()
     {
         parent::boot();
-        
-        static::creating(function($model){
+
+        static::creating(function ($model) {
             $model->created_by = auth()->id();
         });
 
-        static::saving(function ($model){
+        static::saving(function ($model) {
             $model->updated_by = auth()->id();
         });
 
@@ -37,12 +37,12 @@ class Variable extends Model
 
     public function created_by_user()
     {
-        return $this->belongsTo(User::class, 'created_by');        
+        return $this->belongsTo(User::class, 'created_by');
     }
 
     public function updated_by_user()
     {
-        return $this->belongsTo(User::class, 'updated_by');        
+        return $this->belongsTo(User::class, 'updated_by');
     }
 
     public function getCreatedAtAttribute($value)
@@ -55,17 +55,18 @@ class Variable extends Model
         return AdminHelper::uk_date($value);
     }
 
-    public static function delete_model($id){
-        $data 					= 	self::find($id);
-        if ($data){
-            $data->active		=	2;
-            $data->deleted_by	=	auth()->id();
+    public static function delete_model($id)
+    {
+        $data = self::find($id);
+        if ($data) {
+            $data->active = 2;
+            $data->deleted_by = auth()->id();
             $data->save();
             $data->delete();
-            return array('DELETED',$data->id);
-        }else{
-            return array('Could not find variable.');
+
+            return ['DELETED', $data->id];
+        } else {
+            return ['Could not find variable.'];
         }
     }
-
 }

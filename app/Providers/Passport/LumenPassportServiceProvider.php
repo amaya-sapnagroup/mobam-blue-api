@@ -6,11 +6,10 @@ use Laravel\Passport\PassportServiceProvider;
 
 class LumenPassportServiceProvider extends PassportServiceProvider
 {
-
     /**
      * Bootstrap the application services.
      */
-    public function boot()
+    public function boot(): void
     {
         $this->app->singleton(\Illuminate\Database\Connection::class, function () {
             return $this->app['db.connection'];
@@ -22,8 +21,8 @@ class LumenPassportServiceProvider extends PassportServiceProvider
 
         if ($this->app->runningInConsole()) {
 
-            //$this->registerPublishing();
-			$publishesMigrationsMethod = method_exists($this, 'publishesMigrations')
+            // $this->registerPublishing();
+            $publishesMigrationsMethod = method_exists($this, 'publishesMigrations')
                 ? 'publishesMigrations'
                 : 'publishes';
 
@@ -48,9 +47,8 @@ class LumenPassportServiceProvider extends PassportServiceProvider
     {
         if ($this->app->runningInConsole()) {
             $this->publishes([
-                __DIR__ . '/../config/passport.php' => app('config')->get('passport.php'),
+                __DIR__.'/../config/passport.php' => Config::get('passport.php'),
             ], 'passport-config');
         }
     }
-
 }

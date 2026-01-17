@@ -13,7 +13,7 @@ return [
         '09' => 'September',
         '10' => 'Oktober',
         '11' => 'November',
-        '12' => 'Dezember'
+        '12' => 'Dezember',
     ],
 
     'format_2' => [
@@ -28,8 +28,6 @@ return [
         '09' => 'Sept',
         '10' => 'Okt',
         '11' => 'Nov',
-        '12' => 'Dez'
-    ]
+        '12' => 'Dez',
+    ],
 ];
-
-?>

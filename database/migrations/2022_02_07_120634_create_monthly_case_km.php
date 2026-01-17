@@ -21,7 +21,6 @@ class CreateMonthlyCaseKm extends Migration
             $table->tinyInteger('show_in_km_entry')->nullable();
             $table->string('km_charge')->nullable();
             $table->string('month_id')->nullable()->index();
-            
 
         });
     }

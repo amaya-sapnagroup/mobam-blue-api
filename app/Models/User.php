@@ -2,121 +2,55 @@
 
 namespace App\Models;
 
-use Illuminate\Auth\Authenticatable;
-use Illuminate\Contracts\Auth\Access\Authorizable as AuthorizableContract;
-use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
+// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
-use Laravel\Lumen\Auth\Authorizable;
-use Laravel\Passport\HasApiTokens;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Passport\HasApiTokens;
 use Carbon\Carbon;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Helpers\AdminHelper;
-use Illuminate\Support\Str;
+use App\Models\Module;
 
-
-class User extends Model implements AuthenticatableContract, AuthorizableContract
+class User extends Authenticatable
 {
-    use HasApiTokens, Authenticatable, Authorizable, HasFactory, Notifiable;
-	
+    /** @use HasFactory<\Database\Factories\UserFactory> */
+    use HasFactory, Notifiable, HasApiTokens;
+
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
-		'first_name','last_name', 'status','gender','week_days','vendor_account','user_type','password','address','postcode','town','tel_private','tel_office','mobile','fax','email','sallery','satz','satz_team','case_accompany','created_by','updated_by','fester','user_role','mod_check','bic','iban','orange_login_type','no_mis','year_holiday','week_hours','send_no_emails','locked','login_attempts','view_all_cases', 'limited_admin_rights'
+        'name',
+        'email',
+        'password',
     ];
 
     /**
-     * The attributes excluded from the model's JSON form.
+     * The attributes that should be hidden for serialization.
      *
-     * @var array
+     * @var list<string>
      */
     protected $hidden = [
         'password',
+        'remember_token',
     ];
-	public $timestamps = true;
-	
-	public function findForPassport($username)
-    {
-        $user_obj		=	$this->where('email', $username)->where('status', '1')->first();
-		// echo strtotime(Carbon::now());
-		// echo "---".strtotime($user_obj->locked_datetime);
-		$lock_time		=	env('REACT_ADMIN_APP_LOGIN_LOCKEDTIME') * 60;
-		if(is_object($user_obj))
-		{
-			if($user_obj->locked=='Y' && ((strtotime(Carbon::now()) - strtotime($user_obj->locked_datetime)) > $lock_time))
-			{
-				$user_obj->update_login_attempt('SUCCESS');
-				$user_obj->locked='N';
-			}
-			
-			if($user_obj->locked!='Y')
-			{
-				return $user_obj;
-			}
-			else
-			{
-				$response_arr			=	array('ERROR'=>'ACCOUNT_IS_LOCKED', 'MSG'=>'Account is locked');
-				echo json_encode($response_arr); 
-				exit();
-			}
-		}
-		else
-		{			
-			$response_arr				=	array('ERROR'=>'LOGIN_FAILED', 'MSG'=>'User is not recognised');
-			echo json_encode($response_arr); 
-			exit();
-			
-		}
-		return $user_obj;
-    }
-	
-	
+
     /**
-     * Validate the password of the user for the Passport password grant.
+     * Get the attributes that should be cast.
      *
-     * @param  string  $password
-     * @return bool
+     * @return array<string, string>
      */
-    public function validateForPassportPasswordGrant($password)
+    protected function casts(): array
     {
-        $return_val			=	Hash::check($password, $this->password);
-		if(!$return_val)
-		{
-			$this->update_login_attempt();
-			$response_arr	=	array('ERROR'=>'LOGIN_FAILED', 'MSG'=>'User is not recognised');
-			echo json_encode($response_arr); 
-			exit();
-		}
-		else
-		{
-			$this->update_login_attempt('SUCCESS');
-		}
-		
-		return $return_val;
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
+        ];
     }
-	
-	
 
-    /**
-
-     * The modules that belong to the user.
-
-     */
-
-    /*public function modules()
-    {
-
-        return $this->belongsToMany(Module::class, 'users_modules')->withTimestamps()->withPivot('view_perm', 'save_perm', 'delete_perm');
-
-    }*/
-	
-	
-	public function update_login_attempt($attempt_status='')
+    public function update_login_attempt($attempt_status='')
 	{
 		switch($attempt_status)
 		{
@@ -141,6 +75,7 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
 		
 		$this->save();
 	}
+    
 	public static function delete_model($id){
         $data 					= 	self::find($id);
         if ($data){
@@ -173,9 +108,7 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
         return AdminHelper::uk_date($value);
     }
 
-	
-
-	public static function usersForDropdown(){
+    public static function usersForDropdown(){
 		$Query				=	self::query();//->where('deleted_at', NULL);
 		$Query->where('status',1);
 		//$Query->where('fake_user','N');
@@ -265,4 +198,5 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
 		}
 		return $dropdown_data;
 	}
+
 }

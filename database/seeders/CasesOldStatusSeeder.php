@@ -2,9 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\CasesOldStatus;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Database\Seeder;
 
 class CasesOldStatusSeeder extends Seeder
 {
@@ -15,33 +14,32 @@ class CasesOldStatusSeeder extends Seeder
      */
     public function run()
     {
-        // Module::truncate(); 
-	   $CasesStatuses = [ 
-        [ 
-          'name' => 'Aktuell',
-          'status'=> 1
-        ],
-        [ 
-        'name' => 'Unterbrochen',
-        'status'=> 1
-        ],
-        [ 
-        'name' => 'Nachbetreuung',
-        'status'=> 1
-        ],
-        [ 
-        'name' => 'Eingestellt',
-        'status'=> 1
-        ],
+        // Module::truncate();
+        $CasesStatuses = [
+            [
+                'name' => 'Aktuell',
+                'status' => 1,
+            ],
+            [
+                'name' => 'Unterbrochen',
+                'status' => 1,
+            ],
+            [
+                'name' => 'Nachbetreuung',
+                'status' => 1,
+            ],
+            [
+                'name' => 'Eingestellt',
+                'status' => 1,
+            ],
 
-    ];
+        ];
 
-foreach($CasesStatuses as $CasesOldStatus)
-{
-    CasesOldStatus::create([
-'old_status_title' => $CasesOldStatus['name'],
-'status' => $CasesOldStatus['status']
-]);
-}
+        foreach ($CasesStatuses as $CasesOldStatus) {
+            CasesOldStatus::create([
+                'old_status_title' => $CasesOldStatus['name'],
+                'status' => $CasesOldStatus['status'],
+            ]);
+        }
     }
 }
